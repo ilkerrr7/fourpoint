@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { Arrow } from "@/components/ui";
-import { testKaydiniSil, useTestKaydi } from "@/lib/test-kaydi";
+import { TEST_SURESI, testKaydiniSil, useTestKaydi } from "@/lib/test-kaydi";
 
 /** Reklam Sağlık Testi'nin yeri: /hizmetler sayfasının başı */
 export const TEST_ADRESI = "/hizmetler#saglik-testi";
@@ -24,12 +24,20 @@ interface TestKartiProps {
 export function TestKarti({ varyant, soruSayisi, className = "" }: TestKartiProps) {
   const kayit = useTestKaydi();
   const kartRef = useRef<HTMLDivElement>(null);
+  const [silindi, setSilindi] = useState(false);
 
-  // "Sil" kartın düğmesini de kaldırır; odak yeni "Teste başla"ya geçer.
+  // "Puanı sil" kendi düğmesini de kaldırır: odak yeni "Teste başla"ya geçer,
+  // ekran okuyucuya "Puanınız silindi" söylenir.
   const sil = () => {
     testKaydiniSil();
+    setSilindi(true);
     requestAnimationFrame(() => kartRef.current?.querySelector<HTMLAnchorElement>("a")?.focus());
   };
+  const durum = (
+    <p role="status" className="sr-only">
+      {silindi && !kayit ? "Puanınız silindi." : ""}
+    </p>
+  );
 
   const ustEtiket = kayit ? "Sizin sonucunuz" : "Reklam Sağlık Testi";
   const baslik = kayit ? (
@@ -39,15 +47,16 @@ export function TestKarti({ varyant, soruSayisi, className = "" }: TestKartiProp
   ) : (
     "Reklamınız kaç puan?"
   );
+  // Silme yıkıcı bir iş: açık adlı, 44px yüksekliğinde, bağlantıdan ayrı bir satırda.
   const silSatiri = kayit && (
-    <p className="text-12 text-fg-subtle">
-      Puan yalnızca bu tarayıcıda duruyor ·{" "}
+    <p className="flex flex-wrap items-center gap-x-1 text-12 text-fg-subtle">
+      Yalnızca bu tarayıcıda duruyor ·
       <button
         type="button"
         onClick={sil}
-        className="inline-flex min-h-6 items-center px-0.5 underline underline-offset-2 transition-colors duration-150 hover:text-fg"
+        className="inline-flex min-h-11 items-center px-1.5 underline underline-offset-2 transition-colors duration-150 hover:text-fg"
       >
-        Sil
+        Puanı sil
       </button>
     </p>
   );
@@ -67,7 +76,7 @@ export function TestKarti({ varyant, soruSayisi, className = "" }: TestKartiProp
               ? kayit.ilkAdim
                 ? `İlk adımınız: ${kayit.ilkAdim.konu}`
                 : kayit.bant
-              : `${soruSayisi} soru · 1 dakika`}
+              : `${soruSayisi} soru · yaklaşık ${TEST_SURESI}`}
           </span>
           <Link
             href={TEST_ADRESI}
@@ -76,7 +85,8 @@ export function TestKarti({ varyant, soruSayisi, className = "" }: TestKartiProp
             {kayit ? "Sonucu açın" : "Teste başla"} <Arrow />
           </Link>
         </div>
-        {silSatiri && <div className="pb-1">{silSatiri}</div>}
+        {silSatiri}
+        {durum}
       </div>
     );
   }
@@ -104,7 +114,7 @@ export function TestKarti({ varyant, soruSayisi, className = "" }: TestKartiProp
               )}
             </>
           ) : (
-            `${soruSayisi} soruda eksiklerinizi ve ilk adımınızı görün. 1 dakika sürer, cevaplarınız bize gönderilmez.`
+            `${soruSayisi} soruda eksiklerinizi ve ilk adımınızı görün. Yaklaşık ${TEST_SURESI} sürer, cevaplarınız bize gönderilmez.`
           )}
         </p>
         <Link
@@ -113,7 +123,8 @@ export function TestKarti({ varyant, soruSayisi, className = "" }: TestKartiProp
         >
           {kayit ? (kayit.ilkAdim ? kayit.ilkAdim.etiket : "Sonucunuzu açın") : "Teste başla"} <Arrow />
         </Link>
-        {silSatiri && <div className="mt-3">{silSatiri}</div>}
+        {silSatiri && <div className="mt-1">{silSatiri}</div>}
+        {durum}
       </div>
     </div>
   );

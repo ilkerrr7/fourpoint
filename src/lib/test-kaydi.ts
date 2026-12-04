@@ -17,8 +17,19 @@ import type { Cevap } from "@/lib/saglik-testi";
 export const TEST_KAYDI_ANAHTARI = "fp-reklam-testi";
 const DEGISIM_OLAYI = "reklam-testi-degisti";
 
+/**
+ * Testin sürümü. lib/saglik-testi.ts'de sorular, puanlar ya da sonuç
+ * bantları değişirse bir artırılır: eski kayıtlar yok sayılır, menü artık
+ * geçerli olmayan bir puanı göstermez.
+ */
+export const TEST_SURUMU = 1;
+
+/** Beş soruluk testin tahmini süresi: menü, kartlar ve kısayol tek kaynaktan yazar. */
+export const TEST_SURESI = "1 dakika";
+export const TEST_SURESI_KISA = "1 dk";
+
 export interface TestKaydi {
-  surum: 1;
+  surum: number;
   /** Soru id'si → cevap; test sayfası sonucu bununla geri açar */
   cevaplar: Record<string, Cevap>;
   puan: number;
@@ -46,7 +57,7 @@ function cozumle(ham: string): TestKaydi | null {
   if (!veri || typeof veri !== "object") return null;
   const kayit = veri as Record<string, unknown>;
 
-  if (kayit.surum !== 1) return null;
+  if (kayit.surum !== TEST_SURUMU) return null;
   const { puan, bant } = kayit;
   if (typeof puan !== "number" || !Number.isInteger(puan) || puan < 0 || puan > 100) return null;
   if (typeof bant !== "string") return null;
@@ -66,7 +77,7 @@ function cozumle(ham: string): TestKaydi | null {
     ilkAdim = { konu: adim.konu, etiket: adim.etiket, href: adim.href };
   }
 
-  return { surum: 1, cevaplar, puan, bant, ilkAdim };
+  return { surum: TEST_SURUMU, cevaplar, puan, bant, ilkAdim };
 }
 
 // useSyncExternalStore her okumada aynı kayıt için aynı nesneyi ister:

@@ -46,7 +46,11 @@ export default function MobileNav({ isOpen, onClose, ogeler, soruSayisi, whatsap
       if (odaklanabilir.length === 0) return;
       const ilk = odaklanabilir[0];
       const son = odaklanabilir[odaklanabilir.length - 1];
-      if (olay.shiftKey && document.activeElement === ilk) {
+      // odak menünün dışındaysa (ör. sayfanın gövdesine düştüyse) içeri alınır
+      if (!diyalogRef.current.contains(document.activeElement)) {
+        olay.preventDefault();
+        (olay.shiftKey ? son : ilk).focus();
+      } else if (olay.shiftKey && document.activeElement === ilk) {
         olay.preventDefault();
         son.focus();
       } else if (!olay.shiftKey && document.activeElement === son) {

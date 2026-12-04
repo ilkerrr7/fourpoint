@@ -1,6 +1,5 @@
 import { HIZMET_SAYISI } from "@/lib/hizmetler";
 import { ADIMLAR } from "@/lib/surec";
-import { SOZ, cumleBasi } from "@/lib/sozler";
 
 /**
  * Üst menü: her başlığın altında, arkasında ne olduğunu söyleyen kısa bir
@@ -28,12 +27,14 @@ export const UST_MENU: MenuOgesi[] = [
   { etiket: "Nasıl Çalışıyoruz", alt: `${ADIMLAR.length} adım, çıkış cezası yok`, href: "/nasil-calisiyoruz" },
   // AR-GE projelerinin çoğu "Geliştiriliyor": bitmiş ürün iddiası yok, ekip var
   { etiket: "AR-GE", alt: "Kendi yazılım ekibimiz", href: "/#ar-ge" },
-  // site-config.ts contact.office: Plaza Cubes, Tarihi Bomonti Bira Fabrikası
-  { etiket: "Hakkımızda", alt: "Bomonti'deki ofisimiz", href: "/hakkimizda" },
+  // /hakkimizda'daki bölüm başlığı ("Değerlerimiz: Neye inanıyoruz?")
+  { etiket: "Hakkımızda", alt: "Neye inanıyoruz", href: "/hakkimizda" },
+  // surec.ts BIZDEN: hafta içi mesai saatlerinde yazılan mesaja aynı iş günü dönüş.
+  // Ofis (site-config.ts, Bomonti) /iletisim'de haritayla duruyor.
   {
     etiket: "İletişim",
-    alt: `${cumleBasi(SOZ.mesajDonus)} dönüş`,
-    altTelefon: `WhatsApp · ${SOZ.mesajDonus} dönüş`,
+    alt: "Mesaide aynı gün dönüş",
+    altTelefon: "Bomonti ofisi · mesaide aynı gün dönüş",
     href: "/iletisim",
   },
 ];

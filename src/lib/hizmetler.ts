@@ -19,8 +19,8 @@ export interface Hizmet {
   /** Üst menüdeki Hizmetler panelinde görünen kısa ad; yoksa `title` */
   kisaAd?: string;
   /**
-   * Paneldeki adın altında tek satır. `eksik` metninden ya da sozler.ts'deki
-   * süreden çıkar; kartta olmayan yeni bir iddia eklemez.
+   * Paneldeki adın altında tek satır. Kartın kendi metninden çıkar: sonuç
+   * vaadi vermez, bir süre yazıyorsa koşuluyla yazar ("erişimden sonra").
    */
   kanca: string;
   /** Hizmetin çizimi (components/hizmetler/ServiceDiagram); destek hizmetlerinde yok */
@@ -61,7 +61,7 @@ const META: HizmetGrubu = {
     {
       id: "instagram-reklam",
       title: "Instagram Reklam Yönetimi",
-      kanca: "Beğeni değil, randevu getiren kurulum",
+      kanca: "Amaç beğeni değil, randevu",
       diagram: "instagram",
       eksik:
         "“Öne çıkar” butonu hızlıdır ama hedefleme ve ölçüm seçenekleri sınırlıdır: beğeni gelir, randevu gelmeyebilir. Kampanya amacı yanlış seçildiğinde bütçe, size hiç gelmeyecek kişilere harcanır.",
@@ -102,7 +102,7 @@ const META: HizmetGrubu = {
       id: "retargeting",
       title: "Yeniden Hedefleme (Retargeting)",
       kisaAd: "Yeniden Hedefleme",
-      kanca: "Bakıp çıkanı geri getirin",
+      kanca: "Bakıp çıkana yeniden görünün",
       diagram: "retargeting",
       eksik:
         "İnsanların çoğu ilk görüşte karar vermez. Sitenize ya da profilinize bakıp çıkan kişi en sıcak müşteri adayınızdır; ona yeniden görünmezseniz sizi unutabilir.",
@@ -122,7 +122,7 @@ const META: HizmetGrubu = {
       id: "olcum-altyapisi",
       title: "Ölçüm Altyapısı: Meta Pikseli ve Dönüşüm API'si",
       kisaAd: "Ölçüm Altyapısı",
-      kanca: `Piksel ve Dönüşüm API'si, ${SOZ.olcumKurulumu}`,
+      kanca: `Erişimden sonra ${SOZ.olcumKurulumu}`,
       diagram: "donusum",
       eksik:
         "Reklamın müşteri getirip getirmediğini göremezsiniz; Meta da reklamı kime göstereceğini öğrenemez. Yalnızca Piksel'e dayanan kurulum, bağlantı sorunları ve sayfa yükleme hataları yüzünden bazı dönüşümleri hiç kaydetmez.",
@@ -197,7 +197,7 @@ const GOOGLE: HizmetGrubu = {
       id: "google-haritalar",
       title: "Google Haritalar ve Yerel Görünürlük",
       kisaAd: "Haritalar ve Yerel Görünürlük",
-      kanca: "“Yakınımdaki” aramalarında görünün",
+      kanca: "Eksiksiz profil, yorum akışı",
       diagram: "haritalar",
       eksik:
         "“Yakınımdaki” aramalarında haritada çıkmayan işletme, kapısının önünden geçen müşteriyi kaçırır. Google'a göre yerel sıralama üç şeye bakar: aramayla ne kadar alakalı olduğunuz, arayana uzaklığınız ve ne kadar bilindiğiniz. Yorum sayısı ve olumlu puanlar da sıralamaya yardım eder.",
@@ -271,7 +271,7 @@ const DESTEK: HizmetGrubu = {
     {
       id: "web-sitesi",
       title: "Web Sitesi",
-      kanca: `Tek sayfa ${SOZ.webTekSayfa}`,
+      kanca: `İçerikler gelince tek sayfa ${SOZ.webTekSayfa}`,
       eksik:
         "Reklamdan gelen kişi yavaş açılan, telefonda kayan ya da formu bulunmayan bir sayfaya düşer ve çıkar. Ölçümü kurulmamış site, reklamın sonucunu da gizler.",
       yapiyoruz: [
@@ -287,7 +287,7 @@ const DESTEK: HizmetGrubu = {
     {
       id: "icerik-reels",
       title: "İçerik ve Reels Üretimi",
-      kanca: "İlk saniyede durduran videolar",
+      kanca: "Açılışı düşünülmüş Reels",
       eksik:
         "Reklamın kaderini çoğu zaman ilk birkaç saniye belirler. Aceleyle çekilmiş, ilk saniyede dikkat çekmeyen video, en iyi hedeflemeyi bile boşa çıkarır.",
       yapiyoruz: [

@@ -4,12 +4,15 @@ import { MENU_GRUPLARI } from "@/lib/hizmetler";
 import { SOZ } from "@/lib/sozler";
 import { TestKarti } from "./TestKarti";
 
-/** Panelin altındaki söz şeridi: süreler sozler.ts'den, çıkış cezası surec.ts AYRILIK_OZET */
+/**
+ * Panelin altındaki söz şeridi: surec.ts GARANTI'deki "Bize bağlı süreler"
+ * ile aynı söz, koşuluyla (ölçüm erişimler geldikten sonra başlar).
+ */
 const SOZLER = [
   `teklif ${SOZ.yaziliDonus}`,
-  `ölçüm ${SOZ.olcumKurulumu}`,
+  `ölçüm, erişimden sonra ${SOZ.olcumKurulumu}`,
   `kreatif onayı ${SOZ.kreatifOnay}`,
-  "çıkış cezası yok",
+  `yayın ${SOZ.yayin}`,
 ];
 
 /**
@@ -54,7 +57,7 @@ export function HizmetlerPaneli({ soruSayisi }: { soruSayisi: number }) {
 
       <div className="flex items-center justify-between gap-6 border-t border-deep py-3.5">
         <p className="text-13 text-fg-muted">
-          Her hizmette süre yazılı:{" "}
+          Bize bağlı süreler:{" "}
           {SOZLER.map((soz, index) => (
             <span key={soz}>
               {index > 0 && " · "}

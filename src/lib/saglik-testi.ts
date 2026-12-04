@@ -1,5 +1,5 @@
 import { SOZ } from "@/lib/sozler";
-import type { TestKaydi } from "@/lib/test-kaydi";
+import { TEST_SURUMU, type TestKaydi } from "@/lib/test-kaydi";
 
 /**
  * Reklam Sağlık Testi: beş soru, puan, eksik listesi ve ilk adım.
@@ -12,6 +12,9 @@ import type { TestKaydi } from "@/lib/test-kaydi";
  * `cozum.href` /hizmetler sayfasındaki kart çapalarına bağlanır
  * (lib/hizmetler.ts `id`leri). Bir çapa değişirse burası da değişmeli.
  * Sorular önem sırasındadır: eksikler arasında ilk sıradaki "ilk adım" olur.
+ *
+ * Sorular, puanlar ya da bantlar değişirse lib/test-kaydi.ts'deki
+ * TEST_SURUMU bir artırılır; tarayıcılardaki eski puanlar yok sayılır.
  */
 
 export type Cevap = "evet" | "bilmiyorum" | "hayir";
@@ -148,7 +151,7 @@ export function testOzeti(cevaplar: Record<string, Cevap>): TestKaydi {
   const puan = puanHesapla(cevaplar);
   const ilkEksik = SORULAR.find((soru) => cevaplar[soru.id] !== "evet");
   return {
-    surum: 1,
+    surum: TEST_SURUMU,
     cevaplar,
     puan,
     bant: sonucBandi(puan).baslik,
