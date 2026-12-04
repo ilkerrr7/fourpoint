@@ -65,7 +65,7 @@ export const SORULAR: TestSorusu[] = [
   },
   {
     id: "haritalar",
-    soru: "Biri Google Haritalar'da \"yakınımdaki\" diye hizmetinizi arattığında ilk sonuçlarda siz çıkıyor musunuz?",
+    soru: "Biri Google Haritalar'da “yakınımdaki” diye hizmetinizi arattığında ilk sonuçlarda siz çıkıyor musunuz?",
     eksik: "Haritalarda sizi arayan müşteriyi kaçırıyor olabilirsiniz.",
     konu: "Google Haritalar",
     cozum: { etiket: "Google Haritalar ve Yerel Görünürlük", href: "#google-haritalar" },

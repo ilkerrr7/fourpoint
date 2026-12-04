@@ -13,7 +13,7 @@ import { SOZ } from "@/lib/sozler";
 export const metadata: Metadata = pageMetadata({
   title: "Meta ve Google Reklam Hizmetleri",
   description:
-    "Her hizmetin kapsamı, teslimatı ve süresi açıkça yazılı: Meta ve Google reklam yönetimi, Piksel ve Dönüşüm API ölçümü. Önce 5 soruluk Reklam Sağlık Testi'ni yapın.",
+    "Her hizmetin kapsamı, teslimatı ve süresi açıkça yazılı: Meta ve Google reklam yönetimi, Piksel ve Dönüşüm API ölçümü. Önce Reklam Sağlık Testi'ni yapın.",
   path: "/hizmetler",
   shareImage: "file",
 });

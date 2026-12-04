@@ -30,6 +30,7 @@ export function SaglikTesti() {
   const kimlik = useId();
   const [cevaplar, setCevaplar] = useState<Partial<Record<string, Cevap>>>({});
   const sonucRef = useRef<HTMLElement>(null);
+  const listeRef = useRef<HTMLOListElement>(null);
   const yeniBitti = useRef(false);
 
   const cevaplanan = SORULAR.filter((soru) => cevaplar[soru.id]).length;
@@ -53,9 +54,12 @@ export function SaglikTesti() {
     setCevaplar(sonraki);
   };
 
+  // Sıfırlayınca sonuç bölümü (ve odaktaki "Testi baştan al") kalkar; odak
+  // kaybolmasın diye ilk sorunun ilk seçeneğine taşınır.
   const sifirla = () => {
     yeniBitti.current = false;
     setCevaplar({});
+    listeRef.current?.querySelector<HTMLInputElement>("input")?.focus();
   };
 
   // Son cevapla açılan sonuç, telefonda ekranın altında kalmasın: görünür
@@ -69,7 +73,7 @@ export function SaglikTesti() {
 
   return (
     <div className="mt-10 md:mt-12">
-      <ol className="space-y-3">
+      <ol ref={listeRef} className="space-y-3">
         {SORULAR.map((soru, index) => {
           const soruMetniId = `${kimlik}-${soru.id}`;
           const secili = cevaplar[soru.id];
@@ -94,10 +98,10 @@ export function SaglikTesti() {
                 <div
                   role="radiogroup"
                   aria-labelledby={soruMetniId}
-                  className="flex shrink-0 flex-wrap gap-2 pl-8 lg:pl-0"
+                  className="grid shrink-0 grid-cols-3 gap-2 sm:flex sm:pl-8 lg:pl-0"
                 >
                   {SECENEKLER.map((secenek) => (
-                    <label key={secenek.deger} className="relative">
+                    <label key={secenek.deger} className="relative block">
                       <input
                         type="radio"
                         name={soruMetniId}
@@ -106,7 +110,7 @@ export function SaglikTesti() {
                         onChange={() => sec(soru.id, secenek.deger)}
                         className="peer sr-only"
                       />
-                      <span className="inline-flex h-11 min-w-[5.5rem] cursor-pointer select-none items-center justify-center rounded-[var(--radius-button)] border border-line-strong px-4 text-15 font-medium text-fg-muted transition-colors duration-150 hover:border-fg hover:text-fg peer-checked:border-accent peer-checked:bg-accent peer-checked:text-ink peer-checked:hover:border-accent peer-checked:hover:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+                      <span className="flex h-11 w-full cursor-pointer select-none items-center justify-center rounded-[var(--radius-button)] border border-line-strong px-1.5 text-15 sm:min-w-[5.5rem] sm:px-4 font-medium text-fg-muted transition-colors duration-150 hover:border-fg hover:text-fg peer-checked:border-accent peer-checked:bg-accent peer-checked:text-ink peer-checked:hover:border-accent peer-checked:hover:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
                         {secenek.etiket}
                       </span>
                     </label>
@@ -136,7 +140,12 @@ export function SaglikTesti() {
             <span className="text-22 text-fg-muted">/100</span>
           </p>
           <div className="mt-6 h-1.5 w-full overflow-hidden rounded-full bg-deep" aria-hidden="true">
-            <div className="h-full rounded-full bg-accent" style={{ width: `${puan}%` }} />
+            {/* soldan dolan çubuk (globals.css puan-dolum, yalnızca transform);
+                cevap değişince genişlik yumuşakça kayar */}
+            <div
+              className="h-full origin-left rounded-full bg-accent transition-[width] duration-500 ease-out animate-[puan-dolum_900ms_cubic-bezier(0.16,1,0.3,1)_both]"
+              style={{ width: `${puan}%` }}
+            />
           </div>
 
           <h3 id={`${kimlik}-sonuc`} className="mt-8 text-fg">

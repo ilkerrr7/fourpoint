@@ -53,7 +53,7 @@ const META: HizmetGrubu = {
       title: "Instagram Reklam Yönetimi",
       diagram: "instagram",
       eksik:
-        "\"Öne çıkar\" butonu hızlıdır ama hedefleme ve ölçüm seçenekleri sınırlıdır: beğeni gelir, randevu gelmeyebilir. Kampanya amacı yanlış seçildiğinde bütçe, size hiç gelmeyecek kişilere harcanır.",
+        "“Öne çıkar” butonu hızlıdır ama hedefleme ve ölçüm seçenekleri sınırlıdır: beğeni gelir, randevu gelmeyebilir. Kampanya amacı yanlış seçildiğinde bütçe, size hiç gelmeyecek kişilere harcanır.",
       yapiyoruz: [
         "Kampanyayı işletmenizin gerçekten istediği sonuca göre kurarız: mesaj, randevu formu, site ziyareti ya da satış.",
         "Kitleyi konum yarıçapı, yaş, ilgi alanı ve mevcut müşterilerinize benzeyen kişiler (benzer kitle) üzerinden kurarız.",
@@ -129,7 +129,7 @@ const META: HizmetGrubu = {
       title: "Raporlama ve Analiz",
       diagram: "raporlama",
       eksik:
-        "\"Reklamlar iyi gidiyor\" cümlesinin arkasında ne olduğunu bilemezsiniz. Rakam görmeden bütçe artırmak ya da kesmek, körlemesine karar vermektir.",
+        "“Reklamlar iyi gidiyor” cümlesinin arkasında ne olduğunu bilemezsiniz. Rakam görmeden bütçe artırmak ya da kesmek, körlemesine karar vermektir.",
       yapiyoruz: [
         "Harcamayı, gelen sonucu (mesaj, form, arama, satış) ve sonuç başı maliyeti tek sayfada toplarız.",
         "En iyi ve en zayıf kreatifi gerekçesiyle gösteririz.",
@@ -161,9 +161,9 @@ const GOOGLE: HizmetGrubu = {
       title: "Google Arama Ağı Reklamları",
       diagram: "arama",
       eksik:
-        "Biri şu an hizmetinizi semtinizin adıyla arıyor ve karşısına rakibiniz çıkıyor. Negatif kelime listesi olmayan kampanyada bütçenin bir kısmı \"ücretsiz\", \"iş ilanı\" ya da \"nasıl yapılır\" gibi alakasız aramalara gider.",
+        "Biri şu an hizmetinizi semtinizin adıyla arıyor ve karşısına rakibiniz çıkıyor. Negatif kelime listesi olmayan kampanyada bütçenin bir kısmı “ücretsiz”, “iş ilanı” ya da “nasıl yapılır” gibi alakasız aramalara gider.",
       yapiyoruz: [
-        "Satın alma niyeti taşıyan aramaları seçeriz: \"fiyatı\", \"randevu\", \"en yakın\" gibi.",
+        "Satın alma niyeti taşıyan aramaları seçeriz: “fiyatı”, “randevu”, “en yakın” gibi.",
         "İlk günden negatif kelime listesi kurar, arama terimleri raporunu her hafta temizleriz.",
         "Başlık ve açıklamaları test eder, tıklanma oranı düşük olanı değiştiririz.",
         "Teklif ve bölge ayarını hizmet verdiğiniz alana göre yapar, gerekirse mesai dışı saatlerde bütçeyi kısarız.",
@@ -178,7 +178,7 @@ const GOOGLE: HizmetGrubu = {
       title: "Google Haritalar ve Yerel Görünürlük",
       diagram: "haritalar",
       eksik:
-        "\"Yakınımdaki\" aramalarında haritada çıkmayan işletme, kapısının önünden geçen müşteriyi kaçırır. Google'a göre yerel sıralama üç şeye bakar: aramayla ne kadar alakalı olduğunuz, arayana uzaklığınız ve ne kadar bilindiğiniz. Yorum sayısı ve olumlu puanlar da sıralamaya yardım eder.",
+        "“Yakınımdaki” aramalarında haritada çıkmayan işletme, kapısının önünden geçen müşteriyi kaçırır. Google'a göre yerel sıralama üç şeye bakar: aramayla ne kadar alakalı olduğunuz, arayana uzaklığınız ve ne kadar bilindiğiniz. Yorum sayısı ve olumlu puanlar da sıralamaya yardım eder.",
       yapiyoruz: [
         "Google İşletme Profili'ni kurar ve doğrulatırız; mevcut profil varsa devralırız.",
         "Kategori, hizmetler, çalışma saatleri ve açıklamayı arayanın kullandığı kelimelerle eksiksiz doldururuz. Google da bilgileri eksiksiz ve doğru olan işletmelerin yerel sonuçlarda daha çok çıktığını söylüyor.",
@@ -223,7 +223,7 @@ const GOOGLE: HizmetGrubu = {
       title: "Dönüşüm Takibi ve Raporlama",
       diagram: "donusum",
       eksik:
-        "Google tıklamayı sayar; ama arayan, WhatsApp'tan yazan ya da form dolduran kişiyi siz tanımlamazsanız göremez. Sonuç: \"çok tıklama, sıfır müşteri\" raporu.",
+        "Google tıklamayı sayar; ama arayan, WhatsApp'tan yazan ya da form dolduran kişiyi siz tanımlamazsanız göremez. Sonuç: “çok tıklama, sıfır müşteri” raporu.",
       yapiyoruz: [
         "Google Etiketi ve GA4'ü kurarız.",
         "Form, telefon tıklaması, WhatsApp tıklaması ve randevuyu ayrı dönüşümler olarak tanımlarız.",
@@ -297,7 +297,7 @@ const DESTEK: HizmetGrubu = {
       id: "yapay-zeka-asistani",
       title: "Yapay Zekâ Asistanı ve WhatsApp Otomasyonu",
       eksik:
-        "Gece 23.00'te gelen \"fiyat ne kadar?\" mesajı sabaha kadar cevapsız kalır; müşteri o arada başka bir yere yazar.",
+        "Gece 23.00'te gelen “fiyat ne kadar?” mesajı sabaha kadar cevapsız kalır; müşteri o arada başka bir yere yazar.",
       yapiyoruz: [
         "Instagram DM ve WhatsApp'a gelen sık soruları (fiyat, adres, saat) otomatik yanıtlarız.",
         "Randevu talebini alır, hatırlatma mesajı göndeririz.",
