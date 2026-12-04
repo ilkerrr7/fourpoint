@@ -1649,6 +1649,9 @@
 .rp-3 { --d: 1.35s; }
 .rp-4 { --d: 1.8s; }
 .rp-5 { --d: 2.25s; }
+.kn-0 { --d: 0s; }
+.kn-1 { --d: 0.2s; }
+.kn-2 { --d: 0.4s; }
 
 /* ---- keyframes ---- */
 @keyframes sema-ig-flow {
@@ -1685,6 +1688,12 @@
   31%       { opacity: 1; }
   55%       { stroke-dashoffset: -1; opacity: 1; }
   56%, 100% { stroke-dashoffset: -1; opacity: 0; }
+}
+@keyframes sema-run-55-75 {
+  0%, 55%   { stroke-dashoffset: var(--lead); opacity: 0; }
+  56%       { opacity: 1; }
+  75%       { stroke-dashoffset: -1; opacity: 1; }
+  76%, 100% { stroke-dashoffset: -1; opacity: 0; }
 }
 @keyframes sema-run-40-68 {
   0%, 40%   { stroke-dashoffset: var(--lead); opacity: 0; }
@@ -1780,6 +1789,11 @@
   :root:not([data-fx="off"]) .sema[data-live="on"] .dt-box      { animation: sema-stroke-flash-22 4s linear infinite; }
   :root:not([data-fx="off"]) .sema[data-live="on"] .dt-end      { animation: sema-dt-end 4s linear infinite; }
   :root:not([data-fx="off"]) .sema[data-live="on"] .dt-end-glow { animation: sema-dt-glow 4s linear infinite; }
+
+  :root:not([data-fx="off"]) .sema[data-live="on"] .kn-run  { animation: sema-run-0-45 5s linear infinite; animation-delay: calc(var(--d, 0s) - 5s); }
+  :root:not([data-fx="off"]) .sema[data-live="on"] .kn-node { animation: sema-flash-55 5s linear infinite; }
+  :root:not([data-fx="off"]) .sema[data-live="on"] .kn-out  { animation: sema-run-55-75 5s linear infinite; }
+  :root:not([data-fx="off"]) .sema[data-live="on"] .kn-bar  { animation: sema-rt-page 5s linear infinite; }
 }
 
 /* ---------------------------------------------

@@ -5,6 +5,9 @@
  * verisi (lib/schema.ts) aynı diziden okur, böylece sayfa ile şema hiçbir
  * zaman ayrışmaz. Metni yalnızca burada değiştirin.
  */
+import { SOZ, BEKLENTI, cumleBasi } from "@/lib/sozler";
+import { AYRILIK_OZET } from "@/lib/surec";
+
 export interface FaqItem {
   question: string;
   answer: string;
@@ -29,7 +32,7 @@ export const faqItems: FaqItem[] = [
   },
   {
     question: "Sonuçları ne zaman görürüm?",
-    answer: "İlk verileri genellikle birkaç gün içinde görmeye başlarsınız. Ancak anlamlı sonuçlar için kampanyanın öğrenme sürecini tamamlaması gerekir, bu da genellikle 2-4 haftadır."
+    answer: `İlk verileri genellikle birkaç gün içinde görmeye başlarsınız. Meta'nın öğrenme dönemi genellikle ilk ${BEKLENTI.ogrenmeDonemi} sürer; anlamlı sonuçlar genellikle ${BEKLENTI.anlamliSonuc} içinde netleşir.`
   },
   {
     question: "Reklam hesabım bana mı ait olacak?",
@@ -41,10 +44,10 @@ export const faqItems: FaqItem[] = [
   },
   {
     question: "Raporları nasıl alacağım?",
-    answer: "Düzenli aralıklarla anlaşılır, görsel raporlar paylaşıyoruz. Teknik jargon yerine somut sonuçları, harcamaları ve önerileri net bir dille aktarıyoruz."
+    answer: `${cumleBasi(SOZ.haftalikOzet)} WhatsApp grubunuza kısa bir özet, ${SOZ.aylikRapor} içinde de aylık rapor gönderiyoruz; ardından ${SOZ.degerlendirme}lık bir görüşmeyle birlikte üzerinden geçiyoruz. Teknik jargon yerine harcamayı, gelen sonucu ve sonuç başı maliyeti net bir dille anlatıyoruz.`
   },
   {
     question: "Sözleşme süresi var mı?",
-    answer: "Uzun vadeli bağlayıcı sözleşme dayatmıyoruz. Çalışma koşullarını görüşmemizde birlikte belirleriz."
+    answer: `${AYRILIK_OZET} Ayrılırsanız reklam hesabı, Piksel ve kitleler zaten sizin adınıza kayıtlıdır; kreatif dosyalarını teslim eder, erişimimizi ${SOZ.erisimKaldirma} kaldırırız.`
   }
 ];

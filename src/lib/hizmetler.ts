@@ -1,0 +1,350 @@
+import type { ServiceDiagramId } from "@/components/hizmetler/ServiceDiagram";
+import { SOZ, cumleBasi } from "@/lib/sozler";
+
+/**
+ * /hizmetler sayfasının metni: tek kaynak.
+ *
+ * Her hizmet dört şeyi söyler: o hizmet yoksa ne kaybedilir (`eksik`), biz
+ * tam olarak ne yaparız, müşterinin eline ne geçer ve ne zaman. Süreler
+ * lib/sozler.ts'den gelir; burada elle süre yazılmaz.
+ *
+ * `id`ler sayfa içi çapadır (/hizmetler#olcum-altyapisi gibi). Reklam Sağlık
+ * Testi (lib/saglik-testi.ts) ve "Nereden başlamalı" kartları bu çapalara
+ * bağlanır; bir id değişirse oradaki bağlantı da değişmeli.
+ */
+
+export interface Hizmet {
+  id: string;
+  title: string;
+  /** Hizmetin çizimi (components/hizmetler/ServiceDiagram); destek hizmetlerinde yok */
+  diagram?: ServiceDiagramId;
+  /** "Bu yoksa ne oluyor?": ziyaretçiye kendi eksiğini gösteren iki cümle */
+  eksik: string;
+  yapiyoruz: string[];
+  teslimler: string[];
+  /** Kartta her zaman görünen süre satırı */
+  sure?: string;
+  /** Süre satırının etiketi; varsayılan "Süre" */
+  sureEtiketi?: string;
+  /** Görünür ek not: "Dürüst not", "Ne zaman öneriyoruz?" gibi */
+  not?: { baslik: string; metin: string };
+  /** Karttaki platform bilgisinin kaynağı (yeni sekmede açılır) */
+  kaynak?: { metin: string; url: string };
+}
+
+export interface HizmetGrubu {
+  /** Footer ve ana sayfa doğrudan buraya bağlanır: /hizmetler#<id> */
+  id: string;
+  label: string;
+  title: string;
+  intro: string;
+  hizmetler: Hizmet[];
+}
+
+const META: HizmetGrubu = {
+  id: "hizmetler-meta",
+  label: "Meta Reklamları",
+  title: "Instagram ve Facebook",
+  intro:
+    "Ana işimiz. Instagram ve Facebook'ta bütçenizi, müşteriye dönüşme ihtimali en yüksek kişilere ulaşmak için harcıyoruz; ne harcandığını ve karşılığında ne geldiğini her hafta görürsünüz.",
+  hizmetler: [
+    {
+      id: "instagram-reklam",
+      title: "Instagram Reklam Yönetimi",
+      diagram: "instagram",
+      eksik:
+        "“Öne çıkar” butonu hızlıdır ama hedefleme ve ölçüm seçenekleri sınırlıdır: beğeni gelir, randevu gelmeyebilir. Kampanya amacı yanlış seçildiğinde bütçe, size hiç gelmeyecek kişilere harcanır.",
+      yapiyoruz: [
+        "Kampanyayı işletmenizin gerçekten istediği sonuca göre kurarız: mesaj, randevu formu, site ziyareti ya da satış.",
+        "Kitleyi konum yarıçapı, yaş, ilgi alanı ve mevcut müşterilerinize benzeyen kişiler (benzer kitle) üzerinden kurarız.",
+        "Reels, Hikâye ve akış için ayrı ölçülerde kreatif hazırlarız: 9:16, 4:5 ve 1:1.",
+        "Aynı bütçeyle en az iki kreatifi ve iki metni yarıştırır, kazananı büyütür, kaybedeni kapatırız.",
+        "Sıklık ve maliyet yükseldiğinde yorulan kreatifi yenisiyle değiştiririz.",
+      ],
+      teslimler: [
+        "Yayından önce kampanya planı: amaç, kitle ve bütçe dağılımı. Onayınız olmadan yayına girmez.",
+        "Her ay paketinizdeki adet kadar yeni test kreatifi.",
+        `${cumleBasi(SOZ.haftalikOzet)} kısa özet, her ay rapor.`,
+      ],
+      sure: `İlk plan ve kreatifler çekimden sonra en geç ${SOZ.kreatifOnay} içinde onayınızda. Yorulan kreatif en geç ${SOZ.kreatifYenileme} içinde değişir.`,
+    },
+    {
+      id: "facebook-reklam",
+      title: "Facebook Reklam Yönetimi",
+      diagram: "facebook",
+      eksik:
+        "Müşterilerinizin bir kısmı Instagram'da değil, Facebook'ta vakit geçiriyor; özellikle olgun yaş gruplarında. Facebook'u kapatmak, ulaşabileceğiniz kişilerin bir bölümünü baştan elemek demek.",
+      yapiyoruz: [
+        "Form reklamlarıyla kişi siteye gitmeden adını ve telefonunu bırakır; gelenleri sizinle paylaşılan bir tabloda toplarız.",
+        "Yaş, konum ve ilgi alanına göre hedefleme yaparız.",
+        "Mevcut müşteri listenizden benzer kitle oluştururuz.",
+        "E-ticaret yapıyorsanız ürün kataloğu reklamlarını kurarız.",
+        "Instagram ile aynı bütçeyi, Meta'nın sonucu en uygun maliyete getirdiği yerlere dağıtırız (Advantage+ reklam alanları).",
+      ],
+      teslimler: [
+        "Form, mesaj ya da satış sayısı ve sonuç başı maliyet; Facebook ve Instagram ayrı satırlarda.",
+      ],
+      sure: "Instagram kampanyasıyla aynı takvimde kurulur.",
+    },
+    {
+      id: "retargeting",
+      title: "Yeniden Hedefleme (Retargeting)",
+      diagram: "retargeting",
+      eksik:
+        "İnsanların çoğu ilk görüşte karar vermez. Sitenize ya da profilinize bakıp çıkan kişi en sıcak müşteri adayınızdır; ona yeniden görünmezseniz sizi unutabilir.",
+      yapiyoruz: [
+        "Sitenizi ziyaret edenleri, profilinizle etkileşime girenleri ve videolarınızı izleyenleri ayrı kitlelere ayırırız.",
+        "Sepeti yarım bırakana ürünü, fiyat sorana kampanyayı yeniden gösteririz.",
+        "E-ticarette kişinin baktığı ürünü otomatik gösteren dinamik reklamlar kurarız.",
+        "Sıklığı takip eder, aynı kişiye fazla gösterilen reklamı değiştiririz.",
+      ],
+      teslimler: [
+        "Sizi tanıyan kitleden ve yeni kitleden gelen sonuçları ayrı ayrı görürsünüz.",
+      ],
+      sure:
+        "Kitlelerin dolması için Piksel'in bir süre veri toplaması gerekir. Siteniz az ziyaret alıyorsa Instagram etkileşimi ve video izleyenlerle başlarız.",
+    },
+    {
+      id: "olcum-altyapisi",
+      title: "Ölçüm Altyapısı: Meta Pikseli ve Dönüşüm API'si",
+      diagram: "donusum",
+      eksik:
+        "Reklamın müşteri getirip getirmediğini göremezsiniz; Meta da reklamı kime göstereceğini öğrenemez. Yalnızca Piksel'e dayanan kurulum, bağlantı sorunları ve sayfa yükleme hataları yüzünden bazı dönüşümleri hiç kaydetmez.",
+      yapiyoruz: [
+        "Meta Pikseli'ni ve Dönüşüm API'sini (CAPI) birlikte kurarız; Meta da iki yöntemin aynı olayları birlikte göndermesini öneriyor.",
+        "Aynı olayın iki kez sayılmaması için olay eşleştirmesini ayarlarız.",
+        "Sizin için gerçekten önemli olayları tanımlarız: form, WhatsApp tıklaması, arama, randevu ve satış.",
+        "Kurulumdan sonra test olayı gönderip her olayın Meta'ya bir kez ulaştığını doğrularız.",
+        "Siteniz yoksa ölçümü Instagram mesajları ve form başvuruları üzerinden kurarız.",
+      ],
+      teslimler: ["Hangi olayın ölçüldüğünü gösteren kısa kurulum özeti."],
+      sure: `Erişimler bize ulaştıktan sonra ${SOZ.olcumKurulumu} içinde kurulu ve test edilmiş.`,
+      kaynak: {
+        metin: "Meta for Developers: Dönüşüm API en iyi uygulamalar",
+        url: "https://developers.facebook.com/docs/marketing-api/conversions-api/best-practices",
+      },
+    },
+    {
+      id: "raporlama",
+      title: "Raporlama ve Analiz",
+      diagram: "raporlama",
+      eksik:
+        "“Reklamlar iyi gidiyor” cümlesinin arkasında ne olduğunu bilemezsiniz. Rakam görmeden bütçe artırmak ya da kesmek, körlemesine karar vermektir.",
+      yapiyoruz: [
+        "Harcamayı, gelen sonucu (mesaj, form, arama, satış) ve sonuç başı maliyeti tek sayfada toplarız.",
+        "En iyi ve en zayıf kreatifi gerekçesiyle gösteririz.",
+        "Her ayı bir önceki ayla karşılaştırırız.",
+        "Raporun sonunda gelecek ay ne yapacağımızı yazarız.",
+      ],
+      teslimler: [
+        `${cumleBasi(SOZ.haftalikOzet)} WhatsApp grubunuza kısa özet.`,
+        `${cumleBasi(SOZ.aylikRapor)} içinde aylık rapor ve ${SOZ.degerlendirme}lık değerlendirme görüşmesi.`,
+      ],
+      not: {
+        baslik: "Ayrıca",
+        metin:
+          "Reklam hesabı sizin adınıza olduğu için rakamları istediğiniz an kendiniz de görebilirsiniz.",
+      },
+    },
+  ],
+};
+
+const GOOGLE: HizmetGrubu = {
+  id: "hizmetler-google",
+  label: "Google Reklamları",
+  title: "Arama, Haritalar ve YouTube",
+  intro:
+    "Google, sizi zaten arayan kişiyi yakalar. Biz o aramada karşısına sizin çıkmanızı ve tıklamanın aramaya, mesaja ya da randevuya dönüşmesini sağlarız.",
+  hizmetler: [
+    {
+      id: "google-arama",
+      title: "Google Arama Ağı Reklamları",
+      diagram: "arama",
+      eksik:
+        "Biri şu an hizmetinizi semtinizin adıyla arıyor ve karşısına rakibiniz çıkıyor. Negatif kelime listesi olmayan kampanyada bütçenin bir kısmı “ücretsiz”, “iş ilanı” ya da “nasıl yapılır” gibi alakasız aramalara gider.",
+      yapiyoruz: [
+        "Satın alma niyeti taşıyan aramaları seçeriz: “fiyatı”, “randevu”, “en yakın” gibi.",
+        "İlk günden negatif kelime listesi kurar, arama terimleri raporunu her hafta temizleriz.",
+        "Başlık ve açıklamaları test eder, tıklanma oranı düşük olanı değiştiririz.",
+        "Teklif ve bölge ayarını hizmet verdiğiniz alana göre yapar, gerekirse mesai dışı saatlerde bütçeyi kısarız.",
+      ],
+      teslimler: [
+        "Hangi kelimenin ne kadar harcadığını ve ne getirdiğini gösteren kelime bazında rapor.",
+      ],
+      sure: `İlk plan sözleşmeden sonra en geç ${SOZ.kreatifOnay} içinde onayınızda.`,
+    },
+    {
+      id: "google-haritalar",
+      title: "Google Haritalar ve Yerel Görünürlük",
+      diagram: "haritalar",
+      eksik:
+        "“Yakınımdaki” aramalarında haritada çıkmayan işletme, kapısının önünden geçen müşteriyi kaçırır. Google'a göre yerel sıralama üç şeye bakar: aramayla ne kadar alakalı olduğunuz, arayana uzaklığınız ve ne kadar bilindiğiniz. Yorum sayısı ve olumlu puanlar da sıralamaya yardım eder.",
+      yapiyoruz: [
+        "Google İşletme Profili'ni kurar ve doğrulatırız; mevcut profil varsa devralırız.",
+        "Kategori, hizmetler, çalışma saatleri ve açıklamayı arayanın kullandığı kelimelerle eksiksiz doldururuz. Google da bilgileri eksiksiz ve doğru olan işletmelerin yerel sonuçlarda daha çok çıktığını söylüyor.",
+        "Gerçek fotoğraf ve videoları düzenli yükleriz.",
+        "Müşterilerinizden yorum istemenin kolay yolunu kurarız (QR kod, WhatsApp mesajı) ve gelen yorumlara yanıt yazarız.",
+      ],
+      teslimler: [
+        "Profilinizin kaç kez görüntülendiği, kaç kişinin aradığı ve yol tarifi aldığı; aylık raporda.",
+      ],
+      sure: "Profil doğrulamasının süresini Google belirler; birkaç gün de sürebilir, birkaç hafta da.",
+      not: {
+        baslik: "Dürüst not",
+        metin:
+          "Haritadaki sırayı yalnızca Google belirler. Google'ın kendi ifadesiyle daha iyi bir sıra ne talep edilerek ne de para ödenerek alınabilir; ilk sırayı garanti eden ajansa dikkat edin. Biz sıralamayı etkileyen her şeyi eksiksiz yaparız.",
+      },
+      kaynak: {
+        metin: "Google İşletme Profili Yardım: Yerel sıralama",
+        url: "https://support.google.com/business/answer/7091?hl=tr",
+      },
+    },
+    {
+      id: "performance-max",
+      title: "Performance Max ve YouTube",
+      diagram: "pmax",
+      eksik:
+        "Arama yapmayan ama YouTube'da video izleyen, Gmail'ini açan ya da Haritalar'da gezinen müşteriye sesiniz ulaşmaz.",
+      yapiyoruz: [
+        "Tek kampanyayla Google'ın kanallarında yayın kurarız: Arama, YouTube, Haritalar, Gmail ve Discover.",
+        "Görsel, video, başlık ve açıklama setlerini (öğe grupları) hazırlarız.",
+        "Müşteri listeniz ve sitenizi ziyaret edenlerle Google'a kitle sinyali veririz.",
+        "Marka adınızla yapılan aramaları ve istemediğiniz yerleşimleri dışlarız.",
+      ],
+      teslimler: ["Kanal ve öğe bazında performans özeti; aylık raporda."],
+      sure:
+        "Ölçüm doğru çalışıyorsa ve Arama kampanyası veri biriktirdiyse açarız; ilk gün açmıyoruz. Ölçümü olmayan Performance Max, bütçeyi neyin getirdiğini göstermeden harcar.",
+      sureEtiketi: "Ne zaman",
+    },
+    {
+      id: "donusum-takibi",
+      title: "Dönüşüm Takibi ve Raporlama",
+      diagram: "kanallar",
+      eksik:
+        "Google tıklamayı sayar; ama arayan, WhatsApp'tan yazan ya da form dolduran kişiyi siz tanımlamazsanız göremez. Sonuç: “çok tıklama, sıfır müşteri” raporu.",
+      yapiyoruz: [
+        "Google Etiketi ve GA4'ü kurarız.",
+        "Form, telefon tıklaması, WhatsApp tıklaması ve randevuyu ayrı dönüşümler olarak tanımlarız.",
+        "Gelişmiş dönüşümleri, çerez onayı ayarlarınızla uyumlu şekilde açarız.",
+        "Kelime bazında maliyet raporu çıkarırız.",
+      ],
+      teslimler: ["Aylık raporda hangi kelimenin hangi dönüşümü kaç liraya getirdiği."],
+      sure: `Erişimler bize ulaştıktan sonra ${SOZ.olcumKurulumu} içinde kurulu ve test edilmiş; Meta ölçümüyle aynı takvimde.`,
+    },
+  ],
+};
+
+/** Reklamın etrafındaki iş. Footer buraya /hizmetler#web-icerik olarak bağlanır. */
+const DESTEK: HizmetGrubu = {
+  id: "web-icerik",
+  label: "Destek Hizmetleri",
+  title: "Reklamın çalışması için gerekenler",
+  intro:
+    "Reklam ne kadar iyi kurulursa kurulsun, tıklayan kişi kötü bir sayfaya ya da sıradan bir videoya düşerse para boşa gider. Bu hizmetleri reklamın verimini artırmak için veriyoruz.",
+  hizmetler: [
+    {
+      id: "web-sitesi",
+      title: "Web Sitesi",
+      eksik:
+        "Reklamdan gelen kişi yavaş açılan, telefonda kayan ya da formu bulunmayan bir sayfaya düşer ve çıkar. Ölçümü kurulmamış site, reklamın sonucunu da gizler.",
+      yapiyoruz: [
+        "Telefonda hızlı açılan, tek amaca odaklanan sayfalar kurarız: mesaj, form ya da randevu.",
+        "WhatsApp, tek dokunuşla arama, konum ve form her sayfada hazır olur.",
+        "Formlarda KVKK onay kutusu ve çerez tercih penceresi hazır gelir.",
+        "Meta Pikseli, Dönüşüm API'si ve Google Etiketi kurulu teslim ederiz.",
+        "Alan adı, barındırma ve SSL kurulumunu biz yaparız.",
+      ],
+      teslimler: ["Yayında, ölçümü kurulu ve telefonda test edilmiş site."],
+      sure: `Logo, fotoğraf ve metinler bize ulaştıktan sonra tek sayfa ${SOZ.webTekSayfa}, çok sayfalı site ${SOZ.webCokSayfa}.`,
+    },
+    {
+      id: "icerik-reels",
+      title: "İçerik ve Reels Üretimi",
+      eksik:
+        "Reklamın kaderini çoğu zaman ilk birkaç saniye belirler. Aceleyle çekilmiş, ilk saniyede dikkat çekmeyen video, en iyi hedeflemeyi bile boşa çıkarır.",
+      yapiyoruz: [
+        `İşletmenizde tek günlük çekim yaparız: yaklaşık ${SOZ.cekimSuresi}, gimbal, ışık ve yaka mikrofonuyla.`,
+        "Güncel açılışlarla (hook) Reels kurgularız; reklam için ayrıca test versiyonları hazırlarız.",
+        "Her videoyu Reels, Hikâye ve akış ölçülerinde teslim ederiz.",
+        "Yapay zekâ destekli kurgu ve seslendirmeyle üretimi hızlandırırız.",
+      ],
+      teslimler: [
+        "Örnek paket: 1 çekim günü, 12–14 içerik, bunların 4–6'sı reklam kreatifi.",
+        `Her içerik ve kreatif için ${SOZ.revizyon} revizyon.`,
+      ],
+      sure: `Çekim, ilk yüz yüze görüşmede ya da sözleşmeden sonra en geç ${SOZ.cekimGunu} içinde. İlk içerikler çekimden sonra en geç ${SOZ.kreatifOnay} içinde onayınızda.`,
+    },
+    {
+      id: "sosyal-medya",
+      title: "Sosyal Medya Yönetimi",
+      eksik:
+        "Reklamı gören kişi önce profilinize girer. Son paylaşımı aylar önce yapılmış, yorumları cevapsız bir profil, reklamın kazandırdığı güveni orada bitirir.",
+      yapiyoruz: [
+        "Aylık paylaşım takvimi hazırlar, onayınıza sunarız.",
+        "Profilinizin vitrinini kurarız: biyografi, öne çıkan hikâyeler ve ızgaranın en üstündeki üç gönderi.",
+        "Paylaşımları düzenli yayınlar, görsel dilin tutarlı kalmasını sağlarız.",
+        "Yorum ve mesajları takip eder, yanıt metinlerini sizinle birlikte belirleriz.",
+      ],
+      teslimler: [
+        "Aylık takvim, onaylı paylaşımlar ve aylık profil özeti: takipçi, erişim, etkileşim.",
+      ],
+      sure: "Haftalık paylaşım sayısı paketinizde yazılıdır.",
+      sureEtiketi: "Sıklık",
+    },
+    {
+      id: "yapay-zeka-asistani",
+      title: "Yapay Zekâ Asistanı ve WhatsApp Otomasyonu",
+      eksik:
+        "Gece 23.00'te gelen “fiyat ne kadar?” mesajı sabaha kadar cevapsız kalır; müşteri o arada başka bir yere yazar.",
+      yapiyoruz: [
+        "Instagram DM ve WhatsApp'a gelen sık soruları (fiyat, adres, saat) otomatik yanıtlarız.",
+        "Randevu talebini alır, hatırlatma mesajı göndeririz.",
+        "Mesaj atan her kişiyi müşteri listenize kaydederiz.",
+        "İsterseniz randevuyu kapora ödemesine bağlarız.",
+      ],
+      teslimler: [
+        "İşletmenize göre kurulan bir asistan: sık sorulara anında cevap verir, randevuları kaydeder, mesaj atan herkesi listeler.",
+      ],
+      sure: "Kurulum süresi işletmenin akışına göre görüşmede belirlenir.",
+    },
+  ],
+};
+
+/** Reklam platformları: Meta ve Google, sayfada bu sırayla. */
+export const REKLAM_GRUPLARI: HizmetGrubu[] = [META, GOOGLE];
+
+/** Reklamın etrafındaki destek hizmetleri. */
+export const DESTEK_GRUBU: HizmetGrubu = DESTEK;
+
+/** "Hangi hizmetle başlamalısınız?": en sık görülen dört durum ve önerimiz. */
+export const BASLANGIC_ONERILERI: {
+  durum: string;
+  oneri: string;
+  href: string;
+  neden: string;
+}[] = [
+  {
+    durum: "Yeni açtınız, sizi bilen az",
+    oneri: "Meta reklamları + içerik üretimi",
+    href: "#hizmetler-meta",
+    neden: "Sizi henüz aramayan ama ihtiyacı olan kişiye ulaşmanın en hızlı yolu.",
+  },
+  {
+    durum: "Müşteri sizi zaten arıyor (tesisat, hukuk, klinik gibi)",
+    oneri: "Google Arama + Haritalar",
+    href: "#hizmetler-google",
+    neden: "Arayan kişi o an karar vermek üzere.",
+  },
+  {
+    durum: "Takipçiniz çok, satışınız az",
+    oneri: "Ölçüm altyapısı + yeniden hedefleme",
+    href: "#olcum-altyapisi",
+    neden: "Sizi tanıyan kitleyi müşteriye çevirmek çoğu zaman yeni kitle bulmaktan ucuzdur.",
+  },
+  {
+    durum: "Reklam verdiniz, sonuç alamadınız",
+    oneri: "Önce ölçüm ve hesap kontrolü, sonra yeni kampanya",
+    href: "#saglik-testi",
+    neden: "Neyin bozuk olduğu görülmeden yapılan yeni harcama çoğu zaman aynı sonucu verir.",
+  },
+];
