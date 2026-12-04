@@ -25,6 +25,15 @@ import type { MenuOgesi } from "@/lib/ust-menu";
 /** false: kapalı · "uzerinde": fare üzerindeyken açık · "tiklandi": tıklanıp sabitlendi */
 type PanelDurumu = false | "uzerinde" | "tiklandi";
 
+/**
+ * Açılışta görünürlük hemen gelir (odak ve Tab hemen çalışsın), kapanışta
+ * solma bitene kadar bekler. Tailwind 4'te translate-y ayrı `translate`
+ * özelliğidir; geçiş listesinde transform değil translate yazılır.
+ */
+const GORUNUR = "visible translate-y-0 opacity-100 [transition:opacity_200ms_ease-out,translate_200ms_ease-out]";
+const GIZLI =
+  "invisible -translate-y-1 opacity-0 [transition:opacity_200ms_ease-out,translate_200ms_ease-out,visibility_0s_linear_200ms]";
+
 /** Fare kazara geçerken panel açılmasın, panele inerken de kapanmasın. */
 const ACILMA_GECIKMESI = 150;
 const KAPANMA_GECIKMESI = 300;
@@ -271,8 +280,8 @@ export function HeaderIstemci({ ogeler, soruSayisi, whatsapp, hizmetlerPaneli }:
                       id={panelId}
                       inert={!panel}
                       onClick={panelTiklandi}
-                      className={`fixed inset-x-0 top-20 z-40 max-h-[calc(100svh-5rem)] overflow-y-auto border-y border-deep bg-surface transition-[opacity,transform,visibility] duration-200 ease-out motion-reduce:transition-none ${
-                        panel ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0"
+                      className={`fixed inset-x-0 top-20 z-40 max-h-[calc(100svh-5rem)] overflow-y-auto border-y border-deep bg-surface motion-reduce:transition-none ${
+                        panel ? GORUNUR : GIZLI
                       }`}
                     >
                       {hizmetlerPaneli}
@@ -307,13 +316,9 @@ export function HeaderIstemci({ ogeler, soruSayisi, whatsapp, hizmetlerPaneli }:
               </MenuAlt>
             </Link>
 
-            <Button
-              href="/iletisim"
-              variant="secondary"
-              size="sm"
-              className="hidden lg:inline-flex"
-              id="header-cta"
-            >
+            {/* max-lg:hidden, "hidden lg:inline-flex" değil: Button'ın kendi
+                inline-flex sınıfı CSS'te hidden'dan sonra gelip onu ezer */}
+            <Button href="/iletisim" variant="secondary" size="sm" className="max-lg:hidden" id="header-cta">
               Görüşme Al
             </Button>
 

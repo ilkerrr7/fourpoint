@@ -72,8 +72,12 @@ export default function MobileNav({ isOpen, onClose, ogeler, soruSayisi, whatsap
       aria-label="Menü"
       inert={!isOpen}
       onClick={tiklandi}
-      className={`fixed inset-x-0 top-0 z-[60] flex h-dvh flex-col bg-ink transition-[opacity,transform,visibility] duration-200 ease-out motion-reduce:transition-none lg:hidden ${
-        isOpen ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
+      className={`fixed inset-x-0 top-0 z-[60] flex h-dvh flex-col bg-ink motion-reduce:transition-none lg:hidden ${
+        isOpen
+          ? // görünürlük hemen gelir: açılınca odak ✕'e hemen geçebilsin
+            "visible translate-y-0 opacity-100 [transition:opacity_200ms_ease-out,translate_200ms_ease-out]"
+          : // kapanışta solma bitene kadar görünür kalır
+            "invisible -translate-y-2 opacity-0 [transition:opacity_200ms_ease-out,translate_200ms_ease-out,visibility_0s_linear_200ms]"
       }`}
     >
       <div className="flex h-16 shrink-0 items-center justify-between px-4 sm:px-6 md:h-20">

@@ -61,7 +61,7 @@ export function TestKarti({ varyant, soruSayisi, className = "" }: TestKartiProp
         <p className="text-13 font-medium uppercase tracking-[0.3em] text-accent">{ustEtiket}</p>
         <p className="mt-1.5 text-18 font-semibold text-fg">{baslik}</p>
         {kayit && <Olcek puan={kayit.puan} />}
-        <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <div className={`flex flex-wrap items-center justify-between gap-x-3 ${kayit ? "mt-1.5" : ""}`}>
           <span className="text-13 text-fg-muted">
             {kayit
               ? kayit.ilkAdim
