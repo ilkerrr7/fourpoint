@@ -52,6 +52,13 @@ export default function CerezPolitikasiPage() {
                 Web sitesinin temel işlevlerinin çalışması için gereklidir.
                 Bu çerezler olmadan site düzgün çalışmaz.
               </p>
+              <p className="mt-3">
+                Bazı bilgileri çerez yerine tarayıcınızın yerel depolamasında tutarız: çerez
+                tercihiniz ve Reklam Sağlık Testi&apos;ni bitirdiyseniz cevaplarınız ile puanınız
+                (puanınızı menüde gösterebilmek için). Bunlar bize gönderilmez; test kaydını
+                testteki &ldquo;Testi baştan al&rdquo; ya da menüdeki &ldquo;Sil&rdquo; ile
+                silebilirsiniz.
+              </p>
 
               <h3 className="font-heading text-18 font-semibold text-fg mt-6">
                 Analitik ve Performans Çerezleri

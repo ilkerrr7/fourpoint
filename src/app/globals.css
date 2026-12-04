@@ -114,24 +114,33 @@ body {
   color: var(--color-ink);
 }
 
-/* Header nav: hover ve klavye odağında soldan çizilen, geçerli sayfada
-   çizili kalan ince çizgi. Yalnızca transform, 200ms. */
-.nav-link::after {
+/* Üst menü (components/layout/HeaderIstemci): başlığın altında, üzerine
+   gelince ve klavye odağında soldan çizilen ince çizgi. Geçerli sayfayı bu
+   çizgi değil, öğeden öğeye kayan gök mavisi çizgi gösterir (motion
+   layoutId). Yalnızca transform, 200ms. */
+.menu-baslik {
+  position: relative;
+}
+.menu-baslik::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0.5rem;
+  bottom: -2px;
   height: 1px;
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-.nav-link:hover::after,
-.nav-link:focus-visible::after,
-.nav-link[aria-current="page"]::after {
+.menu-ogesi:hover .menu-baslik::after,
+.menu-ogesi:focus-visible .menu-baslik::after {
   transform: scaleX(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-baslik::after {
+    transition: none;
+  }
 }
 
 /* Klavye odağı */

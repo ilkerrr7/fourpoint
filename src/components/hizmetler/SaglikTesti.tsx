@@ -9,10 +9,16 @@ import {
   SORULAR,
   puanHesapla,
   sonucBandi,
+  testOzeti,
   whatsappMesaji,
   type Cevap,
 } from "@/lib/saglik-testi";
+import { testKaydiniSil, testKaydiniYaz, useTestKaydi } from "@/lib/test-kaydi";
 import { trackContact, trackCustomEvent } from "@/lib/meta-pixel-events";
+
+type Cevaplar = Partial<Record<string, Cevap>>;
+
+const tamamMi = (cevaplar: Cevaplar) => SORULAR.every((soru) => cevaplar[soru.id]);
 
 /**
  * Reklam Sağlık Testi: beş soru, Evet / Bilmiyorum / Hayır.
@@ -23,15 +29,33 @@ import { trackContact, trackCustomEvent } from "@/lib/meta-pixel-events";
  * eksik ve onu ne zaman kapattığımız), eksikler ve her eksiği kapatan
  * hizmete bağlantı. Sonuç, hazır bir mesajla WhatsApp'tan gönderilebilir.
  *
+ * Biten test bu tarayıcıda saklanır (lib/test-kaydi.ts): üst menü puanı
+ * gösterir, ziyaretçi geri gelince sonucu burada bulur. "Testi baştan al"
+ * ve menüdeki "Sil" kaydı siler.
+ *
  * Piksel (yalnızca çerez onayı varsa yüklü): test bitince "ReklamSaglikTesti"
  * özel olayı, WhatsApp'a tıklanınca "Contact". Cevaplar ve puan gönderilmez.
  */
 export function SaglikTesti() {
   const kimlik = useId();
-  const [cevaplar, setCevaplar] = useState<Partial<Record<string, Cevap>>>({});
+  const kayit = useTestKaydi();
+  // Bu açılışta verilen cevaplar; null iken tarayıcıdaki kayıt gösterilir.
+  const [taslak, setTaslak] = useState<Cevaplar | null>(null);
+  const [oncekiKayit, setOncekiKayit] = useState(kayit);
   const sonucRef = useRef<HTMLElement>(null);
   const listeRef = useRef<HTMLOListElement>(null);
   const yeniBitti = useRef(false);
+
+  // Kayıt başka yerden silinirse (menüdeki "Sil", başka bir sekme) biten
+  // test de boşalır. Render sırasında karşılaştırma: effect içinde setState yok.
+  if (kayit !== oncekiKayit) {
+    setOncekiKayit(kayit);
+    if (kayit === null && taslak && tamamMi(taslak)) setTaslak(null);
+  }
+
+  // Sorular değişmişse eski kayıt yarım kalır; o zaman yok sayılır.
+  const kayitliCevaplar = kayit && tamamMi(kayit.cevaplar) ? kayit.cevaplar : null;
+  const cevaplar: Cevaplar = taslak ?? kayitliCevaplar ?? {};
 
   const cevaplanan = SORULAR.filter((soru) => cevaplar[soru.id]).length;
   const bitti = cevaplanan === SORULAR.length;
@@ -46,19 +70,24 @@ export function SaglikTesti() {
     : "";
 
   const sec = (soruId: string, cevap: Cevap) => {
-    const sonraki = { ...cevaplar, [soruId]: cevap };
-    if (!bitti && SORULAR.every((soru) => sonraki[soru.id])) {
+    const sonraki: Cevaplar = { ...cevaplar, [soruId]: cevap };
+    const tamam = tamamMi(sonraki);
+    if (!bitti && tamam) {
       yeniBitti.current = true;
       trackCustomEvent("ReklamSaglikTesti");
     }
-    setCevaplar(sonraki);
+    setTaslak(sonraki);
+    // biten test (ve sonradan değişen her cevap) menünün göstereceği kayda yazılır
+    if (tamam) testKaydiniYaz(testOzeti(sonraki as Record<string, Cevap>));
   };
 
   // Sıfırlayınca sonuç bölümü (ve odaktaki "Testi baştan al") kalkar; odak
-  // kaybolmasın diye ilk sorunun ilk seçeneğine taşınır.
+  // kaybolmasın diye ilk sorunun ilk seçeneğine taşınır. Kayıt da silinir,
+  // menüdeki puan "Reklam testi"ne döner.
   const sifirla = () => {
     yeniBitti.current = false;
-    setCevaplar({});
+    setTaslak({});
+    testKaydiniSil();
     listeRef.current?.querySelector<HTMLInputElement>("input")?.focus();
   };
 
@@ -232,9 +261,11 @@ export function SaglikTesti() {
       )}
 
       <p className="mt-6 max-w-3xl text-13 leading-relaxed text-fg-subtle">
-        Cevaplarınız bize gönderilmez; puan yalnızca tarayıcınızda hesaplanır. Sonucu WhatsApp&apos;tan
-        gönderirseniz yalnızca puanınız ve eksik başlıkları bize ulaşır. Çerezlere izin verdiyseniz
-        Meta&apos;ya yalnızca testi bitirdiğiniz bilgisi gider, cevaplarınız gitmez.
+        Cevaplarınız bize gönderilmez; puan yalnızca tarayıcınızda hesaplanır. Puanınızı menüde
+        gösterebilmek için biten test yalnızca bu tarayıcıda saklanır; &ldquo;Testi baştan al&rdquo;
+        siler. Sonucu WhatsApp&apos;tan gönderirseniz yalnızca puanınız ve eksik başlıkları bize
+        ulaşır. Çerezlere izin verdiyseniz Meta&apos;ya yalnızca testi bitirdiğiniz bilgisi gider,
+        cevaplarınız gitmez.
       </p>
     </div>
   );
@@ -242,8 +273,8 @@ export function SaglikTesti() {
 
 /**
  * Sayfa içi çapaya düz bağlantı. Başka sayfaya giden bağlantı yeni sekmede
- * açılır: cevaplar saklanmadığı için aynı sekmede gidilirse geri dönünce
- * test boş gelirdi.
+ * açılır: biten test tarayıcıda saklanır ama depolaması kapalı tarayıcılarda
+ * (bazı gizli sekmeler) aynı sekmede gidilirse geri dönünce test boş gelirdi.
  */
 function CozumBaglantisi({ href, etiket }: { href: string; etiket: string }) {
   const sinif =
