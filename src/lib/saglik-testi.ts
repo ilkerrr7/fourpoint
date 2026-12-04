@@ -1,9 +1,12 @@
 import { SOZ } from "@/lib/sozler";
 import type { TestKaydi } from "@/lib/test-kaydi";
-import { TEST_SURUMU } from "@/lib/test-sabitleri";
+import { BUYUME_SURUMU, TEST_SURUMU } from "@/lib/test-sabitleri";
 
 /**
- * Reklam Sağlık Testi: beş soru, puan, eksik listesi ve ilk adım.
+ * Reklam Sağlık Testi: beş soru, puan, eksik listesi ve ilk adım. Temeli
+ * tam (100) olana "ikinci kat" açılır: Büyüme Testi, aynı düzende beş soru
+ * daha (BUYUME_TEST). Temel test eksik arar; büyüme testi, temeli sağlam bir
+ * hesabın nereden büyüyebileceğine bakar.
  *
  * Test tamamen tarayıcıda hesaplanır; cevaplar bize gönderilmez. Biten test
  * yalnızca bu tarayıcıda saklanır (lib/test-kaydi.ts): üst menü puanı oradan
@@ -15,7 +18,8 @@ import { TEST_SURUMU } from "@/lib/test-sabitleri";
  * Sorular önem sırasındadır: eksikler arasında ilk sıradaki "ilk adım" olur.
  *
  * Sorular, puanlar ya da bantlar değişirse lib/test-sabitleri.ts'deki
- * TEST_SURUMU bir artırılır; tarayıcılardaki eski puanlar yok sayılır.
+ * TEST_SURUMU (büyüme testi için BUYUME_SURUMU) bir artırılır; tarayıcılardaki
+ * eski puanlar yok sayılır.
  */
 
 export type Cevap = "evet" | "bilmiyorum" | "hayir";
@@ -90,13 +94,20 @@ export const SORULAR: TestSorusu[] = [
   },
 ];
 
+export interface SonucBandi {
+  min: number;
+  baslik: string;
+  metin: string;
+}
+
 /** Puan bantları, yüksekten düşüğe; ilk eşleşen kullanılır. */
-export const SONUC_BANTLARI: { min: number; baslik: string; metin: string }[] = [
+export const SONUC_BANTLARI: SonucBandi[] = [
   {
     min: 100,
     baslik: "Temeliniz sağlam",
+    // 100'ün dürüst okuması: bu test temeli ölçer, büyümeyi ölçmez
     metin:
-      "Reklamınızın temel taşları yerinde. Bundan sonraki kazanç, kreatif testlerinden ve bütçeyi kazananlara kaydırmaktan gelir.",
+      "Beş temel taşın beşi de yerinde: ölçüm, müşteri sayımı, hesap sahipliği, kreatif yenileme ve harita. Bu test burada biter, çünkü temeli ölçer; büyümeyi ölçmez.",
   },
   {
     min: 80,
@@ -118,19 +129,136 @@ export const SONUC_BANTLARI: { min: number; baslik: string; metin: string }[] = 
   },
 ];
 
-export function puanHesapla(cevaplar: Partial<Record<string, Cevap>>): number {
-  return SORULAR.reduce((toplam, soru) => {
+/** İkinci kat: temeli 100 olana açılan Büyüme Testi. Sorular önem sırasında. */
+export const BUYUME_SORULARI: TestSorusu[] = [
+  {
+    id: "mesaj-hizi",
+    soru: "Reklamdan gelen mesajlara mesai dışında da (ör. gece 23.00'te) 5 dakika içinde dönülüyor mu?",
+    ipucu: "Fiyat soran kişi cevap alamayınca çoğu zaman başka bir yere yazar.",
+    eksik: "Mesai dışında gelen mesajlar cevapsız kalıyor; reklamın getirdiği kişi kapıdan dönebilir.",
+    konu: "mesajlara dönüş hızı",
+    ilkAdim:
+      "Instagram DM ve WhatsApp'a gelen sık soruları (fiyat, adres, saat) anında yanıtlayan, randevu talebini alan asistanı işletmenize göre kurarız; kurulum süresini görüşmede birlikte belirleriz.",
+    cozum: { etiket: "Yapay Zekâ Asistanı", href: "#yapay-zeka-asistani" },
+  },
+  {
+    id: "yeniden-hedefleme",
+    // Ayrı reklam seti dayatmaz: küçük bütçede öğrenmeyi aç bırakabilir (surec.ts, ~50 sonuç/hafta)
+    soru: "Sizi daha önce görmüş kişilerden (sitenize girenler, profilinizle etkileşenler, videonuzu izleyenler) gelen sonuçları yeni kitleden ayrı görebiliyor musunuz?",
+    eksik: "Sizi tanıyan kitleyle yeni kitle karışık; bütçenin hangisinden müşteri getirdiği görünmüyor.",
+    konu: "sizi tanıyan kitle",
+    ilkAdim:
+      "Sitenizi ziyaret edenleri, profilinizle etkileşime girenleri ve videolarınızı izleyenleri ayrı kitlelere ayırırız; sizi tanıyan kitleden ve yeni kitleden gelen sonuçları ayrı ayrı görürsünüz. Siteniz az ziyaret alıyorsa Instagram etkileşimi ve video izleyenlerle başlarız.",
+    cozum: { etiket: "Yeniden Hedefleme", href: "#retargeting" },
+  },
+  {
+    id: "arama",
+    soru: "Hizmetinizi semt adıyla arayanlara (ör. “Şişli lazer epilasyon”) Google'da arama reklamı gösteriyor musunuz?",
+    // Google Ads Yardım (answer/148778): kendi aramanız gösterim biriktirir, istatistikleri etkiler
+    ipucu:
+      "Kontrol için kendi reklamınızı Google'da aratmayın, gösterim istatistiklerinizi etkiler; Google Ads'teki Reklam Önizleme ve Teşhis Aracı'nı kullanın.",
+    eksik: "Sizi şu an arayan kişinin karşısına rakibiniz çıkıyor olabilir.",
+    konu: "Google arama reklamı",
+    ilkAdim: `Satın alma niyeti taşıyan aramaları (“fiyatı”, “randevu”, “en yakın”) seçer, ilk günden negatif kelime listesini kurarız; ilk plan sözleşmeden sonra en geç ${SOZ.kreatifOnay} içinde onayınızda.`,
+    cozum: { etiket: "Google Arama Ağı Reklamları", href: "#google-arama" },
+  },
+  {
+    id: "kreatif-testi",
+    soru: "Yeni kreatifleri birbirine karşı test edip kazananı beğeniyle değil, mesaj ya da randevu başı maliyetle mi seçiyorsunuz?",
+    eksik: "Kreatif seçimi tahminle yapılıyor; kazanan reklam görünmeden bütçe dağılıyor.",
+    konu: "kreatif testi",
+    ilkAdim:
+      "Aynı bütçeyle en az iki kreatifi ve iki metni yarıştırır, kazananı büyütür, kaybedeni kapatırız; her ay paketinizdeki adet kadar yeni test kreatifi hazırlarız.",
+    cozum: { etiket: "Instagram Reklam Yönetimi", href: "#instagram-reklam" },
+  },
+  {
+    id: "sayfa",
+    soru: "Reklama tıklayan kişi telefonda 3 saniyede açılan, WhatsApp ya da form düğmesi kaydırmadan görünen bir sayfaya mı düşüyor?",
+    ipucu:
+      "Wi-Fi kapalıyken kendi reklam bağlantınızı telefonda açıp deneyin. Reklamınız doğrudan WhatsApp'a açılıyorsa “Evet” deyin.",
+    eksik: "Reklamdan gelen kişi yavaş açılan ya da düğmesi görünmeyen bir sayfada kayboluyor olabilir.",
+    konu: "reklamın düştüğü sayfa",
+    ilkAdim: `Telefonda hızlı açılan, tek amaca odaklanan, WhatsApp ve formu hazır, ölçümü kurulu bir sayfa kurarız: logo, fotoğraf ve metinler bize ulaştıktan sonra tek sayfa ${SOZ.webTekSayfa} içinde.`,
+    cozum: { etiket: "Web Sitesi", href: "#web-sitesi" },
+  },
+];
+
+/** Büyüme bantları. 100'de sonuç kendi özel ekranıyla gösterilir (ikinci kat da tam). */
+export const BUYUME_BANTLARI: SonucBandi[] = [
+  {
+    min: 100,
+    baslik: "İki kat da tam",
+    metin: "Temel de büyüme kaldıraçları da yerinde.",
+  },
+  {
+    min: 80,
+    baslik: "Bir kaldıraç boşta",
+    metin:
+      "Büyümenin çoğu kurulu. Aşağıdaki kaldıraç da kurulunca aynı bütçe daha fazla müşteri getirebilir.",
+  },
+  {
+    min: 45,
+    baslik: "Kaldıraçların bir kısmı boşta",
+    metin:
+      "Temeliniz sağlam ama büyümeyi taşıyan kaldıraçların bir kısmı kurulmamış. Bütçe artırmadan önce bunları kurmak çoğu zaman daha verimlidir.",
+  },
+  {
+    min: 0,
+    baslik: "Temel sağlam, üstü boş",
+    metin:
+      "Harcamanız ölçülüyor ve hesap sizin; ama büyümeyi taşıyan katlar henüz kurulmamış. Bütçe artırmadan önce sırayla buradan başlayın.",
+  },
+];
+
+/** Bir test: soruları ve bantları. Bileşenler ve yardımcılar bununla çalışır. */
+export interface TestTanimi {
+  id: "temel" | "buyume";
+  sorular: TestSorusu[];
+  bantlar: SonucBandi[];
+}
+
+export const TEMEL_TEST: TestTanimi = { id: "temel", sorular: SORULAR, bantlar: SONUC_BANTLARI };
+export const BUYUME_TEST: TestTanimi = { id: "buyume", sorular: BUYUME_SORULARI, bantlar: BUYUME_BANTLARI };
+
+export function puanHesapla(cevaplar: Partial<Record<string, Cevap>>, tanim: TestTanimi = TEMEL_TEST): number {
+  return tanim.sorular.reduce((toplam, soru) => {
     const cevap = cevaplar[soru.id];
     return toplam + (cevap ? PUAN[cevap] : 0);
   }, 0);
 }
 
-export function sonucBandi(puan: number) {
-  return SONUC_BANTLARI.find((bant) => puan >= bant.min) ?? SONUC_BANTLARI[SONUC_BANTLARI.length - 1];
+export function sonucBandi(puan: number, tanim: TestTanimi = TEMEL_TEST): SonucBandi {
+  return tanim.bantlar.find((bant) => puan >= bant.min) ?? tanim.bantlar[tanim.bantlar.length - 1];
+}
+
+/** Eksikler, önem sırasıyla: "evet" dışındaki her cevap. */
+export function eksikleriBul(cevaplar: Partial<Record<string, Cevap>>, tanim: TestTanimi = TEMEL_TEST): TestSorusu[] {
+  return tanim.sorular.filter((soru) => {
+    const cevap = cevaplar[soru.id];
+    return cevap !== undefined && cevap !== "evet";
+  });
 }
 
 /** WhatsApp'a hazır gelen mesaj: puan, eksikler, ilk adım ve görüşme isteği. */
-export function whatsappMesaji(puan: number, eksikler: TestSorusu[]): string {
+export function whatsappMesaji(puan: number, eksikler: TestSorusu[], tanim: TestTanimi = TEMEL_TEST): string {
+  if (tanim.id === "buyume") {
+    if (puan === 100) {
+      return [
+        "Merhaba Four Point, sitenizdeki iki testte de 100 aldım: temel ve büyüme.",
+        "İkinci bir görüş için hesabıma birlikte bakabilir miyiz?",
+      ].join("\n");
+    }
+    const satirlar = [
+      "Merhaba Four Point, Reklam Sağlık Testi'nde temelim 100 çıktı.",
+      `Büyüme Testi'nde puanım: ${puan}/100.`,
+    ];
+    if (eksikler.length > 0) {
+      satirlar.push(`Boşta kalan kaldıraçlar: ${eksikler.map((soru) => soru.konu).join(", ")}.`);
+      satirlar.push(`İlk olarak ${eksikler[0].konu} konusunu konuşmak istiyorum.`);
+    }
+    satirlar.push("Hesabıma birlikte bakabilir miyiz?");
+    return satirlar.join("\n");
+  }
   const satirlar = [
     "Merhaba Four Point, sitenizdeki Reklam Sağlık Testi'ni yaptım.",
     `Puanım: ${puan}/100.`,
@@ -148,14 +276,14 @@ export function whatsappMesaji(puan: number, eksikler: TestSorusu[]): string {
  * İlk adım, testteki "İlk adımınız" ile aynıdır (önem sırasındaki ilk eksik);
  * sayfa içi çapa menüden de çalışsın diye /hizmetler yoluyla yazılır.
  */
-export function testOzeti(cevaplar: Record<string, Cevap>): TestKaydi {
-  const puan = puanHesapla(cevaplar);
-  const ilkEksik = SORULAR.find((soru) => cevaplar[soru.id] !== "evet");
+export function testOzeti(cevaplar: Record<string, Cevap>, tanim: TestTanimi = TEMEL_TEST): TestKaydi {
+  const puan = puanHesapla(cevaplar, tanim);
+  const ilkEksik = tanim.sorular.find((soru) => cevaplar[soru.id] !== "evet");
   return {
-    surum: TEST_SURUMU,
+    surum: tanim.id === "buyume" ? BUYUME_SURUMU : TEST_SURUMU,
     cevaplar,
     puan,
-    bant: sonucBandi(puan).baslik,
+    bant: sonucBandi(puan, tanim).baslik,
     ilkAdim: ilkEksik
       ? {
           konu: ilkEksik.konu,

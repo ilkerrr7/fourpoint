@@ -44,6 +44,13 @@ export const SOZ = {
 } as const;
 
 /**
+ * Görüşmeden sonraki yazılı dönüş: eksik görürsek listesi, görmezsek bunu da
+ * yazarız. Sahibin onayıyla (Aralık 2026). Reklam Sağlık Testi'nin ikinci
+ * katında iki testte de tam puan alana söylenir.
+ */
+export const YAZILI_DONUS_SOZU = `Görüşmeden sonra ${SOZ.yaziliDonus} içinde yazılı dönüş: değiştirilecek bir şey görürsek listesi, görmezsek bunu da açıkça yazarız. Bizimle çalışmasanız da bu yazı sizde kalır.`;
+
+/**
  * Beklentiler: söz değil. Bunları Meta ve Google'ın sistemleri belirler; sayfa
  * "genellikle" diye yazar ve garanti listesine girmez.
  */

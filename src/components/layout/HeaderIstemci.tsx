@@ -16,9 +16,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import MobileNav from "./MobileNav";
-import { TEST_ADRESI } from "./TestKarti";
+import { BUYUME_ADRESI, TEST_ADRESI } from "./TestKarti";
 import { Button } from "@/components/ui";
-import { useTestKaydi } from "@/lib/test-kaydi";
+import { useBuyumeKaydi, useTestKaydi } from "@/lib/test-kaydi";
 import { TEST_SURESI, TEST_SURESI_KISA } from "@/lib/test-sabitleri";
 import type { MenuOgesi } from "@/lib/ust-menu";
 
@@ -68,6 +68,7 @@ interface HeaderIstemciProps {
 export function HeaderIstemci({ ogeler, soruSayisi, whatsapp, hizmetlerPaneli }: HeaderIstemciProps) {
   const pathname = usePathname();
   const kayit = useTestKaydi();
+  const buyume = useBuyumeKaydi();
   const panelId = useId();
   const [isScrolled, setIsScrolled] = useState(false);
   const [panel, setPanel] = useState<PanelDurumu>(false);
@@ -231,6 +232,23 @@ export function HeaderIstemci({ ogeler, soruSayisi, whatsapp, hizmetlerPaneli }:
 
   const dolu = isScrolled || panel !== false;
 
+  // Test bağlantısı en son yapılan testi gösterir: en görünür sayı en okşayan
+  // sayı olmasın (temel 100, büyüme 65 ise başlıkta 65). Temel 100 ise ikinci kata gider.
+  const temelTam = kayit?.puan === 100;
+  const buyumeGoster = temelTam && buyume !== null;
+  const testAlt = !kayit
+    ? `${soruSayisi} soru · ${TEST_SURESI}`
+    : !temelTam
+      ? kayit.ilkAdim
+        ? "İlk adımınızı görün"
+        : "Sonucunuzu görün"
+      : !buyume
+        ? "Sıra ikinci katta"
+        : buyume.puan === 100
+          ? "İki kat da tam"
+          : "Temel 100/100";
+  const testHref = temelTam ? BUYUME_ADRESI : TEST_ADRESI;
+
   return (
     <>
       <header
@@ -348,11 +366,15 @@ export function HeaderIstemci({ ogeler, soruSayisi, whatsapp, hizmetlerPaneli }:
 
           <div className="flex items-center gap-1 lg:gap-4 xl:gap-5">
             {/* Reklam Sağlık Testi: yapılmadıysa davet, yapıldıysa ziyaretçinin kendi puanı */}
-            <Link href={TEST_ADRESI} className="menu-ogesi group hidden flex-col items-start py-2 lg:flex">
+            <Link href={testHref} className="menu-ogesi group hidden flex-col items-start py-2 lg:flex">
               <span className="flex items-center gap-2 text-14 font-medium text-accent">
                 <LogoUcu />
                 <span className="menu-baslik whitespace-nowrap">
-                  {kayit ? (
+                  {buyumeGoster ? (
+                    <>
+                      Büyüme <b className="font-semibold">{buyume.puan}</b>/100
+                    </>
+                  ) : kayit ? (
                     <>
                       Puanınız <b className="font-semibold">{kayit.puan}</b>/100
                     </>
@@ -361,13 +383,7 @@ export function HeaderIstemci({ ogeler, soruSayisi, whatsapp, hizmetlerPaneli }:
                   )}
                 </span>
               </span>
-              <MenuAlt>
-                {kayit
-                  ? kayit.ilkAdim
-                    ? "İlk adımınızı görün"
-                    : "Sonucunuzu görün"
-                  : `${soruSayisi} soru · ${TEST_SURESI}`}
-              </MenuAlt>
+              <MenuAlt>{testAlt}</MenuAlt>
             </Link>
 
             {/* max-lg:hidden, "hidden lg:inline-flex" değil: Button'ın kendi
@@ -383,9 +399,16 @@ export function HeaderIstemci({ ogeler, soruSayisi, whatsapp, hizmetlerPaneli }:
             </Button>
 
             {/* Telefon ve tablet: test kısayolu (360px altında sığmaz, menüde var) */}
-            <Link href={TEST_ADRESI} className="hidden h-11 items-center max-lg:min-[360px]:inline-flex">
+            <Link href={testHref} className="hidden h-11 items-center max-lg:min-[360px]:inline-flex">
               <span className="inline-flex h-9 items-center whitespace-nowrap rounded-[var(--radius-button)] border border-accent/60 px-3 text-13 font-medium text-accent">
-                {kayit ? (
+                {buyumeGoster ? (
+                  <>
+                    Büyüme&nbsp;<b className="font-semibold">{buyume.puan}</b>
+                    {/* 390px altında "/100" menü düğmesini kenara iter; ekran okuyucu yine de duyar */}
+                    <span className="max-[389px]:sr-only">/100</span>
+                    <span className="sr-only">: sonucunuzu açın</span>
+                  </>
+                ) : kayit ? (
                   <>
                     Puan&nbsp;<b className="font-semibold">{kayit.puan}</b>/100
                     <span className="sr-only">: sonucunuzu açın</span>
