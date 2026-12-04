@@ -232,8 +232,10 @@ export function HeaderIstemci({ ogeler, soruSayisi, whatsapp, hizmetlerPaneli }:
 
   const dolu = isScrolled || panel !== false;
 
-  // Test bağlantısının alt satırı ve gideceği yer: temel 100 ise ikinci kat
+  // Test bağlantısı en son yapılan testi gösterir: en görünür sayı en okşayan
+  // sayı olmasın (temel 100, büyüme 65 ise başlıkta 65). Temel 100 ise ikinci kata gider.
   const temelTam = kayit?.puan === 100;
+  const buyumeGoster = temelTam && buyume !== null;
   const testAlt = !kayit
     ? `${soruSayisi} soru · ${TEST_SURESI}`
     : !temelTam
@@ -241,10 +243,10 @@ export function HeaderIstemci({ ogeler, soruSayisi, whatsapp, hizmetlerPaneli }:
         ? "İlk adımınızı görün"
         : "Sonucunuzu görün"
       : !buyume
-        ? "İkinci kat açıldı"
+        ? "Sıra ikinci katta"
         : buyume.puan === 100
           ? "İki kat da tam"
-          : `Büyüme ${buyume.puan}/100`;
+          : "Temel 100/100";
   const testHref = temelTam ? BUYUME_ADRESI : TEST_ADRESI;
 
   return (
@@ -368,7 +370,11 @@ export function HeaderIstemci({ ogeler, soruSayisi, whatsapp, hizmetlerPaneli }:
               <span className="flex items-center gap-2 text-14 font-medium text-accent">
                 <LogoUcu />
                 <span className="menu-baslik whitespace-nowrap">
-                  {kayit ? (
+                  {buyumeGoster ? (
+                    <>
+                      Büyüme <b className="font-semibold">{buyume.puan}</b>/100
+                    </>
+                  ) : kayit ? (
                     <>
                       Puanınız <b className="font-semibold">{kayit.puan}</b>/100
                     </>
@@ -395,7 +401,14 @@ export function HeaderIstemci({ ogeler, soruSayisi, whatsapp, hizmetlerPaneli }:
             {/* Telefon ve tablet: test kısayolu (360px altında sığmaz, menüde var) */}
             <Link href={testHref} className="hidden h-11 items-center max-lg:min-[360px]:inline-flex">
               <span className="inline-flex h-9 items-center whitespace-nowrap rounded-[var(--radius-button)] border border-accent/60 px-3 text-13 font-medium text-accent">
-                {kayit ? (
+                {buyumeGoster ? (
+                  <>
+                    Büyüme&nbsp;<b className="font-semibold">{buyume.puan}</b>
+                    {/* 390px altında "/100" menü düğmesini kenara iter; ekran okuyucu yine de duyar */}
+                    <span className="max-[389px]:sr-only">/100</span>
+                    <span className="sr-only">: sonucunuzu açın</span>
+                  </>
+                ) : kayit ? (
                   <>
                     Puan&nbsp;<b className="font-semibold">{kayit.puan}</b>/100
                     <span className="sr-only">: sonucunuzu açın</span>

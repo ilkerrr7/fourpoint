@@ -133,7 +133,7 @@ export const SONUC_BANTLARI: SonucBandi[] = [
 export const BUYUME_SORULARI: TestSorusu[] = [
   {
     id: "mesaj-hizi",
-    soru: "Reklamdan gelen mesajlara mesai dışında da (ör. gece 23.00'te) birkaç dakika içinde dönülüyor mu?",
+    soru: "Reklamdan gelen mesajlara mesai dışında da (ör. gece 23.00'te) 5 dakika içinde dönülüyor mu?",
     ipucu: "Fiyat soran kişi cevap alamayınca çoğu zaman başka bir yere yazar.",
     eksik: "Mesai dışında gelen mesajlar cevapsız kalıyor; reklamın getirdiği kişi kapıdan dönebilir.",
     konu: "mesajlara dönüş hızı",
@@ -143,16 +143,20 @@ export const BUYUME_SORULARI: TestSorusu[] = [
   },
   {
     id: "yeniden-hedefleme",
-    soru: "Sitenize ya da profilinize bakıp çıkan kişilere ayrı bir reklamla yeniden görünüyor musunuz?",
-    eksik: "Bakıp çıkan en sıcak adaylarınız sizi unutabilir.",
-    konu: "yeniden hedefleme",
+    // Ayrı reklam seti dayatmaz: küçük bütçede öğrenmeyi aç bırakabilir (surec.ts, ~50 sonuç/hafta)
+    soru: "Sizi daha önce görmüş kişilerden (sitenize girenler, profilinizle etkileşenler, videonuzu izleyenler) gelen sonuçları yeni kitleden ayrı görebiliyor musunuz?",
+    eksik: "Sizi tanıyan kitleyle yeni kitle karışık; bütçenin hangisinden müşteri getirdiği görünmüyor.",
+    konu: "sizi tanıyan kitle",
     ilkAdim:
-      "Sitenizi ziyaret edenleri, profilinizle etkileşime girenleri ve videolarınızı izleyenleri ayrı kitlelere ayırır, onlara ayrı reklam gösteririz. Siteniz az ziyaret alıyorsa Instagram etkileşimi ve video izleyenlerle başlarız.",
+      "Sitenizi ziyaret edenleri, profilinizle etkileşime girenleri ve videolarınızı izleyenleri ayrı kitlelere ayırırız; sizi tanıyan kitleden ve yeni kitleden gelen sonuçları ayrı ayrı görürsünüz. Siteniz az ziyaret alıyorsa Instagram etkileşimi ve video izleyenlerle başlarız.",
     cozum: { etiket: "Yeniden Hedefleme", href: "#retargeting" },
   },
   {
     id: "arama",
-    soru: "Hizmetinizi Google'da semtinizin adıyla arayan kişi, karşısında sizin arama reklamınızı görüyor mu?",
+    soru: "Hizmetinizi semt adıyla arayanlara (ör. “Şişli lazer epilasyon”) Google'da arama reklamı gösteriyor musunuz?",
+    // Google Ads Yardım (answer/148778): kendi aramanız gösterim biriktirir, istatistikleri etkiler
+    ipucu:
+      "Kontrol için kendi reklamınızı Google'da aratmayın, gösterim istatistiklerinizi etkiler; Google Ads'teki Reklam Önizleme ve Teşhis Aracı'nı kullanın.",
     eksik: "Sizi şu an arayan kişinin karşısına rakibiniz çıkıyor olabilir.",
     konu: "Google arama reklamı",
     ilkAdim: `Satın alma niyeti taşıyan aramaları (“fiyatı”, “randevu”, “en yakın”) seçer, ilk günden negatif kelime listesini kurarız; ilk plan sözleşmeden sonra en geç ${SOZ.kreatifOnay} içinde onayınızda.`,
@@ -160,17 +164,18 @@ export const BUYUME_SORULARI: TestSorusu[] = [
   },
   {
     id: "kreatif-testi",
-    soru: "Yeni reklam görsellerini aynı bütçe ve kitleyle birbirine karşı test edip kazananı rakamla mı seçiyorsunuz?",
-    ipucu: "“Bu daha güzel olmuş” ile değil, gelen mesaj ve randevu sayısıyla.",
+    soru: "Yeni kreatifleri birbirine karşı test edip kazananı beğeniyle değil, mesaj ya da randevu başı maliyetle mi seçiyorsunuz?",
     eksik: "Kreatif seçimi tahminle yapılıyor; kazanan reklam görünmeden bütçe dağılıyor.",
     konu: "kreatif testi",
     ilkAdim:
-      "Her ay paketinizdeki adet kadar yeni test kreatifi hazırlarız; önce onayınıza gelir, aylık raporda en iyi ve en zayıf kreatifi gerekçesiyle görürsünüz.",
-    cozum: { etiket: "İçerik ve Reels Üretimi", href: "#icerik-reels" },
+      "Aynı bütçeyle en az iki kreatifi ve iki metni yarıştırır, kazananı büyütür, kaybedeni kapatırız; her ay paketinizdeki adet kadar yeni test kreatifi hazırlarız.",
+    cozum: { etiket: "Instagram Reklam Yönetimi", href: "#instagram-reklam" },
   },
   {
     id: "sayfa",
-    soru: "Reklama tıklayan kişi telefonda hızlı açılan, WhatsApp ya da form düğmesi ilk ekranda görünen bir sayfaya mı düşüyor?",
+    soru: "Reklama tıklayan kişi telefonda 3 saniyede açılan, WhatsApp ya da form düğmesi kaydırmadan görünen bir sayfaya mı düşüyor?",
+    ipucu:
+      "Wi-Fi kapalıyken kendi reklam bağlantınızı telefonda açıp deneyin. Reklamınız doğrudan WhatsApp'a açılıyorsa “Evet” deyin.",
     eksik: "Reklamdan gelen kişi yavaş açılan ya da düğmesi görünmeyen bir sayfada kayboluyor olabilir.",
     konu: "reklamın düştüğü sayfa",
     ilkAdim: `Telefonda hızlı açılan, tek amaca odaklanan, WhatsApp ve formu hazır, ölçümü kurulu bir sayfa kurarız: logo, fotoğraf ve metinler bize ulaştıktan sonra tek sayfa ${SOZ.webTekSayfa} içinde.`,
@@ -240,7 +245,7 @@ export function whatsappMesaji(puan: number, eksikler: TestSorusu[], tanim: Test
     if (puan === 100) {
       return [
         "Merhaba Four Point, sitenizdeki iki testte de 100 aldım: temel ve büyüme.",
-        "Dışarıdan bir göz için kısa bir görüşme yapabilir miyiz?",
+        "İkinci bir görüş için hesabıma birlikte bakabilir miyiz?",
       ].join("\n");
     }
     const satirlar = [

@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Arrow, Button } from "@/components/ui";
 import { siteConfig } from "@/lib/site-config";
-import { SOZ, cumleBasi, sayiYazi } from "@/lib/sozler";
+import { SOZ, YAZILI_DONUS_SOZU, cumleBasi, sayiYazi } from "@/lib/sozler";
 import {
   BUYUME_TEST,
   SECENEKLER,
@@ -314,6 +314,13 @@ function TemelSonuc({
 }: SonucBilgisi & { buyumePuani: number | null }) {
   const whatsappHref = whatsappAdresi(whatsappMesaji(puan, eksikler, TEMEL_TEST));
 
+  // Kat planındaki boş kat: ikinci katın ilk sorusuna götürür
+  const ikinciKataGec = () => {
+    const bolum = document.getElementById("buyume-testi");
+    bolum?.scrollIntoView({ block: "start" });
+    requestAnimationFrame(() => bolum?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true }));
+  };
+
   return (
     <>
       <PuanBasi etiket="Sonucunuz" puan={puan} />
@@ -325,12 +332,14 @@ function TemelSonuc({
 
       {puan === 100 ? (
         <>
-          <KatPlani temel={100} buyume={buyumePuani} className="mt-8 max-w-xl" />
-          <div className="mt-6">
-            <Button variant="ghost" onClick={sifirla}>
-              Testi baştan al
-            </Button>
-          </div>
+          <KatPlani
+            temel={100}
+            buyume={buyumePuani}
+            className="mt-8 max-w-xl"
+            ustKatEylemi={buyumePuani === null ? ikinciKataGec : undefined}
+          />
+          <OnKontrolNotu kisa />
+          <SifirlaBaglantisi onClick={sifirla}>Testi baştan al</SifirlaBaglantisi>
         </>
       ) : (
         <>
@@ -356,31 +365,19 @@ function TemelSonuc({
 }
 
 /**
- * İkinci kat: temeli 100 olana açılan Büyüme Testi. Önce davet eder, "İkinci
- * kata çıkın" ile beş soru açılır. Menüden /hizmetler#buyume-testi ile
- * gelindiyse ya da test daha önce yapıldıysa açık gelir.
+ * İkinci kat: temeli 100 olana açılan Büyüme Testi; beş soru temel sonucun
+ * hemen altında hazır gelir. Kat planındaki boş kat ve menüdeki bağlantı
+ * (/hizmetler#buyume-testi) buraya getirir.
  */
 function IkinciKat({ buyume }: { buyume: TestKaydi | null }) {
   const kimlik = useId();
   const bolumRef = useRef<HTMLElement>(null);
-  const testRef = useRef<HTMLDivElement>(null);
-  // Bu bölüm yalnızca tarayıcıda çizilir (sunucuda cevap yok), adres okunabilir.
-  const [acik, setAcik] = useState(
-    () => typeof window !== "undefined" && window.location.hash === "#buyume-testi",
-  );
-  const gorunur = acik || buyume !== null;
 
   // Menüden çapayla gelindiyse bölüm görünür alana gelir. Sayfa açılırken bu
   // bölüm kayıt okununca çizildiği için HashScroll onu bulamaz; burada bir kez.
   useEffect(() => {
     if (window.location.hash === "#buyume-testi") bolumRef.current?.scrollIntoView({ block: "start" });
   }, []);
-
-  const ac = () => {
-    setAcik(true);
-    // açılan ilk soruya odak: klavye ve ekran okuyucu kullanıcısı nerede olduğunu bilsin
-    requestAnimationFrame(() => testRef.current?.querySelector<HTMLInputElement>("input")?.focus());
-  };
 
   return (
     <section
@@ -389,37 +386,27 @@ function IkinciKat({ buyume }: { buyume: TestKaydi | null }) {
       aria-labelledby={`${kimlik}-baslik`}
       className="mt-6 rounded-[var(--radius-card)] border border-accent/40 bg-ink/40 p-4 sm:p-6 md:p-10"
     >
-      <p className="text-13 font-medium tracking-[0.3em] uppercase text-accent">İkinci kat açıldı</p>
+      <p className="text-13 font-medium tracking-[0.3em] uppercase text-accent">İkinci kat · Büyüme Testi</p>
       <h3 id={`${kimlik}-baslik`} className="mt-4 text-fg">
-        Temeli tam hesapların beş sorusu
+        Temeli tam hesaplar için beş soru
       </h3>
       <p className="mt-3 max-w-2xl text-16 leading-relaxed text-fg-muted">
-        Temel test eksik arar. Bu test, temeli sağlam bir hesabın nereden büyüyebileceğine bakar:
-        mesajlara dönüş hızı, bakıp çıkanlar, arama niyeti, kreatif testi ve reklamın düştüğü sayfa.
-        Aynı düzen, yaklaşık {TEST_SURESI}.
+        Temel bitmeden kat çıkılmaz; sizinki tamam. Bu beş soru üstüne bakar: mesajlara dönüş hızı,
+        sizi tanıyan kitle, arama niyeti, kreatif testi ve reklamın düştüğü sayfa. Aynı düzen,
+        yaklaşık {TEST_SURESI}.
       </p>
 
-      {gorunur ? (
-        <div ref={testRef} className="mt-8">
-          <TestAkisi
-            tanim={BUYUME_TEST}
-            kayit={buyume}
-            kaydet={(kayit) => kaydiYaz(BUYUME_KAYDI, kayit)}
-            sil={() => kaydiSil(BUYUME_KAYDI)}
-            pikselOlayi="BuyumeTesti"
-            puanAdi="büyüme puanınız"
-            sonuc={(bilgi) => <BuyumeSonuc {...bilgi} />}
-          />
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={ac}
-          className="group mt-8 inline-flex h-12 items-center gap-2 rounded-[var(--radius-button)] border border-accent/60 px-6 text-15 font-medium text-accent transition-[color,background-color,border-color,transform] duration-150 ease-out hover:border-accent hover:bg-accent/10 active:scale-[0.97] motion-reduce:active:scale-100"
-        >
-          İkinci kata çıkın <Arrow />
-        </button>
-      )}
+      <div className="mt-8">
+        <TestAkisi
+          tanim={BUYUME_TEST}
+          kayit={buyume}
+          kaydet={(kayit) => kaydiYaz(BUYUME_KAYDI, kayit)}
+          sil={() => kaydiSil(BUYUME_KAYDI)}
+          pikselOlayi="BuyumeTesti"
+          puanAdi="büyüme puanınız"
+          sonuc={(bilgi) => <BuyumeSonuc {...bilgi} />}
+        />
+      </div>
     </section>
   );
 }
@@ -429,45 +416,39 @@ function BuyumeSonuc({ puan, bant, eksikler, sifirla, baslikId }: SonucBilgisi) 
   const whatsappHref = whatsappAdresi(whatsappMesaji(puan, eksikler, BUYUME_TEST));
 
   if (puan === 100) {
+    // Önce hüküm, sonra kanıt (kat planı), sonra tek bir davet. Koşullu dil:
+    // on öz-beyandan üçüncü bir kişi hakkında kesin hüküm verilmez.
     return (
       <>
-        <PuanBasi etiket="Büyüme sonucunuz" puan={100} />
-        <KatPlani temel={100} buyume={100} className="mt-8 max-w-xl" />
-
-        <h4 id={baslikId} className="mt-8 text-18 text-fg">
-          İki kat da tam. Şu an size bir ajans gerekmeyebilir.
+        <p className="text-13 font-medium tracking-[0.3em] uppercase text-accent">Büyüme · 100/100</p>
+        <h4 id={baslikId} className="mt-4 text-22 text-fg">
+          Şu an size bir ajans gerekmeyebilir.
         </h4>
         <p className="mt-3 max-w-2xl text-16 leading-relaxed text-fg-muted">
-          Bunu açıkça söylüyoruz: hesabınızı kim yönetiyorsa iyi yönetiyor. Ölçüm, sahiplik, kreatif
-          ve büyüme kaldıraçları yerinde; çalışan düzeni bozmayın.
-        </p>
-        <p className="mt-4 max-w-2xl text-16 leading-relaxed text-fg-muted">
-          Dışarıdan bir göz isterseniz{" "}
-          <span className="whitespace-nowrap">{SOZ.kesifGorusmesi}lık</span> bir görüşmede hesabınıza
-          birlikte bakalım. Görüşmeden sonra {SOZ.yaziliDonus} içinde yazılı dönüş: değiştirilecek bir şey
-          görürsek listesi, görmezsek bunu da açıkça yazarız.
+          İki testin bütün sorularına &ldquo;evet&rdquo; dediniz. Cevaplarınız doğruysa, bizim
+          kuracağımız her şey hesabınızda zaten var. Çalışan düzeni bozmayın.
         </p>
 
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          {whatsappHref && <WhatsappBaglantisi href={whatsappHref}>Dışarıdan göz isteyin</WhatsappBaglantisi>}
-          <Button href="/iletisim" variant="ghost">
-            Ücretsiz görüşme al <Arrow />
-          </Button>
-          <Button variant="ghost" onClick={sifirla}>
-            Büyüme testini baştan al
-          </Button>
+        <KatPlani temel={100} buyume={100} className="mt-8 max-w-xl" />
+
+        <p className="mt-8 max-w-2xl text-16 leading-relaxed text-fg-muted">
+          İkinci bir görüş isterseniz hesabınıza{" "}
+          <span className="whitespace-nowrap">{SOZ.kesifGorusmesi}da</span> birlikte bakalım.{" "}
+          {YAZILI_DONUS_SOZU}
+        </p>
+
+        <div className="mt-6">
+          {whatsappHref ? (
+            <WhatsappBaglantisi href={whatsappHref}>İkinci görüş isteyin</WhatsappBaglantisi>
+          ) : (
+            <Button href="/iletisim" variant="secondary">
+              İkinci görüş isteyin
+            </Button>
+          )}
         </div>
 
-        <p className="mt-8 max-w-2xl border-t border-deep pt-6 text-14 leading-relaxed text-fg-subtle">
-          Biz bu arada bir sonraki katı kuruyoruz: reklamı gece gündüz izleyen otomasyonu kendi
-          yazılım ekibimizle geliştiriyoruz; henüz geliştirme aşamasında.{" "}
-          <Link
-            href="/#ar-ge"
-            className="group inline-flex items-center gap-1.5 font-medium text-primary transition-colors duration-150 hover:text-fg"
-          >
-            AR-GE&apos;de durumu görün <Arrow />
-          </Link>
-        </p>
+        <OnKontrolNotu kisa />
+        <SifirlaBaglantisi onClick={sifirla}>Büyüme testini baştan al</SifirlaBaglantisi>
       </>
     );
   }
@@ -541,12 +522,26 @@ function EksikListesi({
   );
 }
 
-function OnKontrolNotu() {
+/** 100 ekranlarında kısa hâli: satış cümlesi eklemeden sınırı söyler */
+function OnKontrolNotu({ kisa = false }: { kisa?: boolean }) {
   return (
     <p className="mt-6 max-w-2xl text-13 leading-relaxed text-fg-subtle">
-      Bu test bir ön kontrol, kesin teşhis değil. Kesin tablo için ücretsiz keşif görüşmesinde
-      hesabınıza birlikte bakalım.
+      Bu test bir ön kontrol, kesin teşhis değil.
+      {!kisa && " Kesin tablo için ücretsiz keşif görüşmesinde hesabınıza birlikte bakalım."}
     </p>
+  );
+}
+
+/** 100 ekranlarında "baştan al": sonraki adımla yarışmasın diye en altta, metin bağlantısı gibi */
+function SifirlaBaglantisi({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="mt-2 inline-flex min-h-11 items-center text-14 text-fg-subtle underline underline-offset-4 transition-colors duration-150 hover:text-fg"
+    >
+      {children}
+    </button>
   );
 }
 

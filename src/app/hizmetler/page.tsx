@@ -107,8 +107,7 @@ export default function HizmetlerPage() {
             <p className="text-fg-muted text-18 leading-relaxed max-w-2xl">
               {cumleBasi(sayiYazi(SORULAR.length))} soruya dürüstçe cevap verin. Birine bile
               &ldquo;bilmiyorum&rdquo; diyorsanız, bütçenizin bir kısmı nereye gittiği görünmeden
-              harcanıyor olabilir. Hepsine &ldquo;evet&rdquo; diyebiliyorsanız sizi ikinci bir kat
-              bekliyor.
+              harcanıyor olabilir.
             </p>
           </div>
           <div className="max-w-5xl">

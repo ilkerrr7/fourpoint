@@ -98,10 +98,10 @@ export function TestKarti({ varyant, soruSayisi, className = "" }: TestKartiProp
       break;
     case "katAcik":
       baslik = <Puan on="Temel" puan={100} />;
-      metin = "Temeliniz sağlam. İkinci kat açıldı: büyümenin beş kaldıracını görün.";
-      kisaMetin = "İkinci kat açıldı";
-      eylem = { etiket: "İkinci kata çıkın", href: BUYUME_ADRESI };
-      telefonEylemi = eylem;
+      metin = "Temeliniz sağlam. Sıra ikinci katta: büyümenin beş sorusu.";
+      kisaMetin = "Sıra ikinci katta";
+      eylem = { etiket: "Büyüme testine başla", href: BUYUME_ADRESI };
+      telefonEylemi = { etiket: "Başla", href: BUYUME_ADRESI };
       olcek = <KatPlani temel={100} buyume={null} kucuk className="mt-3" />;
       break;
     case "buyume":
@@ -126,8 +126,10 @@ export function TestKarti({ varyant, soruSayisi, className = "" }: TestKartiProp
       break;
     case "ikiKatTam":
       baslik = "İki kat da tam";
-      metin = "Şu an size bir ajans gerekmeyebilir. Dışarıdan bir göz isterseniz görüşmeden sonra yazılı dönüş veririz.";
-      kisaMetin = "Şu an ajans gerekmeyebilir";
+      // menüde her açılışta "ajans gerekmeyebilir" denmez: hüküm sonuç sayfasında, bir kez
+      metin =
+        "Cevaplarınıza göre temel de büyüme kaldıraçları da yerinde. İkinci bir görüş isterseniz görüşmeden sonra yazılı dönüş veririz.";
+      kisaMetin = "Temel ve büyüme 100/100";
       eylem = { etiket: "Sonucunuzu açın", href: BUYUME_ADRESI };
       telefonEylemi = { etiket: "Sonucu açın", href: BUYUME_ADRESI };
       olcek = <KatPlani temel={100} buyume={100} kucuk className="mt-3" />;
@@ -162,8 +164,9 @@ export function TestKarti({ varyant, soruSayisi, className = "" }: TestKartiProp
       >
         <p className="text-13 font-medium uppercase tracking-[0.3em] text-accent">{ustEtiket}</p>
         <p className="mt-1.5 text-18 font-semibold text-fg">{baslik}</p>
-        {kayitVar && olcek}
-        <div className={`flex flex-wrap items-center justify-between gap-x-3 ${kayitVar ? "mt-1.5" : ""}`}>
+        {/* telefon menüsünde kart kısa kalır: çubuk yalnızca temel sonuçta, kat planı sonuç sayfasında */}
+        {durum.tur === "temel" && olcek}
+        <div className={`flex flex-wrap items-center justify-between gap-x-3 ${durum.tur === "temel" ? "mt-1.5" : ""}`}>
           <span className="text-13 text-fg-muted">{kisaMetin}</span>
           <Link
             href={telefonEylemi.href}
