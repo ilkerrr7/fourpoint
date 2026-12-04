@@ -26,10 +26,12 @@ const SERVICES: { name: string; description: string }[] = [
   { name: "Meta reklam yönetimi (Instagram ve Facebook)", description: "Instagram ve Facebook reklamlarının kurulumu, yönetimi ve optimizasyonu." },
   { name: "Google reklam yönetimi", description: "Google Arama, Haritalar, Performance Max ve YouTube reklamlarının yönetimi." },
   { name: "Retargeting", description: "Siteyi ziyaret edip ayrılanları geri kazanan yeniden hedefleme kampanyaları." },
-  { name: "Raporlama ve analiz", description: "Harcama ve dönüşüm analitiği, aksiyon önerileriyle düzenli raporlar." },
+  { name: "Ölçüm altyapısı (Meta Pikseli ve Dönüşüm API)", description: "Meta Pikseli ve Dönüşüm API'nin birlikte kurulumu, olay eşleştirmesi ve testi." },
+  { name: "Raporlama ve analiz", description: "Haftalık özet ve aylık rapor: harcama, gelen sonuç ve sonuç başı maliyet." },
   { name: "Web sitesi", description: "Reklamın indiği, hızlı açılan ve dönüşüm odaklı sayfalar." },
   { name: "İçerik ve Reels üretimi", description: "Reklam kreatiflerinin çekimden kurguya üretimi." },
   { name: "Sosyal medya yönetimi", description: "Düzenli paylaşım, tutarlı görsel dil ve mesaj yanıtlama." },
+  { name: "Yapay zekâ asistanı ve WhatsApp otomasyonu", description: "Instagram ve WhatsApp mesajlarına otomatik yanıt, randevu ve hatırlatma." },
 ];
 
 /** LocalBusiness + ProfessionalService: ofis, iletişim, uzmanlık, teklifler. */

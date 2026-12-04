@@ -1,7 +1,8 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Container, SectionHeading } from "@/components/ui";
+import { Arrow, Container, SectionHeading } from "@/components/ui";
+import Link from "next/link";
 import { ProcessRoute, RouteStep } from "@/components/effects/ProcessRoute";
 import { EASE_OUT_EXPO } from "@/lib/motion";
 
@@ -34,7 +35,7 @@ export function Process() {
   return (
     <section className="py-section bg-surface border-t border-deep">
       <Container>
-        <SectionHeading badge="Süreç" title="Nasıl çalışıyoruz?" description="Üç adımda net bir süreç. Sürpriz yok, gizli adım yok." />
+        <SectionHeading badge="Süreç" title="Nasıl çalışıyoruz?" description="Üç aşamada net bir süreç. Sürpriz yok, gizli adım yok." />
 
         {/* Süreç rotası (effects.css "Process route"): adımlar tek bir hatla
             bağlı, düğümler sırayla yanar. Metin canlanması eskisi gibi
@@ -62,6 +63,16 @@ export function Process() {
             ))}
           </ProcessRoute>
         </motion.div>
+
+        {/* Gün gün takvim ve her adımın süresi alt sayfada */}
+        <div className="mt-14 flex justify-center">
+          <Link
+            href="/nasil-calisiyoruz"
+            className="group inline-flex items-center gap-2 text-15 font-medium text-primary transition-colors duration-150 hover:text-fg"
+          >
+            Gün gün takvim ve süreler <Arrow />
+          </Link>
+        </div>
       </Container>
     </section>
   );

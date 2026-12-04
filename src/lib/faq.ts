@@ -5,6 +5,8 @@
  * verisi (lib/schema.ts) aynı diziden okur, böylece sayfa ile şema hiçbir
  * zaman ayrışmaz. Metni yalnızca burada değiştirin.
  */
+import { SOZ, cumleBasi } from "@/lib/sozler";
+
 export interface FaqItem {
   question: string;
   answer: string;
@@ -41,10 +43,10 @@ export const faqItems: FaqItem[] = [
   },
   {
     question: "Raporları nasıl alacağım?",
-    answer: "Düzenli aralıklarla anlaşılır, görsel raporlar paylaşıyoruz. Teknik jargon yerine somut sonuçları, harcamaları ve önerileri net bir dille aktarıyoruz."
+    answer: `${cumleBasi(SOZ.haftalikOzet)} WhatsApp grubunuza kısa bir özet, ${SOZ.aylikRapor} içinde de aylık rapor gönderiyoruz; ardından ${SOZ.degerlendirme}lık bir görüşmeyle birlikte üzerinden geçiyoruz. Teknik jargon yerine harcamayı, gelen sonucu ve sonuç başı maliyeti net bir dille anlatıyoruz.`
   },
   {
     question: "Sözleşme süresi var mı?",
-    answer: "Uzun vadeli bağlayıcı sözleşme dayatmıyoruz. Çalışma koşullarını görüşmemizde birlikte belirleriz."
+    answer: "Uzun vadeli taahhüt istemiyoruz; çalışma aylık devam eder ve çıkış cezası yoktur. Ayrılırsanız reklam hesabı, Piksel ve kitleler zaten sizin adınıza kayıtlıdır; kreatif dosyalarını teslim eder, erişimimizi aynı gün kaldırırız."
   }
 ];
