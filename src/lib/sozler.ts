@@ -39,7 +39,27 @@ export const SOZ = {
   webCokSayfa: "14 iş günü",
   /** Hafta içi mesai saatlerinde yazılan mesaja dönüş */
   mesajDonus: "aynı iş günü",
+  /** Ayrılıkta iş ortağı erişimimizin kaldırılması */
+  erisimKaldirma: "aynı gün",
 } as const;
+
+/**
+ * Beklentiler: söz değil. Bunları Meta ve Google'ın sistemleri belirler; sayfa
+ * "genellikle" diye yazar ve garanti listesine girmez.
+ */
+export const BEKLENTI = {
+  /** Meta'nın öğrenme dönemi */
+  ogrenmeDonemi: "1–2 hafta",
+  /** Anlamlı sonuçların netleşmesi */
+  anlamliSonuc: "2–4 hafta",
+} as const;
+
+const SAYI_YAZI = ["sıfır", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz", "on"];
+
+/** Küçük sayıları yazıyla verir (metindeki adetler listelerden türesin diye): 5 → "beş". */
+export function sayiYazi(sayi: number): string {
+  return SAYI_YAZI.at(sayi) ?? String(sayi);
+}
 
 /** Değeri cümle başına taşır: "her pazartesi" → "Her pazartesi" (Türkçe büyük harf kuralıyla). */
 export function cumleBasi(deger: string): string {

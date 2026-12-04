@@ -26,7 +26,7 @@ const SERVICES: { name: string; description: string }[] = [
   { name: "Meta reklam yönetimi (Instagram ve Facebook)", description: "Instagram ve Facebook reklamlarının kurulumu, yönetimi ve optimizasyonu." },
   { name: "Google reklam yönetimi", description: "Google Arama, Haritalar, Performance Max ve YouTube reklamlarının yönetimi." },
   { name: "Retargeting", description: "Siteyi ziyaret edip ayrılanları geri kazanan yeniden hedefleme kampanyaları." },
-  { name: "Ölçüm altyapısı (Meta Pikseli ve Dönüşüm API)", description: "Meta Pikseli ve Dönüşüm API'nin birlikte kurulumu, olay eşleştirmesi ve testi." },
+  { name: "Ölçüm altyapısı (Meta Pikseli ve Dönüşüm API'si)", description: "Meta Pikseli ve Dönüşüm API'sinin birlikte kurulumu, olay eşleştirmesi ve testi." },
   { name: "Raporlama ve analiz", description: "Haftalık özet ve aylık rapor: harcama, gelen sonuç ve sonuç başı maliyet." },
   { name: "Web sitesi", description: "Reklamın indiği, hızlı açılan ve dönüşüm odaklı sayfalar." },
   { name: "İçerik ve Reels üretimi", description: "Reklam kreatiflerinin çekimden kurguya üretimi." },

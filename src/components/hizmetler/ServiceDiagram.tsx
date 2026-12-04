@@ -38,7 +38,8 @@ export type ServiceDiagramId =
   | "youtube"
   | "alisveris"
   | "raporlama"
-  | "donusum";
+  | "donusum"
+  | "kanallar";
 
 export const SERVICE_DIAGRAMS: { id: ServiceDiagramId; label: string }[] = [
   { id: "instagram", label: "Instagram Reklam Yönetimi" },
@@ -50,7 +51,8 @@ export const SERVICE_DIAGRAMS: { id: ServiceDiagramId; label: string }[] = [
   { id: "youtube", label: "YouTube" },
   { id: "alisveris", label: "Alışveriş" },
   { id: "raporlama", label: "Raporlama" },
-  { id: "donusum", label: "Dönüşüm Takibi" },
+  { id: "donusum", label: "Ölçüm Altyapısı" },
+  { id: "kanallar", label: "Dönüşüm Takibi" },
 ];
 
 /**
@@ -70,6 +72,7 @@ const BOUNDS: Record<ServiceDiagramId, [number, number, number, number]> = {
   alisveris: [24, 30, 192, 96],
   raporlama: [62, 6, 116, 148],
   donusum: [12, 14, 216, 134],
+  kanallar: [14, 18, 212, 128],
 };
 
 /** aynı şema sayfada birden çok kez bulunabilir: SVG id'leri örneğe özel */
@@ -305,7 +308,7 @@ function Raporlama({ view }: DrawingProps) {
   );
 }
 
-/* ---- 10. Dönüşüm Takibi: tarayıcı ve sunucu yolları aynı noktada birleşir ---- */
+/* ---- 10. Ölçüm: tarayıcı (Piksel) ve sunucu (Dönüşüm API'si) yolları aynı noktada birleşir ---- */
 const DT_UP = "M26 80 C50 80 50 42 80 42 H160 C190 42 190 80 214 80";
 const DT_DOWN = "M26 80 C50 80 50 118 80 118 H160 C190 118 190 80 214 80";
 function Donusum({ view }: DrawingProps) {
@@ -329,6 +332,38 @@ function Donusum({ view }: DrawingProps) {
   );
 }
 
+/* ---- 11. Kanallar: form, telefon ve mesaj tek etikette birleşir, dönüşen kelimenin çubuğu yanar ---- */
+const KN_RUNS = [
+  "M56 37 C86 37 92 80 119 80",
+  "M48 80 H119",
+  "M56 122 C86 122 92 80 119 80",
+];
+function Kanallar({ view }: DrawingProps) {
+  return (
+    <svg viewBox={view} preserveAspectRatio="xMidYMid meet">
+      {KN_RUNS.map((d, i) => (
+        <Run key={d} d={d} name={`kn-run kn-${i}`} />
+      ))}
+      <Run d="M129 80 H186" name="kn-out" />
+      {/* kaynaklar: form (iki satır), telefon, mesaj balonu */}
+      <rect className="sema-frame" x="22" y="26" width="34" height="22" rx="3" />
+      <line className="sema-faint" x1="28" y1="33" x2="50" y2="33" />
+      <line className="sema-faint" x1="28" y1="40" x2="44" y2="40" />
+      <rect className="sema-frame" x="30" y="66" width="18" height="28" rx="4" />
+      <circle className="sema-mark" cx="39" cy="88" r="1.3" />
+      <rect className="sema-frame" x="22" y="112" width="34" height="20" rx="6" />
+      <path className="sema-frame" d="M30 132 L27 139 L36 132" />
+      {/* tek etiket: üç yol burada birleşir */}
+      <circle className="sema-node kn-node" cx="124" cy="80" r="4.5" />
+      {/* kelime çubukları: dönüşeni yanar */}
+      <line className="sema-faint" x1="166" y1="120" x2="218" y2="120" />
+      <rect className="sema-frame" x="170" y="94" width="10" height="26" rx="1.5" />
+      <rect className="sema-fill kn-bar" x="186" y="76" width="10" height="44" rx="1.5" />
+      <rect className="sema-frame" x="202" y="102" width="10" height="18" rx="1.5" />
+    </svg>
+  );
+}
+
 const DRAWINGS: Record<ServiceDiagramId, (p: DrawingProps) => React.JSX.Element> = {
   instagram: Instagram,
   facebook: Facebook,
@@ -340,6 +375,7 @@ const DRAWINGS: Record<ServiceDiagramId, (p: DrawingProps) => React.JSX.Element>
   alisveris: Alisveris,
   raporlama: Raporlama,
   donusum: Donusum,
+  kanallar: Kanallar,
 };
 
 export function ServiceDiagram({

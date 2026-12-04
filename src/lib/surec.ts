@@ -1,10 +1,10 @@
-import { SOZ, cumleBasi, sayiVeBirim } from "@/lib/sozler";
+import { SOZ, BEKLENTI, cumleBasi, sayiVeBirim } from "@/lib/sozler";
 
 /**
  * /nasil-calisiyoruz sayfasının metni: tek kaynak.
  *
- * İlk altı adım bir kez yaşanır, son üçü her hafta ve her ay tekrar eder.
- * Süreler lib/sozler.ts'den gelir; burada elle süre yazılmaz.
+ * Adımların çoğu bir kez yaşanır; `tekrarEder` olanlar her hafta ve her ay
+ * döner. Süreler lib/sozler.ts'den gelir; burada elle süre yazılmaz.
  */
 
 export interface SurecAdimi {
@@ -13,6 +13,8 @@ export interface SurecAdimi {
   zaman: string;
   metin: string;
   kaynak?: { metin: string; url: string };
+  /** Her hafta ya da her ay tekrar eden adım */
+  tekrarEder?: boolean;
 }
 
 export const ADIMLAR: SurecAdimi[] = [
@@ -23,14 +25,13 @@ export const ADIMLAR: SurecAdimi[] = [
   },
   {
     baslik: "Teklif ve sözleşme",
-    zaman: "Gün 1",
+    zaman: `Görüşmeden sonra ${SOZ.yaziliDonus} içinde`,
     metin: `Kapsamı, ajans ücretini ve reklam bütçesini ayrı satırlarda gösteren teklifi ${SOZ.yaziliDonus} içinde alırsınız. Sözleşmeyi telefonunuzdan elektronik olarak imzalarsınız.`,
   },
   {
     baslik: "Erişim ve ölçüm kurulumu",
-    zaman: `İlk ${SOZ.olcumKurulumu}`,
-    metin:
-      "Reklam hesabınız sizin adınıza açılır ya da mevcut hesabınıza iş ortağı erişimi alırız; şifrenizi istemeyiz. Meta Pikseli, Dönüşüm API ve Google Etiketi'ni kurup test ederiz.",
+    zaman: `Erişimler gelince ${SOZ.olcumKurulumu} içinde`,
+    metin: `Reklam hesabınız sizin adınıza açılır ya da mevcut hesabınıza iş ortağı erişimi alırız; şifrenizi istemeyiz. Erişimler bize ulaştıktan sonra Meta Pikseli, Dönüşüm API'si ve Google Etiketi'ni ${SOZ.olcumKurulumu} içinde kurup test ederiz.`,
   },
   {
     baslik: "Strateji ve çekim günü",
@@ -50,9 +51,8 @@ export const ADIMLAR: SurecAdimi[] = [
   },
   {
     baslik: "Öğrenme dönemi",
-    zaman: "İlk 1–2 hafta",
-    metin:
-      "Meta, yeni bir reklam setinin dengeye oturması için son büyük değişiklikten sonraki bir hafta içinde yaklaşık 50 sonuç toplamasını bekler. Bu yüzden ilk günlerde reklama sık dokunmayız; kitle, kreatif ya da optimizasyon hedefi değişikliği öğrenmeyi baştan başlatır. İlk veriler birkaç gün içinde gelir, anlamlı sonuçlar genellikle 2–4 hafta sürer.",
+    zaman: `Genellikle ilk ${BEKLENTI.ogrenmeDonemi}`,
+    metin: `Meta, yeni bir reklam setinin dengeye oturması için son büyük değişiklikten sonraki bir hafta içinde yaklaşık 50 sonuç toplamasını bekler. Bu yüzden ilk günlerde reklama sık dokunmayız; kitle, kreatif ya da optimizasyon hedefi değişikliği öğrenmeyi baştan başlatır. İlk veriler birkaç gün içinde gelir, anlamlı sonuçlar genellikle ${BEKLENTI.anlamliSonuc} içinde netleşir.`,
     kaynak: {
       metin: "Meta İşletme Yardım Merkezi: Öğrenme aşaması",
       url: "https://www.facebook.com/business/help/112167992830700",
@@ -61,33 +61,35 @@ export const ADIMLAR: SurecAdimi[] = [
   {
     baslik: "Haftalık özet",
     zaman: cumleBasi(SOZ.haftalikOzet),
+    tekrarEder: true,
     metin:
       "WhatsApp grubunuza kısa özet gelir: ne harcandı, ne geldi, sonuç başı maliyet ve bu hafta ne değişti.",
   },
   {
     baslik: "Aylık rapor ve görüşme",
     zaman: cumleBasi(SOZ.aylikRapor),
-    metin: `Raporu alırsınız, ${SOZ.degerlendirme}da birlikte üzerinden geçeriz ve gelecek ayın planına birlikte karar veririz.`,
+    metin: `Raporu alırsınız, ${SOZ.degerlendirme}da birlikte üzerinden geçeriz ve gelecek ayın planına karar veririz.`,
+    tekrarEder: true,
   },
 ];
 
 /** Sayfanın başındaki rakam şeridi: en çok sorulan sözler, rakamla. */
 export const SOZ_SERIDI: { sayi: string; birim: string; aciklama: string }[] = [
   { ...sayiVeBirim(SOZ.yaziliDonus), aciklama: "Görüşmeden sonra yazılı teklif ve eksik listesi" },
-  { ...sayiVeBirim(SOZ.olcumKurulumu), aciklama: "Ölçüm kurulumu, test edilmiş halde" },
+  { ...sayiVeBirim(SOZ.olcumKurulumu), aciklama: "Erişimler gelince ölçüm kurulumu, test edilmiş" },
   { ...sayiVeBirim(SOZ.kreatifOnay), aciklama: "Çekimden sonra kreatifler onayınızda" },
   { ...sayiVeBirim(SOZ.yayin), aciklama: "Onayınızdan sonra reklamlar yayında" },
   { ...sayiVeBirim(SOZ.aylikRapor), aciklama: `Aylık rapor, ${SOZ.aylikRapor} içinde` },
   { sayi: "0", birim: "TL", aciklama: "Çıkış cezası; uzun vadeli taahhüt yok" },
 ];
 
-/** "Her ay elinize geçenler" tablosu. */
-export const TESLIMATLAR: { ne: string; zaman: string; nereden: string }[] = [
-  { ne: "Haftalık özet", zaman: cumleBasi(SOZ.haftalikOzet), nereden: "WhatsApp grubunuz" },
-  { ne: "Aylık rapor", zaman: cumleBasi(SOZ.aylikRapor), nereden: "WhatsApp grubunuz ve e-posta" },
-  { ne: "Değerlendirme görüşmesi", zaman: `Rapordan sonra, ${SOZ.degerlendirme}`, nereden: "Telefon ya da online" },
-  { ne: "Yeni test kreatifleri", zaman: "Her ay, paketinizdeki adet kadar", nereden: "Önce onayınıza gelir" },
-  { ne: "Reklam hesabınıza erişim", zaman: "Her an", nereden: "Hesap zaten sizin adınıza" },
+/** "Her ay elinize geçenler" tablosu: ne, ne zaman, nasıl. */
+export const TESLIMATLAR: { ne: string; zaman: string; nasil: string }[] = [
+  { ne: "Haftalık özet", zaman: cumleBasi(SOZ.haftalikOzet), nasil: "WhatsApp grubunuza" },
+  { ne: "Aylık rapor", zaman: cumleBasi(SOZ.aylikRapor), nasil: "WhatsApp grubunuza ve e-postanıza" },
+  { ne: "Değerlendirme görüşmesi", zaman: `Rapordan sonra, ${SOZ.degerlendirme}`, nasil: "Telefonla ya da online" },
+  { ne: "Yeni test kreatifleri", zaman: "Her ay, paketinizdeki adet kadar", nasil: "Önce onayınıza gelir" },
+  { ne: "Reklam hesabınıza erişim", zaman: "Her an", nasil: "Hesap zaten sizin adınıza" },
 ];
 
 /** "Raporda neler var?" */
@@ -118,7 +120,7 @@ export const ILK_90_GUN: { gun: string; metin: string }[] = [
   {
     gun: "90. gün",
     metin:
-      "Birlikte karar veririz: aynı düzende devam, bütçe artışı ya da Google, içerik ve sosyal medya gibi yeni kanallar.",
+      "Birlikte karar veririz: aynı düzende devam, bütçe artışı ya da henüz kullanmadığınız bir kanal (Google ya da sosyal medya yönetimi gibi).",
   },
 ];
 
@@ -126,19 +128,22 @@ export const GARANTI = {
   giris:
     "Satış ya da sıralama garantisi vermiyoruz. Reklamın sonucu ürününüze, fiyatınıza, rekabete ve mesajlara verdiğiniz dönüşe de bağlıdır; bunları garanti eden ajansa dikkat edin.",
   verdiklerimiz: [
-    "Bu sayfada yazan süreler.",
+    `Bize bağlı süreler: teklif ${SOZ.yaziliDonus}, ölçüm kurulumu ${SOZ.olcumKurulumu} (erişimler geldikten sonra), kreatif onayı ${SOZ.kreatifOnay}, yayın ${SOZ.yayin}.`,
     "Onayınız olmadan tek kuruş harcanmaması.",
     "Reklam hesabının ve verilerin sizde kalması.",
     `${cumleBasi(SOZ.haftalikOzet)} özet, her ay rapor.`,
   ],
 };
 
+/** Ayrılık koşulları: sayfa ve SSS aynı cümleleri kullanır. */
+export const AYRILIK_OZET =
+  "Uzun vadeli taahhüt istemiyoruz; çalışma aylık devam eder ve çıkış cezası yoktur.";
+
 export const AYRILIK = {
-  giris:
-    "Uzun vadeli taahhüt istemiyoruz; çalışma aylık devam eder ve çıkış cezası yoktur. Ayrılmak istediğinizde:",
+  giris: `${AYRILIK_OZET} Ayrılmak istediğinizde:`,
   maddeler: [
     "Reklam hesabı, Piksel ve kitleler zaten sizin adınıza kayıtlıdır.",
     "Ürettiğimiz kreatif dosyalarını teslim ederiz.",
-    "İş ortağı erişimimizi aynı gün kaldırırız.",
+    `İş ortağı erişimimizi ${SOZ.erisimKaldirma} kaldırırız.`,
   ],
 };

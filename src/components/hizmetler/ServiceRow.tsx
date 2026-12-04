@@ -11,7 +11,8 @@ import type { Hizmet } from "@/lib/hizmetler";
  * arama motorları da okur, sayfa da uzamaz.
  *
  * Satırın kendisi bir çapadır (id): Reklam Sağlık Testi ve "Nereden
- * başlamalı" kartları doğrudan satıra iner.
+ * başlamalı" kartları doğrudan satıra iner; inilen satır (:target) hafif bir
+ * elektrik mavisi zeminle belli olur.
  */
 export function ServiceRow({ hizmet, sira }: { hizmet: Hizmet; sira: number }) {
   const baslikId = `${hizmet.id}-baslik`;
@@ -20,7 +21,7 @@ export function ServiceRow({ hizmet, sira }: { hizmet: Hizmet; sira: number }) {
     <article
       id={hizmet.id}
       aria-labelledby={baslikId}
-      className="relative isolate overflow-hidden py-14 border-b border-deep"
+      className="relative isolate overflow-hidden py-14 border-b border-deep target:bg-primary/5"
     >
       <Spotlight edge="bottom" />
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 max-w-4xl">
@@ -77,6 +78,7 @@ export function ServiceRow({ hizmet, sira }: { hizmet: Hizmet; sira: number }) {
             <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-[var(--radius-button)] text-15 font-medium text-fg transition-colors duration-150 hover:text-accent [&::-webkit-details-marker]:hidden">
               <span className="group-open:hidden">Kapsamı ve teslimatları gör</span>
               <span className="hidden group-open:inline">Kapsamı gizle</span>
+              <span className="sr-only">: {hizmet.title}</span>
               <svg
                 className="w-4 h-4 text-primary transition-transform duration-200 ease-out group-open:rotate-180"
                 fill="none"
@@ -111,7 +113,7 @@ export function ServiceRow({ hizmet, sira }: { hizmet: Hizmet; sira: number }) {
                   {hizmet.teslimler.map((madde) => (
                     <li key={madde} className="flex items-start gap-3 text-fg text-15 leading-relaxed">
                       <svg
-                        className="w-4 h-4 text-accent shrink-0 mt-1"
+                        className="w-4 h-4 text-primary shrink-0 mt-1"
                         fill="none"
                         viewBox="0 0 24 24"
                         strokeWidth={2}

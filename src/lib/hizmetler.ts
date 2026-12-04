@@ -46,7 +46,7 @@ const META: HizmetGrubu = {
   label: "Meta Reklamları",
   title: "Instagram ve Facebook",
   intro:
-    "Ana işimiz. Instagram ve Facebook'ta bütçenizi, müşteriye dönüşme ihtimali en yüksek kişilere harcatıyoruz; ne harcandığını ve karşılığında ne geldiğini her hafta görürsünüz.",
+    "Ana işimiz. Instagram ve Facebook'ta bütçenizi, müşteriye dönüşme ihtimali en yüksek kişilere ulaşmak için harcıyoruz; ne harcandığını ve karşılığında ne geldiğini her hafta görürsünüz.",
   hizmetler: [
     {
       id: "instagram-reklam",
@@ -76,7 +76,7 @@ const META: HizmetGrubu = {
         "Müşterilerinizin bir kısmı Instagram'da değil, Facebook'ta vakit geçiriyor; özellikle olgun yaş gruplarında. Facebook'u kapatmak, ulaşabileceğiniz kişilerin bir bölümünü baştan elemek demek.",
       yapiyoruz: [
         "Form reklamlarıyla kişi siteye gitmeden adını ve telefonunu bırakır; gelenleri sizinle paylaşılan bir tabloda toplarız.",
-        "Yaş, konum, ilgi alanı ve demografiye göre hedefleme yaparız.",
+        "Yaş, konum ve ilgi alanına göre hedefleme yaparız.",
         "Mevcut müşteri listenizden benzer kitle oluştururuz.",
         "E-ticaret yapıyorsanız ürün kataloğu reklamlarını kurarız.",
         "Instagram ile aynı bütçeyi, Meta'nın sonucu en uygun maliyete getirdiği yerlere dağıtırız (Advantage+ reklam alanları).",
@@ -106,19 +106,19 @@ const META: HizmetGrubu = {
     },
     {
       id: "olcum-altyapisi",
-      title: "Ölçüm Altyapısı: Meta Pikseli ve Dönüşüm API",
+      title: "Ölçüm Altyapısı: Meta Pikseli ve Dönüşüm API'si",
       diagram: "donusum",
       eksik:
         "Reklamın müşteri getirip getirmediğini göremezsiniz; Meta da reklamı kime göstereceğini öğrenemez. Yalnızca Piksel'e dayanan kurulum, bağlantı sorunları ve sayfa yükleme hataları yüzünden bazı dönüşümleri hiç kaydetmez.",
       yapiyoruz: [
-        "Meta Pikseli'ni ve Dönüşüm API'yi (CAPI) birlikte kurarız; Meta da iki yöntemin aynı olayları birlikte göndermesini öneriyor.",
+        "Meta Pikseli'ni ve Dönüşüm API'sini (CAPI) birlikte kurarız; Meta da iki yöntemin aynı olayları birlikte göndermesini öneriyor.",
         "Aynı olayın iki kez sayılmaması için olay eşleştirmesini ayarlarız.",
         "Sizin için gerçekten önemli olayları tanımlarız: form, WhatsApp tıklaması, arama, randevu ve satış.",
         "Kurulumdan sonra test olayı gönderip her olayın Meta'ya bir kez ulaştığını doğrularız.",
         "Siteniz yoksa ölçümü Instagram mesajları ve form başvuruları üzerinden kurarız.",
       ],
       teslimler: ["Hangi olayın ölçüldüğünü gösteren kısa kurulum özeti."],
-      sure: `Sözleşmeden sonra ${SOZ.olcumKurulumu} içinde kurulu ve test edilmiş.`,
+      sure: `Erişimler bize ulaştıktan sonra ${SOZ.olcumKurulumu} içinde kurulu ve test edilmiş.`,
       kaynak: {
         metin: "Meta for Developers: Dönüşüm API en iyi uygulamalar",
         url: "https://developers.facebook.com/docs/marketing-api/conversions-api/best-practices",
@@ -212,16 +212,14 @@ const GOOGLE: HizmetGrubu = {
         "Marka adınızla yapılan aramaları ve istemediğiniz yerleşimleri dışlarız.",
       ],
       teslimler: ["Kanal ve öğe bazında performans özeti; aylık raporda."],
-      not: {
-        baslik: "Ne zaman öneriyoruz?",
-        metin:
-          "Ölçüm doğru çalışıyorsa ve Arama kampanyası veri biriktirdiyse. Ölçümü olmayan Performance Max, bütçeyi neyin getirdiğini göstermeden harcar.",
-      },
+      sure:
+        "Ölçüm doğru çalışıyorsa ve Arama kampanyası veri biriktirdiyse açarız; ilk gün açmıyoruz. Ölçümü olmayan Performance Max, bütçeyi neyin getirdiğini göstermeden harcar.",
+      sureEtiketi: "Ne zaman",
     },
     {
       id: "donusum-takibi",
       title: "Dönüşüm Takibi ve Raporlama",
-      diagram: "donusum",
+      diagram: "kanallar",
       eksik:
         "Google tıklamayı sayar; ama arayan, WhatsApp'tan yazan ya da form dolduran kişiyi siz tanımlamazsanız göremez. Sonuç: “çok tıklama, sıfır müşteri” raporu.",
       yapiyoruz: [
@@ -231,7 +229,7 @@ const GOOGLE: HizmetGrubu = {
         "Kelime bazında maliyet raporu çıkarırız.",
       ],
       teslimler: ["Aylık raporda hangi kelimenin hangi dönüşümü kaç liraya getirdiği."],
-      sure: `Sözleşmeden sonra ${SOZ.olcumKurulumu} içinde kurulu ve test edilmiş; Meta ölçümüyle aynı takvimde.`,
+      sure: `Erişimler bize ulaştıktan sonra ${SOZ.olcumKurulumu} içinde kurulu ve test edilmiş; Meta ölçümüyle aynı takvimde.`,
     },
   ],
 };
@@ -253,7 +251,7 @@ const DESTEK: HizmetGrubu = {
         "Telefonda hızlı açılan, tek amaca odaklanan sayfalar kurarız: mesaj, form ya da randevu.",
         "WhatsApp, tek dokunuşla arama, konum ve form her sayfada hazır olur.",
         "Formlarda KVKK onay kutusu ve çerez tercih penceresi hazır gelir.",
-        "Meta Pikseli, Dönüşüm API ve Google Etiketi kurulu teslim ederiz.",
+        "Meta Pikseli, Dönüşüm API'si ve Google Etiketi kurulu teslim ederiz.",
         "Alan adı, barındırma ve SSL kurulumunu biz yaparız.",
       ],
       teslimler: ["Yayında, ölçümü kurulu ve telefonda test edilmiş site."],
@@ -305,7 +303,7 @@ const DESTEK: HizmetGrubu = {
         "İsterseniz randevuyu kapora ödemesine bağlarız.",
       ],
       teslimler: [
-        "Mesajlara gece gündüz cevap veren, randevuyu kaydeden ve müşterilerinizi listeleyen hazır bir sistem.",
+        "İşletmenize göre kurulan bir asistan: sık sorulara anında cevap verir, randevuları kaydeder, mesaj atan herkesi listeler.",
       ],
       sure: "Kurulum süresi işletmenin akışına göre görüşmede belirlenir.",
     },

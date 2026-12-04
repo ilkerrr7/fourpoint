@@ -8,7 +8,8 @@ import { SaglikTesti } from "@/components/hizmetler/SaglikTesti";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbJsonLd } from "@/lib/schema";
 import { REKLAM_GRUPLARI, DESTEK_GRUBU, BASLANGIC_ONERILERI, type HizmetGrubu } from "@/lib/hizmetler";
-import { SOZ } from "@/lib/sozler";
+import { SOZ, sayiYazi, cumleBasi } from "@/lib/sozler";
+import { SORULAR } from "@/lib/saglik-testi";
 
 export const metadata: Metadata = pageMetadata({
   title: "Meta ve Google Reklam Hizmetleri",
@@ -104,8 +105,9 @@ export default function HizmetlerPage() {
               Reklamınız gerçekten çalışıyor mu?
             </h2>
             <p className="text-fg-muted text-18 leading-relaxed max-w-2xl">
-              Beş soruya dürüstçe cevap verin. Birine bile &ldquo;bilmiyorum&rdquo; diyorsanız,
-              bütçenizin bir kısmı nereye gittiği görünmeden harcanıyor olabilir.
+              {cumleBasi(sayiYazi(SORULAR.length))} soruya dürüstçe cevap verin. Birine bile
+              &ldquo;bilmiyorum&rdquo; diyorsanız, bütçenizin bir kısmı nereye gittiği görünmeden
+              harcanıyor olabilir.
             </p>
           </div>
           <div className="max-w-5xl">

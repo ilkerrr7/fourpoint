@@ -6,7 +6,7 @@ import { AmbientField } from "@/components/home/AmbientField";
 import { ProcessRoute, RouteStep } from "@/components/effects/ProcessRoute";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbJsonLd } from "@/lib/schema";
-import { SOZ } from "@/lib/sozler";
+import { SOZ, sayiYazi } from "@/lib/sozler";
 import {
   ADIMLAR,
   SOZ_SERIDI,
@@ -21,10 +21,13 @@ import {
 
 export const metadata: Metadata = pageMetadata({
   title: "Nasıl Çalışıyoruz: Gün Gün Reklam Süreci",
-  description: `Keşif görüşmesinden ilk rapora dokuz adım ve her adımın süresi: ${SOZ.yaziliDonus} içinde teklif, ${SOZ.olcumKurulumu} içinde ölçüm kurulumu, onayınız olmadan yayın yok.`,
+  description: `Keşif görüşmesinden ilk rapora ${sayiYazi(ADIMLAR.length)} adım ve her adımın süresi: ${SOZ.yaziliDonus} içinde teklif, ${SOZ.olcumKurulumu} içinde ölçüm kurulumu, onayınız olmadan yayın yok.`,
   path: "/nasil-calisiyoruz",
   shareImage: "file",
 });
+
+const TEKRAR_EDEN = ADIMLAR.filter((adim) => adim.tekrarEder).length;
+const BIR_KEZ = ADIMLAR.length - TEKRAR_EDEN;
 
 /** Metin lib/surec.ts'de, süreler lib/sozler.ts'de; bu dosya yalnızca yerleşimi kurar. */
 export default function NasilCalisiyoruzPage() {
@@ -55,6 +58,7 @@ export default function NasilCalisiyoruzPage() {
                 <li key={soz.aciklama} className="bg-ink p-5 md:p-6 flex flex-col">
                   <p className="flex items-baseline gap-2">
                     <span className="font-heading text-48 font-semibold leading-none text-fg">{soz.sayi}</span>
+                    {" "}
                     <span className="text-15 font-medium text-accent">{soz.birim}</span>
                   </p>
                   <p className="mt-3 text-14 leading-relaxed text-fg-muted">{soz.aciklama}</p>
@@ -74,7 +78,8 @@ export default function NasilCalisiyoruzPage() {
               İlk görüşmeden ilk rapora
             </h2>
             <p className="text-fg-muted text-18 leading-relaxed">
-              İlk altı adım bir kez yaşanır; son üçü her hafta ve her ay tekrar eder.
+              İlk {sayiYazi(BIR_KEZ)} adım bir kez yaşanır; son {sayiYazi(TEKRAR_EDEN)} adım her hafta ve
+              her ay tekrar eder.
             </p>
           </div>
 
@@ -126,12 +131,12 @@ export default function NasilCalisiyoruzPage() {
 
             <div className="lg:col-span-7">
               <table className="w-full text-left">
-                <caption className="sr-only">Her ay elinize geçenler: ne, ne zaman, nereden</caption>
+                <caption className="sr-only">Her ay elinize geçenler: ne, ne zaman, nasıl</caption>
                 <thead>
                   <tr className="border-b border-line-strong">
                     <th scope="col" className="py-3 pr-4 text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle">Ne</th>
                     <th scope="col" className="py-3 pr-4 text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle">Ne zaman</th>
-                    <th scope="col" className="hidden sm:table-cell py-3 text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle">Nereden</th>
+                    <th scope="col" className="hidden sm:table-cell py-3 text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle">Nasıl</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -139,10 +144,10 @@ export default function NasilCalisiyoruzPage() {
                     <tr key={satir.ne} className="border-b border-deep align-top">
                       <th scope="row" className="py-4 pr-4 text-15 font-medium text-fg">
                         {satir.ne}
-                        <span className="sm:hidden block mt-1 text-14 font-normal text-fg-subtle">{satir.nereden}</span>
+                        <span className="sm:hidden block mt-1 text-14 font-normal text-fg-subtle">{satir.nasil}</span>
                       </th>
                       <td className="py-4 pr-4 text-15 text-accent">{satir.zaman}</td>
-                      <td className="hidden sm:table-cell py-4 text-15 text-fg-muted">{satir.nereden}</td>
+                      <td className="hidden sm:table-cell py-4 text-15 text-fg-muted">{satir.nasil}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -179,7 +184,7 @@ export default function NasilCalisiyoruzPage() {
               </h2>
               <p className="text-fg-muted text-18 leading-relaxed">
                 Reklam müşteriyi kapınıza getirir; içeri almak sizin elinizde. Birlikte çalışırken
-                sizden beş şey istiyoruz.
+                sizden {sayiYazi(SIZDEN.length)} şey istiyoruz.
               </p>
             </div>
 
@@ -242,7 +247,7 @@ export default function NasilCalisiyoruzPage() {
                 {GARANTI.verdiklerimiz.map((madde) => (
                   <li key={madde} className="flex items-start gap-3 text-fg text-16 leading-relaxed">
                     <svg
-                      className="w-5 h-5 text-accent shrink-0 mt-0.5"
+                      className="w-5 h-5 text-primary shrink-0 mt-0.5"
                       fill="none"
                       viewBox="0 0 24 24"
                       strokeWidth={2}
