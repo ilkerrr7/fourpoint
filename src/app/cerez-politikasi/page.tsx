@@ -58,8 +58,8 @@ export default function CerezPolitikasiPage() {
               </h3>
               <p>
                 Bazı bilgileri çerez yerine tarayıcınızın yerel depolamasında tutarız: çerez
-                tercihiniz ve Reklam Sağlık Testi&apos;ni bitirdiyseniz cevaplarınız ile puanınız
-                (puanınızı menüde gösterebilmek için). Bunlar bize gönderilmez; test kaydını
+                tercihiniz ve Reklam Sağlık Testi&apos;ni (ya da ikinci katı olan Büyüme Testi&apos;ni)
+                bitirdiyseniz cevaplarınız ile puanınız (puanınızı menüde gösterebilmek için). Bunlar bize gönderilmez; test kaydını
                 testteki &ldquo;Testi baştan al&rdquo; ya da menüdeki &ldquo;Puanı sil&rdquo; ile
                 silebilirsiniz.
               </p>

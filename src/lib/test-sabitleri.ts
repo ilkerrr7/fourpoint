@@ -12,6 +12,9 @@
  */
 export const TEST_SURUMU = 1;
 
+/** İkinci kat (Büyüme Testi) için aynı kural: BUYUME_SORULARI ya da bantları değişirse artırılır. */
+export const BUYUME_SURUMU = 1;
+
 /** Beş soruluk testin tahmini süresi: menü, kartlar ve kısayol tek kaynaktan yazar. */
 export const TEST_SURESI = "1 dakika";
 export const TEST_SURESI_KISA = "1 dk";

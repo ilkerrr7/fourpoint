@@ -16,9 +16,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import MobileNav from "./MobileNav";
-import { TEST_ADRESI } from "./TestKarti";
+import { BUYUME_ADRESI, TEST_ADRESI } from "./TestKarti";
 import { Button } from "@/components/ui";
-import { useTestKaydi } from "@/lib/test-kaydi";
+import { useBuyumeKaydi, useTestKaydi } from "@/lib/test-kaydi";
 import { TEST_SURESI, TEST_SURESI_KISA } from "@/lib/test-sabitleri";
 import type { MenuOgesi } from "@/lib/ust-menu";
 
@@ -68,6 +68,7 @@ interface HeaderIstemciProps {
 export function HeaderIstemci({ ogeler, soruSayisi, whatsapp, hizmetlerPaneli }: HeaderIstemciProps) {
   const pathname = usePathname();
   const kayit = useTestKaydi();
+  const buyume = useBuyumeKaydi();
   const panelId = useId();
   const [isScrolled, setIsScrolled] = useState(false);
   const [panel, setPanel] = useState<PanelDurumu>(false);
@@ -231,6 +232,21 @@ export function HeaderIstemci({ ogeler, soruSayisi, whatsapp, hizmetlerPaneli }:
 
   const dolu = isScrolled || panel !== false;
 
+  // Test bağlantısının alt satırı ve gideceği yer: temel 100 ise ikinci kat
+  const temelTam = kayit?.puan === 100;
+  const testAlt = !kayit
+    ? `${soruSayisi} soru · ${TEST_SURESI}`
+    : !temelTam
+      ? kayit.ilkAdim
+        ? "İlk adımınızı görün"
+        : "Sonucunuzu görün"
+      : !buyume
+        ? "İkinci kat açıldı"
+        : buyume.puan === 100
+          ? "İki kat da tam"
+          : `Büyüme ${buyume.puan}/100`;
+  const testHref = temelTam ? BUYUME_ADRESI : TEST_ADRESI;
+
   return (
     <>
       <header
@@ -348,7 +364,7 @@ export function HeaderIstemci({ ogeler, soruSayisi, whatsapp, hizmetlerPaneli }:
 
           <div className="flex items-center gap-1 lg:gap-4 xl:gap-5">
             {/* Reklam Sağlık Testi: yapılmadıysa davet, yapıldıysa ziyaretçinin kendi puanı */}
-            <Link href={TEST_ADRESI} className="menu-ogesi group hidden flex-col items-start py-2 lg:flex">
+            <Link href={testHref} className="menu-ogesi group hidden flex-col items-start py-2 lg:flex">
               <span className="flex items-center gap-2 text-14 font-medium text-accent">
                 <LogoUcu />
                 <span className="menu-baslik whitespace-nowrap">
@@ -361,13 +377,7 @@ export function HeaderIstemci({ ogeler, soruSayisi, whatsapp, hizmetlerPaneli }:
                   )}
                 </span>
               </span>
-              <MenuAlt>
-                {kayit
-                  ? kayit.ilkAdim
-                    ? "İlk adımınızı görün"
-                    : "Sonucunuzu görün"
-                  : `${soruSayisi} soru · ${TEST_SURESI}`}
-              </MenuAlt>
+              <MenuAlt>{testAlt}</MenuAlt>
             </Link>
 
             {/* max-lg:hidden, "hidden lg:inline-flex" değil: Button'ın kendi
@@ -383,7 +393,7 @@ export function HeaderIstemci({ ogeler, soruSayisi, whatsapp, hizmetlerPaneli }:
             </Button>
 
             {/* Telefon ve tablet: test kısayolu (360px altında sığmaz, menüde var) */}
-            <Link href={TEST_ADRESI} className="hidden h-11 items-center max-lg:min-[360px]:inline-flex">
+            <Link href={testHref} className="hidden h-11 items-center max-lg:min-[360px]:inline-flex">
               <span className="inline-flex h-9 items-center whitespace-nowrap rounded-[var(--radius-button)] border border-accent/60 px-3 text-13 font-medium text-accent">
                 {kayit ? (
                   <>

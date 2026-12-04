@@ -1,21 +1,27 @@
 import { useSyncExternalStore } from "react";
 import type { Cevap } from "@/lib/saglik-testi";
-import { TEST_SURUMU } from "@/lib/test-sabitleri";
+import { BUYUME_SURUMU, TEST_SURUMU } from "@/lib/test-sabitleri";
 
 /**
- * Reklam Sağlık Testi'nin tarayıcıdaki kaydı: menünün puanı hatırlaması.
+ * Reklam Sağlık Testi'nin ve ikinci katının (Büyüme Testi) tarayıcıdaki
+ * kaydı: menünün puanı hatırlaması.
  *
  * Test bitince (components/hizmetler/SaglikTesti) cevaplar ve sonucun kısa
  * özeti localStorage'a yazılır. Üst menü (puan bağlantısı, Hizmetler
  * panelindeki kart, telefon menüsü) buradan okur; test sayfası da sonucu
  * buradan geri açar. Kayıt bize gönderilmez, yalnızca bu tarayıcıda durur;
- * "Testi baştan al" ya da menüdeki "Sil" siler.
+ * "Testi baştan al" ya da menüdeki "Puanı sil" siler.
  *
  * lib/cookie-consent.ts ile aynı desen: useSyncExternalStore, sunucu HTML'i
  * her zaman "kayıt yok" durumuyla çıkar, effect içinde setState gerekmez.
+ * Değer olarak yalnızca "use client" bileşenlerinden içe aktarılır.
  */
 
-export const TEST_KAYDI_ANAHTARI = "fp-reklam-testi";
+export const TEMEL_KAYDI = "fp-reklam-testi";
+export const BUYUME_KAYDI = "fp-buyume-testi";
+type Anahtar = typeof TEMEL_KAYDI | typeof BUYUME_KAYDI;
+
+const SURUMLER: Record<Anahtar, number> = { [TEMEL_KAYDI]: TEST_SURUMU, [BUYUME_KAYDI]: BUYUME_SURUMU };
 const DEGISIM_OLAYI = "reklam-testi-degisti";
 
 export interface TestKaydi {
@@ -23,7 +29,7 @@ export interface TestKaydi {
   /** Soru id'si → cevap; test sayfası sonucu bununla geri açar */
   cevaplar: Record<string, Cevap>;
   puan: number;
-  /** Sonuç bandının başlığı (lib/saglik-testi.ts SONUC_BANTLARI) */
+  /** Sonuç bandının başlığı (lib/saglik-testi.ts) */
   bant: string;
   /** En önemli eksik ve onu kapatan hizmet (site içi yol); eksik yoksa null */
   ilkAdim: { konu: string; etiket: string; href: string } | null;
@@ -36,8 +42,8 @@ function siteIciYol(deger: unknown): deger is string {
   return typeof deger === "string" && deger.startsWith("/") && !deger.startsWith("//");
 }
 
-/** localStorage elle de değiştirilebilir: biçimi tutmayan kayıt yok sayılır. */
-function cozumle(ham: string): TestKaydi | null {
+/** localStorage elle de değiştirilebilir: biçimi ya da sürümü tutmayan kayıt yok sayılır. */
+function cozumle(ham: string, surum: number): TestKaydi | null {
   let veri: unknown;
   try {
     veri = JSON.parse(ham);
@@ -47,7 +53,7 @@ function cozumle(ham: string): TestKaydi | null {
   if (!veri || typeof veri !== "object") return null;
   const kayit = veri as Record<string, unknown>;
 
-  if (kayit.surum !== TEST_SURUMU) return null;
+  if (kayit.surum !== surum) return null;
   const { puan, bant } = kayit;
   if (typeof puan !== "number" || !Number.isInteger(puan) || puan < 0 || puan > 100) return null;
   if (typeof bant !== "string") return null;
@@ -67,32 +73,31 @@ function cozumle(ham: string): TestKaydi | null {
     ilkAdim = { konu: adim.konu, etiket: adim.etiket, href: adim.href };
   }
 
-  return { surum: TEST_SURUMU, cevaplar, puan, bant, ilkAdim };
+  return { surum, cevaplar, puan, bant, ilkAdim };
 }
 
 // useSyncExternalStore her okumada aynı kayıt için aynı nesneyi ister:
-// ham metin değişmedikçe önceki çözümleme döner.
-let onbellekHam: string | null = null;
-let onbellekKayit: TestKaydi | null = null;
+// ham metin değişmedikçe önceki çözümleme döner (anahtar başına).
+const onbellek = new Map<Anahtar, { ham: string | null; kayit: TestKaydi | null }>();
 
-export function testKaydiniOku(): TestKaydi | null {
+export function kaydiOku(anahtar: Anahtar): TestKaydi | null {
   let ham: string | null;
   try {
-    ham = localStorage.getItem(TEST_KAYDI_ANAHTARI);
+    ham = localStorage.getItem(anahtar);
   } catch {
     return null;
   }
-  if (ham !== onbellekHam) {
-    onbellekHam = ham;
-    onbellekKayit = ham ? cozumle(ham) : null;
-  }
-  return onbellekKayit;
+  const onceki = onbellek.get(anahtar);
+  if (onceki && onceki.ham === ham) return onceki.kayit;
+  const kayit = ham ? cozumle(ham, SURUMLER[anahtar]) : null;
+  onbellek.set(anahtar, { ham, kayit });
+  return kayit;
 }
 
 /** Yazabildiyse true; depolama kapalıysa (bazı gizli sekmeler) false. */
-export function testKaydiniYaz(kayit: TestKaydi): boolean {
+export function kaydiYaz(anahtar: Anahtar, kayit: TestKaydi): boolean {
   try {
-    localStorage.setItem(TEST_KAYDI_ANAHTARI, JSON.stringify(kayit));
+    localStorage.setItem(anahtar, JSON.stringify(kayit));
   } catch {
     return false;
   }
@@ -100,19 +105,26 @@ export function testKaydiniYaz(kayit: TestKaydi): boolean {
   return true;
 }
 
-export function testKaydiniSil(): void {
-  try {
-    localStorage.removeItem(TEST_KAYDI_ANAHTARI);
-  } catch {
-    // depolama kapalı: silinecek bir kayıt da yok
+export function kaydiSil(...anahtarlar: Anahtar[]): void {
+  for (const anahtar of anahtarlar) {
+    try {
+      localStorage.removeItem(anahtar);
+    } catch {
+      // depolama kapalı: silinecek bir kayıt da yok
+    }
   }
   window.dispatchEvent(new Event(DEGISIM_OLAYI));
+}
+
+/** Menüdeki "Puanı sil" ve temel testin sıfırlanması: iki katın kaydı birlikte gider. */
+export function tumKayitlariSil(): void {
+  kaydiSil(TEMEL_KAYDI, BUYUME_KAYDI);
 }
 
 function aboneOl(degisti: () => void): () => void {
   // başka bir sekmede yapılan ya da silinen test (key null: depolama temizlendi)
   const depolama = (olay: StorageEvent) => {
-    if (olay.key === null || olay.key === TEST_KAYDI_ANAHTARI) degisti();
+    if (olay.key === null || olay.key === TEMEL_KAYDI || olay.key === BUYUME_KAYDI) degisti();
   };
   window.addEventListener(DEGISIM_OLAYI, degisti);
   window.addEventListener("storage", depolama);
@@ -123,8 +135,15 @@ function aboneOl(degisti: () => void): () => void {
 }
 
 const sunucudaKayitYok = (): TestKaydi | null => null;
+const temeliOku = () => kaydiOku(TEMEL_KAYDI);
+const buyumeyiOku = () => kaydiOku(BUYUME_KAYDI);
 
-/** Kayıtlı test sonucu; sunucuda ve hidrasyon sırasında null. */
+/** Temel testin kaydı; sunucuda ve hidrasyon sırasında null. */
 export function useTestKaydi(): TestKaydi | null {
-  return useSyncExternalStore(aboneOl, testKaydiniOku, sunucudaKayitYok);
+  return useSyncExternalStore(aboneOl, temeliOku, sunucudaKayitYok);
+}
+
+/** İkinci katın (Büyüme Testi) kaydı; sunucuda ve hidrasyon sırasında null. */
+export function useBuyumeKaydi(): TestKaydi | null {
+  return useSyncExternalStore(aboneOl, buyumeyiOku, sunucudaKayitYok);
 }
