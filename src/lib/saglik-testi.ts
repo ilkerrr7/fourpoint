@@ -1,5 +1,6 @@
 import { SOZ } from "@/lib/sozler";
-import { TEST_SURUMU, type TestKaydi } from "@/lib/test-kaydi";
+import type { TestKaydi } from "@/lib/test-kaydi";
+import { TEST_SURUMU } from "@/lib/test-sabitleri";
 
 /**
  * Reklam Sağlık Testi: beş soru, puan, eksik listesi ve ilk adım.
@@ -13,7 +14,7 @@ import { TEST_SURUMU, type TestKaydi } from "@/lib/test-kaydi";
  * (lib/hizmetler.ts `id`leri). Bir çapa değişirse burası da değişmeli.
  * Sorular önem sırasındadır: eksikler arasında ilk sıradaki "ilk adım" olur.
  *
- * Sorular, puanlar ya da bantlar değişirse lib/test-kaydi.ts'deki
+ * Sorular, puanlar ya da bantlar değişirse lib/test-sabitleri.ts'deki
  * TEST_SURUMU bir artırılır; tarayıcılardaki eski puanlar yok sayılır.
  */
 

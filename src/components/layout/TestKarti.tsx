@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { Arrow } from "@/components/ui";
-import { TEST_SURESI, testKaydiniSil, useTestKaydi } from "@/lib/test-kaydi";
+import { testKaydiniSil, useTestKaydi } from "@/lib/test-kaydi";
+import { TEST_SURESI } from "@/lib/test-sabitleri";
 
 /** Reklam Sağlık Testi'nin yeri: /hizmetler sayfasının başı */
 export const TEST_ADRESI = "/hizmetler#saglik-testi";

@@ -18,7 +18,8 @@ import { usePathname } from "next/navigation";
 import MobileNav from "./MobileNav";
 import { TEST_ADRESI } from "./TestKarti";
 import { Button } from "@/components/ui";
-import { TEST_SURESI, TEST_SURESI_KISA, useTestKaydi } from "@/lib/test-kaydi";
+import { useTestKaydi } from "@/lib/test-kaydi";
+import { TEST_SURESI, TEST_SURESI_KISA } from "@/lib/test-sabitleri";
 import type { MenuOgesi } from "@/lib/ust-menu";
 
 /** false: kapalı · "uzerinde": fare üzerindeyken açık · "tiklandi": tıklanıp sabitlendi */

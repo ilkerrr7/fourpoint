@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { Cevap } from "@/lib/saglik-testi";
+import { TEST_SURUMU } from "@/lib/test-sabitleri";
 
 /**
  * Reklam Sağlık Testi'nin tarayıcıdaki kaydı: menünün puanı hatırlaması.
@@ -16,17 +17,6 @@ import type { Cevap } from "@/lib/saglik-testi";
 
 export const TEST_KAYDI_ANAHTARI = "fp-reklam-testi";
 const DEGISIM_OLAYI = "reklam-testi-degisti";
-
-/**
- * Testin sürümü. lib/saglik-testi.ts'de sorular, puanlar ya da sonuç
- * bantları değişirse bir artırılır: eski kayıtlar yok sayılır, menü artık
- * geçerli olmayan bir puanı göstermez.
- */
-export const TEST_SURUMU = 1;
-
-/** Beş soruluk testin tahmini süresi: menü, kartlar ve kısayol tek kaynaktan yazar. */
-export const TEST_SURESI = "1 dakika";
-export const TEST_SURESI_KISA = "1 dk";
 
 export interface TestKaydi {
   surum: number;
