@@ -24,12 +24,6 @@ export interface FormActionResult {
   errors?: Partial<Record<keyof ContactFormData, string>>;
 }
 
-/** Navigation link */
-export interface NavLink {
-  label: string;
-  href: string;
-}
-
 /** Service card data */
 export interface ServiceItem {
   icon: React.ReactNode;

@@ -54,6 +54,17 @@ export default function CerezPolitikasiPage() {
               </p>
 
               <h3 className="font-heading text-18 font-semibold text-fg mt-6">
+                Tarayıcınızda Tutulan Bilgiler
+              </h3>
+              <p>
+                Bazı bilgileri çerez yerine tarayıcınızın yerel depolamasında tutarız: çerez
+                tercihiniz ve Reklam Sağlık Testi&apos;ni bitirdiyseniz cevaplarınız ile puanınız
+                (puanınızı menüde gösterebilmek için). Bunlar bize gönderilmez; test kaydını
+                testteki &ldquo;Testi baştan al&rdquo; ya da menüdeki &ldquo;Puanı sil&rdquo; ile
+                silebilirsiniz.
+              </p>
+
+              <h3 className="font-heading text-18 font-semibold text-fg mt-6">
                 Analitik ve Performans Çerezleri
               </h3>
               <p>

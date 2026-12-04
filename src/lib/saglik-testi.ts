@@ -1,15 +1,21 @@
 import { SOZ } from "@/lib/sozler";
+import type { TestKaydi } from "@/lib/test-kaydi";
+import { TEST_SURUMU } from "@/lib/test-sabitleri";
 
 /**
  * Reklam Sağlık Testi: beş soru, puan, eksik listesi ve ilk adım.
  *
- * Test tamamen tarayıcıda hesaplanır; cevaplar bize gönderilmez ve
- * saklanmaz. "Evet" dışındaki her cevap (Bilmiyorum dahil) bir eksiktir:
+ * Test tamamen tarayıcıda hesaplanır; cevaplar bize gönderilmez. Biten test
+ * yalnızca bu tarayıcıda saklanır (lib/test-kaydi.ts): üst menü puanı oradan
+ * gösterir. "Evet" dışındaki her cevap (Bilmiyorum dahil) bir eksiktir:
  * sayfadaki metin de "birine bile 'bilmiyorum' diyorsanız" diye başlar.
  *
  * `cozum.href` /hizmetler sayfasındaki kart çapalarına bağlanır
  * (lib/hizmetler.ts `id`leri). Bir çapa değişirse burası da değişmeli.
  * Sorular önem sırasındadır: eksikler arasında ilk sıradaki "ilk adım" olur.
+ *
+ * Sorular, puanlar ya da bantlar değişirse lib/test-sabitleri.ts'deki
+ * TEST_SURUMU bir artırılır; tarayıcılardaki eski puanlar yok sayılır.
  */
 
 export type Cevap = "evet" | "bilmiyorum" | "hayir";
@@ -135,4 +141,29 @@ export function whatsappMesaji(puan: number, eksikler: TestSorusu[]): string {
   }
   satirlar.push("Hesabıma birlikte bakabilir miyiz?");
   return satirlar.join("\n");
+}
+
+/**
+ * Biten testin özeti: tarayıcıya kaydedilen ve üst menüde gösterilen hâli.
+ * İlk adım, testteki "İlk adımınız" ile aynıdır (önem sırasındaki ilk eksik);
+ * sayfa içi çapa menüden de çalışsın diye /hizmetler yoluyla yazılır.
+ */
+export function testOzeti(cevaplar: Record<string, Cevap>): TestKaydi {
+  const puan = puanHesapla(cevaplar);
+  const ilkEksik = SORULAR.find((soru) => cevaplar[soru.id] !== "evet");
+  return {
+    surum: TEST_SURUMU,
+    cevaplar,
+    puan,
+    bant: sonucBandi(puan).baslik,
+    ilkAdim: ilkEksik
+      ? {
+          konu: ilkEksik.konu,
+          etiket: ilkEksik.cozum.etiket,
+          href: ilkEksik.cozum.href.startsWith("#")
+            ? `/hizmetler${ilkEksik.cozum.href}`
+            : ilkEksik.cozum.href,
+        }
+      : null,
+  };
 }
