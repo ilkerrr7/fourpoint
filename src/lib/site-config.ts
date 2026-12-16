@@ -22,8 +22,12 @@ export const siteConfig = {
   /** Canlı URL */
   url: "https://fourpointmedya.com",
 
-  /** Şirket resmi unvanı */
-  companyName: "FOUR POINT MEDYA A.Ş.",
+  /**
+   * İşletmenin unvanı. 2026-12-17: sahibi bildirdi; işletme şahıs şirketi,
+   * "A.Ş." kaldırıldı. Vergi levhasındaki tam unvan farklıysa burası güncellenir;
+   * KVKK, gizlilik metni, footer ve şema buradan okur.
+   */
+  companyName: "Four Point Medya",
 
   /** Site açıklaması — meta description, OG vb. */
   description:
@@ -33,6 +37,12 @@ export const siteConfig = {
 
   /** Footer ve LocalBusiness şemasında görünen marka adı */
   displayName: "Four Point Medya",
+
+  /**
+   * İnsanların markayı aradığı öteki yazılışlar (Search Console: "fourpoint").
+   * Yalnızca şemada alternateName olarak geçer; sitede marka hep iki kelime yazılır.
+   */
+  alternateNames: ["Fourpoint Medya", "Fourpoint"] as string[],
 
   contact: {
     email: "info@fourpointmedya.com",
@@ -78,7 +88,8 @@ export const siteConfig = {
 
   social: {
     instagram: "https://www.instagram.com/fourpoint2026/",
-    facebook: "", // Sayfa yok (2026-10-25). Açılırsa URL buraya; footer ve JSON-LD otomatik gösterir.
+    // 2026-12-17: Google'da çıkan "Four Point Medya" sayfası (sahibi: sayfa bizim). Footer ve JSON-LD otomatik gösterir.
+    facebook: "https://www.facebook.com/profile.php?id=61596424441918",
     linkedin: "", // TODO: LinkedIn profili oluşturulduğunda ekle
   },
 } as const;

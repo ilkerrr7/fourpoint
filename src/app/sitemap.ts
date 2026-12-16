@@ -1,62 +1,34 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/site-config";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = siteConfig.url;
-  // Gerçek içerik tarihi, derleme zamanı değil: her deploy'da "bugün" yazmak
-  // arama motorlarının yoksaydığı bir sinyal üretir. İçerik değişen sayfanın
-  // tarihini burada elle güncelleyin. (2026-10-24: kurumsal kimlik ve metin
-  // düzeltmeleri sitenin tamamına dokundu.)
-  const lastModified = new Date("2026-10-24");
+/**
+ * Her sayfanın içeriğinin gerçekten son değiştiği gün. Derleme zamanı değil:
+ * her deploy'da "bugün" yazmak arama motorlarının yoksaydığı bir sinyal
+ * üretir. Bir sayfanın metni değişince yalnızca o satırın tarihini güncelleyin;
+ * Google yeniden taramaya bu tarihe bakarak karar verir.
+ */
+const SAYFALAR: {
+  path: string;
+  degisti: string;
+  changeFrequency: "weekly" | "monthly" | "yearly";
+  priority: number;
+}[] = [
+  { path: "", degisti: "2026-12-07", changeFrequency: "weekly", priority: 1.0 },
+  { path: "/hizmetler", degisti: "2026-12-07", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/nasil-calisiyoruz", degisti: "2026-12-04", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/kibris", degisti: "2026-12-17", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/hakkimizda", degisti: "2026-11-15", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/iletisim", degisti: "2026-11-15", changeFrequency: "monthly", priority: 0.9 },
+  { path: "/kvkk", degisti: "2026-12-17", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/gizlilik-politikasi", degisti: "2026-12-17", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/cerez-politikasi", degisti: "2026-12-05", changeFrequency: "yearly", priority: 0.3 },
+];
 
-  return [
-    {
-      url: baseUrl,
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/hizmetler`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/nasil-calisiyoruz`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/hakkimizda`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/iletisim`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/kvkk`,
-      lastModified,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/gizlilik-politikasi`,
-      lastModified,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/cerez-politikasi`,
-      lastModified,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-  ];
+export default function sitemap(): MetadataRoute.Sitemap {
+  return SAYFALAR.map((sayfa) => ({
+    url: `${siteConfig.url}${sayfa.path}`,
+    lastModified: new Date(sayfa.degisti),
+    changeFrequency: sayfa.changeFrequency,
+    priority: sayfa.priority,
+  }));
 }

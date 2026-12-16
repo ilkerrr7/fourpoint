@@ -27,7 +27,7 @@ export default function GizlilikPolitikasiPage() {
             {/* TODO: Hukuki metin buraya eklenecek */}
             <div className="space-y-6 text-fg-muted leading-relaxed">
               <p>
-                Bu gizlilik politikası, <strong className="text-fg">{siteConfig.companyName}</strong>’nin
+                Bu gizlilik politikası, <strong className="text-fg">{siteConfig.companyName}</strong>’nın
                 (bundan böyle &quot;Four Point&quot; olarak anılacaktır) web sitesi üzerinden
                 toplanan kişisel verilerin nasıl işlendiğini açıklar.
               </p>
