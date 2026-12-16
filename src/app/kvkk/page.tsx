@@ -9,7 +9,7 @@ import { siteConfig } from "@/lib/site-config";
 export const metadata: Metadata = pageMetadata({
   title: "KVKK Aydınlatma Metni",
   description:
-    "6698 sayılı KVKK kapsamında hangi kişisel verilerinizin hangi amaçla işlendiği, kimlerle paylaşıldığı ve haklarınız: FOUR POINT MEDYA A.Ş. aydınlatma metni.",
+    "6698 sayılı KVKK kapsamında hangi kişisel verilerinizin hangi amaçla işlendiği, kimlerle paylaşıldığı ve haklarınız: Four Point Medya aydınlatma metni.",
   path: "/kvkk",
 });
 

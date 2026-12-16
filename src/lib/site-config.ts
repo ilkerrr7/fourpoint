@@ -22,8 +22,12 @@ export const siteConfig = {
   /** Canlı URL */
   url: "https://fourpointmedya.com",
 
-  /** Şirket resmi unvanı */
-  companyName: "FOUR POINT MEDYA A.Ş.",
+  /**
+   * İşletmenin unvanı. 2026-12-17: sahibi bildirdi; işletme şahıs şirketi,
+   * "A.Ş." kaldırıldı. Vergi levhasındaki tam unvan farklıysa burası güncellenir;
+   * KVKK, gizlilik metni, footer ve şema buradan okur.
+   */
+  companyName: "Four Point Medya",
 
   /** Site açıklaması — meta description, OG vb. */
   description:

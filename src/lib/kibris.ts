@@ -1,0 +1,92 @@
+/**
+ * Kuzey Kıbrıs (KKTC) sayfasının metni: tek kaynak.
+ *
+ * Kural sitenin geri kalanıyla aynı: doğru olmayan hiçbir şey yazılmaz.
+ * 2026-12-17 itibarıyla doğru olanlar (sahibi bildirdi): KKTC'de ofis yok,
+ * ekip adada randevuyla yüz yüze görüşüyor, reklam yönetimi uzaktan yürüyor.
+ * Adada müşteri, ofis ya da çekim ekibi olduğunda metin burada güncellenir;
+ * sayfa ve SSS yapısal verisi aynı diziden okur.
+ */
+import type { FaqItem } from "@/lib/faq";
+import { SOZ } from "@/lib/sozler";
+
+export const KIBRIS_YOLU = "/kibris";
+
+/** Sayfada ve SSS'de adı geçen bölgeler. */
+export const KIBRIS_BOLGELERI = ["Lefkoşa", "Girne", "Gazimağusa", "Güzelyurt", "İskele", "Lefke"];
+
+/** Adada reklamı Türkiye'den ayıran üç durum ve karşılığında yaptığımız iş. */
+export const KIBRIS_FARKLARI: { baslik: string; eksik: string; yapiyoruz: string }[] = [
+  {
+    baslik: "Küçük pazarda reklam çabuk yorulur",
+    eksik:
+      "Ada küçük: aynı reklam aynı kişilere kısa sürede defalarca gösterilir. Kişi reklamı ezberleyince tıklamaz, maliyet yükselir.",
+    yapiyoruz: `Aynı kişiye kaç kez gösterildiğini izleriz; yorulan kreatifi en geç ${SOZ.kreatifYenileme} içinde yenisiyle değiştiririz.`,
+  },
+  {
+    baslik: "Tek ada, birbirine benzemeyen kitleler",
+    eksik:
+      "Yerleşikler, üniversite öğrencileri ve ziyaretçiler aynı reklama aynı tepkiyi vermez. Hepsine tek reklam göstermek, bütçeyi ortalama bir sonuca harcamaktır.",
+    yapiyoruz:
+      "Kitleleri konuma, yaşa ve dile göre ayrı kurar, hangisinin müşteri getirdiğini ayrı satırlarda gösteririz.",
+  },
+  {
+    baslik: "Adaya yeni gelen önce haritaya bakar",
+    eksik:
+      "İşletmenizi bilmeyen kişi “yakınımdaki” diye arar. Google Haritalar profiliniz eksikse karşısına rakibiniz çıkar.",
+    yapiyoruz:
+      "Google İşletme Profili'nizi eksiksiz doldurur, fotoğrafları yükler, yorum istemenin kolay yolunu kurarız. Sıralamayı yalnızca Google belirler; ilk sırayı garanti etmeyiz.",
+  },
+];
+
+/** Adada verdiğimiz hizmetler; ayrıntısı /hizmetler sayfasında. */
+export const KIBRIS_HIZMETLERI: { ad: string; ozet: string; href: string }[] = [
+  {
+    ad: "Instagram ve Facebook reklam yönetimi",
+    ozet: "Amaç beğeni değil; mesaj, arama ve randevu.",
+    href: "/hizmetler#hizmetler-meta",
+  },
+  {
+    ad: "Google Arama ve Haritalar",
+    ozet: "Sizi arayan kişinin karşısına siz çıkın.",
+    href: "/hizmetler#hizmetler-google",
+  },
+  {
+    ad: "Ölçüm altyapısı",
+    ozet: `Erişimden sonra ${SOZ.olcumKurulumu} içinde kurulu ve test edilmiş.`,
+    href: "/hizmetler#olcum-altyapisi",
+  },
+  {
+    ad: "Reklam içeriği",
+    ozet: "Gönderdiğiniz fotoğraf ve videoları reklama uygun ölçüye ve kurguya getiririz.",
+    href: "/hizmetler#icerik-reels",
+  },
+];
+
+/** Sayfadaki SSS ve FAQPage yapısal verisi. */
+export const KIBRIS_SSS: FaqItem[] = [
+  {
+    question: "KKTC'de ofisiniz var mı?",
+    answer:
+      "Hayır. Ofisimiz İstanbul Bomonti'de. Adadaki işletmelerle yüz yüze görüşmeye randevuyla geliyoruz; reklam yönetimi, ölçüm ve raporlama uzaktan yürür.",
+  },
+  {
+    question: "Kuzey Kıbrıs'ta hangi bölgelere hizmet veriyorsunuz?",
+    answer: `${KIBRIS_BOLGELERI.join(", ")} başta olmak üzere Kuzey Kıbrıs'ın tamamına. Reklamı işletmenizin çevresindeki yarıçapa ya da seçtiğiniz bölgelere göre hedefleriz.`,
+  },
+  {
+    question: "Reklam bütçesini kime ödüyorum?",
+    answer:
+      "Doğrudan Meta'ya ya da Google'a; bize değil. Ajans ücreti ayrı bir kalemdir ve başlamadan önce yazılı olarak bildirilir. Reklam hesabı sizin adınıza kalır, şifrenizi istemeyiz.",
+  },
+  {
+    question: "Adada çekim yapıyor musunuz?",
+    answer:
+      "Çekim ihtiyacını ilk görüşmede birlikte planlarız. Çekim olmadan da başlanabilir: gönderdiğiniz fotoğraf ve videoları reklama uygun ölçüye ve kurguya getiririz.",
+  },
+  {
+    question: "Uzun süreli sözleşme şart mı?",
+    answer:
+      "Hayır. Aylık çalışırız; çıkış cezası yoktur. Ayrılırsanız reklam hesabı, ölçüm kurulumu ve kitleler zaten sizin adınıza kayıtlıdır.",
+  },
+];

@@ -17,6 +17,7 @@ const FOOTER_SERVICES = [
 const FOOTER_COMPANY = [
   { label: "Hakkımızda", href: "/hakkimizda" },
   { label: "Nasıl Çalışıyoruz", href: "/nasil-calisiyoruz" },
+  { label: "Kıbrıs (KKTC)", href: "/kibris" },
   { label: "İletişim", href: "/iletisim" },
 ];
 
@@ -234,7 +235,7 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="flex flex-col items-center justify-between gap-4 border-t border-deep/30 py-6 sm:flex-row">
           <p className="text-12 text-fg-subtle">
-            © {new Date().getFullYear()} {siteConfig.companyName} Tüm hakları saklıdır.
+            © {new Date().getFullYear()} {siteConfig.companyName}. Tüm hakları saklıdır.
           </p>
 
           {/* Social icons */}

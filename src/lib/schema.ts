@@ -13,6 +13,15 @@ import type { FaqItem } from "@/lib/faq";
 const ORGANIZATION_ID = `${siteConfig.url}/#organization`;
 const WEBSITE_ID = `${siteConfig.url}/#website`;
 
+/**
+ * Hizmet bölgesi. Türkiye sitenin tamamında, Kuzey Kıbrıs /kibris sayfasında
+ * yazılıdır; sitede yazmayan bölge buraya girmez.
+ */
+const HIZMET_BOLGESI = [
+  { "@type": "Country", name: "Türkiye" },
+  { "@type": "AdministrativeArea", name: "Kuzey Kıbrıs (KKTC)" },
+];
+
 /** JSON-LD'yi inline <script> için güvenli metne çevirir ("<" kaçışı). */
 export function serializeJsonLd(data: Record<string, unknown>): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
@@ -44,7 +53,6 @@ export function organizationJsonLd(): Record<string, unknown> {
     "@type": ["LocalBusiness", "ProfessionalService"],
     "@id": ORGANIZATION_ID,
     name: siteConfig.displayName,
-    legalName: siteConfig.companyName,
     url: siteConfig.url,
     email: siteConfig.contact.email,
     description: siteConfig.description,
@@ -62,7 +70,7 @@ export function organizationJsonLd(): Record<string, unknown> {
       postalCode: o.postalCode,
       addressCountry: "TR",
     },
-    areaServed: { "@type": "Country", name: "Türkiye" },
+    areaServed: HIZMET_BOLGESI,
     knowsAbout: [
       "Meta reklam yönetimi",
       "Instagram reklamları",
@@ -78,12 +86,14 @@ export function organizationJsonLd(): Record<string, unknown> {
         name: service.name,
         description: service.description,
         provider: { "@id": ORGANIZATION_ID },
-        areaServed: { "@type": "Country", name: "Türkiye" },
+        areaServed: HIZMET_BOLGESI,
       },
       url: `${siteConfig.url}/hizmetler`,
     })),
   };
 
+  // Unvan marka adından farklıysa yazılır (aynıyken tekrarın anlamı yok).
+  if (siteConfig.companyName !== siteConfig.displayName) data.legalName = siteConfig.companyName;
   if (siteConfig.contact.phone) data.telephone = siteConfig.contact.phone;
   if (sameAs.length > 0) data.sameAs = sameAs;
 
