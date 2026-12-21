@@ -155,3 +155,26 @@ export function breadcrumbJsonLd(items: BreadcrumbItem[]): Record<string, unknow
     })),
   };
 }
+
+/**
+ * Tek bir hizmet sayfası için Service kaydı (odak sayfaları). Sağlayıcı,
+ * kök layout'taki kuruluş kaydına @id ile bağlanır; ad ve açıklama sayfanın
+ * kendi başlığı ve meta açıklamasıdır.
+ */
+export function serviceJsonLd(service: {
+  name: string;
+  description: string;
+  serviceType: string;
+  path: string;
+}): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: service.name,
+    description: service.description,
+    serviceType: service.serviceType,
+    url: `${siteConfig.url}${service.path}`,
+    provider: { "@id": ORGANIZATION_ID },
+    areaServed: HIZMET_BOLGESI,
+  };
+}
