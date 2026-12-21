@@ -21,6 +21,7 @@ export const metadata: Metadata = pageMetadata({
   description:
     "KKTC'deki işletmeler için Instagram, Facebook ve Google reklam yönetimi: Lefkoşa, Girne, Gazimağusa. Hesap sizin adınıza, ölçüm şeffaf, aylık çalışma.",
   path: KIBRIS_YOLU,
+  shareImage: "file",
 });
 
 const WHATSAPP_MESAJI = "Merhaba, Kuzey Kıbrıs'taki işletmem için reklam yönetimi hakkında bilgi almak istiyorum.";

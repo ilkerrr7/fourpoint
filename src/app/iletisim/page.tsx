@@ -6,13 +6,15 @@ import { MapEmbed } from "@/components/contact/MapEmbed";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { AmbientField } from "@/components/home/AmbientField";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { breadcrumbJsonLd } from "@/lib/schema";
+import { breadcrumbJsonLd, kurumSayfasiJsonLd } from "@/lib/schema";
 import { siteConfig, officeAddressLine, officeMapsUrl, formatPhone } from "@/lib/site-config";
+
+const ILETISIM_ACIKLAMASI =
+  "Ücretsiz keşif görüşmesi için bize yazın. İşletmenizi dinleyelim, reklam ihtiyaçlarınızı birlikte değerlendirip size özel bir yol haritası çıkaralım.";
 
 export const metadata: Metadata = pageMetadata({
   title: "İletişim: Ücretsiz Keşif Görüşmesi",
-  description:
-    "Ücretsiz keşif görüşmesi için bize yazın. İşletmenizi dinleyelim, reklam ihtiyaçlarınızı birlikte değerlendirip size özel bir yol haritası çıkaralım.",
+  description: ILETISIM_ACIKLAMASI,
   path: "/iletisim",
   shareImage: "file",
 });
@@ -21,6 +23,14 @@ export default function IletisimPage() {
   return (
     <PageTransition>
       <JsonLd data={breadcrumbJsonLd([{ name: "İletişim", path: "/iletisim" }])} />
+      <JsonLd
+        data={kurumSayfasiJsonLd({
+          type: "ContactPage",
+          name: "İletişim: Ücretsiz Keşif Görüşmesi",
+          description: ILETISIM_ACIKLAMASI,
+          path: "/iletisim",
+        })}
+      />
       {/* sayfanın arkasındaki ışık alanı; form bölümü tam opak: alanların arkasında
           ışık, üstünde hareket yok (dönüşüm noktası) */}
       <AmbientField mode="page" />

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { pageMetadata } from "@/lib/metadata";
 import { Container, SectionHeading, Badge, Button, Card, Arrow } from "@/components/ui";
 import { PageTransition } from "@/components/layout/PageTransition";
@@ -10,6 +11,18 @@ import { breadcrumbJsonLd } from "@/lib/schema";
 import { REKLAM_GRUPLARI, DESTEK_GRUBU, BASLANGIC_ONERILERI, type HizmetGrubu } from "@/lib/hizmetler";
 import { SOZ, sayiYazi, cumleBasi } from "@/lib/sozler";
 import { SORULAR } from "@/lib/saglik-testi";
+import { INSTAGRAM_SAYFASI, GOOGLE_SAYFASI, SOSYAL_MEDYA_SAYFASI, type OdakSayfasi } from "@/lib/odak-sayfalari";
+
+/**
+ * Grubun kısa özet sayfası (odak sayfası). Bu sayfa ayrıntıyı taşır; odak
+ * sayfası aynı konunun kısa cevabı ve sık sorulanlarıdır. 2026-12-21: odak
+ * sayfalarına gövdeden bağlantı yoktu.
+ */
+const GRUP_OZET_SAYFASI: Record<string, OdakSayfasi | undefined> = {
+  "hizmetler-meta": INSTAGRAM_SAYFASI,
+  "hizmetler-google": GOOGLE_SAYFASI,
+  "web-icerik": SOSYAL_MEDYA_SAYFASI,
+};
 
 export const metadata: Metadata = pageMetadata({
   title: "Meta ve Google Reklam Hizmetleri",
@@ -42,6 +55,14 @@ function GrupBolumu({ grup, yuzey = false }: { grup: HizmetGrubu; yuzey?: boolea
             {grup.title}
           </h2>
           <p className="text-fg-muted text-18 leading-relaxed max-w-2xl">{grup.intro}</p>
+          {GRUP_OZET_SAYFASI[grup.id] && (
+            <Link
+              href={GRUP_OZET_SAYFASI[grup.id]!.path}
+              className="group inline-flex min-h-11 items-center gap-2 text-15 font-medium text-primary transition-colors duration-150 hover:text-fg"
+            >
+              {GRUP_OZET_SAYFASI[grup.id]!.kisaAd}: kısa özet ve sık sorulanlar <Arrow />
+            </Link>
+          )}
         </div>
 
         {/* Satır: metin bloğu max-w-4xl; şema xl ve üstünde kapsayıcının sağ

@@ -66,6 +66,11 @@ export const KIBRIS_HIZMETLERI: { ad: string; ozet: string; href: string }[] = [
 /** Sayfadaki SSS ve FAQPage yapısal verisi. */
 export const KIBRIS_SSS: FaqItem[] = [
   {
+    question: "Kıbrıs'ta reklam ajansı olarak ne yapıyorsunuz?",
+    answer:
+      "Kuzey Kıbrıs'taki işletmelerin Instagram, Facebook ve Google reklamlarını yönetiyoruz: kampanyayı kurar, ölçümü yapar, sonucu her hafta raporlarız. Her hizmetin kapsamı Hizmetler sayfasında ayrıntısıyla yazılı.",
+  },
+  {
     question: "KKTC'de ofisiniz var mı?",
     answer:
       "Hayır. Ofisimiz İstanbul Bomonti'de. Adadaki işletmelerle yüz yüze görüşmeye randevuyla geliyoruz; reklam yönetimi, ölçüm ve raporlama uzaktan yürür.",

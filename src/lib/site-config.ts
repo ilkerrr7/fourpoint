@@ -7,12 +7,14 @@
 
 /** SEO anahtar kelimeler — as const dışında, Next.js Metadata string[] bekliyor */
 const keywords: string[] = [
-  "meta reklam yönetimi",
-  "instagram reklam",
-  "facebook reklam",
-  "dijital pazarlama ajansı",
-  "sosyal medya reklamcılığı",
   "four point medya",
+  "istanbul medya ajansı",
+  "dijital reklam ajansı",
+  "instagram reklam ajansı",
+  "google ads ajansı",
+  "sosyal medya ajansı",
+  "meta reklam yönetimi",
+  "kıbrıs reklam yönetimi",
 ];
 
 export const siteConfig = {
@@ -29,9 +31,16 @@ export const siteConfig = {
    */
   companyName: "Four Point Medya",
 
+  /**
+   * Ana sayfanın <title> etiketi (layout varsayılanı ve ana sayfa aynı metni
+   * kullanır). 2026-12-21 denetimi: eski başlıkta şehir ve "ajans" yoktu;
+   * Google işletmeyi şehirle eşleştirirken en çok ana sayfaya bakar.
+   */
+  homeTitle: "Four Point Medya: Dijital Medya ve Reklam Ajansı, İstanbul",
+
   /** Site açıklaması — meta description, OG vb. */
   description:
-    "Instagram, Facebook ve Google reklamlarınızı şeffaf ölçümle yönetiyoruz. Kaç müşteri geldi, nereden geldi, kaça geldi; hepsini görürsünüz.",
+    "İstanbul Bomonti'deki ofisimizden Instagram, Facebook ve Google reklamlarınızı şeffaf ölçümle yönetiyoruz: kaç müşteri geldi, kaça geldi, görürsünüz.",
 
   keywords,
 
@@ -65,8 +74,14 @@ export const siteConfig = {
       postalCode: "34384",
       district: "Şişli",
       city: "İstanbul",
-      /** Google Maps'te yeni sekmede açılan arama */
+      /** Google Maps'te yeni sekmede açılan arama (kayıt kimliği boşken yedek) */
       mapsQuery: "Plaza Cubes Bomonti Bira Fabrikası Şişli",
+      /**
+       * Google İşletme Profili kaydının kimliği (CID). 2026-12-21: doğrulanmış
+       * "Four Point Medya" kaydı. Doluyken "Haritada açın" bağlantıları ve
+       * şemadaki hasMap aramaya değil doğrudan bu kayda gider.
+       */
+      mapsCid: "9125534574091096635",
       /** İletişim sayfasındaki harita iframe'i */
       mapsEmbedSrc:
         "https://maps.google.com/maps?q=Plaza+Cubes+Bomonti+Bira+Fabrikası,+Birahane+Sk.+No:42,+Şişli,+İstanbul&output=embed",
@@ -103,10 +118,13 @@ export const officeAddressLine = (() => {
   return `${o.building}, ${o.street}, ${o.postalCode} ${o.district}/${o.city}`;
 })();
 
-/** Ofisi Google Maps'te arama olarak açan link (yeni sekme için). */
-export const officeMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  siteConfig.contact.office.mapsQuery,
-)}`;
+/**
+ * Ofisin Google Haritalar bağlantısı (yeni sekme için): İşletme Profili
+ * kaydının kendisi; kayıt kimliği boşsa adres araması.
+ */
+export const officeMapsUrl = siteConfig.contact.office.mapsCid
+  ? `https://www.google.com/maps?cid=${siteConfig.contact.office.mapsCid}`
+  : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(siteConfig.contact.office.mapsQuery)}`;
 
 /**
  * Telefonu okunur biçime çevirir: "+905433082859" → "0543 308 28 59".

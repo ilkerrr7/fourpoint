@@ -31,7 +31,7 @@ const effectsOff = process.env.NEXT_PUBLIC_FX === "off";
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `Meta ve Google Reklam Yönetimi | ${siteConfig.name}`,
+    default: siteConfig.homeTitle,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
@@ -40,13 +40,13 @@ export const metadata: Metadata = {
     type: "website",
     locale: "tr_TR",
     siteName: siteConfig.name,
-    title: `Meta ve Google Reklam Yönetimi | ${siteConfig.name}`,
+    title: siteConfig.homeTitle,
     description: siteConfig.description,
     images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    title: `Meta ve Google Reklam Yönetimi | ${siteConfig.name}`,
+    title: siteConfig.homeTitle,
     description: siteConfig.description,
     images: [OG_IMAGE.url],
   },

@@ -101,7 +101,7 @@ export const INSTAGRAM_SAYFASI: OdakSayfasi = {
 export const GOOGLE_SAYFASI: OdakSayfasi = {
   path: "/google-ads-ajansi",
   kisaAd: "Google Ads Ajansı",
-  title: "Google Ads Ajansı: Arama ve Haritalar Reklamları",
+  title: "Google Ads Ajansı: Arama ve Haritalar",
   description:
     "Google Ads reklamlarınızı ve Haritalar görünürlüğünüzü yöneten reklam ajansı. Kelime bazında rapor, ilk günden negatif kelime listesi, aylık çalışma.",
   hizmetTuru: "Google Ads reklam yönetimi",
@@ -144,7 +144,7 @@ export const GOOGLE_SAYFASI: OdakSayfasi = {
 export const SOSYAL_MEDYA_SAYFASI: OdakSayfasi = {
   path: "/sosyal-medya-ajansi",
   kisaAd: "Sosyal Medya Ajansı",
-  title: "Sosyal Medya Ajansı: Yönetim, İçerik ve Reels",
+  title: "Sosyal Medya Ajansı: Yönetim ve İçerik",
   description:
     "Instagram profilinizi yöneten, içeriğini ve Reels'ini üreten sosyal medya ajansı. Onaylı aylık takvim, işletmenizde çekim, aylık profil özeti.",
   hizmetTuru: "Sosyal medya yönetimi ve içerik üretimi",
@@ -190,7 +190,7 @@ const OFIS = siteConfig.contact.office;
 export const ISTANBUL_SAYFASI: OdakSayfasi = {
   path: "/istanbul-medya-ajansi",
   kisaAd: "İstanbul Medya Ajansı",
-  title: "İstanbul Medya ve Reklam Ajansı: Şişli, Bomonti",
+  title: "İstanbul Medya ve Reklam Ajansı, Şişli",
   description:
     "İstanbul Şişli Bomonti'de dijital medya ve reklam ajansı. Instagram, Facebook ve Google reklam yönetimi; çekim işletmenizde, hesap sizin adınıza.",
   hizmetTuru: "Dijital medya ve reklam ajansı",

@@ -4,7 +4,7 @@ import { siteConfig } from "@/lib/site-config";
 /** Served at /manifest.webmanifest (Next.js file convention). */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${siteConfig.name} — Meta Reklam Yönetimi`,
+    name: siteConfig.homeTitle,
     short_name: siteConfig.name,
     description: siteConfig.description,
     lang: "tr",

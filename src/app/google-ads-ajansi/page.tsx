@@ -7,6 +7,7 @@ export const metadata: Metadata = pageMetadata({
   title: SAYFA.title,
   description: SAYFA.description,
   path: SAYFA.path,
+  shareImage: "file",
 });
 
 export default function GoogleAdsAjansiPage() {
