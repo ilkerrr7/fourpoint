@@ -12,13 +12,14 @@ import {
   INSTAGRAM_SAYFASI,
   GOOGLE_SAYFASI,
   SOSYAL_MEDYA_SAYFASI,
+  TEKNOLOJI_SAYFASI,
   ISTANBUL_SAYFASI,
 } from "@/lib/odak-sayfalari";
 import { KIBRIS_YOLU } from "@/lib/kibris";
 
 const HAKKIMIZDA_BASLIGI = "Hakkımızda: Kimiz, Neredeyiz";
 const HAKKIMIZDA_ACIKLAMASI =
-  "Four Point Medya, İstanbul Bomonti'de çalışan bir dijital medya ve reklam ajansıdır. Türkiye ve Kuzey Kıbrıs'taki işletmelerin Meta ve Google reklamlarını yönetir.";
+  "Four Point Medya, İstanbul Bomonti'de çalışan bir dijital ajans ve teknoloji şirketidir. Reklam, içerik, web sitesi ve yazılımı tek ekipte yapar.";
 
 export const metadata: Metadata = pageMetadata({
   title: HAKKIMIZDA_BASLIGI,
@@ -41,6 +42,7 @@ const HIZMET_BAGLANTILARI: { ad: string; href: string }[] = [
   { ad: INSTAGRAM_SAYFASI.kisaAd, href: INSTAGRAM_SAYFASI.path },
   { ad: GOOGLE_SAYFASI.kisaAd, href: GOOGLE_SAYFASI.path },
   { ad: SOSYAL_MEDYA_SAYFASI.kisaAd, href: SOSYAL_MEDYA_SAYFASI.path },
+  { ad: TEKNOLOJI_SAYFASI.kisaAd, href: TEKNOLOJI_SAYFASI.path },
   { ad: "Tüm hizmetler", href: "/hizmetler" },
 ];
 
@@ -67,7 +69,7 @@ export default function HakkimizdaPage() {
             headingId="hakkimizda-heading"
             badge="Hakkımızda"
             title="İşletmelerin yanında, dürüst ve şeffaf."
-            description="Four Point Medya, İstanbul Şişli'de çalışan bir dijital medya ve reklam ajansıdır. İşletmelerin Instagram, Facebook (Meta) ve Google reklamlarını yönetir."
+            description="Four Point Medya, İstanbul Şişli'de çalışan bir dijital ajans ve aynı zamanda bir teknoloji şirketidir. İşletmelerin dijitaldeki işlerini tek ekipte yapar: reklam, içerik, web sitesi ve yazılım."
           />
         </Container>
       </section>
@@ -132,11 +134,13 @@ export default function HakkimizdaPage() {
             </h2>
             <div className="space-y-4 text-fg-muted text-18 leading-relaxed">
               <p>
-                Asıl işimiz reklam yönetimi: Instagram ve Facebook&apos;ta (Meta) ve Google&apos;da. Reklamın
-                çalışması için gerekenleri de yapıyoruz: ölçüm kurulumu, içerik ve Reels üretimi, sosyal medya
-                yönetimi, web sitesi ve yapay zekâ asistanı.
+                İki kolda çalışıyoruz. Ajans tarafında Instagram, Facebook ve Google reklamlarını yönetiyor, içerik
+                ve Reels üretiyor, sosyal medya hesaplarını yürütüyoruz.
               </p>
-              <p>Reklamlarınızı yöneten altyapıyı kendi yazılım ekibimizle geliştiriyoruz.</p>
+              <p>
+                Teknoloji tarafında web sitesi kuruyor, mesajlara cevap veren yapay zekâ asistanını ve WhatsApp
+                otomasyonunu devreye alıyor, reklamları yöneten altyapıyı kendi yazılım ekibimizle geliştiriyoruz.
+              </p>
             </div>
             <ul className="mt-6 border-t border-deep">
               {HIZMET_BAGLANTILARI.map((hizmet) => (

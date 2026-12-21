@@ -19,6 +19,7 @@ const SAYFALAR: {
   { path: "/instagram-reklam-ajansi", degisti: "2026-12-21", changeFrequency: "monthly", priority: 0.8 },
   { path: "/google-ads-ajansi", degisti: "2026-12-21", changeFrequency: "monthly", priority: 0.8 },
   { path: "/sosyal-medya-ajansi", degisti: "2026-12-21", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/yazilim-ve-otomasyon", degisti: "2026-12-21", changeFrequency: "monthly", priority: 0.8 },
   { path: "/istanbul-medya-ajansi", degisti: "2026-12-21", changeFrequency: "monthly", priority: 0.8 },
   { path: "/kibris", degisti: "2026-12-21", changeFrequency: "monthly", priority: 0.8 },
   { path: "/hakkimizda", degisti: "2026-12-21", changeFrequency: "monthly", priority: 0.7 },

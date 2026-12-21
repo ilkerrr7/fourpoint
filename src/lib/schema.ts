@@ -83,6 +83,9 @@ export function organizationJsonLd(): Record<string, unknown> {
       "Dönüşüm API (CAPI)",
       "Sosyal medya yönetimi",
       "İçerik ve Reels üretimi",
+      "Web sitesi kurulumu",
+      "Yapay zekâ asistanı",
+      "WhatsApp otomasyonu",
     ],
     makesOffer: SERVICES.map((service) => ({
       "@type": "Offer",

@@ -1,6 +1,6 @@
 # Four Point Medya
 
-> İstanbul Şişli merkezli dijital medya ve reklam ajansı. Türkiye ve Kuzey Kıbrıs (KKTC) işletmelerinin Instagram, Facebook (Meta) ve Google reklamlarını şeffaf ölçümle yönetir: kaç müşteri geldi, nereden geldi, kaça geldi.
+> İstanbul Şişli merkezli dijital ajans ve aynı zamanda teknoloji şirketi. Türkiye ve Kuzey Kıbrıs (KKTC) işletmeleri için iki kolda çalışır. Ajans: Instagram, Facebook (Meta) ve Google reklam yönetimi, içerik ve Reels üretimi, sosyal medya yönetimi. Teknoloji: web sitesi, yapay zekâ asistanı ve WhatsApp otomasyonu; reklamları yöneten altyapıyı kendi yazılım ekibi geliştirir. Reklamda şeffaf ölçüm: kaç müşteri geldi, nereden geldi, kaça geldi.
 
 ## Hizmetler
 - Meta reklam yönetimi (Instagram ve Facebook)
@@ -36,6 +36,7 @@
 - [Instagram ve Facebook Reklam Ajansı](https://fourpointmedya.com/instagram-reklam-ajansi)
 - [Google Ads Ajansı](https://fourpointmedya.com/google-ads-ajansi)
 - [Sosyal Medya Ajansı](https://fourpointmedya.com/sosyal-medya-ajansi)
+- [Yazılım ve Otomasyon](https://fourpointmedya.com/yazilim-ve-otomasyon)
 - [İstanbul Medya ve Reklam Ajansı](https://fourpointmedya.com/istanbul-medya-ajansi)
 - [Kıbrıs (KKTC)](https://fourpointmedya.com/kibris)
 - [Hakkımızda](https://fourpointmedya.com/hakkimizda)
