@@ -11,7 +11,8 @@
  * yeni bir söz yazılmaz. Süreler lib/sozler.ts'den okunur.
  */
 import type { FaqItem } from "@/lib/faq";
-import { REKLAM_GRUPLARI, DESTEK_GRUBU, type Hizmet } from "@/lib/hizmetler";
+import { REKLAM_GRUPLARI, type Hizmet } from "@/lib/hizmetler";
+import { katalogUrunu, fiyatSatiri, urunCapasi } from "@/lib/katalog";
 import { SOZ, BEKLENTI } from "@/lib/sozler";
 import { siteConfig } from "@/lib/site-config";
 
@@ -51,6 +52,14 @@ const [META, GOOGLE] = REKLAM_GRUPLARI;
 
 function kartlar(hizmetler: Hizmet[]): OdakSayfasi["hizmetler"] {
   return hizmetler.map((h) => ({ ad: h.kisaAd ?? h.title, ozet: h.kanca, href: `/hizmetler#${h.id}` }));
+}
+
+/** Katalog paketlerinden kart: ad, fiyat ve özet; paketin /hizmetler'deki çapasına iner. */
+function paketKartlari(kodlar: string[]): OdakSayfasi["hizmetler"] {
+  return kodlar.map((kod) => {
+    const urun = katalogUrunu(kod);
+    return { ad: urun.ad, ozet: `${fiyatSatiri(urun)}. ${urun.ozet}`, href: `/hizmetler#${urunCapasi(urun)}` };
+  });
 }
 
 const ORTAK_BUTCE: FaqItem = {
@@ -169,8 +178,13 @@ export const SOSYAL_MEDYA_SAYFASI: OdakSayfasi = {
     ],
   },
   hizmetBasligi: "Sosyal medyada ne yapıyoruz?",
-  hizmetler: kartlar(DESTEK_GRUBU.hizmetler.filter((h) => h.id === "sosyal-medya" || h.id === "icerik-reels")),
+  // Katalogdaki üç kademe (2026-12-21: sosyal medya ve içerik kartlarının yerini aldı)
+  hizmetler: paketKartlari(["29", "08", "30"]),
   sss: [
+    {
+      question: "Sosyal medya yönetimi ne kadar?",
+      answer: `Üç kademe var: ${katalogUrunu("29").ad} ${fiyatSatiri(katalogUrunu("29"))}, ${katalogUrunu("08").ad} ${fiyatSatiri(katalogUrunu("08"))}, içerikle reklamı birleştiren ${katalogUrunu("30").ad} ${fiyatSatiri(katalogUrunu("30"))}. Reklam harcaması ayrıdır ve doğrudan platforma ödenir.`,
+    },
     {
       question: "Sosyal medya ajansı ne yapar?",
       answer:
@@ -225,7 +239,7 @@ export const ISTANBUL_SAYFASI: OdakSayfasi = {
     {
       question: "Medya ajansı ne yapar, siz hangisini yapıyorsunuz?",
       answer:
-        "Medya ajansı, reklamın nerede, kime ve hangi bütçeyle gösterileceğini planlar ve reklam alanını satın alır. Biz bu işin dijital tarafını yapıyoruz: Instagram, Facebook ve Google. Televizyon, radyo ve açık hava reklamı yapmıyoruz. Reklamın yanında web sitesi, yapay zekâ asistanı ve otomasyon da kuruyoruz; kendi yazılım ekibimiz var.",
+        "Medya ajansı, reklamın nerede, kime ve hangi bütçeyle gösterileceğini planlar ve reklam alanını satın alır. Biz bu işin dijital tarafını yapıyoruz: Instagram, Facebook ve Google. Televizyon, radyo ve açık hava reklamı yapmıyoruz. Reklamın yanında web sitesi, e-ticaret ve randevu sistemi de kuruyoruz; kendi yazılım ekibimiz var.",
     },
     {
       question: "Ofisiniz nerede?",
@@ -250,14 +264,13 @@ export const ISTANBUL_SAYFASI: OdakSayfasi = {
   adresGoster: true,
 };
 
-const WEB_SITESI = DESTEK_GRUBU.hizmetler.find((h) => h.id === "web-sitesi")!;
-const ASISTAN = DESTEK_GRUBU.hizmetler.find((h) => h.id === "yapay-zeka-asistani")!;
 const OLCUM = META.hizmetler.find((h) => h.id === "olcum-altyapisi")!;
+const ASISTAN = katalogUrunu("01");
 
 /**
  * Teknoloji tarafı. Tanım (sahibi, 2026-12-21): Four Point yalnızca ajans
  * değil, aynı zamanda bir teknoloji şirketidir. Bu sayfa o cümlenin
- * karşılığıdır; yeni söz yazmaz. Hizmetler /hizmetler'deki kartlardan,
+ * karşılığıdır; yeni söz yazmaz. Ürünler katalogdan (lib/katalog.ts),
  * AR-GE durumu ana sayfadaki AR-GE bölümünden (components/home/RnD.tsx)
  * okunan bilgiyle aynıdır: ölçüm altyapısı kullanımda, reklam otomasyonu ve
  * kreatif yenileme geliştiriliyor, rapor paneli sırada. O bölüm değişirse
@@ -266,25 +279,26 @@ const OLCUM = META.hizmetler.find((h) => h.id === "olcum-altyapisi")!;
 export const TEKNOLOJI_SAYFASI: OdakSayfasi = {
   path: "/yazilim-ve-otomasyon",
   kisaAd: "Yazılım ve Otomasyon",
-  title: "Yazılım ve Otomasyon: Yapay Zekâ Asistanı",
+  title: "Yazılım ve Otomasyon: Randevu, CRM, Web",
   description:
-    "Web sitesi, yapay zekâ asistanı ve WhatsApp otomasyonu kuran, reklam altyapısını kendi yazılım ekibiyle geliştiren teknoloji şirketi. İstanbul, Bomonti.",
-  hizmetTuru: "Web sitesi, yapay zekâ asistanı ve otomasyon",
+    "Randevu ve CRM sistemi, web sitesi ve e-ticaret kuran, reklam altyapısını kendi yazılım ekibiyle geliştiren teknoloji şirketi. İstanbul, Bomonti.",
+  hizmetTuru: "Randevu ve CRM sistemi, web sitesi ve otomasyon",
   rozet: "Teknoloji ve Yazılım",
   h1: "Reklamı da, arkasındaki sistemi de biz kuruyoruz.",
   giris:
-    "Four Point Medya yalnızca bir ajans değil, kendi yazılım ekibi olan bir teknoloji şirketidir. İşletmenizin web sitesini kurar, mesajlara cevap veren yapay zekâ asistanını ve WhatsApp otomasyonunu devreye alır, reklamları yöneten altyapıyı kendimiz geliştiririz.",
+    "Four Point Medya yalnızca bir ajans değil, kendi yazılım ekibi olan bir teknoloji şirketidir. İşletmenizin web sitesini ve satış sitesini kurar, mesajları randevuya bağlayan randevu ve CRM sistemini devreye alır, reklamları yöneten altyapıyı kendimiz geliştiririz.",
   kimIcin: {
     baslik: "Bu hizmet kimin için?",
     maddeler: [
-      "Gece gelen “fiyat ne kadar?” mesajına sabaha kadar cevap veremeyen işletmeler.",
+      "DM ve WhatsApp'tan gelen randevu talebini kaçıran işletmeler.",
       "Reklamdan gelen kişinin yavaş açılan ya da formu bulunmayan bir siteye düştüğü işletmeler.",
       "Randevuları ve mesaj atan müşterileri elle takip eden işletmeler.",
     ],
   },
   hizmetBasligi: "Teknoloji tarafında ne yapıyoruz?",
   hizmetler: [
-    ...kartlar([ASISTAN, WEB_SITESI, OLCUM]),
+    ...paketKartlari(["01", "03", "09", "06", "14"]),
+    ...kartlar([OLCUM]),
     {
       ad: "AR-GE",
       ozet: "Kendi yazılım ekibimizin geliştirdikleri ve bugünkü durumları.",
@@ -298,7 +312,11 @@ export const TEKNOLOJI_SAYFASI: OdakSayfasi = {
       baslik: "Web sitesi",
       metin: `Logo, fotoğraf ve metinler bize ulaştıktan sonra tek sayfa ${SOZ.webTekSayfa}, çok sayfalı site ${SOZ.webCokSayfa}.`,
     },
-    { baslik: "Asistan", metin: "Kurulum süresi işletmenizin akışına göre görüşmede belirlenir." },
+    { baslik: "Randevu sistemi", metin: "Kurulum süresi işletmenizin akışına göre görüşmede belirlenir." },
+    {
+      baslik: "Ücret",
+      metin: "Kurulum ücreti alınmaz; aylık paket ücreti ödenir. Ayrılış ve devir koşulları sözleşmede yazılıdır.",
+    },
     {
       baslik: "Ölçüm",
       metin: "Siteyi Meta Pikseli, Dönüşüm API'si ve Google Etiketi kurulu teslim ederiz.",
@@ -312,12 +330,11 @@ export const TEKNOLOJI_SAYFASI: OdakSayfasi = {
     {
       question: "Ajans mısınız, yazılım şirketi mi?",
       answer:
-        "İkisi de. Ajans tarafında Instagram, Facebook ve Google reklamlarını yönetiyor, içerik üretiyor, sosyal medya hesaplarını yürütüyoruz. Teknoloji tarafında web sitesi, yapay zekâ asistanı ve otomasyon kuruyor, reklamları yöneten altyapıyı kendi yazılım ekibimizle geliştiriyoruz.",
+        "İkisi de. Ajans tarafında Instagram, Facebook ve Google reklamlarını yönetiyor, içerik üretiyor, sosyal medya hesaplarını yürütüyoruz. Teknoloji tarafında web sitesi, satış sitesi, randevu ve CRM sistemi kuruyor, reklamları yöneten altyapıyı kendi yazılım ekibimizle geliştiriyoruz.",
     },
     {
-      question: "Yapay zekâ asistanı ne yapar?",
-      answer:
-        "Instagram DM ve WhatsApp'a gelen sık soruları (fiyat, adres, saat) otomatik yanıtlar, randevu talebini alır, hatırlatma mesajı gönderir ve mesaj atan her kişiyi müşteri listenize kaydeder. İsterseniz randevuyu kapora ödemesine bağlarız.",
+      question: `${ASISTAN.ad} ne yapar, ne kadar?`,
+      answer: `Müşteri kartlarını, kalan seans ve paket haklarını ve günlük takvimi tek panelde tutar; mesai içinde gelen DM ve WhatsApp mesajlarını randevuya bağlar; randevudan 24 ve 2 saat önce otomatik hatırlatma gönderir; iptal edilen saate yedek listeden müşteri yerleştirir. Ücreti ${fiyatSatiri(ASISTAN)}; kurulum ücreti alınmaz.`,
     },
     {
       question: "Yazılımı kendiniz mi geliştiriyorsunuz?",
@@ -329,7 +346,7 @@ export const TEKNOLOJI_SAYFASI: OdakSayfasi = {
       answer: `Logo, fotoğraf ve metinler bize ulaştıktan sonra tek sayfa ${SOZ.webTekSayfa}, çok sayfalı site ${SOZ.webCokSayfa} içinde. Alan adı, barındırma ve SSL kurulumunu biz yaparız.`,
     },
     {
-      question: "Asistanın kurulumu ne kadar sürer?",
+      question: "Randevu sisteminin kurulumu ne kadar sürer?",
       answer: "Kurulum süresi işletmenizin akışına göre değişir; ilk görüşmede birlikte belirleriz.",
     },
     {

@@ -20,7 +20,7 @@ const pricingItems = [
   },
   {
     title: "Gizli Maliyet Yok",
-    description: "Kurulum ücreti, çıkış cezası, sürpriz fatura yok. Başlamadan önce her şeyi konuşuruz.",
+    description: "Reklam yönetiminde kurulum ücreti ve çıkış cezası yoktur. Hangi pakette olursa olsun sürpriz fatura çıkmaz; başlamadan önce her şeyi konuşuruz.",
   },
 ];
 

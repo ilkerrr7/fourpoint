@@ -48,8 +48,14 @@ export function ServiceRow({ hizmet, sira }: { hizmet: Hizmet; sira: number }) {
           </p>
           <p className="mt-3 text-fg-muted text-18 leading-relaxed max-w-2xl">{hizmet.eksik}</p>
 
-          {hizmet.sure && (
+          {hizmet.fiyat && (
             <p className="mt-5 text-15 leading-relaxed text-fg max-w-2xl">
+              <span className="text-fg-subtle">Fiyat:</span> {hizmet.fiyat}
+            </p>
+          )}
+
+          {hizmet.sure && (
+            <p className={`${hizmet.fiyat ? "mt-2" : "mt-5"} text-15 leading-relaxed text-fg max-w-2xl`}>
               <span className="text-fg-subtle">{hizmet.sureEtiketi ?? "Süre"}:</span> {hizmet.sure}
             </p>
           )}

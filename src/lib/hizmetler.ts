@@ -37,6 +37,8 @@ export interface Hizmet {
   not?: { baslik: string; metin: string };
   /** Karttaki platform bilgisinin kaynağı (yeni sekmede açılır) */
   kaynak?: { metin: string; url: string };
+  /** Katalogda fiyatı olan hizmette fiyat satırı (KDV hariç) */
+  fiyat?: string;
 }
 
 export interface HizmetGrubu {
@@ -194,18 +196,21 @@ const GOOGLE: HizmetGrubu = {
       sure: `İlk plan sözleşmeden sonra en geç ${SOZ.kreatifOnay} içinde onayınızda.`,
     },
     {
+      // Katalogdaki 15 numaralı ürün ("Google Haritalar ve İtibar") bu karttır:
+      // ad, fiyat ve haftalık güncelleme katalogdan; ayrı paket kartı açılmadı.
       id: "google-haritalar",
-      title: "Google Haritalar ve Yerel Görünürlük",
-      kisaAd: "Haritalar ve Yerel Görünürlük",
+      title: "Google Haritalar ve İtibar",
+      kisaAd: "Haritalar ve İtibar",
       kanca: "Eksiksiz profil, yorum akışı",
+      fiyat: "12.500–20.000 TL + KDV / ay",
       diagram: "haritalar",
       eksik:
         "“Yakınımdaki” aramalarında haritada çıkmayan işletme, kapısının önünden geçen müşteriyi kaçırır. Google'a göre yerel sıralama üç şeye bakar: aramayla ne kadar alakalı olduğunuz, arayana uzaklığınız ve ne kadar bilindiğiniz. Yorum sayısı ve olumlu puanlar da sıralamaya yardım eder.",
       yapiyoruz: [
         "Google İşletme Profili'ni kurar ve doğrulatırız; mevcut profil varsa devralırız.",
         "Kategori, hizmetler, çalışma saatleri ve açıklamayı arayanın kullandığı kelimelerle eksiksiz doldururuz. Google da bilgileri eksiksiz ve doğru olan işletmelerin yerel sonuçlarda daha çok çıktığını söylüyor.",
-        "Gerçek fotoğraf ve videoları düzenli yükleriz.",
-        "Müşterilerinizden yorum istemenin kolay yolunu kurarız (QR kod, WhatsApp mesajı) ve gelen yorumlara yanıt yazarız.",
+        "Fotoğraf ve duyuruları her hafta güncelleriz.",
+        "Müşterilerinizden yorum istemenin kolay yolunu kurarız (QR kod, SMS, WhatsApp mesajı) ve gelen bütün yorumlara kurumsal yanıt yazarız.",
       ],
       teslimler: [
         "Profilinizin kaç kez görüntülendiği, kaç kişinin aradığı ve yol tarifi aldığı; aylık raporda.",
@@ -260,98 +265,26 @@ const GOOGLE: HizmetGrubu = {
 };
 
 /** Reklamın etrafındaki iş. Footer buraya /hizmetler#web-icerik olarak bağlanır. */
-const DESTEK: HizmetGrubu = {
-  id: "web-icerik",
-  label: "Destek Hizmetleri",
-  title: "Reklamın çalışması için gerekenler",
-  menuBaslik: "Reklamın çalışması için",
-  intro:
-    "Reklam ne kadar iyi kurulursa kurulsun, tıklayan kişi kötü bir sayfaya ya da sıradan bir videoya düşerse para boşa gider. Bu hizmetleri reklamın verimini artırmak için veriyoruz.",
-  hizmetler: [
-    {
-      id: "web-sitesi",
-      title: "Web Sitesi",
-      kanca: `İçerikler gelince tek sayfa ${SOZ.webTekSayfa}`,
-      eksik:
-        "Reklamdan gelen kişi yavaş açılan, telefonda kayan ya da formu bulunmayan bir sayfaya düşer ve çıkar. Ölçümü kurulmamış site, reklamın sonucunu da gizler.",
-      yapiyoruz: [
-        "Telefonda hızlı açılan, tek amaca odaklanan sayfalar kurarız: mesaj, form ya da randevu.",
-        "WhatsApp, tek dokunuşla arama, konum ve form her sayfada hazır olur.",
-        "Formlarda KVKK onay kutusu ve çerez tercih penceresi hazır gelir.",
-        "Meta Pikseli, Dönüşüm API'si ve Google Etiketi kurulu teslim ederiz.",
-        "Alan adı, barındırma ve SSL kurulumunu biz yaparız.",
-      ],
-      teslimler: ["Yayında, ölçümü kurulu ve telefonda test edilmiş site."],
-      sure: `Logo, fotoğraf ve metinler bize ulaştıktan sonra tek sayfa ${SOZ.webTekSayfa}, çok sayfalı site ${SOZ.webCokSayfa}.`,
-    },
-    {
-      id: "icerik-reels",
-      title: "İçerik ve Reels Üretimi",
-      kanca: "Açılışı düşünülmüş Reels",
-      eksik:
-        "Reklamın kaderini çoğu zaman ilk birkaç saniye belirler. Aceleyle çekilmiş, ilk saniyede dikkat çekmeyen video, en iyi hedeflemeyi bile boşa çıkarır.",
-      yapiyoruz: [
-        `İşletmenizde tek günlük çekim yaparız: yaklaşık ${SOZ.cekimSuresi}, gimbal, ışık ve yaka mikrofonuyla.`,
-        "Güncel açılışlarla (hook) Reels kurgularız; reklam için ayrıca test versiyonları hazırlarız.",
-        "Her videoyu Reels, Hikâye ve akış ölçülerinde teslim ederiz.",
-        "Yapay zekâ destekli kurgu ve seslendirmeyle üretimi hızlandırırız.",
-      ],
-      teslimler: [
-        "Örnek paket: 1 çekim günü, 12–14 içerik, bunların 4–6'sı reklam kreatifi.",
-        `Her içerik ve kreatif için ${SOZ.revizyon} revizyon.`,
-      ],
-      sure: `Çekim, ilk yüz yüze görüşmede ya da sözleşmeden sonra en geç ${SOZ.cekimGunu} içinde. İlk içerikler çekimden sonra en geç ${SOZ.kreatifOnay} içinde onayınızda.`,
-    },
-    {
-      id: "sosyal-medya",
-      title: "Sosyal Medya Yönetimi",
-      kanca: "Profiliniz reklama yakışsın",
-      eksik:
-        "Reklamı gören kişi önce profilinize girer. Son paylaşımı aylar önce yapılmış, yorumları cevapsız bir profil, reklamın kazandırdığı güveni orada bitirir.",
-      yapiyoruz: [
-        "Aylık paylaşım takvimi hazırlar, onayınıza sunarız.",
-        "Profilinizin vitrinini kurarız: biyografi, öne çıkan hikâyeler ve ızgaranın en üstündeki üç gönderi.",
-        "Paylaşımları düzenli yayınlar, görsel dilin tutarlı kalmasını sağlarız.",
-        "Yorum ve mesajları takip eder, yanıt metinlerini sizinle birlikte belirleriz.",
-      ],
-      teslimler: [
-        "Aylık takvim, onaylı paylaşımlar ve aylık profil özeti: takipçi, erişim, etkileşim.",
-      ],
-      sure: "Haftalık paylaşım sayısı paketinizde yazılıdır.",
-      sureEtiketi: "Sıklık",
-    },
-    {
-      id: "yapay-zeka-asistani",
-      title: "Yapay Zekâ Asistanı ve WhatsApp Otomasyonu",
-      kisaAd: "Yapay Zekâ Asistanı",
-      kanca: "Gece 23.00'te de cevap verir",
-      eksik:
-        "Gece 23.00'te gelen “fiyat ne kadar?” mesajı sabaha kadar cevapsız kalır; müşteri o arada başka bir yere yazar.",
-      yapiyoruz: [
-        "Instagram DM ve WhatsApp'a gelen sık soruları (fiyat, adres, saat) otomatik yanıtlarız.",
-        "Randevu talebini alır, hatırlatma mesajı göndeririz.",
-        "Mesaj atan her kişiyi müşteri listenize kaydederiz.",
-        "İsterseniz randevuyu kapora ödemesine bağlarız.",
-      ],
-      teslimler: [
-        "İşletmenize göre kurulan bir asistan: sık sorulara anında cevap verir, randevuları kaydeder, mesaj atan herkesi listeler.",
-      ],
-      sure: "Kurulum süresi işletmenin akışına göre görüşmede belirlenir.",
-    },
-  ],
-};
-
 /** Reklam platformları: Meta ve Google, sayfada bu sırayla. */
 export const REKLAM_GRUPLARI: HizmetGrubu[] = [META, GOOGLE];
 
-/** Reklamın etrafındaki destek hizmetleri. */
-export const DESTEK_GRUBU: HizmetGrubu = DESTEK;
+/**
+ * 2026-12-21: "Destek Hizmetleri" grubu (web sitesi, içerik ve Reels, sosyal
+ * medya yönetimi, yapay zekâ asistanı) kaldırıldı. Bu işler katalogdaki
+ * paketlerle çakışıyordu ve geçerli olan katalogdur (lib/katalog.ts). Eski
+ * çapalar (#web-sitesi, #icerik-reels, #sosyal-medya, #yapay-zeka-asistani,
+ * #web-icerik) sayfada ilgili paket başlığına taşındı.
+ */
 
-/** Üst menünün Hizmetler paneli: üç grup, sayfadaki sırayla. */
-export const MENU_GRUPLARI: HizmetGrubu[] = [...REKLAM_GRUPLARI, DESTEK_GRUBU];
+/** Reklam yönetimi hizmetlerinin sayısı; menüdeki toplam katalogla birlikte hesaplanır (lib/ust-menu.ts). */
+export const HIZMET_SAYISI = REKLAM_GRUPLARI.reduce((toplam, grup) => toplam + grup.hizmetler.length, 0);
 
-/** Menüde "13 hizmet" diye yazan sayı; hizmet eklenip çıkınca kendiliğinden değişir. */
-export const HIZMET_SAYISI = MENU_GRUPLARI.reduce((toplam, grup) => toplam + grup.hizmetler.length, 0);
+/**
+ * İki reklam grubunun altındaki not. Tek başına reklam yönetimi katalogda
+ * ürün değildir ama satılır (2026-12-21); ücreti sitede yazmaz, görüşmeden
+ * sonra yazılı teklifle bildirilir (sozler.ts: yaziliDonus).
+ */
+export const REKLAM_FIYAT_NOTU = `Tek başına reklam yönetimi olarak da alınır. Ücreti, görüşmeden sonra ${SOZ.yaziliDonus} içinde yazılı teklifle bildirilir; reklam bütçesi ayrıdır ve doğrudan platforma ödenir.`;
 
 /** "Hangi hizmetle başlamalısınız?": en sık görülen dört durum ve önerimiz. */
 export const BASLANGIC_ONERILERI: {

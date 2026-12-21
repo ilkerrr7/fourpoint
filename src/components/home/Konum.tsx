@@ -42,7 +42,7 @@ const ALANLAR: { ad: string; ozet: string; href: string }[] = [
   },
   {
     ad: "Yazılım ve otomasyon",
-    ozet: "Yapay zekâ asistanı, web sitesi ve kendi geliştirdiğimiz altyapı.",
+    ozet: "Randevu ve CRM sistemi, web sitesi, e-ticaret ve kendi geliştirdiğimiz altyapı.",
     href: TEKNOLOJI_SAYFASI.path,
   },
   {
@@ -69,7 +69,8 @@ export function Konum() {
             </h2>
             <p className="mt-6 text-fg-muted text-16 leading-relaxed">
               İşletmenizin dijitaldeki işlerini tek ekipte yapıyoruz: reklam yönetimi, içerik ve sosyal medya, web
-              sitesi, yapay zekâ asistanı. Reklamları yöneten altyapıyı kendi yazılım ekibimiz geliştiriyor.
+              sitesi ve e-ticaret, randevu ve müşteri takip sistemi. Reklamları yöneten altyapıyı kendi yazılım
+              ekibimiz geliştiriyor.
             </p>
             <p className="mt-4 text-fg-muted text-16 leading-relaxed">
               Şişli Bomonti&apos;deki ofisimizden çalışıyoruz. İstanbul&apos;daki işletmelerle ofiste, işletmede ya da

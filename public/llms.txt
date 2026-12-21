@@ -1,14 +1,63 @@
 # Four Point Medya
 
-> İstanbul Şişli merkezli dijital ajans ve aynı zamanda teknoloji şirketi. Türkiye ve Kuzey Kıbrıs (KKTC) işletmeleri için iki kolda çalışır. Ajans: Instagram, Facebook (Meta) ve Google reklam yönetimi, içerik ve Reels üretimi, sosyal medya yönetimi. Teknoloji: web sitesi, yapay zekâ asistanı ve WhatsApp otomasyonu; reklamları yöneten altyapıyı kendi yazılım ekibi geliştirir. Reklamda şeffaf ölçüm: kaç müşteri geldi, nereden geldi, kaça geldi.
+> İstanbul Şişli merkezli dijital ajans ve aynı zamanda teknoloji şirketi. Türkiye ve Kuzey Kıbrıs (KKTC) işletmeleri için iki kolda çalışır. Ajans: Instagram, Facebook (Meta) ve Google reklam yönetimi, içerik üretimi, sosyal medya yönetimi. Teknoloji: web sitesi, e-ticaret, randevu ve CRM sistemi; reklamları yöneten altyapıyı kendi yazılım ekibi geliştirir. Reklamda şeffaf ölçüm: kaç müşteri geldi, nereden geldi, kaça geldi.
 
-## Hizmetler
-- Meta reklam yönetimi (Instagram ve Facebook)
-- Google reklam yönetimi
-- Retargeting (siteyi ziyaret edenleri geri kazanma)
-- Ölçüm altyapısı (Meta Pikseli ve Dönüşüm API'si, Google Etiketi)
-- Raporlama ve analiz: her pazartesi kısa özet, her ay rapor
-- Destek hizmetleri: web sitesi, içerik ve Reels üretimi, sosyal medya yönetimi, yapay zekâ asistanı ve WhatsApp otomasyonu
+## Reklam yönetimi
+- Meta reklam yönetimi (Instagram ve Facebook), yeniden hedefleme, ölçüm altyapısı (Meta Pikseli ve Dönüşüm API'si), raporlama
+- Google reklam yönetimi: Arama Ağı, Performance Max ve YouTube, dönüşüm takibi
+- Tek başına reklam yönetimi olarak da alınır; ücreti görüşmeden sonra yazılı teklifle bildirilir
+- Google Haritalar ve İtibar: 12.500–20.000 TL + KDV / ay
+
+## Paketler ve fiyatlar
+Fiyatlar aylıktır (aksi yazmadıkça) ve KDV hariçtir. Reklam harcaması pakete dahil değildir.
+
+### Sosyal Medya ve Bilinirlik
+- Sosyal Medya Başlangıç: 22.500 TL. Aylık 6 kısa video ve 6 görsel, yayın yönetimi; reklam yok.
+- Sosyal Medya Stüdyosu: 35.000 TL. Aylık 12 kısa video ve 8 görsel; reklam yok.
+- Sosyal Medya ve Bilinirlik Motoru: 45.000 TL. İçerik üretimi ile Meta ve TikTok bilinirlik reklamları.
+
+### Güzellik, Pilates ve Yerel Hizmetler
+- Randevu ve CRM Asistanı: 25.000 TL. Seans ve paket takibi, DM ve WhatsApp mesajlarının randevuya bağlanması, otomatik hatırlatma.
+- Randevu + Yerel Reklam Motoru: 45.000 TL. Randevu sistemi, aylık içerik üretimi ve semt hedefli reklam.
+
+### Klinik ve Sağlık Turizmi
+- Klinik Hasta Takip CRM: 35.000 TL.
+- Klinik Bilgilendirme ve SEO: 50.000 TL.
+- Sağlık Turizmi Paketi: 95.000 TL. Kurumun uluslararası sağlık turizmi yetki belgesi gerekir.
+
+### E-Ticaret ve Kurumsal Web
+- Butik Site ve Katalog: 45.000 TL. Satış sitesi, bakım, ayda 50 ürün yükleme.
+- Tam Paket Butik: 75.000 TL. Site, ürün operasyonu, içerik ve Meta ile Google reklamları.
+- Web ve Teklif Toplama: 50.000 TL. Kurumsal site, Haritalar, SEO ve talep toplama reklamı.
+
+### Müzisyen ve Sanatçı
+- Single / Şarkı Çıkış Sprinti: 22.500 TL, tek sefer, 30 gün.
+- Sanatçı Bilinirlik ve Dinleyici: 32.500 TL.
+- Tam Paket Sanatçı: EP ve Konser: 55.000 TL.
+- Sahte dinlenme kullanılmaz; dinlenme ya da takipçi garantisi verilmez.
+
+### İnşaat, Toptan, Otomotiv ve Eğitim
+- İnşaat ve Lüks Emlak: 65.000–120.000 TL.
+- Toptan ve İhracat (B2B): 55.000–95.000 TL.
+- Otomotiv ve Hızlı Satış: 40.000–65.000 TL.
+- Özel Eğitim ve Kayıt Takibi: 35.000–60.000 TL.
+
+### Aylık Ek Hizmetler
+- Teknik Bakım ve Güncelleme: 7.500–12.500 TL.
+- E-Posta, SMS ve WhatsApp Sadakat: 20.000–35.000 TL.
+- Eski Müşteri ve Terk Sepet Masası: 25.000–45.000 TL.
+- Pazaryeri Mağaza Yönetimi (Trendyol, Hepsiburada, Amazon): 30.000–60.000 TL.
+- Aylık Stratejik Marka Direktörlüğü: 40.000 TL.
+- Çok Şubeli / Franchise Yönetim: 75.000–150.000 TL.
+
+### Tek Seferlik Projeler
+- Özel Kampanya / Lansman Sayfası: 15.000 TL.
+- 14 Günlük Tanıtım ve Test Kiti: 19.500 TL.
+- +50 Ürün Katalog Girişi: 10.000 TL.
+- QR Menü ve Dijital Katalog: 15.000–35.000 TL.
+- Sezonluk Kampanya Sprinti: 35.000–65.000 TL.
+- Fuar Dijital Operasyonu: 45.000–85.000 TL.
+- Sıfırdan Marka İnşası: 65.000 TL.
 
 ## Hizmet bölgesi
 - Türkiye geneli. Ofis İstanbul Bomonti'de.
@@ -18,7 +67,8 @@
 - İlk adım ücretsiz ve bağlayıcı olmayan bir keşif görüşmesidir.
 - Reklam hesabı işletmenin kendi adına açılır; tam erişim işletmededir.
 - Ajans ücreti ile reklam bütçesi ayrıdır; reklam bütçesi doğrudan Meta veya Google'a ödenir.
-- Kurulum ücreti ve çıkış cezası yoktur. Sabit bir minimum bütçe yoktur.
+- Reklam yönetiminde kurulum ücreti ve çıkış cezası yoktur. Sabit bir minimum bütçe yoktur.
+- Site ya da yazılım içeren paketlerde kurulum ücreti alınmaz; ayrılış ve devir koşulları sözleşmede yazılıdır.
 - İlk veriler birkaç gün içinde gelir; anlamlı sonuçlar genellikle 2–4 haftalık öğrenme sürecinden sonra görülür.
 - Google Haritalar sıralaması için garanti verilmez; sıralamaya Google karar verir.
 
@@ -31,7 +81,7 @@
 - Instagram: https://www.instagram.com/fourpoint2026/
 
 ## Sayfalar
-- [Hizmetler](https://fourpointmedya.com/hizmetler)
+- [Hizmetler ve paketler](https://fourpointmedya.com/hizmetler)
 - [Nasıl çalışıyoruz](https://fourpointmedya.com/nasil-calisiyoruz)
 - [Instagram ve Facebook Reklam Ajansı](https://fourpointmedya.com/instagram-reklam-ajansi)
 - [Google Ads Ajansı](https://fourpointmedya.com/google-ads-ajansi)

@@ -38,10 +38,10 @@ const SERVICES: { name: string; description: string; path: string }[] = [
   { name: "Retargeting", description: "Siteyi ziyaret edip ayrılanları geri kazanan yeniden hedefleme kampanyaları.", path: "/hizmetler#retargeting" },
   { name: "Ölçüm altyapısı (Meta Pikseli ve Dönüşüm API'si)", description: "Meta Pikseli ve Dönüşüm API'sinin birlikte kurulumu, olay eşleştirmesi ve testi.", path: "/hizmetler#olcum-altyapisi" },
   { name: "Raporlama ve analiz", description: "Haftalık özet ve aylık rapor: harcama, gelen sonuç ve sonuç başı maliyet.", path: "/hizmetler#raporlama" },
-  { name: "Web sitesi", description: "Reklamın indiği, hızlı açılan ve dönüşüm odaklı sayfalar.", path: "/hizmetler#web-sitesi" },
-  { name: "İçerik ve Reels üretimi", description: "Reklam kreatiflerinin çekimden kurguya üretimi.", path: "/hizmetler#icerik-reels" },
-  { name: "Sosyal medya yönetimi", description: "Düzenli paylaşım, tutarlı görsel dil ve mesaj yanıtlama.", path: "/sosyal-medya-ajansi" },
-  { name: "Yapay zekâ asistanı ve WhatsApp otomasyonu", description: "Instagram ve WhatsApp mesajlarına otomatik yanıt, randevu ve hatırlatma.", path: "/hizmetler#yapay-zeka-asistani" },
+  { name: "Sosyal medya yönetimi ve içerik üretimi", description: "Aylık kısa video ve görsel üretimi, yayın takvimi ve profil düzeni.", path: "/sosyal-medya-ajansi" },
+  { name: "Web sitesi ve e-ticaret", description: "Kurumsal site, satış sitesi ve ürün operasyonu.", path: "/hizmetler#paketler-eticaret" },
+  { name: "Randevu ve CRM sistemi", description: "Seans ve paket takibi yapan, DM ve WhatsApp mesajlarını randevuya bağlayan sistem.", path: "/hizmetler#paket-01" },
+  { name: "Sektöre özel paketler", description: "Güzellik, klinik, e-ticaret, inşaat, toptan, otomotiv, eğitim ve müzik için hazır paketler.", path: "/hizmetler#paketler" },
 ];
 
 /** LocalBusiness + ProfessionalService: ofis, iletişim, uzmanlık, teklifler. */
@@ -83,8 +83,8 @@ export function organizationJsonLd(): Record<string, unknown> {
       "Dönüşüm API (CAPI)",
       "Sosyal medya yönetimi",
       "İçerik ve Reels üretimi",
-      "Web sitesi kurulumu",
-      "Yapay zekâ asistanı",
+      "Web sitesi ve e-ticaret",
+      "Randevu ve CRM sistemleri",
       "WhatsApp otomasyonu",
     ],
     makesOffer: SERVICES.map((service) => ({

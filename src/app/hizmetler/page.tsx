@@ -5,10 +5,12 @@ import { Container, SectionHeading, Badge, Button, Card, Arrow } from "@/compone
 import { PageTransition } from "@/components/layout/PageTransition";
 import { AmbientField } from "@/components/home/AmbientField";
 import { ServiceRow } from "@/components/hizmetler/ServiceRow";
+import { PaketBolumu } from "@/components/hizmetler/PaketBolumu";
 import { SaglikTesti } from "@/components/hizmetler/SaglikTesti";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbJsonLd } from "@/lib/schema";
-import { REKLAM_GRUPLARI, DESTEK_GRUBU, BASLANGIC_ONERILERI, type HizmetGrubu } from "@/lib/hizmetler";
+import { REKLAM_GRUPLARI, REKLAM_FIYAT_NOTU, BASLANGIC_ONERILERI, type HizmetGrubu } from "@/lib/hizmetler";
+import { KATALOG_GRUPLARI, KATALOG_KOSULLARI } from "@/lib/katalog";
 import { SOZ, sayiYazi, cumleBasi } from "@/lib/sozler";
 import { SORULAR } from "@/lib/saglik-testi";
 import {
@@ -27,13 +29,14 @@ import {
 const GRUP_OZET_SAYFALARI: Record<string, OdakSayfasi[] | undefined> = {
   "hizmetler-meta": [INSTAGRAM_SAYFASI],
   "hizmetler-google": [GOOGLE_SAYFASI],
-  "web-icerik": [SOSYAL_MEDYA_SAYFASI, TEKNOLOJI_SAYFASI],
+  "paketler-sosyal": [SOSYAL_MEDYA_SAYFASI],
+  "paketler-randevu": [TEKNOLOJI_SAYFASI],
 };
 
 export const metadata: Metadata = pageMetadata({
-  title: "Meta ve Google Reklam Hizmetleri",
+  title: "Hizmetler ve Paketler: Kapsam ve Fiyat",
   description:
-    "Her hizmetin kapsamı, teslimatı ve süresi açıkça yazılı: Meta ve Google reklam yönetimi, Piksel ve Dönüşüm API ölçümü. Önce Reklam Sağlık Testi'ni yapın.",
+    "Reklam yönetimi, sosyal medya, web sitesi, e-ticaret, randevu sistemi ve sektöre özel paketler: kapsamı ve fiyatı açıkça yazılı. Fiyatlara KDV dahil değildir.",
   path: "/hizmetler",
   shareImage: "file",
 });
@@ -61,6 +64,9 @@ function GrupBolumu({ grup, yuzey = false }: { grup: HizmetGrubu; yuzey?: boolea
             {grup.title}
           </h2>
           <p className="text-fg-muted text-18 leading-relaxed max-w-2xl">{grup.intro}</p>
+          <p className="text-15 leading-relaxed text-fg max-w-2xl border-l border-primary pl-4">
+            <span className="text-fg-subtle">Fiyat:</span> {REKLAM_FIYAT_NOTU}
+          </p>
           {GRUP_OZET_SAYFALARI[grup.id] && (
             <div className="flex flex-col items-start">
               {GRUP_OZET_SAYFALARI[grup.id]!.map((ozet) => (
@@ -117,8 +123,8 @@ export default function HizmetlerPage() {
                 {grup.label}
               </Button>
             ))}
-            <Button href={`#${DESTEK_GRUBU.id}`} variant="ghost" size="sm">
-              Web &amp; İçerik
+            <Button href="#paketler" variant="secondary" size="sm">
+              Paketler ve Fiyatlar
             </Button>
           </nav>
         </Container>
@@ -152,7 +158,64 @@ export default function HizmetlerPage() {
         <GrupBolumu key={grup.id} grup={grup} />
       ))}
 
-      <GrupBolumu grup={DESTEK_GRUBU} yuzey />
+      {/* Paketler: katalog (lib/katalog.ts). Önce ortak koşullar ve başlık listesi, sonra başlıklar. */}
+      <section
+        id="paketler"
+        className="py-section-sm bg-surface border-t border-deep scroll-mt-20"
+        aria-labelledby="paketler-heading"
+      >
+        <Container>
+          <div className="max-w-4xl space-y-5">
+            <Badge>Paketler ve Fiyatlar</Badge>
+            <h2 id="paketler-heading" className="text-fg">
+              İşletmenize göre hazır paketler.
+            </h2>
+            <p className="text-fg-muted text-18 leading-relaxed max-w-2xl">
+              Reklamın yanında içerik, web sitesi, randevu sistemi ve sektöre özel işleri paket olarak da veriyoruz.
+              Her paketin kapsamı ve fiyatı aşağıda yazılı.
+            </p>
+          </div>
+
+          <nav className="mt-10 max-w-4xl" aria-label="Paket başlıkları">
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 border-t border-deep">
+              {KATALOG_GRUPLARI.map((grup) => (
+                <li key={grup.id} className="border-b border-deep">
+                  <a
+                    href={`#${grup.id}`}
+                    className="group flex min-h-11 items-center justify-between gap-4 py-3 text-15 font-medium text-fg transition-colors duration-150 hover:text-accent"
+                  >
+                    <span>{grup.baslik}</span>
+                    <span className="text-13 font-normal text-fg-subtle">{grup.urunler.length} paket</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="mt-10 max-w-2xl">
+            <h3 className="text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle">Bütün paketlerde</h3>
+            <ul className="mt-4 space-y-3">
+              {KATALOG_KOSULLARI.map((kosul) => (
+                <li key={kosul} className="flex items-baseline gap-3 text-fg-muted text-15 leading-relaxed">
+                  <span className="text-primary shrink-0" aria-hidden="true">
+                    —
+                  </span>
+                  {kosul}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Container>
+      </section>
+
+      {KATALOG_GRUPLARI.map((grup, sira) => (
+        <PaketBolumu
+          key={grup.id}
+          grup={grup}
+          yuzey={sira % 2 === 1}
+          ozetSayfalari={GRUP_OZET_SAYFALARI[grup.id]}
+        />
+      ))}
 
       {/* Nereden başlamalı */}
       <section className="py-section-sm border-t border-deep" aria-labelledby="baslangic-heading">

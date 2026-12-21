@@ -81,7 +81,7 @@ export const SORULAR: TestSorusu[] = [
     eksik: "Reklam görselleriniz yorulmuş olabilir.",
     konu: "kreatif yenileme",
     ilkAdim: `İşletmenizde bir çekim günü yaparız; yeni kreatifler çekimden sonra en geç ${SOZ.kreatifOnay} içinde onayınızda olur.`,
-    cozum: { etiket: "İçerik ve Reels Üretimi", href: "#icerik-reels" },
+    cozum: { etiket: "Sosyal Medya ve Bilinirlik paketleri", href: "#paketler-sosyal" },
   },
   {
     id: "haritalar",
@@ -90,7 +90,7 @@ export const SORULAR: TestSorusu[] = [
     konu: "Google Haritalar",
     ilkAdim:
       "Google İşletme Profilinizi eksiksiz doldurur, yorum toplama akışını kurarız; doğrulama süresini Google belirler.",
-    cozum: { etiket: "Google Haritalar ve Yerel Görünürlük", href: "#google-haritalar" },
+    cozum: { etiket: "Google Haritalar ve İtibar", href: "#google-haritalar" },
   },
 ];
 
@@ -139,7 +139,7 @@ export const BUYUME_SORULARI: TestSorusu[] = [
     konu: "mesajlara dönüş hızı",
     ilkAdim:
       "Instagram DM ve WhatsApp'a gelen sık soruları (fiyat, adres, saat) anında yanıtlayan, randevu talebini alan asistanı işletmenize göre kurarız; kurulum süresini görüşmede birlikte belirleriz.",
-    cozum: { etiket: "Yapay Zekâ Asistanı", href: "#yapay-zeka-asistani" },
+    cozum: { etiket: "Randevu ve CRM Asistanı", href: "#paket-01" },
   },
   {
     id: "yeniden-hedefleme",
@@ -179,7 +179,7 @@ export const BUYUME_SORULARI: TestSorusu[] = [
     eksik: "Reklamdan gelen kişi yavaş açılan ya da düğmesi görünmeyen bir sayfada kayboluyor olabilir.",
     konu: "reklamın düştüğü sayfa",
     ilkAdim: `Telefonda hızlı açılan, tek amaca odaklanan, WhatsApp ve formu hazır, ölçümü kurulu bir sayfa kurarız: logo, fotoğraf ve metinler bize ulaştıktan sonra tek sayfa ${SOZ.webTekSayfa} içinde.`,
-    cozum: { etiket: "Web Sitesi", href: "#web-sitesi" },
+    cozum: { etiket: "Özel Kampanya / Lansman Sayfası", href: "#paket-23" },
   },
 ];
 

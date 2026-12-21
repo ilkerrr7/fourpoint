@@ -1,4 +1,5 @@
 import { HIZMET_SAYISI } from "@/lib/hizmetler";
+import { KATALOG_URUN_SAYISI } from "@/lib/katalog";
 import { ADIMLAR } from "@/lib/surec";
 
 /**
@@ -22,7 +23,8 @@ export interface MenuOgesi {
 }
 
 export const UST_MENU: MenuOgesi[] = [
-  { etiket: "Hizmetler", alt: `${HIZMET_SAYISI} hizmet, süreleriyle`, href: "/hizmetler", panel: true },
+  // reklam yönetimi hizmetleri + katalogdaki paketler (lib/katalog.ts)
+  { etiket: "Hizmetler", alt: `${HIZMET_SAYISI + KATALOG_URUN_SAYISI} hizmet ve paket`, href: "/hizmetler", panel: true },
   // "çıkış cezası yok": surec.ts AYRILIK_OZET ile aynı söz
   { etiket: "Nasıl Çalışıyoruz", alt: `${ADIMLAR.length} adım, çıkış cezası yok`, href: "/nasil-calisiyoruz" },
   // AR-GE projelerinin çoğu "Geliştiriliyor": bitmiş ürün iddiası yok, ekip var

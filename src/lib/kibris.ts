@@ -59,7 +59,7 @@ export const KIBRIS_HIZMETLERI: { ad: string; ozet: string; href: string }[] = [
   {
     ad: "Reklam içeriği",
     ozet: "Gönderdiğiniz fotoğraf ve videoları reklama uygun ölçüye ve kurguya getiririz.",
-    href: "/hizmetler#icerik-reels",
+    href: "/hizmetler#paketler-sosyal",
   },
 ];
 

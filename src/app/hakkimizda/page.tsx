@@ -138,8 +138,8 @@ export default function HakkimizdaPage() {
                 ve Reels üretiyor, sosyal medya hesaplarını yürütüyoruz.
               </p>
               <p>
-                Teknoloji tarafında web sitesi kuruyor, mesajlara cevap veren yapay zekâ asistanını ve WhatsApp
-                otomasyonunu devreye alıyor, reklamları yöneten altyapıyı kendi yazılım ekibimizle geliştiriyoruz.
+                Teknoloji tarafında web sitesi ve satış sitesi kuruyor, mesajları randevuya bağlayan randevu ve CRM
+                sistemini devreye alıyor, reklamları yöneten altyapıyı kendi yazılım ekibimizle geliştiriyoruz.
               </p>
             </div>
             <ul className="mt-6 border-t border-deep">
@@ -184,7 +184,7 @@ export default function HakkimizdaPage() {
             <h3 className="font-heading font-semibold text-fg mt-10 mb-4">Bunu yazılı söze döktük</h3>
             <ul className="space-y-3 text-fg-muted text-16 leading-relaxed">
               <li>Reklam hesabı sizin adınıza kalır; şifrenizi istemeyiz.</li>
-              <li>Aylık çalışırız; uzun süreli taahhüt ve çıkış cezası yoktur.</li>
+              <li>Reklam ve sosyal medya yönetiminde aylık çalışırız; uzun süreli taahhüt ve çıkış cezası yoktur.</li>
               <li>Görüşmeden sonra {SOZ.yaziliDonus} içinde yazılı dönüş yaparız.</li>
               <li>{cumleBasi(SOZ.haftalikOzet)} kısa özet, her ay rapor göndeririz.</li>
             </ul>

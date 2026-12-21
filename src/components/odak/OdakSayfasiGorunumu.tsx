@@ -24,7 +24,7 @@ const REKLAM_SOZLERI: NonNullable<OdakSayfasi["sozler"]> = [
     baslik: "Ödeme",
     metin: "Reklam bütçesi doğrudan Meta'ya ya da Google'a gider; ajans ücreti ayrı bir kalemdir.",
   },
-  { baslik: "Süre", metin: "Aylık çalışırız; çıkış cezası yoktur." },
+  { baslik: "Süre", metin: "Reklam ve sosyal medya yönetiminde aylık çalışırız; çıkış cezası yoktur." },
 ];
 
 /** Reklam sayfalarının ortak kapanışı (sayfa kendi kapanışını vermediyse). */
