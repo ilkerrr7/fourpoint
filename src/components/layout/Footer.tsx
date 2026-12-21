@@ -11,6 +11,7 @@ const FOOTER_SERVICES = [
   { label: "Instagram Reklam Ajansı", href: "/instagram-reklam-ajansi" },
   { label: "Google Ads Ajansı", href: "/google-ads-ajansi" },
   { label: "Sosyal Medya Ajansı", href: "/sosyal-medya-ajansi" },
+  { label: "Yazılım ve Otomasyon", href: "/yazilim-ve-otomasyon" },
   { label: "Web & İçerik", href: "/hizmetler#web-icerik" },
   { label: "AR-GE", href: "/#ar-ge" },
 ];

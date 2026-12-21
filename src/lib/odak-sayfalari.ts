@@ -37,6 +37,14 @@ export interface OdakSayfasi {
   sss: FaqItem[];
   /** Yalnızca İstanbul sayfasında: ofis adresi bloğu gösterilir */
   adresGoster?: boolean;
+  /**
+   * "Başlamadan önce bildikleriniz" maddeleri. Boşken reklam sayfalarının
+   * ortak maddeleri (hesap, bütçe, süre) gösterilir; reklam dışı sayfa kendi
+   * maddelerini verir.
+   */
+  sozler?: { baslik: string; metin: string }[];
+  /** Kapanış bölümü. Boşken reklam sayfalarının ortak kapanışı gösterilir. */
+  kapanis?: { baslik: string; metin: string };
 }
 
 const [META, GOOGLE] = REKLAM_GRUPLARI;
@@ -217,7 +225,7 @@ export const ISTANBUL_SAYFASI: OdakSayfasi = {
     {
       question: "Medya ajansı ne yapar, siz hangisini yapıyorsunuz?",
       answer:
-        "Medya ajansı, reklamın nerede, kime ve hangi bütçeyle gösterileceğini planlar ve reklam alanını satın alır. Biz bu işin dijital tarafını yapıyoruz: Instagram, Facebook ve Google. Televizyon, radyo ve açık hava reklamı yapmıyoruz.",
+        "Medya ajansı, reklamın nerede, kime ve hangi bütçeyle gösterileceğini planlar ve reklam alanını satın alır. Biz bu işin dijital tarafını yapıyoruz: Instagram, Facebook ve Google. Televizyon, radyo ve açık hava reklamı yapmıyoruz. Reklamın yanında web sitesi, yapay zekâ asistanı ve otomasyon da kuruyoruz; kendi yazılım ekibimiz var.",
     },
     {
       question: "Ofisiniz nerede?",
@@ -242,9 +250,100 @@ export const ISTANBUL_SAYFASI: OdakSayfasi = {
   adresGoster: true,
 };
 
+const WEB_SITESI = DESTEK_GRUBU.hizmetler.find((h) => h.id === "web-sitesi")!;
+const ASISTAN = DESTEK_GRUBU.hizmetler.find((h) => h.id === "yapay-zeka-asistani")!;
+const OLCUM = META.hizmetler.find((h) => h.id === "olcum-altyapisi")!;
+
+/**
+ * Teknoloji tarafı. Tanım (sahibi, 2026-12-21): Four Point yalnızca ajans
+ * değil, aynı zamanda bir teknoloji şirketidir. Bu sayfa o cümlenin
+ * karşılığıdır; yeni söz yazmaz. Hizmetler /hizmetler'deki kartlardan,
+ * AR-GE durumu ana sayfadaki AR-GE bölümünden (components/home/RnD.tsx)
+ * okunan bilgiyle aynıdır: ölçüm altyapısı kullanımda, reklam otomasyonu ve
+ * kreatif yenileme geliştiriliyor, rapor paneli sırada. O bölüm değişirse
+ * buradaki "Yazılımı kendiniz mi geliştiriyorsunuz?" cevabı da güncellenir.
+ */
+export const TEKNOLOJI_SAYFASI: OdakSayfasi = {
+  path: "/yazilim-ve-otomasyon",
+  kisaAd: "Yazılım ve Otomasyon",
+  title: "Yazılım ve Otomasyon: Yapay Zekâ Asistanı",
+  description:
+    "Web sitesi, yapay zekâ asistanı ve WhatsApp otomasyonu kuran, reklam altyapısını kendi yazılım ekibiyle geliştiren teknoloji şirketi. İstanbul, Bomonti.",
+  hizmetTuru: "Web sitesi, yapay zekâ asistanı ve otomasyon",
+  rozet: "Teknoloji ve Yazılım",
+  h1: "Reklamı da, arkasındaki sistemi de biz kuruyoruz.",
+  giris:
+    "Four Point Medya yalnızca bir ajans değil, kendi yazılım ekibi olan bir teknoloji şirketidir. İşletmenizin web sitesini kurar, mesajlara cevap veren yapay zekâ asistanını ve WhatsApp otomasyonunu devreye alır, reklamları yöneten altyapıyı kendimiz geliştiririz.",
+  kimIcin: {
+    baslik: "Bu hizmet kimin için?",
+    maddeler: [
+      "Gece gelen “fiyat ne kadar?” mesajına sabaha kadar cevap veremeyen işletmeler.",
+      "Reklamdan gelen kişinin yavaş açılan ya da formu bulunmayan bir siteye düştüğü işletmeler.",
+      "Randevuları ve mesaj atan müşterileri elle takip eden işletmeler.",
+    ],
+  },
+  hizmetBasligi: "Teknoloji tarafında ne yapıyoruz?",
+  hizmetler: [
+    ...kartlar([ASISTAN, WEB_SITESI, OLCUM]),
+    {
+      ad: "AR-GE",
+      ozet: "Kendi yazılım ekibimizin geliştirdikleri ve bugünkü durumları.",
+      href: "/#ar-ge",
+    },
+  ],
+  sozler: [
+    { baslik: "Görüşme", metin: `${SOZ.kesifGorusmesi}, ücretsiz ve bağlayıcı değil.` },
+    { baslik: "Yazılı dönüş", metin: `Görüşmeden sonra ${SOZ.yaziliDonus} içinde.` },
+    {
+      baslik: "Web sitesi",
+      metin: `Logo, fotoğraf ve metinler bize ulaştıktan sonra tek sayfa ${SOZ.webTekSayfa}, çok sayfalı site ${SOZ.webCokSayfa}.`,
+    },
+    { baslik: "Asistan", metin: "Kurulum süresi işletmenizin akışına göre görüşmede belirlenir." },
+    {
+      baslik: "Ölçüm",
+      metin: "Siteyi Meta Pikseli, Dönüşüm API'si ve Google Etiketi kurulu teslim ederiz.",
+    },
+  ],
+  kapanis: {
+    baslik: "Sisteminize birlikte bakalım.",
+    metin: `Sitenizi, mesajlaşma akışınızı ve ölçümünüzü görüşmede birlikte inceleriz; gördüklerimizi ${SOZ.yaziliDonus} içinde yazılı göndeririz.`,
+  },
+  sss: [
+    {
+      question: "Ajans mısınız, yazılım şirketi mi?",
+      answer:
+        "İkisi de. Ajans tarafında Instagram, Facebook ve Google reklamlarını yönetiyor, içerik üretiyor, sosyal medya hesaplarını yürütüyoruz. Teknoloji tarafında web sitesi, yapay zekâ asistanı ve otomasyon kuruyor, reklamları yöneten altyapıyı kendi yazılım ekibimizle geliştiriyoruz.",
+    },
+    {
+      question: "Yapay zekâ asistanı ne yapar?",
+      answer:
+        "Instagram DM ve WhatsApp'a gelen sık soruları (fiyat, adres, saat) otomatik yanıtlar, randevu talebini alır, hatırlatma mesajı gönderir ve mesaj atan her kişiyi müşteri listenize kaydeder. İsterseniz randevuyu kapora ödemesine bağlarız.",
+    },
+    {
+      question: "Yazılımı kendiniz mi geliştiriyorsunuz?",
+      answer:
+        "Evet. Reklamları yöneten altyapıyı kendi yazılım ekibimiz geliştiriyor. Ölçüm altyapısı bugün kullanımda; 7/24 reklam otomasyonu ve kreatif yenileme geliştirme aşamasında, müşteri rapor paneli sırada.",
+    },
+    {
+      question: "Web sitesi ne kadar sürede teslim edilir?",
+      answer: `Logo, fotoğraf ve metinler bize ulaştıktan sonra tek sayfa ${SOZ.webTekSayfa}, çok sayfalı site ${SOZ.webCokSayfa} içinde. Alan adı, barındırma ve SSL kurulumunu biz yaparız.`,
+    },
+    {
+      question: "Asistanın kurulumu ne kadar sürer?",
+      answer: "Kurulum süresi işletmenizin akışına göre değişir; ilk görüşmede birlikte belirleriz.",
+    },
+    {
+      question: "Web sitesi hangi kurulumlarla teslim edilir?",
+      answer:
+        "Meta Pikseli, Dönüşüm API'si ve Google Etiketi kurulu teslim ederiz. WhatsApp, tek dokunuşla arama, konum ve form her sayfada hazır olur; formlarda KVKK onay kutusu ve çerez tercih penceresi hazır gelir.",
+    },
+  ],
+};
+
 export const ODAK_SAYFALARI: OdakSayfasi[] = [
   INSTAGRAM_SAYFASI,
   GOOGLE_SAYFASI,
   SOSYAL_MEDYA_SAYFASI,
+  TEKNOLOJI_SAYFASI,
   ISTANBUL_SAYFASI,
 ];

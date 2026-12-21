@@ -6,6 +6,7 @@ import {
   INSTAGRAM_SAYFASI,
   GOOGLE_SAYFASI,
   SOSYAL_MEDYA_SAYFASI,
+  TEKNOLOJI_SAYFASI,
   ISTANBUL_SAYFASI,
 } from "@/lib/odak-sayfalari";
 import { KIBRIS_YOLU } from "@/lib/kibris";
@@ -14,6 +15,10 @@ import { KIBRIS_YOLU } from "@/lib/kibris";
  * "Kimiz, neredeyiz": ana sayfanın şehri ve hizmet bölgesini söyleyen tek
  * bölümü. 2026-12-21 denetimi: ana sayfanın gövdesinde "İstanbul" hiç
  * geçmiyordu ve odak sayfalarına yalnızca footer'dan bağlantı vardı.
+ *
+ * Tanım (sahibi, 2026-12-21): yalnızca reklam ya da sosyal medya ajansı
+ * değil; dijital ajans ve aynı zamanda teknoloji şirketi. Başlık ve ilk
+ * paragraf bunu söyler, satırlar iki kolu da gösterir.
  *
  * Sunucu bileşeni: metin ilk HTML'de görünür gelir (giriş animasyonu yok).
  * Yeni söz yazılmaz; cümleler /istanbul-medya-ajansi ve /kibris sayfalarında
@@ -36,6 +41,11 @@ const ALANLAR: { ad: string; ozet: string; href: string }[] = [
     href: SOSYAL_MEDYA_SAYFASI.path,
   },
   {
+    ad: "Yazılım ve otomasyon",
+    ozet: "Yapay zekâ asistanı, web sitesi ve kendi geliştirdiğimiz altyapı.",
+    href: TEKNOLOJI_SAYFASI.path,
+  },
+  {
     ad: "İstanbul medya ve reklam ajansı",
     ozet: "Bomonti'deki ofisimiz ve İstanbul'da nasıl çalıştığımız.",
     href: ISTANBUL_SAYFASI.path,
@@ -55,12 +65,16 @@ export function Konum() {
           <div className="lg:col-span-5">
             <Badge>Kimiz, Neredeyiz</Badge>
             <h2 id="konum-heading" className="mt-5 text-fg">
-              İstanbul&apos;da bir dijital medya ve reklam ajansı.
+              İstanbul&apos;da bir dijital ajans ve teknoloji şirketi.
             </h2>
             <p className="mt-6 text-fg-muted text-16 leading-relaxed">
-              Four Point Medya, Şişli Bomonti&apos;deki ofisinden çalışır. İstanbul&apos;daki işletmelerle ofiste,
-              işletmede ya da görüntülü görüşürüz; Türkiye&apos;nin diğer şehirlerindeki ve Kuzey Kıbrıs&apos;taki
-              işletmelerin reklamlarını uzaktan yönetiriz.
+              İşletmenizin dijitaldeki işlerini tek ekipte yapıyoruz: reklam yönetimi, içerik ve sosyal medya, web
+              sitesi, yapay zekâ asistanı. Reklamları yöneten altyapıyı kendi yazılım ekibimiz geliştiriyor.
+            </p>
+            <p className="mt-4 text-fg-muted text-16 leading-relaxed">
+              Şişli Bomonti&apos;deki ofisimizden çalışıyoruz. İstanbul&apos;daki işletmelerle ofiste, işletmede ya da
+              görüntülü görüşüyor; Türkiye&apos;nin diğer şehirlerindeki ve Kuzey Kıbrıs&apos;taki işletmelerle uzaktan
+              çalışıyoruz.
             </p>
             <p className="mt-4 text-fg-subtle text-14 leading-relaxed">{officeAddressLine}</p>
           </div>

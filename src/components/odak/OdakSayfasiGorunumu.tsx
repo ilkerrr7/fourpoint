@@ -12,8 +12,30 @@ import type { OdakSayfasi } from "@/lib/odak-sayfalari";
  * Odak sayfalarının ortak görünümü (lib/odak-sayfalari.ts). Sunucu bileşeni:
  * bütün metin ilk HTML'de gelir, yapısal veri sayfanın görünen metninden üretilir.
  */
+/** Reklam sayfalarının ortak "başlamadan önce" maddeleri (sayfa kendi maddesini vermediyse). */
+const REKLAM_SOZLERI: NonNullable<OdakSayfasi["sozler"]> = [
+  { baslik: "Görüşme", metin: `${SOZ.kesifGorusmesi}, ücretsiz ve bağlayıcı değil.` },
+  {
+    baslik: "Yazılı dönüş",
+    metin: `Görüşmeden sonra ${SOZ.yaziliDonus} içinde. Değiştirilecek bir şey görürsek listesini, görmezsek bunu da açıkça yazarız.`,
+  },
+  { baslik: "Hesap", metin: "Reklam hesabı sizin adınıza kalır; şifrenizi istemeyiz." },
+  {
+    baslik: "Ödeme",
+    metin: "Reklam bütçesi doğrudan Meta'ya ya da Google'a gider; ajans ücreti ayrı bir kalemdir.",
+  },
+  { baslik: "Süre", metin: "Aylık çalışırız; çıkış cezası yoktur." },
+];
+
+/** Reklam sayfalarının ortak kapanışı (sayfa kendi kapanışını vermediyse). */
+const REKLAM_KAPANISI: NonNullable<OdakSayfasi["kapanis"]> = {
+  baslik: "Mevcut hesabınıza birlikte bakalım.",
+  metin: `Gördüğümüz eksikleri görüşmeden sonra ${SOZ.yaziliDonus} içinde yazılı göndeririz; bizimle çalışmasanız da liste sizde kalır.`,
+};
+
 export function OdakSayfasiGorunumu({ sayfa }: { sayfa: OdakSayfasi }) {
   const kimlik = sayfa.path.slice(1);
+  const kapanis = sayfa.kapanis ?? REKLAM_KAPANISI;
 
   return (
     <PageTransition>
@@ -128,25 +150,11 @@ export function OdakSayfasiGorunumu({ sayfa }: { sayfa: OdakSayfasi }) {
               Başlamadan önce bildikleriniz
             </h2>
             <ul className="space-y-4 text-fg-muted text-18 leading-relaxed">
-              <li>
-                <strong className="text-fg font-medium">Görüşme:</strong> {SOZ.kesifGorusmesi}, ücretsiz ve bağlayıcı
-                değil.
-              </li>
-              <li>
-                <strong className="text-fg font-medium">Yazılı dönüş:</strong> Görüşmeden sonra {SOZ.yaziliDonus}{" "}
-                içinde. Değiştirilecek bir şey görürsek listesini, görmezsek bunu da açıkça yazarız.
-              </li>
-              <li>
-                <strong className="text-fg font-medium">Hesap:</strong> Reklam hesabı sizin adınıza kalır; şifrenizi
-                istemeyiz.
-              </li>
-              <li>
-                <strong className="text-fg font-medium">Ödeme:</strong> Reklam bütçesi doğrudan Meta&apos;ya ya da
-                Google&apos;a gider; ajans ücreti ayrı bir kalemdir.
-              </li>
-              <li>
-                <strong className="text-fg font-medium">Süre:</strong> Aylık çalışırız; çıkış cezası yoktur.
-              </li>
+              {(sayfa.sozler ?? REKLAM_SOZLERI).map((soz) => (
+                <li key={soz.baslik}>
+                  <strong className="text-fg font-medium">{soz.baslik}:</strong> {soz.metin}
+                </li>
+              ))}
             </ul>
             <Link
               href="/nasil-calisiyoruz"
@@ -181,11 +189,8 @@ export function OdakSayfasiGorunumu({ sayfa }: { sayfa: OdakSayfasi }) {
       {/* Kapanış */}
       <section className="py-16 md:py-24 bg-surface text-center border-t border-deep" aria-label="İletişim çağrısı">
         <Container>
-          <h2 className="text-fg mb-4">Mevcut hesabınıza birlikte bakalım.</h2>
-          <p className="text-fg-muted text-18 mb-8 max-w-2xl mx-auto">
-            Gördüğümüz eksikleri görüşmeden sonra {SOZ.yaziliDonus} içinde yazılı göndeririz; bizimle çalışmasanız da
-            liste sizde kalır.
-          </p>
+          <h2 className="text-fg mb-4">{kapanis.baslik}</h2>
+          <p className="text-fg-muted text-18 mb-8 max-w-2xl mx-auto">{kapanis.metin}</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Button variant="primary" size="lg" href="/iletisim">
               Ücretsiz Görüşme Al

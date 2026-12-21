@@ -8,8 +8,11 @@
 /** SEO anahtar kelimeler — as const dışında, Next.js Metadata string[] bekliyor */
 const keywords: string[] = [
   "four point medya",
+  "dijital ajans istanbul",
   "istanbul medya ajansı",
   "dijital reklam ajansı",
+  "yapay zeka asistanı",
+  "whatsapp otomasyonu",
   "instagram reklam ajansı",
   "google ads ajansı",
   "sosyal medya ajansı",
@@ -35,12 +38,17 @@ export const siteConfig = {
    * Ana sayfanın <title> etiketi (layout varsayılanı ve ana sayfa aynı metni
    * kullanır). 2026-12-21 denetimi: eski başlıkta şehir ve "ajans" yoktu;
    * Google işletmeyi şehirle eşleştirirken en çok ana sayfaya bakar.
+   *
+   * Tanım (sahibi, 2026-12-21): Four Point yalnızca reklam ya da sosyal medya
+   * ajansı değildir; işletmenin dijitaldeki işlerini yapan bir dijital ajans
+   * ve aynı zamanda bir teknoloji şirketidir. Marka düzeyindeki her metin
+   * (başlık, açıklama, şema, Hakkımızda) bu tanımı kullanır.
    */
-  homeTitle: "Four Point Medya: Dijital Medya ve Reklam Ajansı, İstanbul",
+  homeTitle: "Four Point Medya: İstanbul Dijital Ajans ve Teknoloji Şirketi",
 
   /** Site açıklaması — meta description, OG vb. */
   description:
-    "İstanbul Bomonti'deki ofisimizden Instagram, Facebook ve Google reklamlarınızı şeffaf ölçümle yönetiyoruz: kaç müşteri geldi, kaça geldi, görürsünüz.",
+    "İstanbul merkezli dijital ajans ve teknoloji şirketi. Reklam yönetimi, içerik, web sitesi ve yapay zekâ asistanı tek ekipte; ne harcandı, ne geldi, görürsünüz.",
 
   keywords,
 
