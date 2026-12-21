@@ -8,8 +8,9 @@ import { siteConfig, officeAddressLine, officeMapsUrl, formatPhone } from "@/lib
 // service anchors point at /hizmetler, where each group is a real section
 // with its own copy; AR-GE lives only on the home page.
 const FOOTER_SERVICES = [
-  { label: "Meta Reklamları", href: "/hizmetler#hizmetler-meta" },
-  { label: "Google Reklamları", href: "/hizmetler#hizmetler-google" },
+  { label: "Instagram Reklam Ajansı", href: "/instagram-reklam-ajansi" },
+  { label: "Google Ads Ajansı", href: "/google-ads-ajansi" },
+  { label: "Sosyal Medya Ajansı", href: "/sosyal-medya-ajansi" },
   { label: "Web & İçerik", href: "/hizmetler#web-icerik" },
   { label: "AR-GE", href: "/#ar-ge" },
 ];
@@ -17,6 +18,7 @@ const FOOTER_SERVICES = [
 const FOOTER_COMPANY = [
   { label: "Hakkımızda", href: "/hakkimizda" },
   { label: "Nasıl Çalışıyoruz", href: "/nasil-calisiyoruz" },
+  { label: "İstanbul", href: "/istanbul-reklam-ajansi" },
   { label: "Kıbrıs (KKTC)", href: "/kibris" },
   { label: "İletişim", href: "/iletisim" },
 ];
