@@ -9,6 +9,6 @@ export const metadata: Metadata = pageMetadata({
   path: SAYFA.path,
 });
 
-export default function IstanbulReklamAjansiPage() {
+export default function IstanbulMedyaAjansiPage() {
   return <OdakSayfasiGorunumu sayfa={SAYFA} />;
 }

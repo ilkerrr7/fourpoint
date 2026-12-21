@@ -188,16 +188,16 @@ export const SOSYAL_MEDYA_SAYFASI: OdakSayfasi = {
 const OFIS = siteConfig.contact.office;
 
 export const ISTANBUL_SAYFASI: OdakSayfasi = {
-  path: "/istanbul-reklam-ajansi",
-  kisaAd: "İstanbul Reklam Ajansı",
-  title: "İstanbul Reklam Ajansı: Şişli, Bomonti",
+  path: "/istanbul-medya-ajansi",
+  kisaAd: "İstanbul Medya Ajansı",
+  title: "İstanbul Medya ve Reklam Ajansı: Şişli, Bomonti",
   description:
-    "İstanbul Şişli Bomonti'de reklam ajansı. Instagram, Facebook ve Google reklam yönetimi; çekim işletmenizde, hesap sizin adınıza, aylık çalışma.",
-  hizmetTuru: "Dijital reklam ajansı",
+    "İstanbul Şişli Bomonti'de dijital medya ve reklam ajansı. Instagram, Facebook ve Google reklam yönetimi; çekim işletmenizde, hesap sizin adınıza.",
+  hizmetTuru: "Dijital medya ve reklam ajansı",
   rozet: "İstanbul · Şişli · Bomonti",
-  h1: "İstanbul'da reklam ajansı: ofisimiz Bomonti'de.",
+  h1: "İstanbul'da medya ve reklam ajansı: ofisimiz Bomonti'de.",
   giris:
-    "Four Point Medya, İstanbul Şişli'de, Tarihi Bomonti Bira Fabrikası'ndaki Plaza Cubes'ta çalışan bir reklam ajansıdır. İstanbul'daki işletmelerin Instagram, Facebook ve Google reklamlarını yönetir, çekim için işletmenize geliriz.",
+    "Four Point Medya, İstanbul Şişli'de, Tarihi Bomonti Bira Fabrikası'ndaki Plaza Cubes'ta çalışan bir dijital medya ve reklam ajansıdır. İstanbul'daki işletmelerin Instagram, Facebook ve Google reklamlarını planlar ve yönetir, çekim için işletmenize geliriz.",
   kimIcin: {
     baslik: "İstanbul'da nasıl çalışıyoruz?",
     maddeler: [
@@ -214,6 +214,11 @@ export const ISTANBUL_SAYFASI: OdakSayfasi = {
     { ad: "Tüm hizmetler", ozet: "Kapsamı, teslimatı ve süresiyle.", href: "/hizmetler" },
   ],
   sss: [
+    {
+      question: "Medya ajansı ne yapar, siz hangisini yapıyorsunuz?",
+      answer:
+        "Medya ajansı, reklamın nerede, kime ve hangi bütçeyle gösterileceğini planlar ve reklam alanını satın alır. Biz bu işin dijital tarafını yapıyoruz: Instagram, Facebook ve Google. Televizyon, radyo ve açık hava reklamı yapmıyoruz.",
+    },
     {
       question: "Ofisiniz nerede?",
       answer: `${OFIS.building}, ${OFIS.street}, ${OFIS.postalCode} ${OFIS.district}/${OFIS.city}. Görüşmeler randevuyladır.`,

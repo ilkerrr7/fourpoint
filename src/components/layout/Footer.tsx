@@ -18,7 +18,7 @@ const FOOTER_SERVICES = [
 const FOOTER_COMPANY = [
   { label: "Hakkımızda", href: "/hakkimizda" },
   { label: "Nasıl Çalışıyoruz", href: "/nasil-calisiyoruz" },
-  { label: "İstanbul", href: "/istanbul-reklam-ajansi" },
+  { label: "İstanbul Medya Ajansı", href: "/istanbul-medya-ajansi" },
   { label: "Kıbrıs (KKTC)", href: "/kibris" },
   { label: "İletişim", href: "/iletisim" },
 ];
