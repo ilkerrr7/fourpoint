@@ -29,18 +29,19 @@ export function serializeJsonLd(data: Record<string, unknown>): string {
 
 /**
  * /hizmetler sayfasındaki hizmetler. Şemadaki teklifler bunlardan üretilir;
- * fiyat yazılmaz, sitede fiyat yoktur.
+ * fiyat yazılmaz, sitede fiyat yoktur. `path`: hizmetin kendi sayfası varsa o,
+ * yoksa /hizmetler'deki çapası (2026-12-21: hepsi /hizmetler'e gidiyordu).
  */
-const SERVICES: { name: string; description: string }[] = [
-  { name: "Meta reklam yönetimi (Instagram ve Facebook)", description: "Instagram ve Facebook reklamlarının kurulumu, yönetimi ve optimizasyonu." },
-  { name: "Google reklam yönetimi", description: "Google Arama, Haritalar, Performance Max ve YouTube reklamlarının yönetimi." },
-  { name: "Retargeting", description: "Siteyi ziyaret edip ayrılanları geri kazanan yeniden hedefleme kampanyaları." },
-  { name: "Ölçüm altyapısı (Meta Pikseli ve Dönüşüm API'si)", description: "Meta Pikseli ve Dönüşüm API'sinin birlikte kurulumu, olay eşleştirmesi ve testi." },
-  { name: "Raporlama ve analiz", description: "Haftalık özet ve aylık rapor: harcama, gelen sonuç ve sonuç başı maliyet." },
-  { name: "Web sitesi", description: "Reklamın indiği, hızlı açılan ve dönüşüm odaklı sayfalar." },
-  { name: "İçerik ve Reels üretimi", description: "Reklam kreatiflerinin çekimden kurguya üretimi." },
-  { name: "Sosyal medya yönetimi", description: "Düzenli paylaşım, tutarlı görsel dil ve mesaj yanıtlama." },
-  { name: "Yapay zekâ asistanı ve WhatsApp otomasyonu", description: "Instagram ve WhatsApp mesajlarına otomatik yanıt, randevu ve hatırlatma." },
+const SERVICES: { name: string; description: string; path: string }[] = [
+  { name: "Meta reklam yönetimi (Instagram ve Facebook)", description: "Instagram ve Facebook reklamlarının kurulumu, yönetimi ve optimizasyonu.", path: "/instagram-reklam-ajansi" },
+  { name: "Google reklam yönetimi", description: "Google Arama, Haritalar, Performance Max ve YouTube reklamlarının yönetimi.", path: "/google-ads-ajansi" },
+  { name: "Retargeting", description: "Siteyi ziyaret edip ayrılanları geri kazanan yeniden hedefleme kampanyaları.", path: "/hizmetler#retargeting" },
+  { name: "Ölçüm altyapısı (Meta Pikseli ve Dönüşüm API'si)", description: "Meta Pikseli ve Dönüşüm API'sinin birlikte kurulumu, olay eşleştirmesi ve testi.", path: "/hizmetler#olcum-altyapisi" },
+  { name: "Raporlama ve analiz", description: "Haftalık özet ve aylık rapor: harcama, gelen sonuç ve sonuç başı maliyet.", path: "/hizmetler#raporlama" },
+  { name: "Web sitesi", description: "Reklamın indiği, hızlı açılan ve dönüşüm odaklı sayfalar.", path: "/hizmetler#web-sitesi" },
+  { name: "İçerik ve Reels üretimi", description: "Reklam kreatiflerinin çekimden kurguya üretimi.", path: "/hizmetler#icerik-reels" },
+  { name: "Sosyal medya yönetimi", description: "Düzenli paylaşım, tutarlı görsel dil ve mesaj yanıtlama.", path: "/sosyal-medya-ajansi" },
+  { name: "Yapay zekâ asistanı ve WhatsApp otomasyonu", description: "Instagram ve WhatsApp mesajlarına otomatik yanıt, randevu ve hatırlatma.", path: "/hizmetler#yapay-zeka-asistani" },
 ];
 
 /** LocalBusiness + ProfessionalService: ofis, iletişim, uzmanlık, teklifler. */
@@ -60,8 +61,7 @@ export function organizationJsonLd(): Record<string, unknown> {
     image: `${siteConfig.url}${OG_IMAGE.url}`,
     // Google logo için raster tercih eder: 180x180 PNG (app/apple-icon.png).
     logo: `${siteConfig.url}/apple-icon.png`,
-    // TODO: Ofisin Google Haritalar kaydı (Google İşletme Profili) açıldığında
-    // bu arama bağlantısı yerine kaydın kendi linki yazılacak.
+    // Google İşletme Profili kaydının kendisi (site-config: mapsCid).
     hasMap: officeMapsUrl,
     address: {
       "@type": "PostalAddress",
@@ -77,8 +77,12 @@ export function organizationJsonLd(): Record<string, unknown> {
       "Instagram reklamları",
       "Facebook reklamları",
       "Google Ads",
+      "Google Haritalar ve yerel görünürlük",
+      "Performance Max",
       "Retargeting",
       "Dönüşüm API (CAPI)",
+      "Sosyal medya yönetimi",
+      "İçerik ve Reels üretimi",
     ],
     makesOffer: SERVICES.map((service) => ({
       "@type": "Offer",
@@ -89,13 +93,23 @@ export function organizationJsonLd(): Record<string, unknown> {
         provider: { "@id": ORGANIZATION_ID },
         areaServed: HIZMET_BOLGESI,
       },
-      url: `${siteConfig.url}/hizmetler`,
+      url: `${siteConfig.url}${service.path}`,
     })),
   };
 
   // Unvan marka adından farklıysa yazılır (aynıyken tekrarın anlamı yok).
   if (siteConfig.companyName !== siteConfig.displayName) data.legalName = siteConfig.companyName;
-  if (siteConfig.contact.phone) data.telephone = siteConfig.contact.phone;
+  if (siteConfig.contact.phone) {
+    data.telephone = siteConfig.contact.phone;
+    // Görüşme dili sitenin dilidir; başka dil sitede yazmadığı için eklenmez.
+    data.contactPoint = {
+      "@type": "ContactPoint",
+      contactType: "customer service",
+      telephone: siteConfig.contact.phone,
+      email: siteConfig.contact.email,
+      availableLanguage: "Turkish",
+    };
+  }
   if (sameAs.length > 0) data.sameAs = sameAs;
 
   return data;
@@ -176,5 +190,30 @@ export function serviceJsonLd(service: {
     url: `${siteConfig.url}${service.path}`,
     provider: { "@id": ORGANIZATION_ID },
     areaServed: HIZMET_BOLGESI,
+  };
+}
+
+/**
+ * Hakkımızda ve İletişim sayfalarının türü (AboutPage / ContactPage). Sayfanın
+ * konusu kök layout'taki kuruluş kaydıdır; yeni bilgi taşımaz, yalnızca
+ * "bu sayfa bu kuruluşu anlatıyor" bağını kurar.
+ */
+export function kurumSayfasiJsonLd(page: {
+  type: "AboutPage" | "ContactPage";
+  name: string;
+  description: string;
+  path: string;
+}): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": page.type,
+    "@id": `${siteConfig.url}${page.path}#webpage`,
+    url: `${siteConfig.url}${page.path}`,
+    name: page.name,
+    description: page.description,
+    inLanguage: "tr-TR",
+    isPartOf: { "@id": WEBSITE_ID },
+    about: { "@id": ORGANIZATION_ID },
+    mainEntity: { "@id": ORGANIZATION_ID },
   };
 }

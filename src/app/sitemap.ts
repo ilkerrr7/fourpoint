@@ -13,16 +13,16 @@ const SAYFALAR: {
   changeFrequency: "weekly" | "monthly" | "yearly";
   priority: number;
 }[] = [
-  { path: "", degisti: "2026-12-07", changeFrequency: "weekly", priority: 1.0 },
-  { path: "/hizmetler", degisti: "2026-12-07", changeFrequency: "monthly", priority: 0.8 },
+  { path: "", degisti: "2026-12-21", changeFrequency: "weekly", priority: 1.0 },
+  { path: "/hizmetler", degisti: "2026-12-21", changeFrequency: "monthly", priority: 0.8 },
   { path: "/nasil-calisiyoruz", degisti: "2026-12-04", changeFrequency: "monthly", priority: 0.8 },
   { path: "/instagram-reklam-ajansi", degisti: "2026-12-21", changeFrequency: "monthly", priority: 0.8 },
   { path: "/google-ads-ajansi", degisti: "2026-12-21", changeFrequency: "monthly", priority: 0.8 },
   { path: "/sosyal-medya-ajansi", degisti: "2026-12-21", changeFrequency: "monthly", priority: 0.8 },
   { path: "/istanbul-medya-ajansi", degisti: "2026-12-21", changeFrequency: "monthly", priority: 0.8 },
   { path: "/kibris", degisti: "2026-12-21", changeFrequency: "monthly", priority: 0.8 },
-  { path: "/hakkimizda", degisti: "2026-11-15", changeFrequency: "monthly", priority: 0.7 },
-  { path: "/iletisim", degisti: "2026-11-15", changeFrequency: "monthly", priority: 0.9 },
+  { path: "/hakkimizda", degisti: "2026-12-21", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/iletisim", degisti: "2026-12-21", changeFrequency: "monthly", priority: 0.9 },
   { path: "/kvkk", degisti: "2026-12-17", changeFrequency: "yearly", priority: 0.3 },
   { path: "/gizlilik-politikasi", degisti: "2026-12-17", changeFrequency: "yearly", priority: 0.3 },
   { path: "/cerez-politikasi", degisti: "2026-12-05", changeFrequency: "yearly", priority: 0.3 },

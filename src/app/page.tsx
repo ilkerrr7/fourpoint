@@ -5,6 +5,7 @@ import { siteConfig } from "@/lib/site-config";
 import { Hero } from "@/components/home/Hero";
 import { PainPoints } from "@/components/home/PainPoints";
 import { Services } from "@/components/home/Services";
+import { Konum } from "@/components/home/Konum";
 import { ValueStrip } from "@/components/home/ValueStrip";
 import { EngineConsole } from "@/components/home/EngineConsole";
 import { Automation } from "@/components/home/Automation";
@@ -22,7 +23,7 @@ import { faqPageJsonLd } from "@/lib/schema";
 import { faqItems } from "@/lib/faq";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Meta ve Google Reklam Yönetimi | Four Point Medya",
+  title: siteConfig.homeTitle,
   description: siteConfig.description,
   path: "/",
   absolute: true,
@@ -52,6 +53,11 @@ export default function HomePage() {
       </LineSection>
       <LineSection rail={{ side: "left", top: 0, bottom: 0 }}>
         <Services />
+      </LineSection>
+      {/* Kimiz, neredeyiz: şehir ve hizmet bölgesi + odak sayfalarına gövdeden
+          bağlantı (2026-12-21 denetimi). Ray düz geçer: üstü ve altı 0. */}
+      <LineSection rail={{ side: "left", top: 0, bottom: 0 }}>
+        <Konum />
       </LineSection>
       <LineSection rail={{ side: "left", top: 0, bottom: 100 }}>
         <EngineConsole />

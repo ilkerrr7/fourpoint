@@ -1,23 +1,61 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { pageMetadata } from "@/lib/metadata";
-import { Container, SectionHeading, Card, Badge, Button } from "@/components/ui";
+import { Container, SectionHeading, Card, Badge, Button, Arrow } from "@/components/ui";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { AmbientField } from "@/components/home/AmbientField";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { breadcrumbJsonLd } from "@/lib/schema";
+import { breadcrumbJsonLd, kurumSayfasiJsonLd } from "@/lib/schema";
+import { siteConfig, officeAddressLine, officeMapsUrl, formatPhone } from "@/lib/site-config";
+import { SOZ, cumleBasi } from "@/lib/sozler";
+import {
+  INSTAGRAM_SAYFASI,
+  GOOGLE_SAYFASI,
+  SOSYAL_MEDYA_SAYFASI,
+  ISTANBUL_SAYFASI,
+} from "@/lib/odak-sayfalari";
+import { KIBRIS_YOLU } from "@/lib/kibris";
+
+const HAKKIMIZDA_BASLIGI = "Hakkımızda: Kimiz, Neredeyiz";
+const HAKKIMIZDA_ACIKLAMASI =
+  "Four Point Medya, İstanbul Bomonti'de çalışan bir dijital medya ve reklam ajansıdır. Türkiye ve Kuzey Kıbrıs'taki işletmelerin Meta ve Google reklamlarını yönetir.";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Hakkımızda: Şeffaf, Veri Odaklı Reklam Yönetimi",
-  description:
-    "Four Point Medya, işletmelerin Meta ve Google reklamlarını şeffaf ve veriye dayalı yönetir. Gizli maliyet yok, anlaşılır rapor, hesap sizin adınıza.",
+  title: HAKKIMIZDA_BASLIGI,
+  description: HAKKIMIZDA_ACIKLAMASI,
   path: "/hakkimizda",
   shareImage: "file",
 });
+
+/**
+ * 2026-12-21 denetimi: sayfa 126 kelimeydi; kim olduğumuzu, nerede
+ * olduğumuzu ve ne yaptığımızı söylemiyordu. Eklenen her cümle sitenin başka
+ * bir sayfasında zaten yazılı olanın özetidir (İstanbul, Kıbrıs, Hizmetler,
+ * Nasıl Çalışıyoruz); yeni söz yoktur. Kurucu ve ekip adları, kişilerin
+ * onayı alınana kadar yazılmaz.
+ */
+const BAGLANTI =
+  "group inline-flex min-h-11 items-center gap-2 text-15 font-medium text-primary transition-colors duration-150 hover:text-fg";
+
+const HIZMET_BAGLANTILARI: { ad: string; href: string }[] = [
+  { ad: INSTAGRAM_SAYFASI.kisaAd, href: INSTAGRAM_SAYFASI.path },
+  { ad: GOOGLE_SAYFASI.kisaAd, href: GOOGLE_SAYFASI.path },
+  { ad: SOSYAL_MEDYA_SAYFASI.kisaAd, href: SOSYAL_MEDYA_SAYFASI.path },
+  { ad: "Tüm hizmetler", href: "/hizmetler" },
+];
 
 export default function HakkimizdaPage() {
   return (
     <PageTransition>
       <JsonLd data={breadcrumbJsonLd([{ name: "Hakkımızda", path: "/hakkimizda" }])} />
+      <JsonLd
+        data={kurumSayfasiJsonLd({
+          type: "AboutPage",
+          name: HAKKIMIZDA_BASLIGI,
+          description: HAKKIMIZDA_ACIKLAMASI,
+          path: "/hakkimizda",
+        })}
+      />
       {/* sayfanın arkasındaki ışık alanı; başlık ve değer kartları saydam, okuma
           bloğu ve çağrı opak (bg-surface) */}
       <AmbientField mode="page" />
@@ -29,8 +67,87 @@ export default function HakkimizdaPage() {
             headingId="hakkimizda-heading"
             badge="Hakkımızda"
             title="İşletmelerin yanında, dürüst ve şeffaf."
-            description="Four Point Medya, Meta (Instagram, Facebook) ve Google'da reklam yönetimi yapan bir dijital pazarlama ajansıdır."
+            description="Four Point Medya, İstanbul Şişli'de çalışan bir dijital medya ve reklam ajansıdır. İşletmelerin Instagram, Facebook (Meta) ve Google reklamlarını yönetir."
           />
+        </Container>
+      </section>
+
+      {/* Kimiz, neredeyiz */}
+      <section className="py-12 md:py-20 bg-surface" aria-labelledby="hakkimizda-konum">
+        <Container>
+          <div className="max-w-3xl mx-auto">
+            <Badge>Ofis ve Hizmet Bölgesi</Badge>
+            <h2 id="hakkimizda-konum" className="text-fg mt-4 mb-6">
+              Kimiz, neredeyiz?
+            </h2>
+            <div className="space-y-4 text-fg-muted text-18 leading-relaxed">
+              <p>
+                Ofisimiz İstanbul Şişli&apos;de, Tarihi Bomonti Bira Fabrikası&apos;ndaki Plaza Cubes&apos;ta.
+                Görüşmeler randevuyladır: ofisimizde, işletmenizde ya da görüntülü.
+              </p>
+              <p>
+                İstanbul&apos;daki işletmelerle yüz yüze, Türkiye&apos;nin diğer şehirlerindeki işletmelerle
+                uzaktan çalışıyoruz. Kuzey Kıbrıs&apos;ta ofisimiz yok; adadaki işletmelerle yüz yüze görüşmeye
+                randevuyla geliyoruz.
+              </p>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-x-8">
+              <Link href={ISTANBUL_SAYFASI.path} className={BAGLANTI}>
+                İstanbul&apos;da nasıl çalışıyoruz <Arrow />
+              </Link>
+              <Link href={KIBRIS_YOLU} className={BAGLANTI}>
+                Kıbrıs&apos;ta nasıl çalışıyoruz <Arrow />
+              </Link>
+            </div>
+
+            <address className="mt-8 not-italic border-t border-deep pt-8 text-fg-muted text-16 leading-relaxed">
+              <p className="text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle">Ofis</p>
+              <p className="mt-3 text-fg text-18">{siteConfig.displayName}</p>
+              <p className="mt-1">{officeAddressLine}</p>
+              {siteConfig.contact.phone && (
+                <p className="mt-1">
+                  <a
+                    href={`tel:${siteConfig.contact.phone}`}
+                    className="inline-flex min-h-11 items-center text-primary transition-colors duration-150 hover:text-fg"
+                  >
+                    {formatPhone(siteConfig.contact.phone)}
+                  </a>
+                </p>
+              )}
+              <a href={officeMapsUrl} target="_blank" rel="noopener noreferrer" className={BAGLANTI}>
+                Haritada açın <Arrow />
+              </a>
+            </address>
+          </div>
+        </Container>
+      </section>
+
+      {/* Ne yapıyoruz */}
+      <section className="py-12 md:py-20" aria-labelledby="hakkimizda-is">
+        <Container>
+          <div className="max-w-3xl mx-auto">
+            <Badge>İşimiz</Badge>
+            <h2 id="hakkimizda-is" className="text-fg mt-4 mb-6">
+              Ne yapıyoruz?
+            </h2>
+            <div className="space-y-4 text-fg-muted text-18 leading-relaxed">
+              <p>
+                Asıl işimiz reklam yönetimi: Instagram ve Facebook&apos;ta (Meta) ve Google&apos;da. Reklamın
+                çalışması için gerekenleri de yapıyoruz: ölçüm kurulumu, içerik ve Reels üretimi, sosyal medya
+                yönetimi, web sitesi ve yapay zekâ asistanı.
+              </p>
+              <p>Reklamlarınızı yöneten altyapıyı kendi yazılım ekibimizle geliştiriyoruz.</p>
+            </div>
+            <ul className="mt-6 border-t border-deep">
+              {HIZMET_BAGLANTILARI.map((hizmet) => (
+                <li key={hizmet.href} className="border-b border-deep">
+                  <Link href={hizmet.href} className={`${BAGLANTI} w-full justify-between py-2`}>
+                    {hizmet.ad} <Arrow />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </Container>
       </section>
 
@@ -59,6 +176,17 @@ export default function HakkimizdaPage() {
                 Bütçenizin nereye gittiğini her zaman bilirsiniz.
               </p>
             </div>
+
+            <h3 className="font-heading font-semibold text-fg mt-10 mb-4">Bunu yazılı söze döktük</h3>
+            <ul className="space-y-3 text-fg-muted text-16 leading-relaxed">
+              <li>Reklam hesabı sizin adınıza kalır; şifrenizi istemeyiz.</li>
+              <li>Aylık çalışırız; uzun süreli taahhüt ve çıkış cezası yoktur.</li>
+              <li>Görüşmeden sonra {SOZ.yaziliDonus} içinde yazılı dönüş yaparız.</li>
+              <li>{cumleBasi(SOZ.haftalikOzet)} kısa özet, her ay rapor göndeririz.</li>
+            </ul>
+            <Link href="/nasil-calisiyoruz" className={`${BAGLANTI} mt-4`}>
+              Süreci gün gün görün <Arrow />
+            </Link>
           </div>
         </Container>
       </section>
