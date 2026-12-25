@@ -99,10 +99,14 @@ const nextConfig: NextConfig = {
   // The framework version is not something a visitor needs to know.
   poweredByHeader: false,
 
-  // Müşteriye özel, geçici teklif sayfası. Sitede bağlantısı ve sitemap kaydı
-  // yoktur. Kaldırmak için bu blok ve public/teklif klasörü silinir.
+  // Müşteriye özel, geçici teklif sayfaları. Sitede bağlantıları ve sitemap
+  // kayıtları yoktur. Birini kaldırmak için satırı ve public/teklif altındaki
+  // klasörü silinir.
   async rewrites() {
-    return [{ source: "/teklif/pisces-pro", destination: "/teklif/pisces-pro/index.html" }];
+    return [
+      { source: "/teklif/pisces-pro", destination: "/teklif/pisces-pro/index.html" },
+      { source: "/teklif/elita-life", destination: "/teklif/elita-life/index.html" },
+    ];
   },
 
   async headers() {
