@@ -106,6 +106,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/teklif/pisces-pro", destination: "/teklif/pisces-pro/index.html" },
       { source: "/teklif/elita-life", destination: "/teklif/elita-life/index.html" },
+      { source: "/teklif/seda-tan", destination: "/teklif/seda-tan/index.html" },
     ];
   },
 
