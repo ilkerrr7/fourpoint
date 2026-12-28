@@ -112,6 +112,7 @@ const nextConfig: NextConfig = {
       { source: "/teklif/gop-diyet", destination: "/teklif/gop-diyet/index.html" },
       { source: "/teklif/yogakioo", destination: "/teklif/yogakioo/index.html" },
       { source: "/teklif/san-yoga", destination: "/teklif/san-yoga/index.html" },
+      { source: "/teklif/kurtkoy-vip", destination: "/teklif/kurtkoy-vip/index.html" },
     ];
   },
 
