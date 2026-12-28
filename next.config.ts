@@ -111,6 +111,7 @@ const nextConfig: NextConfig = {
       { source: "/teklif/cans-pilates", destination: "/teklif/cans-pilates/index.html" },
       { source: "/teklif/gop-diyet", destination: "/teklif/gop-diyet/index.html" },
       { source: "/teklif/yogakioo", destination: "/teklif/yogakioo/index.html" },
+      { source: "/teklif/san-yoga", destination: "/teklif/san-yoga/index.html" },
     ];
   },
 
