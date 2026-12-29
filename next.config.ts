@@ -108,6 +108,7 @@ const nextConfig: NextConfig = {
       { source: "/teklif/elita-life", destination: "/teklif/elita-life/index.html" },
       { source: "/teklif/seda-tan", destination: "/teklif/seda-tan/index.html" },
       { source: "/teklif/n-she", destination: "/teklif/n-she/index.html" },
+      { source: "/teklif/n-she-hafta", destination: "/teklif/n-she-hafta/index.html" },
       { source: "/teklif/cans-pilates", destination: "/teklif/cans-pilates/index.html" },
       { source: "/teklif/gop-diyet", destination: "/teklif/gop-diyet/index.html" },
       { source: "/teklif/yogakioo", destination: "/teklif/yogakioo/index.html" },
