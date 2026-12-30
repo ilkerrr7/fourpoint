@@ -1,5 +1,5 @@
 // Potansiyel müşteriler: hem ajansın kendi adayları hem müşterilere yazan kişiler.
-import { ka, goreli, tl, waNo } from "../ortak.js";
+import { ka, goreli, tl, waNo, zaman } from "../ortak.js";
 import { al, liste, yaz } from "./depo.js";
 import { formAc } from "./form.js";
 import { bugun, musteriSec, musteriler } from "./ortam.js";
@@ -16,15 +16,39 @@ const ALAN = () => [
   { k: "ilgi", ad: "Ne istiyor" },
   { k: "deger", ad: "Beklenen tutar (TL)", tip: "sayi" },
   { k: "sonraki", ad: "Tekrar aranacak gün", tip: "tarih" },
-  { k: "sayfa", ad: "Rapor sayfasının linki", ipucu: "QR'ın açtığı adres, sonundaki k değeriyle birlikte" },
+  { k: "sayfa", ad: "Rapor sayfasının linki", ipucu: "QR'ın açtığı adres. QR okutmaları bu linkten sayılır." },
   { k: "pdf", ad: "Rapor PDF'inin linki" },
   { k: "not", ad: "Not", tip: "uzun" },
 ];
 const url = (x) => (/^https:\/\//.test(x ?? "") ? x : "");
-/** Müşteriye bırakılan rapor: interaktif sayfa ve PDF. Link müşteriye özeldir, yalnızca CRM kaydında durur. */
+const okutma = new Map(); // QR kodu → { n, son }
+const soruldu = new Set();
+let okutmaDurum = "";
+/** Müşteri linkindeki kod: /q/<kod> ya da ...?k=<kod>. */
+const kodu = (k) => /(?:\/q\/|[?&]k=)([a-z0-9]{16,40})(?![a-z0-9])/.exec(url(k.sayfa))?.[1] ?? "";
+async function okutmaSor(L, ort) {
+  const K = [...new Set(L.map(kodu))].filter((x) => x && !soruldu.has(x));
+  if (!K.length || !ort?.anahtar) return;
+  for (const x of K) soruldu.add(x);
+  try {
+    const y = await fetch("/api/panel/qr", { method: "POST", headers: { Authorization: `Bearer ${ort.anahtar}`, "Content-Type": "application/json" }, body: JSON.stringify({ kodlar: K }), cache: "no-store" }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
+    okutmaDurum = y.canli ? "canli" : "kapali";
+    for (const [x, v] of Object.entries(y.okutma)) okutma.set(x, v);
+  } catch { okutmaDurum = "hata"; }
+  // Sayılar her bakışta tazelensin, ama her çizimde yeniden sorulmasın.
+  setTimeout(() => { for (const x of K) soruldu.delete(x); }, 60_000);
+  ort.yenile();
+}
+const okutmaYaz = (k) => {
+  const x = kodu(k), o = okutma.get(x);
+  if (!x) return "";
+  if (o) return o.n ? `QR ${o.n} kez okutuldu, son: ${zaman(o.son)}` : "QR henüz okutulmadı";
+  return okutmaDurum === "kapali" ? "QR sayacı henüz bağlı değil" : okutmaDurum === "hata" ? "QR sayısı şu an okunamadı" : "";
+};
+/** Müşteriye bırakılan rapor: interaktif sayfa ve PDF. Link müşteriye özeldir, yalnızca CRM kaydında durur. Buradan açılan sayfa okutma sayılmaz (ic=1). */
 const rapor = (k) => {
-  const s = url(k.sayfa), p = url(k.pdf);
-  return s || p ? `<div class="alt">${s ? `<a href="${ka(s)}" target="_blank" rel="noopener">Rapor sayfası</a>` : ""}${p ? `<a href="${ka(p)}" target="_blank" rel="noopener">PDF</a>` : ""}${s ? `<button type="button" class="sade" data-is="kopya" data-metin="${ka(s)}">Linki kopyala</button>` : ""}</div>` : "";
+  const s = url(k.sayfa), p = url(k.pdf), o = okutmaYaz(k), ic = (x) => x.replace(/(\/q\/[a-z0-9]+)(?=#|$)/, "$1?ic=1");
+  return s || p ? `${o ? `<p class="sol">${o}</p>` : ""}<div class="alt">${s ? `<a href="${ka(ic(s))}" target="_blank" rel="noopener">Rapor sayfası</a>` : ""}${p ? `<a href="${ka(ic(p))}" target="_blank" rel="noopener">PDF</a>` : ""}${s ? `<button type="button" class="sade" data-is="kopya" data-metin="${ka(s)}">Linki kopyala</button>` : ""}</div>` : "";
 };
 const acikMi = (k) => k.asama !== "kazanildi" && k.asama !== "kayip";
 export const adaylar = (ad) => liste("lead", (k) => !ad || k.m === ad);
@@ -43,11 +67,13 @@ const bos = (m) => `<div class="bosluk"><p>${m && m !== "Fourpoint" ? `${ka(m)} 
 const modul = {
   k: "potansiyel", ad: "Potansiyel müşteriler",
   say: (m) => adaylar(m.ad).filter(acikMi).length,
-  ciz(m) {
+  ciz(m, ort) {
+    okutmaSor(adaylar(m.ad), ort);
     const L = adaylar(m.ad), son = L.filter((k) => !acikMi(k)), kaz = L.filter((k) => k.asama === "kazanildi").length;
     return `<div class="bas"><p class="sol">${L.length ? `${L.length} aday, ${kaz} kazanıldı${son.length ? `. Sonuçlananların %${Math.round((kaz / son.length) * 100)} kadarı müşteri oldu.` : "."}` : ""}</p>${yeni(m.ad)}</div>${L.length ? tahta(L, true) : bos(m.ad)}`;
   },
-  sayfa() {
+  sayfa(ort) {
+    okutmaSor(adaylar(suzgec), ort);
     const L = adaylar(suzgec), hepsi = adaylar();
     return `<div class="bas"><h2>Potansiyel müşteriler</h2><div class="dugmeler"><label class="gizli" for="lsuz">Kimin adayları</label><select id="lsuz" data-degis="lead-suz"><option value="">Hepsi (${hepsi.length})</option>${musteriler().map((m) => `<option value="${ka(m.ad)}"${m.ad === suzgec ? " selected" : ""}>${ka(m.ad)} (${hepsi.filter((k) => k.m === m.ad).length})</option>`).join("")}</select>${yeni(suzgec || "Fourpoint")}</div></div>${L.length ? tahta(L) : bos(suzgec)}`;
   },

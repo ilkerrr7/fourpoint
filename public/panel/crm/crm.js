@@ -63,7 +63,7 @@ function ciz() {
   const [bolum, id, sekme] = decodeURIComponent(location.hash.slice(1)).split("/"), crm = $("#crm");
   $("#menu").innerHTML = MENU.map(([k, ad]) => `<a href="#${k}"${k === bolum || (k === "musteriler" && bolum === "musteri") || (k === "teklifler" && bolum === "teklif") ? ' aria-current="page"' : ""}>${ad}</a>`).join("");
   const m = bolum === "musteri" && musteriler().find((x) => x.kisa === id);
-  const ic = bolum === "musteriler" ? musterilerSayfasi() : m ? kart(m, sekme) : bolum === "analiz" ? analiz.sayfa() : bolum === "potansiyel" ? potansiyel.sayfa() : bolum === "teklifler" ? teklif.sayfa() : bolum === "teklif" ? teklif.duzen(id) : "";
+  const ic = bolum === "musteriler" ? musterilerSayfasi() : m ? kart(m, sekme) : bolum === "analiz" ? analiz.sayfa() : bolum === "potansiyel" ? potansiyel.sayfa({ anahtar, yenile: ciz }) : bolum === "teklifler" ? teklif.sayfa() : bolum === "teklif" ? teklif.duzen(id) : "";
   $("#genel").hidden = Boolean(ic); crm.hidden = !ic;
   const kaymis = crm.querySelector(".tahta,.kay")?.scrollLeft ?? 0, acikD = new Set([...crm.querySelectorAll("details[open] > summary")].map((x) => x.textContent)), odak = crm.contains(document.activeElement) ? document.activeElement : null;
   const yeri = odak && [odak.id && `#${CSS.escape(odak.id)}`, odak.dataset.is && `[data-is="${odak.dataset.is}"]${odak.dataset.id ? `[data-id="${odak.dataset.id}"]` : ""}`].find(Boolean);
