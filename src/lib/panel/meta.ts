@@ -214,3 +214,23 @@ export async function canliOku(
     hata,
   };
 }
+
+type Kesif = {
+  business_discovery?: { followers_count?: number; media?: Liste<{ timestamp: string }> };
+};
+
+/** Bir rakibin herkese açık Instagram sayıları. `ig`, sorguyu yapan müşterinin hesabıdır; altı saat saklanır. */
+export async function rakipOku(token: string, ig: string, kadi: string) {
+  const r = await sakla(`r:${kadi}`, 6 * 3600, () =>
+    al<Kesif>(token, ig, {
+      fields: `business_discovery.username(${kadi}){followers_count,media.limit(40){timestamp}}`,
+    }),
+  );
+  const medya = r.business_discovery?.media?.data ?? [];
+  const esik = Date.now() - 30 * 864e5;
+  return {
+    takipci: r.business_discovery?.followers_count ?? null,
+    p30: medya.filter((x) => Date.parse(x.timestamp) > esik).length,
+    sonp: medya[0]?.timestamp ?? null,
+  };
+}

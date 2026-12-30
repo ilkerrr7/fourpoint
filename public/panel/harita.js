@@ -123,6 +123,7 @@ export async function haritaKur({ kap, tuval, etiket, musteri, sec }) {
     kol.target.copy(hedef); kol.update();
   }
   function boyut() {
+    if (!kap.clientWidth) return; // başka bölüm açıkken harita gizli
     W = kap.clientWidth; H = kap.clientHeight;
     cizer.setSize(W, H, false);
     kamera.aspect = W / H; kamera.updateProjectionMatrix();
@@ -162,7 +163,7 @@ export async function haritaKur({ kap, tuval, etiket, musteri, sec }) {
         y = c.y - k.h - 4;
       }
       kon.push({ x, y, w: k.w, h: k.h });
-      k.n.et.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+      k.n.et.style.transform = `translate(${x.toFixed(1)}px,${Math.max(y, 2).toFixed(1)}px)`;
     }
     for (const { y, p: q } of yazilar) {
       p.copy(q).project(kamera);

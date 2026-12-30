@@ -3,6 +3,7 @@ import { createDecipheriv, pbkdf2 as pbkdf2Geri } from "node:crypto";
 import { promisify } from "node:util";
 import sifreli from "./paket.json";
 import type { Canli } from "./meta";
+import type { Kayit } from "./depo";
 
 const pbkdf2 = promisify(pbkdf2Geri);
 
@@ -16,11 +17,21 @@ type Paket = {
     lon: number | null;
     semt: string;
     yonetici: string | null;
-    eksik: string[];
     plan_var: boolean;
   }[];
+  /** CRM'in başlangıç verisi: müşteri kartları ve kayıtlar. Panelde değişen kayıtlar depo.ts'te durur. */
+  crm: Record<string, unknown>;
+  kayit: Kayit[];
   yedek: Canli | null;
 };
+
+/** Yetkili isteğin anahtarı. Anahtar yalnızca Authorization başlığında gelir, adrese yazılmaz. */
+export function anahtarOku(istek: Request): string {
+  return /^Bearer ([\w-]+)$/.exec(istek.headers.get("authorization") ?? "")?.[1] ?? "";
+}
+
+export const PANEL_BASLIK = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
+export const sifreHatasi = () => Response.json({ hata: "sifre" }, { status: 401, headers: PANEL_BASLIK });
 
 let acik: { k: string; p: Paket } | null = null;
 

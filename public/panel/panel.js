@@ -1,17 +1,8 @@
 // Müşteri merkezi. Veri /api/panel'den gelir, sayfa açıkken dakikada bir yenilenir.
-const $ = (s) => document.querySelector(s);
-const ka = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const tl = (n, k = 0) => `${n.toLocaleString("tr-TR", { minimumFractionDigits: k, maximumFractionDigits: k })} TL`;
-const say = (n) => n.toLocaleString("tr-TR");
-const TZ = "Europe/Istanbul";
-const gunKod = new Intl.DateTimeFormat("en-CA", { timeZone: TZ });
-const bic = (o) => new Intl.DateTimeFormat("tr-TR", { timeZone: TZ, ...o });
-const saatB = bic({ hour: "2-digit", minute: "2-digit" }), gunB = bic({ day: "numeric", month: "short" }), haftaB = bic({ weekday: "short" });
-const gunK = (d) => gunKod.format(d);
-const an = (t) => new Date(t.length === 10 ? `${t}T23:59:00+03:00` : /[+Z]/.test(t.slice(10)) ? t.replace("+0000", "Z") : `${t}:00+03:00`);
-const goreli = (t) => { const d = an(t), k = gunK(d), b = gunK(Date.now()), y = gunK(Date.now() + 864e5), g = gunK(Date.now() - 864e5); return k === b ? "bugün" : k === y ? "yarın" : k === g ? "dün" : gunB.format(d); };
-const zaman = (t) => goreli(t) + (t.length > 10 ? ` ${saatB.format(an(t))}` : "");
-const bitisGun = (t) => goreli(new Date(an(t) - 6e4).toISOString());
+import { $, ka, tl, say, saatB, gunB, haftaB, gunK, an, goreli, zaman, bitisGun } from "./ortak.js";
+import { crmKur, crmCiz, crmIsler, crmBekleyen, kartAdresi } from "./crm/crm.js";
+import { esitle } from "./crm/depo.js";
+
 const TUR = { Reels: "▶", Post: "▦", Story: "◯" };
 const DURUM = { cikti: ["✓", "Çıktı"], planli: ["●", "Planlandı"], onayli: ["○", "Onaylı, yayına kurulmadı"], onay: ["?", "Onay bekliyor"], kaydi: ["!", "Kaydı"], bilinmez: ["–", "Doğrulanamıyor"] };
 const OLCU = {
@@ -98,6 +89,7 @@ function isler() {
     for (const k of v.durum === "acik" ? v.h.kampanya : []) if (k.bitis && an(k.bitis) - simdi < 3 * 864e5) ekle(4, ad, "Reklam bitiyor", `${k.ad}, ${bitisGun(k.bitis)}`);
     if (v.ig?.son && simdi - an(v.ig.son) > 14 * 864e5) ekle(5, ad, "Uzun süredir kalıcı paylaşım yok", `Son paylaşım ${goreli(v.ig.son)}`);
   }
+  L.push(...crmIsler());
   return L.sort((a, b) => a.o - b.o);
 }
 function yan() {
@@ -113,10 +105,11 @@ function yan() {
   const D2 = { acik: "Reklam açık", kapali: "Reklam kapalı", borc: "Ödeme bekliyor", yok: "Reklam hesabı görünmüyor" };
   y.innerHTML = `<button type="button" class="geri">Kapat</button><h2>${ka(m.ad)}</h2>
   <p class="sol"><i class="${v.durum}"></i> ${D2[v.durum]} · ${ka(m.semt)}${m.yonetici ? ` · Yönetici: ${ka(m.yonetici)}` : ""}</p>
+  <p style="margin-top:12px"><a class="dug" href="${kartAdresi(m.ad)}">Müşteri kartını aç</a></p>
   ${h ? `<div class="ikili"><div><small>Bugün harcanan</small><b class="say">${tl(h.bugun.h)}</b><small>${say(h.bugun.c)} kişi yazdı</small></div><div><small>Son 7 gün</small><b class="say">${tl(v.h7)}</b><small>${say(v.c7)} kişi${mm ? `, kişi başı ${tl(mm)}` : ""}</small></div></div>
   <p style="margin-top:10px" class="${v.durum === "borc" ? "kirmizi" : "sol"}">Reklam bakiyesi ${tl(h.bakiye, 2)}</p>` : ""}
   ${h?.saat.length ? `<h3>Bugün saat saat</h3>${sutun(Array.from({ length: 24 }, (_, i) => { const s = h.saat.find((x) => x.s === i); return { e: i % 6 ? "" : `${i}:00`, d: s?.h ?? 0, ip: `${String(i).padStart(2, "0")}:00<br>${tl(s?.h ?? 0)}, ${s?.c ?? 0} kişi yazdı` }; }), 340, 90)}` : ""}
-  ${m.eksik.length ? `<h3>Eksikler</h3><ul class="duz">${m.eksik.map((e) => `<li><span>${ka(e)}</span></li>`).join("")}</ul>` : ""}
+  ${crmBekleyen(m.ad)}
   <h3>Sıradaki paylaşımlar</h3>${sonraki.length ? `<ul class="duz">${sonraki.map((p) => `<li><span>${TUR[p.tur]} ${ka(p.ad)}<br><small>${zaman(p.t)}</small></span><span><span class="ic ${p.son}">${DURUM[p.son].join(" ")}</span></span></li>`).join("")}</ul>` : `<p class="sol">Takvimde sırada bir şey yok.</p>`}
   ${h?.kampanya.length ? `<h3>Kampanyalar</h3><ul class="duz">${h.kampanya.map((k) => `<li><span>${ka(k.ad)}<br><small>günde ${tl(k.butce)}${k.bitis ? `, ${bitisGun(k.bitis)} biter` : ""}</small></span><span class="say">${tl(k.h)}<br><small>bugün, ${say(k.c)} kişi</small></span></li>`).join("")}</ul>` : ""}
   ${ig ? `<h3>Instagram</h3><p><a href="https://www.instagram.com/${ka(ig.kadi)}/" target="_blank" rel="noopener">@${ka(ig.kadi)}</a> · ${say(ig.takipci)} takipçi · ${ig.story.length ? `${ig.story.length} story yayında` : "yayında story yok"}</p><ul class="duz">${ig.medya.slice(0, 4).map((x) => `<li><span>${TUR[x.tur]} <a href="${ka(x.link)}" target="_blank" rel="noopener">${ka(x.ad || "Yazısız paylaşım")}</a><br><small>${zaman(x.t)}</small></span><span class="sol say">${say(x.b)} beğeni</span></li>`).join("")}</ul>` : ""}`;
@@ -185,7 +178,7 @@ function akis() {
 
 /* ---------- döngü ---------- */
 function ciz() {
-  hesapla(); farklar(); ozet(); yan(); haritaTaze(); takvim(); grafik(); kampanya(); akis(); durumYaz();
+  hesapla(); farklar(); crmCiz(D, V); ozet(); yan(); haritaTaze(); takvim(); grafik(); kampanya(); akis(); durumYaz();
   const hata = D.veri.hata ?? [], u = $("#uyari");
   u.textContent = !D.canli ? `Canlı bağlantı ${D.neden === "token-yok" ? "henüz açılmadı" : "kurulamadı, Meta erişim anahtarı yenilenmeli"}. Gördüğün rakamlar ${zaman(D.veri.zaman)} kaydından.` : hata.length ? `Şu an okunamayanlar: ${hata.map((h) => `${h.m} (${h.ne.split(":")[0]})`).join(", ")}. Bu müşterilerin rakamları eksik.` : "";
   u.hidden = !u.textContent;
@@ -213,9 +206,10 @@ async function oku() {
 }
 async function taze() {
   const s = await oku();
+  await esitle();
   if (s === true) ciz(); else if (s === "sifre") cik(); else if (s) durumYaz();
 }
-function cik() { sessionStorage.removeItem("fp-panel"); localStorage.removeItem("fp-panel"); location.replace("/panel"); }
+function cik() { history.replaceState(null, "", "/panel"); sessionStorage.removeItem("fp-panel"); localStorage.removeItem("fp-panel"); location.reload(); }
 
 async function ac(k, hatirla) {
   anahtar = k;
@@ -224,9 +218,10 @@ async function ac(k, hatirla) {
   sessionStorage.setItem("fp-panel", k);
   if (hatirla) localStorage.setItem("fp-panel", k);
   $("#giris").hidden = true; $("#uyg").hidden = false;
+  await crmKur({ anahtar: k, D, isler, tazele: () => { ozet(); yan(); } });
   $("#gsec").innerHTML = `<option value="">Tüm müşteriler</option>${D.musteri.filter((m) => D.veri.hesap.some((h) => h.m === m.ad)).map((m) => `<option>${ka(m.ad)}</option>`).join("")}`;
   ciz();
-  import("/panel/harita.js").then((h) => h.haritaKur({ kap: $("#alan"), tuval: $("#tuval"), etiket: $("#etiket"), musteri: D.musteri, sec })).then((h) => { harita = h; haritaTaze(); }).catch((e) => {
+  import("./harita.js").then((h) => h.haritaKur({ kap: $("#alan"), tuval: $("#tuval"), etiket: $("#etiket"), musteri: D.musteri, sec })).then((h) => { harita = h; haritaTaze(); }).catch((e) => {
     console.error(e);
     $("#etiket").innerHTML = `<p style="padding:90px 20px">Bu tarayıcıda 3D harita açılamadı. Diğer bölümler çalışıyor.</p>`;
   });

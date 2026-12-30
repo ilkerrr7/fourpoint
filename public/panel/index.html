@@ -6,17 +6,18 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0A0A0A">
-<title>Müşteri merkezi | Fourpoint</title>
+<title>Fourpoint CRM</title>
 <link rel="icon" href="/panel/logo.svg">
 <link rel="preload" href="/panel/f/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/panel/panel.css">
+<link rel="stylesheet" href="/panel/crm/crm.css">
 <script type="importmap">{"imports":{"three":"/panel/v/three.module.min.js"}}</script>
 </head>
 <body>
 <main id="giris" hidden>
   <form id="gf">
     <img src="/panel/logo.svg" alt="Fourpoint" width="56" height="56">
-    <h1>Müşteri merkezi</h1>
+    <h1>Fourpoint CRM</h1>
     <label for="sifre">Şifre</label>
     <input id="sifre" type="password" autocomplete="current-password" required autocapitalize="off" spellcheck="false">
     <label class="hat"><input type="checkbox" id="hatirla"> Bu cihazda hatırla</label>
@@ -28,13 +29,16 @@
 <div id="uyg" hidden>
   <header>
     <img src="/panel/logo.svg" alt="" width="34" height="34">
-    <h1>Müşteri merkezi</h1>
+    <h1>Fourpoint CRM</h1>
+    <nav id="menu" aria-label="Bölümler"></nav>
     <p id="canli" role="status"><i></i><span></span></p>
     <button id="yenile" type="button">Yenile</button>
     <button id="kilit" type="button">Kilitle</button>
   </header>
   <p id="uyari" role="alert" hidden></p>
 
+  <div id="crm" hidden></div>
+  <div id="genel">
   <section id="ozet" aria-label="Bugünün özeti"></section>
 
   <section id="sahne" aria-label="Canlı harita">
@@ -63,7 +67,9 @@
   <section id="grafik"><div class="bas"><h2>Son 30 gün</h2><select id="gsec" aria-label="Müşteri seç"></select></div><div id="ggovde"></div></section>
   <section id="kampanya"><div class="bas"><h2>Açık kampanyalar</h2></div><div id="kgovde"></div></section>
   <section id="akis"><div class="bas"><h2>Son paylaşımlar</h2></div><div id="agovde"></div></section>
+  </div>
 </div>
+<dialog id="kutu"></dialog>
 <div id="ipucu" role="tooltip" hidden></div>
 <script type="module" src="/panel/panel.js"></script>
 </body>
