@@ -19,6 +19,7 @@ import saglik from "./saglik.js";
 import analiz from "./analiz.js";
 import takvim from "./takvim.js";
 import gunluk from "./gunluk.js";
+import { YER_ALAN } from "./yer.js";
 import yanit from "./yanit.js";
 
 const MODUL = [durum, yanit, takvim, analiz, potansiyel, itibar, rakip, teklif, marka, saglik];
@@ -27,7 +28,7 @@ const REKLAM = { acik: "Reklam açık", kapali: "Reklam kapalı", borc: "Ödeme 
 let anahtar = "", tazele = () => {};
 
 const KART = () => [
-  { k: "asama", ad: "Durumu", tip: "sec", sec: ASAMA }, { k: "yetkili", ad: "Yetkili kişi" }, { k: "tel", ad: "Telefon", tip: "tel" }, { k: "adres", ad: "Adres" },
+  { k: "asama", ad: "Durumu", tip: "sec", sec: ASAMA }, { k: "yetkili", ad: "Yetkili kişi" }, { k: "tel", ad: "Telefon", tip: "tel" }, { k: "adres", ad: "Adres" }, ...YER_ALAN,
   { k: "yonetici", ad: "Proje yöneticisi" }, { k: "ucret", ad: "Aylık ajans ücreti (TL)", tip: "sayi" }, { k: "baslangic", ad: "Başlangıç", tip: "tarih" }, { k: "bitis", ad: "Sözleşme bitişi", tip: "tarih" }, { k: "ozet", ad: "Kısaca", tip: "uzun" },
 ];
 export const kartAdresi = (ad) => `#musteri/${ka(musteri(ad).kisa)}`;

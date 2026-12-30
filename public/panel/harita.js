@@ -1,222 +1,353 @@
-// Canlı 3D harita: İstanbul ilçeleri, müşteri başına bir sütun, reklamı harcayan müşteriye akan noktalar.
+// Canlı harita: izometrik İstanbul. Deniz ve ilçeler three.js ile çizilir, işletme rozetleri HTML'dir ki her yakınlıkta net kalsın.
 import * as T from "three";
-import { OrbitControls } from "/panel/v/OrbitControls.js";
 
-const OLCEK = 100, MERKEZ = [29.09, 40.975];
-const konum = (lat, lon) => new T.Vector3((lon - MERKEZ[0]) * Math.cos(0.7155) * OLCEK, 0, -(lat - MERKEZ[1]) * OLCEK);
-const RENK = { acik: 0x0a84ff, kapali: 0x8a867e, borc: 0xff6b57, yok: 0x4a5660 };
+const OLCEK = 100, MERKEZ = [29.09, 40.975], KOS = Math.cos(0.7155);
+const xz = (lat, lon) => [(lon - MERKEZ[0]) * KOS * OLCEK, -(lat - MERKEZ[1]) * OLCEK];
+const geri = (x, z) => [MERKEZ[1] - z / OLCEK, MERKEZ[0] + x / (KOS * OLCEK)];
 const AZ = matchMedia("(prefers-reduced-motion:reduce)").matches;
-// Haritanın dışında kalanlar Marmara'nın üstünde kendi adacığında durur.
-const ADACIK = { Denizli: [40.795, 29.19], "Adres bekleniyor": [40.872, 28.86] };
+const EN = 0.42, BOY = 0.8; // kameranın yana ve aşağı bakış açısı
+const DOLU = 0.9, KARA = 0.45;
+const BAS = { x: -4, z: -4, enlem: 92 }; // açılışta ekrana sığan genişlik (birim)
+const KUTU = [-125, -85, 125, 65]; // kıyı uzaklığı dokusunun kapladığı alan
+const KOPRU = [[[41.0482, 29.027], [41.0428, 29.0405]], [[41.0918, 29.0545], [41.0905, 29.0675]], [[41.205, 29.103], [41.2005, 29.1205]]];
+const ROTA = [
+  [[40.995, 28.97], [40.95, 28.985], [40.9, 29.04], [40.895, 29.1], [40.915, 29.05], [40.965, 28.995]],
+  [[40.95, 28.62], [40.93, 28.85], [40.86, 28.98], [40.8, 28.85], [40.84, 28.6]],
+  [[40.79, 29.02], [40.83, 29.2], [40.78, 29.24], [40.75, 29.1]],
+  [[41.3, 29.18], [41.37, 28.95], [41.48, 28.75], [41.46, 29.1]],
+];
+const el = (ad, sinif, metin) => { const e = document.createElement(ad); if (sinif) e.className = sinif; if (metin) e.textContent = metin; return e; };
+const svg = (ad) => document.createElementNS("http://www.w3.org/2000/svg", ad);
 
-export async function haritaKur({ kap, tuval, etiket, musteri, sec }) {
+export async function haritaKur({ kap, tuval, etiket, sec }) {
   const cizer = new T.WebGLRenderer({ canvas: tuval, antialias: true, powerPreference: "low-power" });
   cizer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const sahne = new T.Scene();
-  sahne.background = new T.Color(0x07131f);
-  sahne.fog = new T.Fog(0x07131f, 75, 150);
-  const kamera = new T.PerspectiveCamera(36, 1, 0.5, 400);
-  const kol = new OrbitControls(kamera, tuval);
-  Object.assign(kol, { enableDamping: true, enableZoom: false, enablePan: false, minPolarAngle: 0.35, maxPolarAngle: 1.25 });
-  tuval.style.touchAction = "pan-y"; // telefonda dikey kaydırma sayfada kalsın
-
-  sahne.add(new T.HemisphereLight(0xcfe6ff, 0x0b1a28, 1.7));
-  const gunes = new T.DirectionalLight(0xffffff, 2.2);
-  gunes.position.set(-30, 50, 25);
+  sahne.background = new T.Color(0x8fd0ee);
+  const kamera = new T.OrthographicCamera(-1, 1, 1, -1, 1, 800);
+  const yon = new T.Vector3(-Math.sin(EN) * Math.cos(BOY), Math.sin(BOY), Math.cos(EN) * Math.cos(BOY));
+  sahne.add(new T.HemisphereLight(0xffffff, 0xcfc2ab, 1.75));
+  const gunes = new T.DirectionalLight(0xfff4e0, 1.45);
+  gunes.position.set(-40, 60, 10);
   sahne.add(gunes);
 
-  const noktalar = musteri.map((m) => {
-    const [lat, lon] = m.lat ? [m.lat, m.lon] : ADACIK[m.semt] ?? ADACIK["Adres bekleniyor"];
-    return { m, asil: konum(lat, lon), yer: konum(lat, lon), adacik: !m.lat };
-  });
-  // Şişli ve Kurtköy'de müşteriler üst üste: sütunları aç, gerçek yerlerine ince bir çizgiyle bağla.
-  for (let tur = 0; tur < 200; tur++)
-    noktalar.forEach((a, i) => noktalar.slice(i + 1).forEach((b) => {
-      const f = b.yer.clone().sub(a.yer), u = f.length() || 0.01, eksik = 5 - u;
-      if (eksik <= 0) return;
-      if (u < 0.05) f.set(Math.cos(i * 2.4), 0, Math.sin(i * 2.4));
-      f.normalize().multiplyScalar(eksik / 2);
-      b.yer.add(f); a.yer.sub(f);
-    }));
-
-  const ilceler = await (await fetch("/panel/istanbul.json")).json();
-  const kara = new T.MeshStandardMaterial({ color: 0x17344d, roughness: 0.9 });
-  const dolu = new T.MeshStandardMaterial({ color: 0x235176, roughness: 0.85 });
-  const kiyi = new T.LineBasicMaterial({ color: 0x3f7399, transparent: true, opacity: 0.75 });
-  const icinde = (p, h) => {
+  /* ---------- kara ---------- */
+  const [ilceler, komsu] = await Promise.all(["istanbul", "komsu"].map(async (d) => (await fetch(`/panel/${d}.json`)).json()));
+  const halka = (h) => h.map(([lon, lat]) => { const [x, z] = xz(lat, lon); return new T.Vector2(x, -z); });
+  const blok = (h, kalin, renk) => {
+    const g = new T.ExtrudeGeometry(new T.Shape(h), { depth: kalin, bevelEnabled: false }).rotateX(-Math.PI / 2);
+    return new T.Mesh(g, [new T.MeshLambertMaterial({ color: renk }), new T.MeshLambertMaterial({ color: new T.Color(renk).multiplyScalar(0.72) })]);
+  };
+  for (const h of komsu) sahne.add(blok(halka(h[0]?.[0]?.length ? h[0] : h), KARA, 0xe9e2d3));
+  const sinir = new T.LineBasicMaterial({ color: 0x9c8f78 });
+  const TON = [0xfdfaf3, 0xf5efe2, 0xfaf4e8, 0xf1eadb];
+  const alan = (h) => Math.abs(T.ShapeUtils.area(h));
+  const ilce = ilceler.map(([ad, parca], i) => {
+    const H = parca.map(halka), buyuk = H.reduce((a, b) => (alan(b) > alan(a) ? b : a));
+    const m = H.map((h) => blok(h, DOLU, TON[i % 4]));
+    for (const h of H) sahne.add(new T.LineLoop(new T.BufferGeometry().setFromPoints(h.map((v) => new T.Vector3(v.x, DOLU + 0.03, -v.y))), sinir));
+    sahne.add(...m);
+    let A = 0, X = 0, Y = 0;
+    buyuk.forEach((p, j) => { const q = buyuk[(j + 1) % buyuk.length], c = p.x * q.y - q.x * p.y; A += c; X += (p.x + q.x) * c; Y += (p.y + q.y) * c; });
+    const yazi = el("span", "ilce", ad);
+    etiket.append(yazi);
+    return { ad, H, m, ton: TON[i % 4], yazi, alan: alan(buyuk), p: new T.Vector3(X / (3 * A), DOLU, -Y / (3 * A)) };
+  }).sort((a, b) => b.alan - a.alan);
+  const icinde = (x, y, h) => {
     let s = false;
-    for (let i = 0, j = h.length - 1; i < h.length; j = i++)
-      if (h[i].y > p.y !== h[j].y > p.y && p.x < ((h[j].x - h[i].x) * (p.y - h[i].y)) / (h[j].y - h[i].y) + h[i].x) s = !s;
+    for (let i = 0, j = h.length - 1; i < h.length; j = i++) if (h[i].y > y !== h[j].y > y && x < ((h[j].x - h[i].x) * (y - h[i].y)) / (h[j].y - h[i].y) + h[i].x) s = !s;
     return s;
   };
-  for (const [, parcalar] of ilceler) {
-    const halkalar = parcalar.map((h) => h.map(([lon, lat]) => { const v = konum(lat, lon); return new T.Vector2(v.x, -v.z); }));
-    const var_ = noktalar.some((n) => !n.adacik && halkalar.some((h) => icinde(new T.Vector2(n.asil.x, -n.asil.z), h)));
-    for (const h of halkalar) {
-      const kalin = var_ ? 0.9 : 0.55;
-      const g = new T.ExtrudeGeometry(new T.Shape(h), { depth: kalin, bevelEnabled: false }).rotateX(-Math.PI / 2);
-      sahne.add(new T.Mesh(g, var_ ? dolu : kara));
-      sahne.add(new T.LineLoop(new T.BufferGeometry().setFromPoints(h.map((v) => new T.Vector3(v.x, kalin + 0.02, -v.y))), kiyi));
+
+  /* ---------- deniz ---------- */
+  // Kıyıya uzaklık bir dokuya yazılır: sığ su açık, derin su koyu, dalga köpükleri kıyıya paralel.
+  const GX = 750, GY = 450, c2 = Object.assign(document.createElement("canvas"), { width: GX, height: GY }), c = c2.getContext("2d", { willReadFrequently: true });
+  const px = (x, z) => [((x - KUTU[0]) / (KUTU[2] - KUTU[0])) * GX, ((z - KUTU[1]) / (KUTU[3] - KUTU[1])) * GY];
+  c.fillStyle = "#fff";
+  for (const h of [...ilceler.flatMap(([, p]) => p), ...komsu.map((k) => (k[0]?.[0]?.length ? k[0] : k))]) {
+    c.beginPath();
+    for (const v of halka(h)) c.lineTo(...px(v.x, -v.y));
+    c.fill();
+  }
+  const ham = c.getImageData(0, 0, GX, GY).data, uz = new Float32Array(GX * GY);
+  for (let i = 0; i < uz.length; i++) uz[i] = ham[i * 4 + 3] > 127 ? 0 : 1e4;
+  const bak = (i, x, y, dx, dy, k) => { const a = x + dx, b = y + dy; if (a >= 0 && a < GX && b >= 0 && b < GY) uz[i] = Math.min(uz[i], uz[b * GX + a] + k); };
+  for (let y = 0; y < GY; y++) for (let x = 0; x < GX; x++) { const i = y * GX + x; bak(i, x, y, -1, 0, 1); bak(i, x, y, 0, -1, 1); bak(i, x, y, -1, -1, 1.414); bak(i, x, y, 1, -1, 1.414); }
+  for (let y = GY - 1; y >= 0; y--) for (let x = GX - 1; x >= 0; x--) { const i = y * GX + x; bak(i, x, y, 1, 0, 1); bak(i, x, y, 0, 1, 1); bak(i, x, y, 1, 1, 1.414); bak(i, x, y, -1, 1, 1.414); }
+  const birim = (KUTU[2] - KUTU[0]) / GX, bayt = new Uint8Array(GX * GY * 4);
+  for (let i = 0; i < uz.length; i++) { bayt[i * 4] = Math.min(uz[i] * birim * 16, 255); bayt[i * 4 + 3] = 255; }
+  const doku = new T.DataTexture(bayt, GX, GY);
+  doku.magFilter = doku.minFilter = T.LinearFilter;
+  doku.needsUpdate = true;
+  const suM = new T.ShaderMaterial({
+    uniforms: { t: { value: 0 }, d: { value: doku }, k: { value: new T.Vector4(...KUTU) } },
+    vertexShader: "varying vec2 p;void main(){p=vec2(position.x,-position.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader: `uniform float t;uniform sampler2D d;uniform vec4 k;varying vec2 p;
+      float dalga(vec2 q){return sin(q.x*1.1+t*.7+sin(q.y*.6+t*.4)*1.6)*sin(q.y*1.7-t*.55+sin(q.x*.5)*1.3);}
+      void main(){
+        vec2 u=clamp((p-k.xy)/(k.zw-k.xy),0.,1.);
+        float m=texture2D(d,u).r*16.;
+        vec3 r=mix(vec3(.80,.945,.985),vec3(.60,.85,.955),smoothstep(0.,5.,m));
+        r=mix(r,vec3(.44,.755,.915),smoothstep(4.,16.,m));
+        float w=dalga(p*.8)+.5*dalga(p.yx*1.9+7.);
+        r+=smoothstep(1.,1.45,w)*.07-smoothstep(.3,1.3,-w)*.025;
+        float kopuk=smoothstep(.72,1.,sin(m*3.1-t*1.15+sin(p.x*1.3+p.y)*.7))*smoothstep(2.9,.25,m);
+        r=mix(r,vec3(1.),kopuk*.62+smoothstep(.45,.1,m)*.55);
+        gl_FragColor=vec4(r,1.);
+      }`,
+  });
+  sahne.add(new T.Mesh(new T.PlaneGeometry(900, 900).rotateX(0), suM).rotateX(-Math.PI / 2));
+
+  /* ---------- köprüler ve tekneler ---------- */
+  const kirmizi = new T.MeshLambertMaterial({ color: 0xc8503c }), beyaz = new T.MeshLambertMaterial({ color: 0xffffff }), lacivert = new T.MeshLambertMaterial({ color: 0x0b1424 });
+  for (const [a, b] of KOPRU) {
+    const [ax, az] = xz(...a), [bx, bz] = xz(...b), A = new T.Vector3(ax, 0, az), B = new T.Vector3(bx, 0, bz), g = new T.Group(), u = A.distanceTo(B);
+    const yol = new T.Mesh(new T.BoxGeometry(u + 0.5, 0.07, 0.17), beyaz);
+    yol.position.y = DOLU + 0.15;
+    g.add(yol);
+    for (const s of [-0.3, 0.3]) { const k = new T.Mesh(new T.BoxGeometry(0.1, 1.9, 0.2), kirmizi); k.position.set(u * s, DOLU + 0.35, 0); g.add(k); }
+    const ip = new T.QuadraticBezierCurve3(new T.Vector3(-u * 0.3, DOLU + 1.25, 0), new T.Vector3(0, DOLU - 0.65, 0), new T.Vector3(u * 0.3, DOLU + 1.25, 0));
+    g.add(new T.Mesh(new T.TubeGeometry(ip, 12, 0.03, 5), kirmizi));
+    g.position.copy(A).lerp(B, 0.5);
+    g.rotation.y = -Math.atan2(bz - az, bx - ax);
+    sahne.add(g);
+  }
+  const iz = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, depthWrite: false });
+  const tekne = ROTA.map((r, i) => {
+    const g = new T.Group(), govde = new T.Mesh(new T.BoxGeometry(1.5, 0.35, 0.5), i % 2 ? lacivert : beyaz), ust = new T.Mesh(new T.BoxGeometry(0.8, 0.3, 0.36), beyaz), baca = new T.Mesh(new T.BoxGeometry(0.16, 0.3, 0.16), kirmizi);
+    const kuyruk = new T.Mesh(new T.BufferGeometry().setFromPoints([new T.Vector3(-0.6, 0.04, 0.12), new T.Vector3(-0.6, 0.04, -0.12), new T.Vector3(-3, 0.04, -0.6), new T.Vector3(-0.6, 0.04, 0.12), new T.Vector3(-3, 0.04, -0.6), new T.Vector3(-3, 0.04, 0.6)]), iz);
+    govde.position.y = 0.2; ust.position.set(-0.1, 0.5, 0); baca.position.set(-0.2, 0.75, 0);
+    g.add(govde, ust, baca, kuyruk);
+    sahne.add(g);
+    return { g, yol: new T.CatmullRomCurve3(r.map((k) => { const [x, z] = xz(...k); return new T.Vector3(x, 0, z); }), true), hiz: 0.008 + i * 0.0015, f: i * 0.27 };
+  });
+
+  /* ---------- rozetler ---------- */
+  const cizgiler = svg("svg"), disarda = el("div", "disarda");
+  cizgiler.setAttribute("aria-hidden", "true");
+  etiket.prepend(cizgiler);
+  etiket.append(disarda);
+  const rozet = new Map(); // anahtar → {tur, ...}
+  let secili = null, yerIste = null, kirli = true;
+
+  function rozetYap(k, b) {
+    const e = el("button", "rozet"), y = el("i"), ad = el("span", "ad"), say = el("b");
+    e.type = "button";
+    e.append(y, say, ad);
+    e.onclick = () => sec(b.tur, b.id);
+    e.onpointerenter = e.onfocus = () => { kirli = true; };
+    const c = svg("line"), n = svg("circle");
+    cizgiler.append(c, n);
+    const r = { e, y, ad, say, c, n };
+    rozet.set(k, r);
+    return r;
+  }
+  /** L: [{ tur: "musteri"|"aday", id, ad, alt, logo, zemin, kisa, lat, lon, yaklasik, durum, yazi, canli }] */
+  function guncelle(L, yeniSecili) {
+    const kalan = new Set(rozet.keys());
+    disarda.replaceChildren();
+    const disar = [];
+    for (const b of L) {
+      const k = `${b.tur}:${b.id}`, r = rozet.get(k) ?? rozetYap(k, b), s = k === yeniSecili;
+      kalan.delete(k);
+      const yer = b.lat != null && xz(b.lat, b.lon), kutuda = yer && Math.abs(yer[0]) < 130 && Math.abs(yer[1]) < 90;
+      const gorsel = `${b.logo ?? ""}|${b.kisa}`;
+      if (r.gorsel !== gorsel) {
+        r.gorsel = gorsel;
+        r.y.className = b.zemin ?? "";
+        r.y.replaceChildren(b.logo ? Object.assign(el("img"), { src: b.logo, alt: "", draggable: false }) : document.createTextNode(b.kisa));
+      }
+      r.ad.replaceChildren(document.createTextNode(b.ad), ...(b.alt ? [el("small", "", b.alt)] : []));
+      r.say.textContent = b.yazi ?? "";
+      r.say.hidden = !b.yazi;
+      r.e.className = `rozet ${b.tur} ${b.durum ?? ""}${b.canli ? " canli" : ""}${b.yaklasik ? " yaklasik" : ""}`;
+      r.e.setAttribute("aria-pressed", s);
+      r.e.setAttribute("aria-label", [b.ad, b.alt, b.yazi].filter(Boolean).join(", "));
+      r.n.setAttribute("class", `nokta ${b.durum ?? ""}`);
+      r.p = kutuda ? new T.Vector3(yer[0], DOLU, yer[1]) : null;
+      r.tur = b.tur;
+      r.c.style.display = r.n.style.display = r.p ? "" : "none";
+      if (r.p) { if (r.e.parentNode !== etiket) etiket.append(r.e); } else { r.e.style.transform = ""; disar.push([b.disar ?? "Yeri girilmedi", r.e]); }
     }
-  }
-  const adalar = Map.groupBy ? Map.groupBy(noktalar.filter((n) => n.adacik), (n) => n.m.semt)
-    : noktalar.filter((n) => n.adacik).reduce((o, n) => o.set(n.m.semt, [...(o.get(n.m.semt) ?? []), n]), new Map());
-  const yazilar = [];
-  for (const [ad, uye] of adalar) {
-    const o = uye.reduce((t, n) => t.add(n.yer), new T.Vector3()).divideScalar(uye.length);
-    const r = 2.8 + Math.max(...uye.map((n) => n.yer.distanceTo(o)));
-    const d = new T.Mesh(new T.CylinderGeometry(r, r, 0.9, 48), dolu);
-    d.position.copy(o).setY(0.45);
-    sahne.add(d);
-    const y = document.createElement("span");
-    y.textContent = ad;
-    etiket.append(y);
-    yazilar.push({ y, p: o.clone().add(new T.Vector3(0, 0.9, r + 0.6)) });
-  }
-
-  const govde = new T.CylinderGeometry(0.85, 0.85, 1, 32).translate(0, 0.5, 0);
-  const halka = new T.RingGeometry(0.95, 1.2, 40).rotateX(-Math.PI / 2);
-  const vur = [];
-  for (const n of noktalar) {
-    n.mat = new T.MeshStandardMaterial({ color: RENK.yok, roughness: 0.35, metalness: 0.05 });
-    n.kol = new T.Mesh(govde, n.mat);
-    n.kol.position.copy(n.yer).setY(0.9);
-    n.kol.scale.y = 0.01;
-    n.kol.userData.ad = n.m.ad;
-    n.boy = 0.01; n.hedef = 0.3;
-    vur.push(n.kol);
-    n.dalga = new T.Mesh(halka, new T.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0, depthWrite: false }));
-    n.dalga.position.copy(n.yer).setY(1);
-    n.dalgaT = 9;
-    sahne.add(n.kol, n.dalga);
-    if (n.yer.distanceTo(n.asil) > 0.8 && !n.adacik)
-      sahne.add(new T.Line(new T.BufferGeometry().setFromPoints([n.asil.clone().setY(0.96), n.yer.clone().setY(0.96)]), new T.LineBasicMaterial({ color: 0xf4f1ea, transparent: true, opacity: 0.55 })));
-    n.et = document.createElement("button");
-    n.et.type = "button";
-    n.et.append(m_(n.m.ad), document.createElement("b"));
-    n.et.onclick = () => sec(n.m.ad);
-    etiket.append(n.et);
-  }
-  function m_(s) { return document.createTextNode(s); }
-
-  // Ofisten, bugün reklamı harcayan müşteriye giden yol. Harcama arttıkça noktalar hızlanır.
-  const ofis = noktalar.find((n) => n.m.ad === "Fourpoint");
-  const top = new T.SphereGeometry(0.2, 12, 12), topM = new T.MeshBasicMaterial({ color: 0x9adcff });
-  for (const n of noktalar) if (n !== ofis && ofis) {
-    const a = ofis.yer.clone().setY(1.2), b = n.yer.clone().setY(1.2), o = a.clone().lerp(b, 0.5).setY(4 + a.distanceTo(b) * 0.22);
-    n.yol = new T.QuadraticBezierCurve3(a, o, b);
-    n.iz = new T.Line(new T.BufferGeometry().setFromPoints(n.yol.getPoints(40)), new T.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35 }));
-    n.top = [0, 0.33, 0.66].map((f) => { const t = new T.Mesh(top, topM); t.userData.f = f; return t; });
-    n.akis = new T.Group();
-    n.akis.add(n.iz, ...n.top);
-    n.akis.visible = false;
-    sahne.add(n.akis);
+    for (const k of kalan) { const r = rozet.get(k); r.e.remove(); r.c.remove(); r.n.remove(); rozet.delete(k); }
+    for (const [ad, e] of disar) { const s = el("span", "", ad); disarda.append(s, e); }
+    disarda.hidden = !disar.length;
+    // Müşterinin olduğu ilçe buz mavisi olur.
+    const M = [...rozet.values()].filter((r) => r.p && r.tur === "musteri");
+    for (const i of ilce) {
+      const dolu = M.some((r) => i.H.some((h) => icinde(r.p.x, -r.p.z, h)));
+      i.dolu = dolu;
+      i.yazi.classList.toggle("dolu", dolu);
+      for (const m of i.m) { m.material[0].color.setHex(dolu ? 0xcfe8fb : i.ton); m.material[1].color.setHex(dolu ? 0x7fb4dc : i.ton).multiplyScalar(dolu ? 1 : 0.72); }
+    }
+    if (yeniSecili !== secili) {
+      secili = yeniSecili;
+      const r = rozet.get(secili);
+      if (r?.p) uc(r.p.x, r.p.z, Math.max(hedef.y, 2.6));
+    }
+    kirli = true;
   }
 
-  let W = 0, H = 0, ilk = null, uzak = 1;
-  const hedef = new T.Vector3(-2, 0, -1.5);
-  function bas() {
-    // Dar ekranda aynı alanı görmek için kamera geri çekilir.
-    const d = Math.max(66, 78 / Math.min(kamera.aspect, 1.5)) * uzak;
-    kamera.position.set(hedef.x - d * 0.16, d * 0.74, hedef.z + d * 0.65);
-    sahne.fog.near = d * 1.05; sahne.fog.far = d * 2.1;
-    kol.target.copy(hedef); kol.update();
+  /* ---------- kamera ---------- */
+  let W = 0, H = 0, ilk = true;
+  const hedef = { x: BAS.x, z: BAS.z, y: 1 }, simdi = { ...hedef };
+  const sag = new T.Vector3(Math.cos(EN), 0, Math.sin(EN)), ileri = new T.Vector3(Math.sin(EN), 0, -Math.cos(EN));
+  const olcek = () => (W / Math.max(BAS.enlem, 62 * (W / H))) * (W < 560 ? 1.5 : 1) * simdi.y; // piksel / birim
+  const enAz = 0.62, enCok = 9;
+  const sinirla = () => { hedef.y = Math.min(Math.max(hedef.y, enAz), enCok); hedef.x = Math.min(Math.max(hedef.x, -75), 70); hedef.z = Math.min(Math.max(hedef.z, -50), 32); };
+  function uc(x, z, y) { Object.assign(hedef, { x, z, y }); sinirla(); if (AZ) Object.assign(simdi, hedef); kirli = true; }
+  function yerlestir() {
+    const o = olcek(), w = W / o / 2, h = H / o / 2;
+    Object.assign(kamera, { left: -w, right: w, top: h, bottom: -h });
+    kamera.updateProjectionMatrix();
+    kamera.position.set(simdi.x, 0, simdi.z).addScaledVector(yon, 300);
+    kamera.lookAt(simdi.x, 0, simdi.z);
+    kamera.updateMatrixWorld();
   }
   function boyut() {
     if (!kap.clientWidth) return; // başka bölüm açıkken harita gizli
     W = kap.clientWidth; H = kap.clientHeight;
     cizer.setSize(W, H, false);
-    kamera.aspect = W / H; kamera.updateProjectionMatrix();
-    if (ilk !== W) { ilk = W; bas(); }
+    if (ilk) { ilk = false; if (W < 560) { hedef.x = simdi.x = 2; hedef.z = simdi.z = -1; } }
+    kirli = true;
   }
   new ResizeObserver(boyut).observe(kap);
   boyut();
+  const kaydir = (dx, dy) => {
+    const o = olcek(), a = -dx / o, b = dy / o / Math.sin(BOY);
+    hedef.x += sag.x * a + ileri.x * b; hedef.z += sag.z * a + ileri.z * b;
+    sinirla();
+    simdi.x = hedef.x; simdi.z = hedef.z;
+    kirli = true;
+  };
+  /** Ekrandaki noktanın yerdeki karşılığı. */
+  const yerde = (ex, ey) => {
+    const o = olcek(), a = (ex - W / 2) / o, b = (H / 2 - ey) / o / Math.sin(BOY) - DOLU / Math.tan(BOY);
+    return [simdi.x + sag.x * a + ileri.x * b, simdi.z + sag.z * a + ileri.z * b];
+  };
+  function yakinlas(k, ex = W / 2, ey = H / 2) {
+    const [x, z] = yerde(ex, ey), eski = hedef.y;
+    hedef.y *= k; sinirla();
+    const f = 1 - eski / hedef.y;
+    hedef.x += (x - hedef.x) * f; hedef.z += (z - hedef.z) * f;
+    sinirla();
+    if (AZ) Object.assign(simdi, hedef);
+    kirli = true;
+  }
 
-  const isin = new T.Raycaster(), fare = new T.Vector2();
-  let basX = 0, basY = 0;
-  tuval.addEventListener("pointerdown", (e) => { basX = e.clientX; basY = e.clientY; });
-  tuval.addEventListener("pointerup", (e) => {
-    if (Math.hypot(e.clientX - basX, e.clientY - basY) > 6) return;
-    const r = tuval.getBoundingClientRect();
-    fare.set(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2);
-    isin.setFromCamera(fare, kamera);
-    const v = isin.intersectObjects(vur)[0];
-    if (v) sec(v.object.userData.ad);
+  const parmak = new Map();
+  let yol = 0, ara = 0, etkin = false;
+  tuval.style.touchAction = "pan-y"; // telefonda dikey kaydırma sayfada kalsın
+  tuval.addEventListener("pointerdown", (e) => { parmak.set(e.pointerId, [e.clientX, e.clientY]); yol = 0; ara = 0; etkin = true; tuval.setPointerCapture(e.pointerId); });
+  tuval.addEventListener("pointermove", (e) => {
+    const p = parmak.get(e.pointerId);
+    if (!p) return;
+    const dx = e.clientX - p[0], dy = e.clientY - p[1];
+    yol += Math.hypot(dx, dy);
+    parmak.set(e.pointerId, [e.clientX, e.clientY]);
+    if (parmak.size === 2) {
+      const [a, b] = [...parmak.values()], u = Math.hypot(a[0] - b[0], a[1] - b[1]), r = tuval.getBoundingClientRect();
+      if (ara) { yakinlas(u / ara, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); simdi.y = hedef.y; }
+      ara = u;
+    }
+    if (yol > 5) kaydir(dx / parmak.size, dy / parmak.size);
   });
+  const birak = (e) => {
+    const vardi = parmak.delete(e.pointerId);
+    ara = 0;
+    if (vardi && e.type === "pointerup" && yol < 6 && yerIste) {
+      const r = tuval.getBoundingClientRect(), [lat, lon] = geri(...yerde(e.clientX - r.left, e.clientY - r.top)), f = yerIste;
+      yerBitir(); f([+lat.toFixed(5), +lon.toFixed(5)]);
+    }
+  };
+  tuval.addEventListener("pointerup", birak);
+  tuval.addEventListener("pointercancel", birak);
+  // Sayfa kaydırılırken harita kapmasın: tekerlek ancak haritaya bir kez dokununca yakınlaştırır.
+  kap.addEventListener("wheel", (e) => {
+    if (!etkin && !e.ctrlKey) return;
+    e.preventDefault();
+    const r = tuval.getBoundingClientRect();
+    yakinlas(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016)), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  kap.addEventListener("pointerleave", () => { etkin = false; });
+  tuval.addEventListener("dblclick", (e) => { const r = tuval.getBoundingClientRect(); yakinlas(1.8, e.clientX - r.left, e.clientY - r.top); });
+  function yerBitir() { yerIste = null; kap.classList.remove("yersec"); }
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && yerIste) yerBitir(); });
 
-  const p = new T.Vector3();
-  function etiketle() {
-    const kutu = [];
-    for (const n of noktalar) {
-      p.copy(n.yer).setY(1.3 + n.boy).project(kamera);
-      n.k = { n, x: ((p.x + 1) / 2) * W, y: ((1 - p.y) / 2) * H, w: n.et.offsetWidth, h: n.et.offsetHeight, z: p.z };
-      kutu.push(n.k);
+  /* ---------- rozetlerin ekrandaki yeri ---------- */
+  const v = new T.Vector3();
+  const ekran = (p) => { v.copy(p).project(kamera); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; };
+  function diz() {
+    const dar = W < 560, L = [];
+    for (const [k, r] of rozet) {
+      if (!r.p) continue;
+      const [ax, ay] = ekran(r.p), yc = r.tur === "musteri" ? (dar ? 19 : 24) : dar ? 12 : 14;
+      const icerde = ax > -40 && ax < W + 40 && ay > -20 && ay < H + 70;
+      for (const o of [r.e, r.c, r.n]) o.style.visibility = icerde ? "" : "hidden";
+      if (icerde) L.push({ r, k, ax, ay, x: ax, y: ay - yc - 16, yc });
     }
-    kutu.sort((a, b) => b.y - a.y);
-    const kon = [];
-    for (const k of kutu) {
-      let y = k.y - k.h - 4;
-      const x = Math.min(Math.max(k.x - k.w / 2, 4), W - k.w - 4);
-      for (let d = 0; d < 12; d++) {
-        const c = kon.find((o) => x < o.x + o.w + 3 && x + k.w + 3 > o.x && y < o.y + o.h + 3 && y + k.h + 3 > o.y);
-        if (!c) break;
-        y = c.y - k.h - 4;
+    // Üst üste binen rozetler açılır; ince çizgi gerçek yerini gösterir.
+    for (let tur = 0; tur < 60; tur++) {
+      let oynadi = false;
+      for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+        const a = L[i], b = L[j], en = a.yc + b.yc + 5;
+        let dx = b.x - a.x, dy = b.y - a.y, u = Math.hypot(dx, dy);
+        if (u >= en) continue;
+        if (u < 0.5) { dx = Math.cos(j * 2.4); dy = Math.sin(j * 2.4); u = 1; }
+        const f = (en - u) / 2 / u, pay = a.yc === b.yc ? 1 : a.yc > b.yc ? 0.3 : 1.7;
+        a.x -= dx * f * pay; a.y -= dy * f * pay; b.x += dx * f * (2 - pay); b.y += dy * f * (2 - pay);
+        oynadi = true;
       }
-      kon.push({ x, y, w: k.w, h: k.h });
-      k.n.et.style.transform = `translate(${x.toFixed(1)}px,${Math.max(y, 2).toFixed(1)}px)`;
+      if (!oynadi) break;
     }
-    for (const { y, p: q } of yazilar) {
-      p.copy(q).project(kamera);
-      y.style.transform = `translate(${(((p.x + 1) / 2) * W).toFixed(1)}px,${(((1 - p.y) / 2) * H).toFixed(1)}px) translateX(-50%)`;
+    for (const { r, k, ax, ay, x, y, yc } of L) {
+      r.e.style.transform = `translate(${(x - yc).toFixed(1)}px,${(y - yc).toFixed(1)}px)`;
+      r.e.style.zIndex = k === secili ? 5 : r.tur === "musteri" ? 3 : 2;
+      r.e.classList.toggle("solda", x > W - 170);
+      r.c.setAttribute("x1", ax); r.c.setAttribute("y1", ay); r.c.setAttribute("x2", x); r.c.setAttribute("y2", y);
+      r.n.setAttribute("cx", ax); r.n.setAttribute("cy", ay); r.n.setAttribute("r", r.tur === "musteri" ? 4 : 3);
+    }
+    const dolu = L.map((o) => [o.x - o.yc - 4, o.y - o.yc - 4, o.x + o.yc + 4, o.y + o.yc + 16]), o = olcek();
+    for (const i of ilce) {
+      const [x, y] = ekran(i.p), w = i.ad.length * 3.6 + 6;
+      const goster = i.alan * o * o > (dar ? 700 : 1100) && x > 0 && x < W && y > 0 && y < H && !dolu.some((k) => x + w > k[0] && x - w < k[2] && y + 9 > k[1] && y - 9 < k[3]);
+      i.yazi.hidden = !goster;
+      if (goster) { dolu.push([x - w, y - 9, x + w, y + 9]); i.yazi.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; }
     }
   }
 
   let gorunur = true, son = 0;
   new IntersectionObserver(([e]) => { gorunur = e.isIntersecting; }).observe(kap);
+  const yer = new T.Vector3(), ucus = new T.Vector3();
   function dongu(t) {
     requestAnimationFrame(dongu);
     const dt = Math.min((t - son) / 1000, 0.1);
+    if (!gorunur || document.hidden || !W || (!kirli && t - son < 30)) return; // boşta saniyede 30 kare yeter
     son = t;
-    if (!gorunur || document.hidden) return;
-    for (const n of noktalar) {
-      n.boy = AZ ? n.hedef : n.boy + (n.hedef - n.boy) * (1 - Math.exp(-5 * dt));
-      n.kol.scale.y = n.boy;
-      if (n.dalgaT < 6) {
-        n.dalgaT += dt;
-        const f = (n.dalgaT % 1.5) / 1.5;
-        n.dalga.scale.setScalar(1 + f * 4);
-        n.dalga.material.opacity = AZ ? 0.8 : (1 - f) * 0.9;
-      } else n.dalga.material.opacity = 0;
-      if (n.akis?.visible) for (const b of n.top) n.yol.getPoint(AZ ? b.userData.f : (b.userData.f + (t / 1000) * n.hiz) % 1, b.position);
+    const f = 1 - Math.exp(-6 * dt);
+    for (const k of ["x", "z", "y"]) {
+      const fark = hedef[k] - simdi[k];
+      if (Math.abs(fark) > 1e-3) { simdi[k] += fark * f; kirli = true; } else simdi[k] = hedef[k];
     }
-    kol.update();
+    if (!AZ) suM.uniforms.t.value = t / 1000;
+    for (const n of tekne) {
+      if (!AZ) n.f = (n.f + n.hiz * dt) % 1;
+      n.yol.getPointAt(n.f, yer); n.yol.getTangentAt(n.f, ucus);
+      n.g.position.set(yer.x, AZ ? 0 : Math.sin(t / 700 + n.hiz * 1e4) * 0.04, yer.z);
+      n.g.rotation.y = -Math.atan2(ucus.z, ucus.x);
+    }
+    if (kirli) { kirli = false; yerlestir(); diz(); }
     cizer.render(sahne, kamera);
-    etiketle();
   }
   requestAnimationFrame(dongu);
 
   return {
-    /** veriler: Map(ad → {deger, yazi, durum, bugun}) */
-    guncelle(veriler, secili) {
-      const enb = Math.max(...[...veriler.values()].map((v) => v.deger), 0);
-      for (const n of noktalar) {
-        const v = veriler.get(n.m.ad);
-        n.hedef = v.deger > 0 && enb > 0 ? 0.6 + (v.deger / enb) * 8 : 0.3;
-        n.mat.color.setHex(RENK[v.durum]);
-        n.mat.emissive.setHex(n.m.ad === secili ? RENK[v.durum] : 0);
-        n.mat.emissiveIntensity = 0.45;
-        n.et.lastChild.textContent = v.yazi;
-        n.et.className = v.durum;
-        n.et.setAttribute("aria-pressed", n.m.ad === secili);
-        if (n.akis) { n.akis.visible = v.bugun > 0; n.hiz = 0.08 + Math.min(v.bugun / 3000, 1) * 0.3; }
-      }
-    },
-    vurgula(ad) { const n = noktalar.find((x) => x.m.ad === ad); if (n) n.dalgaT = 0; },
-    kamera(ne) {
-      if (ne === "bas") { uzak = 1; bas(); return; }
-      const c = ne === "yakin" ? 0.82 : 1.22, y = Math.min(Math.max(uzak * c, 0.45), 1.6);
-      kamera.position.sub(kol.target).multiplyScalar(y / uzak).add(kol.target);
-      uzak = y;
-    },
+    guncelle,
+    vurgula(k) { const r = rozet.get(k); if (!r) return; r.e.classList.remove("vur"); void r.e.offsetWidth; r.e.classList.add("vur"); },
+    kamera(ne) { if (ne === "bas") uc(W < 560 ? 2 : BAS.x, W < 560 ? -1 : BAS.z, 1); else yakinlas(ne === "yakin" ? 1.5 : 1 / 1.5); },
+    /** Haritaya dokunulan yeri [enlem, boylam] olarak verir. Esc ile vazgeçilir. */
+    yerSec(f) { yerIste = f; kap.classList.add("yersec"); },
+    yerBitir,
+    tekneDenizde: () => tekne.map((n) => Math.min(...n.yol.getSpacedPoints(80).map((p) => { const [x, y] = px(p.x, p.z); return uz[Math.round(y) * GX + Math.round(x)] * birim; }))),
   };
 }

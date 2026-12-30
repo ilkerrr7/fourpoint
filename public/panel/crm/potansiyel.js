@@ -3,6 +3,7 @@ import { ka, goreli, tl, waNo } from "../ortak.js";
 import { al, liste, yaz } from "./depo.js";
 import { formAc } from "./form.js";
 import { okutmaSor, raporEylem, raporKart } from "./rapor.js";
+import { YER_ALAN } from "./yer.js";
 import { bugun, musteriSec, musteriler } from "./ortam.js";
 
 export const LASAMA = [["yeni", "Yeni"], ["gorusme", "Görüşülüyor"], ["teklif", "Teklif verildi"], ["kazanildi", "Kazanıldı"], ["kayip", "Olmadı"]];
@@ -15,6 +16,7 @@ const ALAN = () => [
   { k: "kaynak", ad: "Nereden geldi", tip: "sec", sec: KAYNAK },
   { k: "asama", ad: "Aşama", tip: "sec", sec: LASAMA },
   { k: "ilgi", ad: "Ne istiyor" },
+  ...YER_ALAN,
   { k: "deger", ad: "Beklenen tutar (TL)", tip: "sayi" },
   { k: "sonraki", ad: "Tekrar aranacak gün", tip: "tarih" },
   { k: "sayfa", ad: "Rapor sayfasının linki", ipucu: "QR'ın açtığı adres. QR okutmaları bu linkten sayılır." },

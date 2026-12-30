@@ -1,7 +1,10 @@
 // Müşteri merkezi. Veri /api/panel'den gelir, sayfa açıkken dakikada bir yenilenir.
-import { $, ka, tl, say, saatB, gunB, haftaB, gunK, an, goreli, zaman, bitisGun } from "./ortak.js";
+import { $, ka, tl, say, saatB, gunB, haftaB, gunK, an, goreli, zaman, bitisGun, waNo } from "./ortak.js";
 import { crmKur, crmCiz, crmIsler, crmBekleyen, kartAdresi } from "./crm/crm.js";
-import { esitle } from "./crm/depo.js";
+import { esitle, al as kayit, liste, yaz as kayitYaz } from "./crm/depo.js";
+import { adi, musteri, musteriler } from "./crm/ortam.js";
+import potansiyel, { LASAMA } from "./crm/potansiyel.js";
+import { uzaklik, yeri } from "./crm/yer.js";
 
 const TUR = { Reels: "▶", Post: "▦", Story: "◯" };
 const DURUM = { cikti: ["✓", "Çıktı"], planli: ["●", "Planlandı"], onayli: ["○", "Onaylı, yayına kurulmadı"], onay: ["?", "Onay bekliyor"], kaydi: ["!", "Kaydı"], bilinmez: ["–", "Doğrulanamıyor"] };
@@ -14,7 +17,7 @@ const OLCU = {
   borc: ["Ödeme bekleyen", (v) => (v.durum === "borc" ? v.h.bakiye : 0), (n) => tl(n)],
 };
 
-let anahtar = "", D = null, onceki = null, V = new Map(), harita = null, secili = null, olcu = "bugunH", aralik = 14, sira = ["h7", -1], degisim = [], mesgul = false, sonOkuma = 0;
+let anahtar = "", D = null, onceki = null, V = new Map(), harita = null, secili = null, aday = null, yerKimin = null, olcu = "bugunH", aralik = 14, sira = ["h7", -1], degisim = [], mesgul = false, sonOkuma = 0;
 
 /* ---------- veri ---------- */
 function hesapla() {
@@ -54,7 +57,7 @@ function farklar() {
       if (v.ig.story.length > ig.story.length) yeni.push([ad, "Yeni story çıktı"]);
     }
   }
-  for (const [ad, ne] of yeni) { degisim.unshift({ ad, ne, s }); harita?.vurgula(ad); }
+  for (const [ad, ne] of yeni) { degisim.unshift({ ad, ne, s }); harita?.vurgula(`musteri:${ad}`); }
   degisim = degisim.slice(0, 12);
 }
 
@@ -92,13 +95,37 @@ function isler() {
   L.push(...crmIsler());
   return L.sort((a, b) => a.o - b.o);
 }
+/** Ajansın görüştüğü, henüz sonuçlanmamış işletmeler. */
+const acikAday = () => liste("lead", (k) => k.m === "Fourpoint" && k.asama !== "kazanildi" && k.asama !== "kayip");
+const musteriYeri = (m) => yeri(m.kart) ?? (() => { const p = D.musteri.find((x) => x.ad === m.ad); return p?.lat ? { lat: p.lat, lon: p.lon, yaklasik: false } : null; })();
+const km = (n, yaklasik) => `${yaklasik ? "yaklaşık " : ""}${n < 1 ? `${say(Math.max(50, Math.round(n * 20) * 50))} m` : `${say(Math.round(n * 10) / 10)} km`}`;
+function yakinlar(ad) {
+  const b = musteriYeri(musteri(ad));
+  if (!b) return "";
+  const H = acikAday(), L = H.map((k) => ({ k, y: yeri(k) })).filter((x) => x.y).map((x) => ({ ...x, u: uzaklik(b, x.y) })).filter((x) => x.u <= 10).sort((x, y) => x.u - y.u), yersiz = H.filter((k) => !yeri(k)).length;
+  return `<h3>Yakındaki potansiyel müşteriler</h3>${L.length ? `<ul class="duz">${L.slice(0, 6).map((x) => `<li><span><button type="button" class="bag" data-a="${ka(x.k.id)}">${ka(x.k.ad)}</button><br><small>${adi(LASAMA, x.k.asama)}</small></span><span class="sol say">${km(x.u, x.y.yaklasik)}</span></li>`).join("")}</ul>` : `<p class="sol">10 km içinde haritada görünen aday yok.${yersiz ? ` ${yersiz} adayın yeri girilmedi.` : ""}</p>`}`;
+}
+function yersizler() {
+  const L = acikAday().filter((k) => !yeri(k));
+  return L.length ? `<h3>Haritada yeri olmayan adaylar</h3><ul class="duz">${L.slice(0, 8).map((k) => `<li><span>${ka(k.ad)}</span><button type="button" class="kucuk" data-y="${ka(k.id)}">${yerKimin === k.id ? "Haritaya dokun" : "Haritaya koy"}</button></li>`).join("")}</ul>${L.length > 8 ? `<p class="sol">ve ${L.length - 8} aday daha</p>` : ""}` : "";
+}
+function adayYan(k) {
+  const b = yeri(k), L = b ? musteriler().map((m) => ({ m, y: musteriYeri(m) })).filter((x) => x.y).map((x) => ({ ...x, u: uzaklik(b, x.y) })).sort((x, y) => x.u - y.u).slice(0, 4) : [], no = waNo(k.tel);
+  return `<button type="button" class="geri">Kapat</button><h2>${ka(k.ad)}</h2><p class="sol">Potansiyel müşteri · ${adi(LASAMA, k.asama)}${k.ilce ? ` · ${ka(k.ilce)}` : ""}</p>
+  ${k.ilgi ? `<p style="margin-top:10px">${ka(k.ilgi)}</p>` : ""}${k.sonraki ? `<p class="sol">Aranacak: ${goreli(k.sonraki)}</p>` : ""}
+  <p class="dugme2"><button type="button" class="dug" data-l="${ka(k.id)}">Kaydı aç</button><a class="dug" href="#takvim/l-${ka(k.id)}">Takvimi</a>${no ? `<a class="dug" href="https://wa.me/${no}" target="_blank" rel="noopener">WhatsApp</a>` : ""}<button type="button" class="dug" data-y="${ka(k.id)}">${yerKimin === k.id ? "Haritaya dokun" : b ? "Yerini düzelt" : "Haritaya koy"}</button></p>
+  ${b?.yaklasik ? `<p class="sol">Yalnızca ilçesi belli, rozet ilçenin ortasında duruyor.</p>` : ""}
+  ${L.length ? `<h3>En yakın müşterilerimiz</h3><ul class="duz">${L.map((x) => `<li><button type="button" class="bag" data-m="${ka(x.m.ad)}">${ka(x.m.ad)}</button><span class="sol say">${km(x.u, b.yaklasik || x.y.yaklasik)}</span></li>`).join("")}</ul>` : ""}`;
+}
 function yan() {
-  const y = $("#yan");
+  const y = $("#yan"), k = aday && kayit(aday);
+  if (k) { y.innerHTML = adayYan(k); return; }
+  aday = null;
   if (!secili) {
     const L = isler();
     y.innerHTML = `<h2>Bugün ilgilen</h2><p class="sol">Birine dokun, müşterinin detayı açılsın.</p>
     ${degisim.length ? `<h3>Az önce</h3><ul class="duz">${degisim.slice(0, 5).map((d) => `<li><span><b>${ka(d.ad)}</b><br><small>${ka(d.ne)}</small></span><span class="sol">${d.s}</span></li>`).join("")}</ul><h3>Bekleyenler</h3>` : ""}
-    <ul class="is">${L.map((x) => `<li class="${x.o < 2 ? "kotu" : x.o < 4 ? "uyr" : ""}"><button type="button" data-m="${ka(x.ad)}"><b>${ka(x.b)}</b><span>${ka(x.ad)} · ${ka(x.a)}</span></button></li>`).join("") || "<li>Bekleyen bir şey yok.</li>"}</ul>`;
+    <ul class="is">${L.map((x) => `<li class="${x.o < 2 ? "kotu" : x.o < 4 ? "uyr" : ""}"><button type="button" data-m="${ka(x.ad)}"><b>${ka(x.b)}</b><span>${ka(x.ad)} · ${ka(x.a)}</span></button></li>`).join("") || "<li>Bekleyen bir şey yok.</li>"}</ul>${yersizler()}`;
     return;
   }
   const v = V.get(secili), { h, ig, m } = v, sonraki = v.plan.filter((p) => an(p.t) > Date.now() - 6e4 * 60 * 24 && p.son !== "cikti").slice(0, 5), mm = maliyet(v.h7, v.c7);
@@ -110,12 +137,26 @@ function yan() {
   <p style="margin-top:10px" class="${v.durum === "borc" ? "kirmizi" : "sol"}">Reklam bakiyesi ${tl(h.bakiye, 2)}</p>` : ""}
   ${h?.saat.length ? `<h3>Bugün saat saat</h3>${sutun(Array.from({ length: 24 }, (_, i) => { const s = h.saat.find((x) => x.s === i); return { e: i % 6 ? "" : `${i}:00`, d: s?.h ?? 0, ip: `${String(i).padStart(2, "0")}:00<br>${tl(s?.h ?? 0)}, ${s?.c ?? 0} kişi yazdı` }; }), 340, 90)}` : ""}
   ${crmBekleyen(m.ad)}
+  ${yakinlar(m.ad)}
   <h3>Sıradaki paylaşımlar</h3>${sonraki.length ? `<ul class="duz">${sonraki.map((p) => `<li><span>${TUR[p.tur]} ${ka(p.ad)}<br><small>${zaman(p.t)}</small></span><span><span class="ic ${p.son}">${DURUM[p.son].join(" ")}</span></span></li>`).join("")}</ul>` : `<p class="sol">Takvimde sırada bir şey yok.</p>`}
   ${h?.kampanya.length ? `<h3>Kampanyalar</h3><ul class="duz">${h.kampanya.map((k) => `<li><span>${ka(k.ad)}<br><small>günde ${tl(k.butce)}${k.bitis ? `, ${bitisGun(k.bitis)} biter` : ""}</small></span><span class="say">${tl(k.h)}<br><small>bugün, ${say(k.c)} kişi</small></span></li>`).join("")}</ul>` : ""}
   ${ig ? `<h3>Instagram</h3><p><a href="https://www.instagram.com/${ka(ig.kadi)}/" target="_blank" rel="noopener">@${ka(ig.kadi)}</a> · ${say(ig.takipci)} takipçi · ${ig.story.length ? `${ig.story.length} story yayında` : "yayında story yok"}</p><ul class="duz">${ig.medya.slice(0, 4).map((x) => `<li><span>${TUR[x.tur]} <a href="${ka(x.link)}" target="_blank" rel="noopener">${ka(x.ad || "Yazısız paylaşım")}</a><br><small>${zaman(x.t)}</small></span><span class="sol say">${say(x.b)} beğeni</span></li>`).join("")}</ul>` : ""}`;
   y.scrollTop = 0;
 }
+function secHarita(tur, id) {
+  if (tur === "musteri") { if (V.has(id)) sec(id); else location.hash = kartAdresi(id).slice(1); return; }
+  aday = id === aday ? null : id; secili = null;
+  yan(); haritaTaze();
+  if (aday && innerWidth < 1081) $("#yan").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function yerKoy(id) {
+  if (yerKimin === id) { yerKimin = null; harita?.yerBitir(); yan(); return; }
+  yerKimin = id; yan();
+  $("#sahne").scrollIntoView({ behavior: "smooth", block: "start" });
+  harita?.yerSec(([lat, lon]) => { yerKimin = null; aday = id; secili = null; kayitYaz({ ...kayit(id), konum: `${lat}, ${lon}` }); yan(); haritaTaze(); });
+}
 function sec(ad, kaydir) {
+  aday = null;
   secili = ad === secili ? null : ad;
   yan(); haritaTaze();
   if (secili && $("#gsec").value !== secili && V.get(secili).h) { $("#gsec").value = secili; grafik(); }
@@ -125,7 +166,15 @@ function sec(ad, kaydir) {
 /* ---------- harita ---------- */
 function haritaTaze() {
   const [, al, yaz] = OLCU[olcu];
-  harita?.guncelle(new Map([...V].map(([ad, v]) => { const d = al(v); return [ad, { deger: d, yazi: !v.h && olcu !== "p7" ? "reklam yok" : !v.ig && olcu === "p7" ? "okunamadı" : yaz(d), durum: v.durum, bugun: D.canli ? v.h?.bugun.h ?? 0 : 0 }]; })), secili);
+  if (harita) {
+    const kisalt = (ad) => ad.split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toLocaleUpperCase("tr");
+    const M = musteriler().filter((m) => m.asama !== "durdu").map((m) => {
+      const v = V.get(m.ad), d = v ? al(v) : 0, y = musteriYeri(m);
+      return { tur: "musteri", id: m.ad, ad: m.ad, alt: m.semt, logo: m.logo, zemin: m.zemin, kisa: kisalt(m.ad), ...y, disar: m.semt || "Yeri girilmedi", durum: v?.durum ?? "yok", yazi: d > 0 ? yaz(d) : "", canli: D.canli && v?.h?.bugun.h > 0 };
+    });
+    const A = acikAday().map((k) => ({ k, y: yeri(k) })).filter((x) => x.y).map(({ k, y }) => ({ tur: "aday", id: k.id, ad: k.ad, alt: `Aday · ${adi(LASAMA, k.asama)}${y.yaklasik ? " · yeri yaklaşık" : ""}`, kisa: kisalt(k.ad), ...y }));
+    harita.guncelle([...M, ...A], aday ? `aday:${aday}` : secili ? `musteri:${secili}` : null);
+  }
   $("#olcu").innerHTML = Object.entries(OLCU).map(([k, [ad]]) => `<button type="button" data-o="${k}" aria-pressed="${k === olcu}">${ad}</button>`).join("");
 }
 
@@ -218,10 +267,10 @@ async function ac(k, hatirla) {
   sessionStorage.setItem("fp-panel", k);
   if (hatirla) localStorage.setItem("fp-panel", k);
   $("#giris").hidden = true; $("#uyg").hidden = false;
-  await crmKur({ anahtar: k, D, isler, tazele: () => { ozet(); yan(); } });
+  await crmKur({ anahtar: k, D, isler, tazele: () => { ozet(); yan(); haritaTaze(); } });
   $("#gsec").innerHTML = `<option value="">Tüm müşteriler</option>${D.musteri.filter((m) => D.veri.hesap.some((h) => h.m === m.ad)).map((m) => `<option>${ka(m.ad)}</option>`).join("")}`;
   ciz();
-  import("./harita.js").then((h) => h.haritaKur({ kap: $("#alan"), tuval: $("#tuval"), etiket: $("#etiket"), musteri: D.musteri, sec })).then((h) => { harita = h; haritaTaze(); }).catch((e) => {
+  import("./harita.js").then((h) => h.haritaKur({ kap: $("#alan"), tuval: $("#tuval"), etiket: $("#etiket"), sec: secHarita })).then((h) => { harita = h; haritaTaze(); }).catch((e) => {
     console.error(e);
     $("#etiket").innerHTML = `<p style="padding:90px 20px">Bu tarayıcıda 3D harita açılamadı. Diğer bölümler çalışıyor.</p>`;
   });
@@ -246,7 +295,10 @@ document.addEventListener("click", (e) => {
   // CRM'in düğmelerini crm.js dinler.
   if (!b || b.closest("#crm")) return;
   if (b.dataset.m) { secili = null; sec(b.dataset.m, b.classList.contains("ic")); }
-  else if (b.classList.contains("geri")) sec(secili);
+  else if (b.classList.contains("geri")) { if (aday) secHarita("aday", aday); else sec(secili); }
+  else if (b.dataset.a) secHarita("aday", b.dataset.a);
+  else if (b.dataset.y) yerKoy(b.dataset.y);
+  else if (b.dataset.l) potansiyel.eylem["lead-ac"]({ dataset: { id: b.dataset.l } });
   else if (b.dataset.o) { olcu = b.dataset.o; haritaTaze(); $(`[data-o=${olcu}]`).focus(); }
   else if (b.dataset.k) harita?.kamera(b.dataset.k);
   else if (b.dataset.g) { aralik = +b.dataset.g; takvim(); }
