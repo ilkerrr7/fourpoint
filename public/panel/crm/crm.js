@@ -21,6 +21,7 @@ import takvim from "./takvim.js";
 import gunluk from "./gunluk.js";
 import { YER_ALAN } from "./yer.js";
 import yanit from "./yanit.js";
+import yapilacak, { yapilacakCiz } from "./yapilacak.js";
 
 const MODUL = [durum, yanit, takvim, analiz, potansiyel, itibar, rakip, teklif, marka, saglik];
 const MENU = [["", "Genel bakış"], ["bugun", "Bugünün raporu"], ["takvim", "Takvim"], ["analiz", "Analiz"], ["musteriler", "Müşteriler"], ["potansiyel", "Potansiyel"], ["teklifler", "Teklifler"]];
@@ -32,7 +33,7 @@ const KART = () => [
   { k: "yonetici", ad: "Proje yöneticisi" }, { k: "ucret", ad: "Aylık ajans ücreti (TL)", tip: "sayi" }, { k: "baslangic", ad: "Başlangıç", tip: "tarih" }, { k: "bitis", ad: "Sözleşme bitişi", tip: "tarih" }, { k: "ozet", ad: "Kısaca", tip: "uzun" },
 ];
 export const kartAdresi = (ad) => `#musteri/${ka(musteri(ad).kisa)}`;
-export const crmIsler = () => (O.D ? MODUL.flatMap((x) => x.uyari?.() ?? []) : []);
+export const crmIsler = () => (O.D ? [...MODUL, yapilacak].flatMap((x) => x.uyari?.() ?? []) : []);
 /** Genel bakıştaki yan panel için kısa liste. */
 export const crmBekleyen = (ad) => {
   const L = acik(ad).filter((k) => k.son !== "surekli");
@@ -69,6 +70,7 @@ function ciz() {
   const m = bolum === "musteri" && musteriler().find((x) => x.kisa === id);
   const ic = bolum === "musteriler" ? musterilerSayfasi() : m ? kart(m, sekme) : bolum === "bugun" ? gunluk.sayfa({ anahtar, yenile: ciz }) : bolum === "takvim" ? takvim.sayfa(id) : bolum === "analiz" ? analiz.sayfa() : bolum === "potansiyel" ? potansiyel.sayfa({ anahtar, yenile: ciz }) : bolum === "teklifler" ? teklif.sayfa() : bolum === "teklif" ? teklif.duzen(id) : "";
   $("#genel").hidden = Boolean(ic); crm.hidden = !ic;
+  if (!ic) yapilacakCiz();
   const kaymis = crm.querySelector(".tahta,.kay")?.scrollLeft ?? 0, acikD = new Set([...crm.querySelectorAll("details[open] > summary")].map((x) => x.textContent)), odak = crm.contains(document.activeElement) ? document.activeElement : null;
   const yeri = odak && [odak.id && `#${CSS.escape(odak.id)}`, odak.dataset.is && `[data-is="${odak.dataset.is}"]${odak.dataset.id ? `[data-id="${odak.dataset.id}"]` : ""}`].find(Boolean);
   crm.innerHTML = ic ? `${depoNotu() ? `<div class="depo">${depoNotu()}</div>` : ""}${ic}${bolum === "musteriler" ? `<p class="dugmeler alt2">${depo.durum === "pc" ? `<span class="sol">Kayıtlar bu bilgisayarda, “${ka(depo.klasorAdi())}” klasöründe.</span><button type="button" class="sade" data-is="klasor-sec">Klasörü değiştir</button>` : ""}<button type="button" class="sade" data-is="yedek">CRM kayıtlarını indir</button><label class="sade">Yedekten geri yükle<input type="file" accept=".json" data-degis="yedek-al" class="gizli"></label></p>` : ""}` : "";
@@ -83,7 +85,7 @@ function ciz() {
 /** Panel yeni veri aldığında. Yazı yazılırken ekran değişmez. */
 export function crmCiz(D, V) {
   O.D = D; O.V = V;
-  if (!$("#crm").contains(document.activeElement) || !document.activeElement.matches("input,textarea,select")) ciz();
+  if (!document.activeElement?.closest("#crm,#gunun") || !document.activeElement.matches("input,textarea,select")) ciz();
 }
 
 const EYLEM = Object.assign({
@@ -93,9 +95,9 @@ const EYLEM = Object.assign({
   "kart-duzenle": (b) => { const m = musteri(b.dataset.m); formAc({ baslik: m.ad, alanlar: KART(), silinmez: m.paketli, kayit: { id: m.id, tur: "musteri", ad: m.ad, tel: m.tel, adres: m.adres, yonetici: m.yonetici, ...m.kart } }); },
   "musteri-yeni": () => formAc({ baslik: "Yeni müşteri", alanlar: [{ k: "ad", ad: "Müşteri adı", zorunlu: 1 }, { k: "semt", ad: "Semt" }, ...KART()], kayit: { tur: "musteri", asama: "baslangic" }, sonra: (k) => { location.hash = `musteri/${musteri(k.ad).kisa}`; } }),
   yedek: () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([depo.yedek()], { type: "application/json" })); a.download = "fourpoint-crm-yedek.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); },
-}, gunluk.eylem, ...MODUL.map((x) => x.eylem));
-const DEGIS = Object.assign({ "yedek-al": async (s) => { try { depo.yedektenAl(await s.files[0].text()); } catch (e) { s.closest("p").append(` ${e.message}`); } } }, ...MODUL.map((x) => x.degis));
-const FORM = Object.assign({}, ...MODUL.map((x) => x.form));
+}, gunluk.eylem, yapilacak.eylem, ...MODUL.map((x) => x.eylem));
+const DEGIS = Object.assign({ "yedek-al": async (s) => { try { depo.yedektenAl(await s.files[0].text()); } catch (e) { s.closest("p").append(` ${e.message}`); } } }, yapilacak.degis, ...MODUL.map((x) => x.degis));
+const FORM = Object.assign({}, yapilacak.form, ...MODUL.map((x) => x.form));
 
 export async function crmKur({ anahtar: k, D, isler, tazele: t }) {
   anahtar = k; tazele = t; O.D = D; O.isler = isler;
@@ -103,9 +105,11 @@ export async function crmKur({ anahtar: k, D, isler, tazele: t }) {
   depo.degisince(() => { ciz(); tazele(); });
   addEventListener("hashchange", ciz);
   const crm = $("#crm");
-  crm.addEventListener("click", (e) => { const b = e.target.closest("[data-is]"); if (b) EYLEM[b.dataset.is]?.(b, { kopyala, yenile: ciz }); });
-  crm.addEventListener("change", (e) => { const s = e.target.closest("[data-degis]"); if (s && DEGIS[s.dataset.degis]?.(s) === "ciz") ciz(); });
-  crm.addEventListener("submit", (e) => { e.preventDefault(); FORM[e.target.dataset.form]?.(e.target); });
+  for (const kok of [crm, $("#gunun")]) {
+  kok.addEventListener("click", (e) => { const b = e.target.closest("[data-is]"); if (b) EYLEM[b.dataset.is]?.(b, { kopyala, yenile: ciz }); });
+  kok.addEventListener("change", (e) => { const s = e.target.closest("[data-degis]"); if (s && DEGIS[s.dataset.degis]?.(s) === "ciz") ciz(); });
+  kok.addEventListener("submit", (e) => { e.preventDefault(); FORM[e.target.dataset.form]?.(e.target); });
+  }
   let z = 0;
   crm.addEventListener("input", (e) => { const f = e.target.closest("[data-yaz]"); if (f) { clearTimeout(z); z = setTimeout(() => { if (f.isConnected) teklif.yazarken(f); }, 250); } });
   crm.addEventListener("dragstart", (e) => { const a = e.target.closest?.("article[data-id]"); if (a) e.dataTransfer.setData("text/fp", a.dataset.id); });
