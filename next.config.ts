@@ -119,6 +119,8 @@ const nextConfig: NextConfig = {
       { source: "/teklif/cupon-nails", destination: "/teklif/cupon-nails/index.html" },
       // Her adayın üç boyutlu raporu. Veri şifrelidir, linkteki kodla tarayıcıda açılır. Kaynak: araclar/rapor3b.
       { source: "/rapor", destination: "/rapor/index.html" },
+      // Müşterinin haftalık planı ve bize cevap formu. Veri şifrelidir, linkteki kodla tarayıcıda açılır. Kaynak: araclar/hafta.
+      { source: "/hafta", destination: "/hafta/index.html" },
       { source: "/teklif/the-nail-bar", destination: "/rapor/index.html" },
     ];
   },

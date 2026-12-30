@@ -1,0 +1,6 @@
+# Haftalık plan sayfası (/hafta?k=kod)
+
+- Sayfa geneldir, müşteri bilgisi içermez: `public/hafta`. Müşterinin planı `public/hafta/v/<kodun SHA-256 özeti>.json` dosyasındadır ve kodla şifrelidir.
+- Bu depo herkese açık. Planın açık hali ve kod buraya konmaz; içerik dosyası (`plan.mjs`) proje dosyalarında, müşterinin klasöründe durur.
+- Yeni müşteri: `plan.mjs` kopyalanıp doldurulur, `node plan.mjs <bu depo> <kod dosyası>` çalıştırılır, çıkan özet `fourpoint-yanit` D1 veritabanındaki `plan` tablosuna adıyla eklenir, link panelin müşteri bağlantılarına konur.
+- Cevaplar `/api/yanit` üzerinden saklanır (`araclar/yanit`), panelde `public/panel/crm/yanit.js` gösterir.

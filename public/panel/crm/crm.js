@@ -19,8 +19,9 @@ import saglik from "./saglik.js";
 import analiz from "./analiz.js";
 import takvim from "./takvim.js";
 import gunluk from "./gunluk.js";
+import yanit from "./yanit.js";
 
-const MODUL = [durum, takvim, analiz, potansiyel, itibar, rakip, teklif, marka, saglik];
+const MODUL = [durum, yanit, takvim, analiz, potansiyel, itibar, rakip, teklif, marka, saglik];
 const MENU = [["", "Genel bakış"], ["bugun", "Bugünün raporu"], ["takvim", "Takvim"], ["analiz", "Analiz"], ["musteriler", "Müşteriler"], ["potansiyel", "Potansiyel"], ["teklifler", "Teklifler"]];
 const REKLAM = { acik: "Reklam açık", kapali: "Reklam kapalı", borc: "Ödeme bekliyor", yok: "Reklam hesabı görünmüyor" };
 let anahtar = "", tazele = () => {};
