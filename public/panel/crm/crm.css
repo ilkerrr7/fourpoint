@@ -9,7 +9,7 @@
 #crm{padding:16px 0 32px}#crm .bas{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}#crm h2{font-size:28px}#crm h3{margin:0 0 8px}#crm section h3:not(:first-child),#crm .duz2+h3{margin-top:26px}
 #crm select,#crm input:not([type=checkbox]),#crm textarea,#kutu input,#kutu select,#kutu textarea{background:var(--k);border:1px solid var(--c);border-radius:8px;padding:9px 11px;min-height:42px;width:100%;font:inherit;color:inherit;resize:vertical}#crm .dugmeler select{width:auto}
 #crm .ana,#kutu .ana{padding:9px 16px}
-.depo{border:1px solid #6B4E14;background:#2A200C;border-radius:8px;padding:10px 14px;margin-bottom:18px;font-size:14px}
+.depo{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;border:1px solid #6B4E14;background:#2A200C;border-radius:8px;padding:10px 14px;margin-bottom:18px;font-size:14px}
 .bos{color:var(--y2);padding:8px 0}.bosluk{padding:44px 20px;border:1px dashed var(--c);border-radius:14px;color:var(--y2);display:grid;gap:12px;justify-items:start}.bosluk p{max-width:62ch}
 #crm ul{list-style:none;padding:0}
 .logo{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:12px;background:#F7F5F0;color:#0A0A0A;font-weight:600;overflow:hidden}.logo.koyu{background:#17181A;color:var(--y);border:1px solid var(--c)}.logo img{width:84%;height:84%;object-fit:contain}.logo.iri{width:84px;height:84px;border-radius:16px}

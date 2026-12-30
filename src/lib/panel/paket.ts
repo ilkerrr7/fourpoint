@@ -3,7 +3,6 @@ import { createDecipheriv, pbkdf2 as pbkdf2Geri } from "node:crypto";
 import { promisify } from "node:util";
 import sifreli from "./paket.json";
 import type { Canli } from "./meta";
-import type { Kayit } from "./depo";
 
 const pbkdf2 = promisify(pbkdf2Geri);
 
@@ -19,9 +18,9 @@ type Paket = {
     yonetici: string | null;
     plan_var: boolean;
   }[];
-  /** CRM'in başlangıç verisi: müşteri kartları ve kayıtlar. Panelde değişen kayıtlar depo.ts'te durur. */
+  /** CRM'in başlangıç verisi: müşteri kartları ve kayıtlar. Panelde değişen kayıtlar sunucuya gelmez, kullanıcının bilgisayarında durur. */
   crm: Record<string, unknown>;
-  kayit: Kayit[];
+  kayit: Record<string, unknown>[];
   yedek: Canli | null;
 };
 

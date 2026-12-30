@@ -4,7 +4,7 @@
 //   ciz(m)   müşteri kartındaki sekme     sayfa()  üst menüdeki kendi sayfası (MENU'ye de ekle)
 //   eylem    data-is düğmeleri            degis    data-degis seçimleri         form  data-form gönderimleri
 //   uyari()  "Bugün ilgilen" satırları    say(m)   sekmedeki sayı
-// Kayıtlar depo.js'ten okunur ve oraya yazılır; yeni bir `tur` için sunucuda değişiklik gerekmez.
+// Kayıtlar depo.js'ten okunur ve oraya yazılır; yeni bir `tur` için başka yerde değişiklik gerekmez.
 import { $, ka, tl, waNo, kopyala } from "../ortak.js";
 import * as depo from "./depo.js";
 import { formAc } from "./form.js";
@@ -49,7 +49,13 @@ function kart(m, sekme) {
   <nav class="sekme" aria-label="Müşteri kartı">${MODUL.map((x) => { const n = x.say?.(m); return `<a href="#musteri/${m.kisa}/${x.k}"${x === s ? ' aria-current="page"' : ""}>${x.ad}${n ? ` <span>${n}</span>` : ""}</a>`; }).join("")}</nav>
   <div class="sek">${s.ciz(m, { anahtar, yenile: ciz })}</div>`;
 }
-const DEPO = { bulut: "", yerel: "Kayıt deposu bağlı değil: burada yazdıkların şimdilik yalnızca bu cihazda, şifreli duruyor. Depo bağlanınca kendiliğinden herkese açılır.", bekliyor: "Şu an bağlanılamadı. Yazdıkların bu cihazda duruyor, bağlantı gelince gönderilecek." };
+const depoNotu = () => ({
+  yerel: depo.klasorOlur
+    ? `<span>Yazdıkların şimdilik yalnızca bu tarayıcıda. Bilgisayarında bir klasör seç, kayıtlar orada dosya olarak dursun.</span><button type="button" class="ana" data-is="klasor-sec">Klasör seç</button>`
+    : `<span>Yazdıkların yalnızca bu cihazda duruyor. Ana kayıt bilgisayarındaki Chrome ya da Edge'de.</span>`,
+  izin: `<span>“${ka(depo.klasorAdi())}” klasörü için tarayıcı yeniden izin istiyor. İzin verene kadar yazdıkların bu tarayıcıda bekler.</span><button type="button" class="ana" data-is="klasor-izin">İzin ver</button>`,
+  hata: `<span>“${ka(depo.klasorAdi())}” klasörüne yazılamadı. Yazdıkların bu tarayıcıda duruyor.</span><button type="button" data-is="klasor-sec">Klasörü yeniden seç</button>`,
+})[depo.durum];
 
 let sonYol = null;
 function ciz() {
@@ -60,7 +66,7 @@ function ciz() {
   $("#genel").hidden = Boolean(ic); crm.hidden = !ic;
   const kaymis = crm.querySelector(".tahta,.kay")?.scrollLeft ?? 0, acikD = new Set([...crm.querySelectorAll("details[open] > summary")].map((x) => x.textContent)), odak = crm.contains(document.activeElement) ? document.activeElement : null;
   const yeri = odak && [odak.id && `#${CSS.escape(odak.id)}`, odak.dataset.is && `[data-is="${odak.dataset.is}"]${odak.dataset.id ? `[data-id="${odak.dataset.id}"]` : ""}`].find(Boolean);
-  crm.innerHTML = ic ? `${DEPO[depo.durum] ? `<p class="depo">${DEPO[depo.durum]}</p>` : ""}${ic}${bolum === "musteriler" ? `<p class="dugmeler alt2"><button type="button" class="sade" data-is="yedek">CRM kayıtlarını indir</button><label class="sade">Yedekten geri yükle<input type="file" accept=".json" data-degis="yedek-al" class="gizli"></label></p>` : ""}` : "";
+  crm.innerHTML = ic ? `${depoNotu() ? `<div class="depo">${depoNotu()}</div>` : ""}${ic}${bolum === "musteriler" ? `<p class="dugmeler alt2">${depo.durum === "pc" ? `<span class="sol">Kayıtlar bu bilgisayarda, “${ka(depo.klasorAdi())}” klasöründe.</span><button type="button" class="sade" data-is="klasor-sec">Klasörü değiştir</button>` : ""}<button type="button" class="sade" data-is="yedek">CRM kayıtlarını indir</button><label class="sade">Yedekten geri yükle<input type="file" accept=".json" data-degis="yedek-al" class="gizli"></label></p>` : ""}` : "";
   const yol = location.hash;
   if (yol === sonYol) {
     for (const x of crm.querySelectorAll("details > summary")) if (acikD.has(x.textContent)) x.parentElement.open = true;
@@ -76,6 +82,8 @@ export function crmCiz(D, V) {
 }
 
 const EYLEM = Object.assign({
+  "klasor-sec": () => depo.klasorSec().catch((e) => console.error(e)),
+  "klasor-izin": () => depo.izinAl().catch((e) => console.error(e)),
   kopya: (b) => kopyala(b.dataset.metin, b.querySelector("span") ?? b),
   "kart-duzenle": (b) => { const m = musteri(b.dataset.m); formAc({ baslik: m.ad, alanlar: KART(), silinmez: m.paketli, kayit: { id: m.id, tur: "musteri", ad: m.ad, tel: m.tel, adres: m.adres, yonetici: m.yonetici, ...m.kart } }); },
   "musteri-yeni": () => formAc({ baslik: "Yeni müşteri", alanlar: [{ k: "ad", ad: "Müşteri adı", zorunlu: 1 }, { k: "semt", ad: "Semt" }, ...KART()], kayit: { tur: "musteri", asama: "baslangic" }, sonra: (k) => { location.hash = `musteri/${musteri(k.ad).kisa}`; } }),
