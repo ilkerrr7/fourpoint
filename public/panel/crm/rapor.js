@@ -48,7 +48,7 @@ export async function okutmaSor(L, ort) {
   setTimeout(() => { for (const x of K) soruldu.delete(x); }, 60_000);
   ortam.yenile();
 }
-const okutmaYaz = (k) => {
+export const okutmaYaz = (k) => {
   const x = kodu(k), o = okutma.get(x);
   if (!x) return "";
   if (o) return o.n ? `QR ${o.n} kez açıldı, son: ${zaman(o.son)}` : "QR henüz açılmadı";

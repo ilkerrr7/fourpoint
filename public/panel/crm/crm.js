@@ -17,9 +17,11 @@ import teklif from "./teklif.js";
 import marka from "./marka.js";
 import saglik from "./saglik.js";
 import analiz from "./analiz.js";
+import takvim from "./takvim.js";
+import gunluk from "./gunluk.js";
 
-const MODUL = [durum, analiz, potansiyel, itibar, rakip, teklif, marka, saglik];
-const MENU = [["", "Genel bakış"], ["analiz", "Analiz"], ["musteriler", "Müşteriler"], ["potansiyel", "Potansiyel"], ["teklifler", "Teklifler"]];
+const MODUL = [durum, takvim, analiz, potansiyel, itibar, rakip, teklif, marka, saglik];
+const MENU = [["", "Genel bakış"], ["bugun", "Bugünün raporu"], ["takvim", "Takvim"], ["analiz", "Analiz"], ["musteriler", "Müşteriler"], ["potansiyel", "Potansiyel"], ["teklifler", "Teklifler"]];
 const REKLAM = { acik: "Reklam açık", kapali: "Reklam kapalı", borc: "Ödeme bekliyor", yok: "Reklam hesabı görünmüyor" };
 let anahtar = "", tazele = () => {};
 
@@ -63,7 +65,7 @@ function ciz() {
   const [bolum, id, sekme] = decodeURIComponent(location.hash.slice(1)).split("/"), crm = $("#crm");
   $("#menu").innerHTML = MENU.map(([k, ad]) => `<a href="#${k}"${k === bolum || (k === "musteriler" && bolum === "musteri") || (k === "teklifler" && bolum === "teklif") ? ' aria-current="page"' : ""}>${ad}</a>`).join("");
   const m = bolum === "musteri" && musteriler().find((x) => x.kisa === id);
-  const ic = bolum === "musteriler" ? musterilerSayfasi() : m ? kart(m, sekme) : bolum === "analiz" ? analiz.sayfa() : bolum === "potansiyel" ? potansiyel.sayfa({ anahtar, yenile: ciz }) : bolum === "teklifler" ? teklif.sayfa() : bolum === "teklif" ? teklif.duzen(id) : "";
+  const ic = bolum === "musteriler" ? musterilerSayfasi() : m ? kart(m, sekme) : bolum === "bugun" ? gunluk.sayfa({ anahtar, yenile: ciz }) : bolum === "takvim" ? takvim.sayfa(id) : bolum === "analiz" ? analiz.sayfa() : bolum === "potansiyel" ? potansiyel.sayfa({ anahtar, yenile: ciz }) : bolum === "teklifler" ? teklif.sayfa() : bolum === "teklif" ? teklif.duzen(id) : "";
   $("#genel").hidden = Boolean(ic); crm.hidden = !ic;
   const kaymis = crm.querySelector(".tahta,.kay")?.scrollLeft ?? 0, acikD = new Set([...crm.querySelectorAll("details[open] > summary")].map((x) => x.textContent)), odak = crm.contains(document.activeElement) ? document.activeElement : null;
   const yeri = odak && [odak.id && `#${CSS.escape(odak.id)}`, odak.dataset.is && `[data-is="${odak.dataset.is}"]${odak.dataset.id ? `[data-id="${odak.dataset.id}"]` : ""}`].find(Boolean);
@@ -89,7 +91,7 @@ const EYLEM = Object.assign({
   "kart-duzenle": (b) => { const m = musteri(b.dataset.m); formAc({ baslik: m.ad, alanlar: KART(), silinmez: m.paketli, kayit: { id: m.id, tur: "musteri", ad: m.ad, tel: m.tel, adres: m.adres, yonetici: m.yonetici, ...m.kart } }); },
   "musteri-yeni": () => formAc({ baslik: "Yeni müşteri", alanlar: [{ k: "ad", ad: "Müşteri adı", zorunlu: 1 }, { k: "semt", ad: "Semt" }, ...KART()], kayit: { tur: "musteri", asama: "baslangic" }, sonra: (k) => { location.hash = `musteri/${musteri(k.ad).kisa}`; } }),
   yedek: () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([depo.yedek()], { type: "application/json" })); a.download = "fourpoint-crm-yedek.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); },
-}, ...MODUL.map((x) => x.eylem));
+}, gunluk.eylem, ...MODUL.map((x) => x.eylem));
 const DEGIS = Object.assign({ "yedek-al": async (s) => { try { depo.yedektenAl(await s.files[0].text()); } catch (e) { s.closest("p").append(` ${e.message}`); } } }, ...MODUL.map((x) => x.degis));
 const FORM = Object.assign({}, ...MODUL.map((x) => x.form));
 
@@ -99,7 +101,7 @@ export async function crmKur({ anahtar: k, D, isler, tazele: t }) {
   depo.degisince(() => { ciz(); tazele(); });
   addEventListener("hashchange", ciz);
   const crm = $("#crm");
-  crm.addEventListener("click", (e) => { const b = e.target.closest("[data-is]"); if (b) EYLEM[b.dataset.is]?.(b, { kopyala }); });
+  crm.addEventListener("click", (e) => { const b = e.target.closest("[data-is]"); if (b) EYLEM[b.dataset.is]?.(b, { kopyala, yenile: ciz }); });
   crm.addEventListener("change", (e) => { const s = e.target.closest("[data-degis]"); if (s && DEGIS[s.dataset.degis]?.(s) === "ciz") ciz(); });
   crm.addEventListener("submit", (e) => { e.preventDefault(); FORM[e.target.dataset.form]?.(e.target); });
   let z = 0;
