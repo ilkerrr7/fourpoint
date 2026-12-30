@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0A0A0A">
+<title>Müşteri merkezi | Fourpoint</title>
+<link rel="icon" href="/panel/logo.svg">
+<link rel="preload" href="/panel/f/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/panel/panel.css">
+<script type="importmap">{"imports":{"three":"/panel/v/three.module.min.js"}}</script>
+</head>
+<body>
+<main id="giris" hidden>
+  <form id="gf">
+    <img src="/panel/logo.svg" alt="Fourpoint" width="56" height="56">
+    <h1>Müşteri merkezi</h1>
+    <label for="sifre">Şifre</label>
+    <input id="sifre" type="password" autocomplete="current-password" required autocapitalize="off" spellcheck="false">
+    <label class="hat"><input type="checkbox" id="hatirla"> Bu cihazda hatırla</label>
+    <button class="ana" type="submit">Paneli aç</button>
+    <p id="ghata" role="alert"></p>
+  </form>
+</main>
+
+<div id="uyg" hidden>
+  <header>
+    <img src="/panel/logo.svg" alt="" width="34" height="34">
+    <h1>Müşteri merkezi</h1>
+    <p id="canli" role="status"><i></i><span></span></p>
+    <button id="yenile" type="button">Yenile</button>
+    <button id="kilit" type="button">Kilitle</button>
+  </header>
+  <p id="uyari" role="alert" hidden></p>
+
+  <section id="ozet" aria-label="Bugünün özeti"></section>
+
+  <section id="sahne" aria-label="Canlı harita">
+    <div id="harita">
+      <div id="olcu" role="group" aria-label="Sütunlar neyi göstersin"></div>
+      <div id="alan">
+      <canvas id="tuval" aria-hidden="true"></canvas>
+      <div id="etiket"></div>
+      <div id="kamera" role="group" aria-label="Harita görünümü">
+        <button type="button" data-k="yakin" aria-label="Yakınlaştır">+</button>
+        <button type="button" data-k="uzak" aria-label="Uzaklaştır">−</button>
+        <button type="button" data-k="bas" aria-label="Görünümü sıfırla">⟲</button>
+      </div>
+      </div>
+      <div id="alt">
+      <ul id="renkler">
+        <li><i class="acik"></i>Reklam açık</li><li><i class="kapali"></i>Reklam kapalı</li><li><i class="borc"></i>Ödeme bekliyor</li><li><i class="yok"></i>Reklam hesabı görünmüyor</li>
+      </ul>
+      <small id="kaynak">Harita © OpenStreetMap katkıda bulunanları</small>
+      </div>
+    </div>
+    <aside id="yan" aria-live="polite"></aside>
+  </section>
+
+  <section id="takvim"><div class="bas"><h2>Takvim</h2><div id="tfiltre" role="group" aria-label="Takvim aralığı"></div></div><div id="tgovde"></div></section>
+  <section id="grafik"><div class="bas"><h2>Son 30 gün</h2><select id="gsec" aria-label="Müşteri seç"></select></div><div id="ggovde"></div></section>
+  <section id="kampanya"><div class="bas"><h2>Açık kampanyalar</h2></div><div id="kgovde"></div></section>
+  <section id="akis"><div class="bas"><h2>Son paylaşımlar</h2></div><div id="agovde"></div></section>
+</div>
+<div id="ipucu" role="tooltip" hidden></div>
+<script type="module" src="/panel/panel.js"></script>
+</body>
+</html>

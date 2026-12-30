@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Küçültülmüş hazır kütüphaneler (three.js).
+    "public/panel/v/**",
   ]),
 ]);
 
