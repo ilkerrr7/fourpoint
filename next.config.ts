@@ -117,6 +117,7 @@ const nextConfig: NextConfig = {
       { source: "/teklif/san-yoga", destination: "/teklif/san-yoga/index.html" },
       { source: "/teklif/kurtkoy-vip", destination: "/teklif/kurtkoy-vip/index.html" },
       { source: "/teklif/cupon-nails", destination: "/teklif/cupon-nails/index.html" },
+      { source: "/teklif/the-nail-bar", destination: "/teklif/the-nail-bar/index.html" },
     ];
   },
 

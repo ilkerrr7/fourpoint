@@ -16,8 +16,16 @@ const ALAN = () => [
   { k: "ilgi", ad: "Ne istiyor" },
   { k: "deger", ad: "Beklenen tutar (TL)", tip: "sayi" },
   { k: "sonraki", ad: "Tekrar aranacak gün", tip: "tarih" },
+  { k: "sayfa", ad: "Rapor sayfasının linki", ipucu: "QR'ın açtığı adres, sonundaki k değeriyle birlikte" },
+  { k: "pdf", ad: "Rapor PDF'inin linki" },
   { k: "not", ad: "Not", tip: "uzun" },
 ];
+const url = (x) => (/^https:\/\//.test(x ?? "") ? x : "");
+/** Müşteriye bırakılan rapor: interaktif sayfa ve PDF. Link müşteriye özeldir, yalnızca CRM kaydında durur. */
+const rapor = (k) => {
+  const s = url(k.sayfa), p = url(k.pdf);
+  return s || p ? `<div class="alt">${s ? `<a href="${ka(s)}" target="_blank" rel="noopener">Rapor sayfası</a>` : ""}${p ? `<a href="${ka(p)}" target="_blank" rel="noopener">PDF</a>` : ""}${s ? `<button type="button" class="sade" data-is="kopya" data-metin="${ka(s)}">Linki kopyala</button>` : ""}</div>` : "";
+};
 const acikMi = (k) => k.asama !== "kazanildi" && k.asama !== "kayip";
 export const adaylar = (ad) => liste("lead", (k) => !ad || k.m === ad);
 let suzgec = "";
@@ -25,7 +33,7 @@ let suzgec = "";
 function tahta(L, tek) {
   return `<div class="tahta" tabindex="0" role="region" aria-label="Aşamalar">${LASAMA.map(([a, ad]) => {
     const S = L.filter((k) => k.asama === a).sort((x, y) => (x.sonraki ?? "9").localeCompare(y.sonraki ?? "9") || y.g - x.g), t = S.reduce((x, k) => x + (k.deger ?? 0), 0);
-    return `<section data-asama="${a}"><h3>${ad} <span class="sol">${S.length}${t ? `, ${tl(t)}` : ""}</span></h3>${S.map((k) => `<article draggable="true" data-id="${ka(k.id)}"><button type="button" class="metin" data-is="lead-ac" data-id="${ka(k.id)}"><b>${ka(k.ad)}</b>${k.ilgi ? `<span>${ka(k.ilgi)}</span>` : ""}${tek ? "" : `<small>${ka(k.m)}</small>`}${k.deger ? `<small>${tl(k.deger)}</small>` : ""}${k.sonraki && acikMi(k) ? `<small class="${k.sonraki <= bugun() ? "kirmizi" : ""}">Aranacak: ${goreli(k.sonraki)}</small>` : ""}</button>
+    return `<section data-asama="${a}"><h3>${ad} <span class="sol">${S.length}${t ? `, ${tl(t)}` : ""}</span></h3>${S.map((k) => `<article draggable="true" data-id="${ka(k.id)}"><button type="button" class="metin" data-is="lead-ac" data-id="${ka(k.id)}"><b>${ka(k.ad)}</b>${k.ilgi ? `<span>${ka(k.ilgi)}</span>` : ""}${tek ? "" : `<small>${ka(k.m)}</small>`}${k.deger ? `<small>${tl(k.deger)}</small>` : ""}${k.sonraki && acikMi(k) ? `<small class="${k.sonraki <= bugun() ? "kirmizi" : ""}">Aranacak: ${goreli(k.sonraki)}</small>` : ""}</button>${rapor(k)}
     <div class="alt"><label class="gizli" for="s-${ka(k.id)}">Aşama</label><select id="s-${ka(k.id)}" data-degis="lead-asama" data-id="${ka(k.id)}">${LASAMA.map(([x, y]) => `<option value="${x}"${x === a ? " selected" : ""}>${y}</option>`).join("")}</select>${waNo(k.tel) ? `<a href="https://wa.me/${waNo(k.tel)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}${acikMi(k) ? `<button type="button" class="sade" data-is="teklif-lead" data-id="${ka(k.id)}">Teklif hazırla</button>` : a === "kazanildi" && k.m === "Fourpoint" ? `<button type="button" class="sade" data-is="lead-musteri" data-id="${ka(k.id)}">Müşteri yap</button>` : ""}</div></article>`).join("") || `<p class="bos">Boş</p>`}</section>`;
   }).join("")}</div>`;
 }
