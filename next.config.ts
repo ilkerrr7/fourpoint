@@ -117,7 +117,9 @@ const nextConfig: NextConfig = {
       { source: "/teklif/san-yoga", destination: "/teklif/san-yoga/index.html" },
       { source: "/teklif/kurtkoy-vip", destination: "/teklif/kurtkoy-vip/index.html" },
       { source: "/teklif/cupon-nails", destination: "/teklif/cupon-nails/index.html" },
-      { source: "/teklif/the-nail-bar", destination: "/teklif/the-nail-bar/index.html" },
+      // Her adayın üç boyutlu raporu. Veri şifrelidir, linkteki kodla tarayıcıda açılır. Kaynak: araclar/rapor3b.
+      { source: "/rapor", destination: "/rapor/index.html" },
+      { source: "/teklif/the-nail-bar", destination: "/rapor/index.html" },
     ];
   },
 

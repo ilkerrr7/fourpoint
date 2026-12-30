@@ -1,51 +1,47 @@
 import "server-only";
-import { createHash } from "node:crypto";
 
 /**
  * Basılı QR'ların kalıcı adresi: /q/<kod>. QR hiç değişmez, arkasındaki sayfa
- * değişebilir. Kod aynı zamanda müşteri sayfasının anahtarıdır; depo herkese
- * açık olduğu için burada yalnızca SHA-256 özeti durur.
+ * değişebilir. Kod aynı zamanda raporun şifresini açar.
  *
- * Sıra: QR -> /q/<kod> -> Cloudflare sayacı (okutmayı yazar, varsa yeni hedefi
- * söyler) -> müşteri sayfası. Sayaca ulaşılamazsa müşteri beklemez, buradaki
- * sayfaya gider.
+ * Sıra: QR -> /q/<kod> -> Cloudflare (okutmayı yazar, varsa yeni hedefi
+ * söyler) -> /rapor. Şifreli rapor da Cloudflare'de durur; CRM yazar, müşteri
+ * sayfası okur. Cloudflare'e ulaşılamazsa müşteri beklemez, rapora gider.
  */
-const SAYFA: Record<string, string> = {
-  "fdc278663687408510c7bfef6b5e5e9324227462295fac90f6cb4b3efe5bcc52": "/teklif/the-nail-bar",
-};
+const SAYFA = "/rapor";
 
-/** araclar/qr-sayac Worker'ının adresi. Cevap vermezse okutma sayılmaz, yönlendirme yine çalışır. */
+/** araclar/qr-sayac Worker'ının adresi. */
 const SAYAC = process.env.QR_SAYAC_URL ?? "https://fourpoint-qr.fourpointmedya.workers.dev";
 
 export const KOD = /^[a-z0-9]{16,40}$/;
-export type Okutma = { n: number; son: string | null };
+export type Okutma = { n: number; son: string | null; rapor: boolean };
+export type Sifreli = { v: string; c: string };
 
-export function sayfaBul(kod: string): string | null {
-  if (!KOD.test(kod)) return null;
-  return SAYFA[createHash("sha256").update(kod).digest("hex")] ?? null;
-}
-
-async function sayac<T>(yol: string, govde: unknown, ms: number): Promise<T | null> {
-  if (!SAYAC) return null;
+/** durum 0: Cloudflare'e ulaşılamadı. */
+async function sayac<T>(yol: string, govde: unknown, ms: number, yetki?: string): Promise<{ durum: number; veri: T | null }> {
   try {
     const y = await fetch(SAYAC + yol, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(yetki ? { Authorization: yetki } : {}) },
       body: JSON.stringify(govde),
       cache: "no-store",
       signal: AbortSignal.timeout(ms),
     });
-    return y.ok ? ((await y.json()) as T) : null;
+    return { durum: y.status, veri: y.ok ? ((await y.json()) as T) : null };
   } catch {
-    return null;
+    return { durum: 0, veri: null };
   }
 }
 
-/** Okutmayı yazar, Cloudflare'de başka bir hedef tanımlıysa onu döner. */
+/** Okutmayı yazar. null: böyle bir kod yok. */
 export async function okut(kod: string, cihaz: string): Promise<string | null> {
-  const y = await sayac<{ yol?: string | null }>("/okut", { kod, cihaz }, 1200);
+  const y = await sayac<{ yol?: string | null }>("/okut", { kod, cihaz }, 1500);
+  if (y.durum === 404) return null;
   // Yalnızca site içi adres kabul edilir, sayaç müşteriyi başka siteye gönderemez.
-  return y?.yol && /^\/teklif\/[a-z0-9-]+$/.test(y.yol) ? y.yol : null;
+  return y.veri?.yol && /^\/(rapor|teklif\/[a-z0-9-]+)$/.test(y.veri.yol) ? y.veri.yol : SAYFA;
 }
 
-export const okutmalar = (kodlar: string[]) => sayac<Record<string, Okutma>>("/sayi", { kodlar }, 5000);
+export const okutmalar = async (kodlar: string[]) => (await sayac<Record<string, Okutma>>("/sayi", { kodlar }, 5000)).veri;
+export const raporOku = (kod: string) => sayac<Sifreli>("/rapor", { kod }, 6000);
+/** rapor null ise sayfa kaldırılır. Worker panel şifresini siteye sorarak kendisi de denetler. */
+export const raporYaz = (kod: string, ad: string, rapor: Sifreli | null, yetki: string) => sayac<{ tamam: boolean }>("/kaydet", { kod, ad, rapor }, 15000, yetki);
