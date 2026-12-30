@@ -243,7 +243,8 @@ $("#kilit").onclick = cik;
 $("#gsec").onchange = grafik;
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button");
-  if (!b) return;
+  // CRM'in düğmelerini crm.js dinler.
+  if (!b || b.closest("#crm")) return;
   if (b.dataset.m) { secili = null; sec(b.dataset.m, b.classList.contains("ic")); }
   else if (b.classList.contains("geri")) sec(secili);
   else if (b.dataset.o) { olcu = b.dataset.o; haritaTaze(); $(`[data-o=${olcu}]`).focus(); }

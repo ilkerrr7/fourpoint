@@ -18,12 +18,18 @@ const DURUM: Record<number, string> = {
   9: "Ödeme ek süresinde",
 };
 
+/** En az 2 ve en az 3 mesaj yazılan sohbetler: "merhaba" deyip susanları ciddi yazanlardan ayırır. */
+const IKI = "onsite_conversion.messaging_user_depth_2_message_send";
+const UC = "onsite_conversion.messaging_user_depth_3_message_send";
+
 type Eylem = { action_type: string; value: string };
 type Olcum = {
   spend?: string;
   actions?: Eylem[];
   date_start?: string;
   campaign_id?: string;
+  campaign_name?: string;
+  reach?: string;
   hourly_stats_aggregated_by_advertiser_time_zone?: string;
 };
 type Liste<T> = { data?: T[] };
@@ -32,16 +38,18 @@ type Kampanya = {
   name: string;
   daily_budget?: string;
   stop_time?: string;
-  adsets?: Liste<{ daily_budget?: string }>;
+  adsets?: Liste<{ daily_budget?: string; end_time?: string }>;
   ads?: Liste<{ id: string }>;
   insights?: Liste<Olcum>;
 };
 type Hesap = {
   account_status?: number;
   balance?: string;
+  spend_cap?: string;
   campaigns?: Liste<Kampanya>;
   saatlik?: Liste<Olcum>;
 };
+type Derin = { ay?: Liste<Olcum>; toplam?: Liste<Olcum>; kamp?: Liste<Olcum> };
 type Medya = {
   id: string;
   timestamp: string;
@@ -59,13 +67,33 @@ type Profil = {
   stories?: Liste<{ id: string; timestamp: string }>;
 };
 
-const sohbet = (o?: Olcum) =>
-  (o?.actions ?? []).reduce((t, a) => (a.action_type === SOHBET ? t + Number(a.value) : t), 0);
+const eylem = (o: Olcum | undefined, tur: string) =>
+  (o?.actions ?? []).reduce((t, a) => (a.action_type === tur ? t + Number(a.value) : t), 0);
+const sohbet = (o?: Olcum) => eylem(o, SOHBET);
+const huni = (o?: Olcum) => ({ h: harcama(o), c: sohbet(o), iki: eylem(o, IKI), uc: eylem(o, UC) });
 const harcama = (o?: Olcum) => Number(o?.spend ?? 0);
 
 /** İstanbul takvim günü, YYYY-AA-GG. */
 const gun = (kayma = 0) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(Date.now() - kayma * 864e5);
+
+/** Dört ay öncesinin ilk günü. */
+const ayBasi = () => {
+  const [y, a] = gun().split("-").map(Number);
+  return new Date(Date.UTC(y, a - 5, 1)).toISOString().slice(0, 10);
+};
+
+/** Bugünkü ayarlarla önümüzdeki 30 günde en çok ne kadar harcanabilir. Bitişi yaklaşan reklam yalnızca kalan günü kadar sayılır. */
+function ileri(k: Kampanya) {
+  const kalan = (son?: string) =>
+    son ? Math.min(30, Math.max(0, (Date.parse(son) - Date.now()) / 864e5)) : 30;
+  const ust = Number(k.daily_budget ?? 0);
+  if (ust) return (ust / 100) * kalan(k.stop_time);
+  return (k.adsets?.data ?? []).reduce(
+    (t, s) => t + (Number(s.daily_budget ?? 0) / 100) * Math.min(kalan(s.end_time), kalan(k.stop_time)),
+    0,
+  );
+}
 
 const bellek = new Map<string, { son: number; is: Promise<unknown> }>();
 
@@ -93,12 +121,13 @@ async function al<T>(token: string, yol: string, sorgu: Record<string, string>):
 }
 
 async function hesapOku(token: string, id: string, m: string) {
-  const [simdi, gunler, hafta] = await Promise.all([
+  const otuz = `time_range({"since":"${gun(30)}","until":"${gun(1)}"})`;
+  const [simdi, gunler, hafta, derin] = await Promise.all([
     sakla(`h:${id}`, 50, () =>
       al<Hesap>(token, id, {
         fields:
-          'account_status,balance,campaigns.limit(50).effective_status(["ACTIVE"]){name,daily_budget,stop_time,' +
-          'adsets.effective_status(["ACTIVE"]).limit(25){daily_budget},ads.effective_status(["ACTIVE"]).limit(1){id},insights.date_preset(today){spend,actions}},' +
+          'account_status,balance,spend_cap,campaigns.limit(50).effective_status(["ACTIVE"]){name,daily_budget,stop_time,' +
+          'adsets.effective_status(["ACTIVE"]).limit(25){daily_budget,end_time},ads.effective_status(["ACTIVE"]).limit(1){id},insights.date_preset(today){spend,actions}},' +
           "insights.date_preset(today).breakdowns(hourly_stats_aggregated_by_advertiser_time_zone).limit(24)" +
           ".as(saatlik){spend,actions}",
       }),
@@ -119,6 +148,15 @@ async function hesapOku(token: string, id: string, m: string) {
         limit: "100",
       }),
     ),
+    // Analiz bölümü. Okunamazsa panelin kalanı çalışmaya devam eder.
+    sakla(`d:${id}:${gun()}`, 1800, () =>
+      al<Derin>(token, id, {
+        fields:
+          `insights.time_range({"since":"${ayBasi()}","until":"${gun()}"}).time_increment(monthly).limit(6).as(ay){spend,actions},` +
+          `insights.${otuz}.as(toplam){spend,reach,actions},` +
+          `insights.${otuz}.level(campaign).limit(100).as(kamp){campaign_id,campaign_name,spend,actions}`,
+      }),
+    ).catch(() => null),
   ]);
   const haftalik = new Map((hafta.data ?? []).map((o) => [o.campaign_id, o]));
   const saat = (simdi.saatlik?.data ?? []).map((o) => ({
@@ -130,6 +168,17 @@ async function hesapOku(token: string, id: string, m: string) {
     m,
     durum: DURUM[simdi.account_status ?? 0] ?? "Bilinmiyor",
     bakiye: Number(simdi.balance ?? 0) / 100,
+    /** Meta'da kurulu hesap harcama sınırı, yoksa 0. */
+    ust: Number(simdi.spend_cap ?? 0) / 100,
+    derin: derin && {
+      ay: (derin.ay?.data ?? []).map((o) => ({ t: (o.date_start ?? "").slice(0, 7), ...huni(o) })),
+      toplam: { gor: Number(derin.toplam?.data?.[0]?.reach ?? 0), ...huni(derin.toplam?.data?.[0]) },
+      kamp: (derin.kamp?.data ?? []).map((o) => ({
+        id: o.campaign_id ?? "",
+        ad: (o.campaign_name ?? "").split(/\s+/).join(" "),
+        ...huni(o),
+      })),
+    },
     bugun: { h: saat.reduce((t, x) => t + x.h, 0), c: saat.reduce((t, x) => t + x.c, 0) },
     saat,
     gun: (gunler.data ?? []).map((o) => ({ t: o.date_start ?? "", h: harcama(o), c: sohbet(o) })),
@@ -144,6 +193,7 @@ async function hesapOku(token: string, id: string, m: string) {
           ad: k.name.split(/\s+/).join(" "),
           butce: (Number(k.daily_budget ?? 0) || setler) / 100,
           bitis: k.stop_time ?? null,
+          ileri: Math.round(ileri(k)),
           h: harcama(k.insights?.data?.[0]),
           c: sohbet(k.insights?.data?.[0]),
           h7: harcama(h7),
