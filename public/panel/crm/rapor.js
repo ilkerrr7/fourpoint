@@ -13,7 +13,7 @@ const url = (x) => (/^https:\/\//.test(x ?? "") ? x : "");
 const kodu = (k) => /(?:\/q\/|[?&]k=)([a-z0-9]{16,40})(?![a-z0-9])/.exec(url(k.sayfa))?.[1] ?? "";
 const fiyat = () => liste("fiyat")[0];
 const ALAN = () => [
-  { k: "r_yetkili", ad: "Yetkilinin adı, hitabıyla", ipucu: "Örnek: Kıymet Hanım" },
+  { k: "r_yetkili", ad: "Yetkilinin adı, hitabıyla", ipucu: "Örnek: Ayşe Hanım" },
   { k: "tel", ad: "WhatsApp numarası", tip: "tel" },
   { k: "r_giris", ad: "Karşılama cümlesi", tip: "uzun", ipucu: "Boş bırakırsan hazır cümle yazılır." },
   { k: "r_puan", ad: "Google puanı", tip: "sayi", adim: 0.1, en: 1, enc: 5 },
