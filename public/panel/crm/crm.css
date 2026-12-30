@@ -85,3 +85,4 @@
 @media(max-width:1420px){#uyg>header{flex-wrap:wrap}#menu{order:5;width:100%;overflow-x:auto;scrollbar-width:none}header h1{margin-right:auto}}
 @media(max-width:1000px){.tak{grid-template-columns:minmax(0,1fr)}.hlis.genis li{grid-template-columns:auto minmax(0,1fr)}.hlis.genis li>div:nth-child(n+3){grid-column:2}}
 @media(max-width:680px){.takg button{min-height:54px;padding:5px;align-items:center}.takg i,.takg em{display:none}.takg .bu b{align-self:center}.takg u{display:block;text-decoration:none;font-size:11px;font-weight:600;color:var(--z);background:var(--g);border-radius:8px;padding:0 6px}.takg>span{text-align:center;padding:0}}
+.gorev{background:#3B2A5C;color:#E2D6FF}

@@ -1,11 +1,11 @@
-// Takvim: mevcut müşterilerin içerik planı ile görüşülen işletmelerin görüşme, arama ve içerik günleri tek yerde.
+// Takvim (`etkinlik` alanları: kime, cesit, t, saat, ad, kim: biz|musteri, kampanya, durum: plan|yapildi, not): mevcut müşterilerin içerik planı ile görüşülen işletmelerin görüşme, arama ve içerik günleri tek yerde.
 // Elle eklenen günler `etkinlik` kaydıdır: kime "m:<müşteri adı>" ya da "l:<aday id>". Kalanlar plan, iş, aday ve teklif kayıtlarından gelir.
 import { ka, an, saatB, goreli } from "../ortak.js";
 import { al, liste, yaz } from "./depo.js";
 import { formAc } from "./form.js";
 import { bugun, musteriler } from "./ortam.js";
 
-const CESIT = [["gorusme", "Görüşme"], ["arama", "Arama"], ["cekim", "Çekim"], ["Reels", "Reels"], ["Post", "Post"], ["Story", "Story"], ["diger", "Diğer"]];
+const CESIT = [["gorusme", "Görüşme"], ["arama", "Arama"], ["is", "İş"], ["reklam", "Reklam yayını"], ["cekim", "Çekim"], ["Reels", "Reels"], ["Post", "Post"], ["Story", "Story"], ["diger", "Diğer"]];
 const CAD = { ...Object.fromEntries(CESIT), son: "Son gün", teklif: "Teklif" };
 const ICERIK = { cikti: "Çıktı", planli: "Planlandı", onayli: "Onaylı, kurulmadı", onay: "Onay bekliyor", kaydi: "Kaydı", bilinmez: "Doğrulanamıyor", plan: "Planlandı", yapildi: "Yapıldı" };
 const uzun = new Intl.DateTimeFormat("tr-TR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }), ayYaz = new Intl.DateTimeFormat("tr-TR", { timeZone: "UTC", month: "long", year: "numeric" });
@@ -20,10 +20,19 @@ const ALAN = () => [
   { k: "t", ad: "Gün", tip: "tarih", zorunlu: 1 },
   { k: "saat", ad: "Saat", ipucu: "Örnek: 14:30" },
   { k: "ad", ad: "Konu", genis: 1 },
+  { k: "kim", ad: "Kim yapacak", tip: "sec", sec: [["", "Belirtilmedi"], ["biz", "Fourpoint"], ["musteri", "Müşteri"]] },
+  { k: "kampanya", ad: "Meta'daki kampanya adı", ipucu: "Yalnızca reklam için. Adın bir parçası yeter, yayına çıkıp çıkmadığı buradan bulunur." },
   { k: "durum", ad: "Durum", tip: "sec", sec: [["plan", "Planlandı"], ["yapildi", "Yapıldı"]] },
   { k: "not", ad: "Not", tip: "uzun" },
 ];
 
+/** Reklam gerçekten yayında mı: Meta'daki açık kampanyalarda ad aranır. Reklam değilse ya da kampanya adı yazılmadıysa null. */
+function reklamDurumu(e, m) {
+  if (e.cesit !== "reklam" || !e.kampanya || !m?.v?.h) return null;
+  const k = m.v.h.kampanya.find((x) => x.ad.toLocaleLowerCase("tr").includes(e.kampanya.toLocaleLowerCase("tr").trim()));
+  if (k) return m.v.durum === "borc" ? ["kaydi", "Açık ama ödeme bekliyor"] : k.h + k.h7 > 0 ? ["cikti", "Yayında"] : ["planli", "Açıldı, henüz harcamadı"];
+  return e.t < bugun() ? ["kaydi", "Yayında görünmüyor"] : null;
+}
 /** Bütün günler: { t, saat, ad, kim, suz (mevcut|aday), yer, tur, son, is, id, href } */
 export function olaylar() {
   const L = [], aday = new Map(liste("lead").map((k) => [k.id, k]));
@@ -40,11 +49,12 @@ export function olaylar() {
     const [c, id] = [e.kime?.[0], e.kime?.slice(2)], k = c === "l" && aday.get(id), m = c === "m" && musteriler().find((x) => x.ad === id);
     if (!k && !m) continue;
     const icerik = ["Reels", "Post", "Story"].includes(e.cesit);
-    L.push({ ...(k ? adayEk(k) : { kim: m.ad, suz: "mevcut", yer: `m-${m.kisa}`, href: `#musteri/${m.kisa}` }), t: e.t, saat: e.saat ?? "", ad: e.ad || CAD[e.cesit], tur: e.cesit, son: e.durum === "yapildi" ? "yapildi" : icerik ? "planli" : "gor", is: "etk-ac", id: e.id, el: 1 });
+    const r = reklamDurumu(e, m);
+    L.push({ ...(k ? adayEk(k) : { kim: m.ad, suz: "mevcut", yer: `m-${m.kisa}`, href: `#musteri/${m.kisa}` }), t: e.t, saat: e.saat ?? "", ad: e.ad || CAD[e.cesit], tur: e.cesit, son: r ? r[0] : e.durum === "yapildi" ? "yapildi" : icerik ? "planli" : e.cesit === "is" || e.cesit === "reklam" ? "gorev" : "gor", ek: [r?.[1], { biz: "Fourpoint yapacak", musteri: "müşteri yapacak" }[e.kim]].filter(Boolean).join(", "), is: "etk-ac", id: e.id, el: r?.[0] !== "cikti" });
   }
   return L.sort((a, b) => a.t.localeCompare(b.t) || (a.saat || "99").localeCompare(b.saat || "99") || a.kim.localeCompare(b.kim, "tr"));
 }
-export const olayDurum = (x) => (x.son === "isg" ? x.ek ?? "" : x.son === "gor" ? "" : ICERIK[x.son] ?? "");
+export const olayDurum = (x) => (x.ek || (x.son === "isg" || x.son === "gor" ? "" : ICERIK[x.son] ?? ""));
 export const olaySatiri = (x, gunlu) => `<li><span class="osa">${gunlu ? `${goreli(x.t)}${x.saat ? `<br>${ka(x.saat)}` : ""}` : ka(x.saat || "–")}</span><span><b>${x.href ? `<a href="${x.href}">${ka(x.kim)}</a>` : ka(x.kim)}</b>${x.suz === "aday" ? ` <span class="rz gonderildi">Görüşülüyor</span>` : ""}<br>${x.is ? `<button type="button" class="metin" data-is="${x.is}" data-id="${ka(x.id)}">${ka(x.ad)}</button>` : ka(x.ad)}<small>${[CAD[x.tur] ?? x.tur, olayDurum(x)].filter(Boolean).join(", ")}</small></span>${x.el && x.son !== "yapildi" && x.t <= bugun() ? `<button type="button" data-is="etk-bitti" data-id="${ka(x.id)}">Yapıldı</button>` : ""}</li>`;
 
 /** Hücrede yer az: önce görüşülenler, sonra içerik, en son günü gelen cevaplar. */
@@ -57,7 +67,7 @@ function gorunum(L, bosMetin) {
   const S = G.get(gun) ?? [], tek = new Set(L.map((x) => x.kim)).size < 2;
   return `<div class="tak"><div><div class="bas takb"><button type="button" data-is="tak-ay" data-id="-1" aria-label="Önceki ay">←</button><h3>${ayYaz.format(utc(bas))}</h3><button type="button" data-is="tak-ay" data-id="1" aria-label="Sonraki ay">→</button><button type="button" data-is="tak-gun" data-id="${bugun()}">Bugün</button></div>
   <div class="takg">${["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"].map((x) => `<span>${x}</span>`).join("")}${Array.from({ length: hafta * 7 }, (_, i) => { const g = gunEkle(ilk, i), D = [...(G.get(g) ?? [])].sort((x, y) => oncelik(x) - oncelik(y)); return `<button type="button" class="${g.startsWith(ay) ? "" : "dis"}${g === bugun() ? " bu" : ""}" data-is="tak-gun" data-id="${g}" aria-pressed="${g === gun}" aria-label="${uzun.format(utc(g))}, ${D.length} kayıt"><b>${+g.slice(8)}</b>${D.slice(0, D.length > 4 ? 3 : 4).map((x) => `<i class="${x.son}">${ka(tek ? x.ad : x.kim)}</i>`).join("")}${D.length > 4 ? `<em>${D.length - 3} tane daha</em>` : ""}${D.length ? `<u>${D.length}</u>` : ""}</button>`; }).join("")}</div>
-  <p class="lej"><span class="ic gor">Görüşme, arama</span><span class="ic onay">Onay bekleyen içerik</span><span class="ic onayli">Onaylı içerik</span><span class="ic planli">Planlanan içerik</span><span class="ic cikti">Çıktı</span><span class="ic isg">Son gün</span></p></div>
+  <p class="lej"><span class="ic gor">Görüşme, arama</span><span class="ic onay">Onay bekleyen içerik</span><span class="ic onayli">Onaylı içerik</span><span class="ic planli">Planlanan içerik</span><span class="ic cikti">Çıktı</span><span class="ic gorev">İş, reklam</span><span class="ic isg">Son gün</span></p></div>
   <section aria-live="polite"><h3>${uzun.format(utc(gun))}</h3><ul class="olay">${S.map((x) => olaySatiri(x)).join("") || `<li class="bos">Bu günde kayıt yok.</li>`}</ul>${L.length ? "" : `<p class="sol">${bosMetin}</p>`}</section></div>`;
 }
 const ekleD = (kime) => `<button type="button" class="ana" data-is="etk-yeni" data-id="${ka(kime)}">Güne ekle</button>`;
