@@ -8,11 +8,12 @@ import { siteConfig, officeAddressLine, officeMapsUrl, formatPhone } from "@/lib
 // service anchors point at /hizmetler, where each group is a real section
 // with its own copy; AR-GE lives only on the home page.
 const FOOTER_SERVICES = [
+  { label: "Marka ve İtibar", href: "/hizmetler#marka-itibar" },
   { label: "Instagram Reklam Ajansı", href: "/instagram-reklam-ajansi" },
   { label: "Google Ads Ajansı", href: "/google-ads-ajansi" },
   { label: "Sosyal Medya Ajansı", href: "/sosyal-medya-ajansi" },
   { label: "Yazılım ve Otomasyon", href: "/yazilim-ve-otomasyon" },
-  { label: "Web & İçerik", href: "/hizmetler#web-icerik" },
+  { label: "Web ve İçerik", href: "/hizmetler#web-icerik" },
   { label: "AR-GE", href: "/#ar-ge" },
 ];
 
@@ -83,8 +84,8 @@ export default function Footer() {
               <Logo zemin="koyu" className="h-8 md:h-10" />
             </Link>
             <p className="text-14 text-fg-muted leading-relaxed max-w-xs">
-              İşletmenizin dijital reklamlarını doğru hedef kitleye,
-              doğru bütçeyle ulaştırıyoruz.
+              Markanıza bakar, reklamınızı yönetir,
+              satışınızı artırırız.
             </p>
             <address className="not-italic space-y-2 text-14 text-fg-subtle">
               <p className="font-medium text-fg">{siteConfig.displayName}</p>

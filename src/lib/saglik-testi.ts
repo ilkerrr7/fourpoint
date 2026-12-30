@@ -79,8 +79,8 @@ export const SORULAR: TestSorusu[] = [
     id: "kreatif",
     soru: "Yayındaki reklam görselleriniz son 30 günde yenilendi mi?",
     eksik: "Reklam görselleriniz yorulmuş olabilir.",
-    konu: "kreatif yenileme",
-    ilkAdim: `İşletmenizde bir çekim günü yaparız; yeni kreatifler çekimden sonra en geç ${SOZ.kreatifOnay} içinde onayınızda olur.`,
+    konu: "reklamı yenileme",
+    ilkAdim: `İşletmenizde bir çekim günü yaparız; yeni reklamlar çekimden sonra en geç ${SOZ.kreatifOnay} içinde onayınızda olur.`,
     cozum: { etiket: "İçerik ve Reels Üretimi", href: "#icerik-reels" },
   },
   {
@@ -107,7 +107,7 @@ export const SONUC_BANTLARI: SonucBandi[] = [
     baslik: "Temeliniz sağlam",
     // 100'ün dürüst okuması: bu test temeli ölçer, büyümeyi ölçmez
     metin:
-      "Beş temel taşın beşi de yerinde: ölçüm, müşteri sayımı, hesap sahipliği, kreatif yenileme ve harita. Bu test burada biter, çünkü temeli ölçer; büyümeyi ölçmez.",
+      "Beş temel taşın beşi de yerinde: ölçüm, müşteri sayımı, hesap sahipliği, reklamı yenileme ve harita. Bu test burada biter, çünkü temeli ölçer; büyümeyi ölçmez.",
   },
   {
     min: 80,
@@ -159,16 +159,16 @@ export const BUYUME_SORULARI: TestSorusu[] = [
       "Kontrol için kendi reklamınızı Google'da aratmayın, gösterim istatistiklerinizi etkiler; Google Ads'teki Reklam Önizleme ve Teşhis Aracı'nı kullanın.",
     eksik: "Sizi şu an arayan kişinin karşısına rakibiniz çıkıyor olabilir.",
     konu: "Google arama reklamı",
-    ilkAdim: `Satın alma niyeti taşıyan aramaları (“fiyatı”, “randevu”, “en yakın”) seçer, ilk günden negatif kelime listesini kurarız; ilk plan sözleşmeden sonra en geç ${SOZ.kreatifOnay} içinde onayınızda.`,
+    ilkAdim: `Almaya niyetli kişinin yazdığı kelimeleri (“fiyatı”, “randevu”, “en yakın”) seçer, ilk günden işe yaramayan aramaları kapatırız; ilk plan sözleşmeden sonra en geç ${SOZ.kreatifOnay} içinde onayınızda.`,
     cozum: { etiket: "Google Arama Ağı Reklamları", href: "#google-arama" },
   },
   {
     id: "kreatif-testi",
-    soru: "Yeni kreatifleri birbirine karşı test edip kazananı beğeniyle değil, mesaj ya da randevu başı maliyetle mi seçiyorsunuz?",
-    eksik: "Kreatif seçimi tahminle yapılıyor; kazanan reklam görünmeden bütçe dağılıyor.",
-    konu: "kreatif testi",
+    soru: "Birkaç reklamı aynı anda deneyip hangisinin mesajı ya da randevuyu daha ucuza getirdiğine bakıyor musunuz?",
+    eksik: "Hangi reklamın tuttuğunu tahmin ediyorsunuz, para hepsine dağılıyor.",
+    konu: "reklam denemesi",
     ilkAdim:
-      "Aynı bütçeyle en az iki kreatifi ve iki metni yarıştırır, kazananı büyütür, kaybedeni kapatırız; her ay paketinizdeki adet kadar yeni test kreatifi hazırlarız.",
+      "En az iki görseli ve iki metni aynı anda deneriz. İyi gidene para ekler, gitmeyeni kapatırız.",
     cozum: { etiket: "Instagram Reklam Yönetimi", href: "#instagram-reklam" },
   },
   {

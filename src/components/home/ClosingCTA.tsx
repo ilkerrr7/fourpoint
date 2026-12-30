@@ -10,8 +10,8 @@ export function ClosingCTA() {
           <div>
             <h2 className="text-fg">Dördüncü nokta sizsiniz.</h2>
             <p className="mt-6 max-w-lg text-18 leading-relaxed text-fg-muted">
-              Üç yay ekibimiz, dördüncü nokta işletmeniz. Ücretsiz keşif görüşmesinde sizi tanıyalım, size özel bir
-              yol haritası çıkaralım.
+              Reklam, içerik ve yazılım bizde. İşi en iyi bilen ise sizsiniz. Bir oturalım, markanızın internette nasıl
+              göründüğüne birlikte bakalım. Görüşme ücretsiz.
             </p>
             <Button variant="primary" size="lg" href="/iletisim" className="mt-9">
               Görüşme ayarla

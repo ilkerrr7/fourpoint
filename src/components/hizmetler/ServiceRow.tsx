@@ -74,7 +74,7 @@ export function ServiceRow({ hizmet, sira }: { hizmet: Hizmet; sira: number }) {
 
           <details className="group mt-6 clear-both">
             <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-[var(--radius-button)] text-15 font-medium text-fg transition-colors duration-150 hover:text-accent [&::-webkit-details-marker]:hidden">
-              <span className="group-open:hidden">Kapsamı ve teslimatları gör</span>
+              <span className="group-open:hidden">Ne yapıyoruz, elinize ne geçiyor</span>
               <span className="hidden group-open:inline">Kapsamı gizle</span>
               <span className="sr-only">: {hizmet.title}</span>
               <svg

@@ -392,7 +392,7 @@ function IkinciKat({ buyume }: { buyume: TestKaydi | null }) {
       </h3>
       <p className="mt-3 max-w-2xl text-16 leading-relaxed text-fg-muted">
         Temel bitmeden kat çıkılmaz; sizinki tamam. Bu beş soru üstüne bakar: mesajlara dönüş hızı,
-        sizi tanıyan kitle, arama niyeti, kreatif testi ve reklamın düştüğü sayfa. Aynı düzen,
+        sizi tanıyan kitle, arama niyeti, reklam denemesi ve reklamın düştüğü sayfa. Aynı düzen,
         yaklaşık {TEST_SURESI}.
       </p>
 

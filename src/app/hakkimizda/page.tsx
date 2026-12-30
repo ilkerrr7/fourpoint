@@ -18,7 +18,7 @@ import { KIBRIS_YOLU } from "@/lib/kibris";
 
 const HAKKIMIZDA_BASLIGI = "Hakkımızda: Kimiz, Neredeyiz";
 const HAKKIMIZDA_ACIKLAMASI =
-  "Four Point Medya, İstanbul Bomonti'de çalışan bir dijital ajans ve teknoloji şirketidir. Reklam, içerik, web sitesi ve yazılımı tek ekipte yapar.";
+  "Four Point Medya, İstanbul Bomonti'de çalışan bir dijital ajans ve teknoloji şirketidir. Marka analizi, reklam, çekim ve web sitesini tek ekiple yapar.";
 
 export const metadata: Metadata = pageMetadata({
   title: HAKKIMIZDA_BASLIGI,
@@ -64,8 +64,8 @@ export default function HakkimizdaPage() {
             as="h1"
             headingId="hakkimizda-heading"
             badge="Hakkımızda"
-            title="İşletmelerin yanında, dürüst ve şeffaf."
-            description="Four Point Medya, İstanbul Şişli'de çalışan bir dijital ajans ve aynı zamanda bir teknoloji şirketidir. İşletmelerin dijitaldeki işlerini tek ekipte yapar: reklam, içerik, web sitesi ve yazılım."
+            title="Biz kimiz?"
+            description="Four Point Medya, İstanbul Şişli'de çalışan bir dijital ajans ve aynı zamanda bir teknoloji şirketidir. Markanızın internette nasıl göründüğünden reklamınıza, çekiminizden sitenize kadar hepsine aynı ekip bakar."
           />
         </Container>
       </section>
@@ -130,12 +130,12 @@ export default function HakkimizdaPage() {
             </h2>
             <div className="space-y-4 text-fg-muted text-18 leading-relaxed">
               <p>
-                İki kolda çalışıyoruz. Ajans tarafında Instagram, Facebook ve Google reklamlarını yönetiyor, içerik
-                ve Reels üretiyor, sosyal medya hesaplarını yürütüyoruz.
+                İşletmelerin internetteki sicilini çıkarıyor, rakiplerine bakıyor, yorumlarına cevap yetiştiriyoruz.
+                Instagram, Facebook ve Google reklamlarını yönetiyor, çekim yapıyor, hesaplarını yürütüyoruz.
               </p>
               <p>
-                Teknoloji tarafında web sitesi kuruyor, mesajlara cevap veren yapay zekâ asistanını ve WhatsApp
-                otomasyonunu devreye alıyor, reklamları yöneten altyapıyı kendi yazılım ekibimizle geliştiriyoruz.
+                Yazılım ekibimiz de içeride. Web sitesini ve WhatsApp&apos;tan cevap veren asistanı onlar yapıyor; bizim
+                kullandığımız araçları da onlar yazıyor.
               </p>
             </div>
             <ul className="mt-6 border-t border-deep">
@@ -161,28 +161,27 @@ export default function HakkimizdaPage() {
             </h2>
             <div className="space-y-4 text-fg-muted text-18 leading-relaxed">
               <p>
-                Birçok işletme sahibi dijital reklamlara para harcıyor ama
-                sonuç alamıyor. Hedefleme yanlış yapılıyor, raporlar anlaşılmıyor,
-                bütçe nereye gidiyor belli olmuyor.
+                İşini iyi yapan çok insan tanıyoruz. Yemeği güzel, eli düzgün, müşterisi
+                memnun. Ama internete bakınca bunların hiçbiri görünmüyor. İşi onun kadar
+                iyi olmayan rakibi daha çok satıyor.
               </p>
               <p>
-                Four Point olarak bu sorunu çözmek için yola çıktık. Amacımız
-                işletmelerin reklam süreçlerini şeffaf, anlaşılır ve sonuç
-                odaklı yönetmek.
+                Biz o farkı kapatmaya çalışıyoruz. Önce insanlar sizi aradığında ne
+                görüyor, ona bakıyoruz. Sonra iyi yaptığınız işi doğru kişilere
+                gösteriyoruz.
               </p>
               <p>
-                Reklam hesabınız her zaman size ait olur. Her adımı görürsünüz.
-                Raporlarımız teknik jargon yerine somut sonuçları anlatır.
-                Bütçenizin nereye gittiğini her zaman bilirsiniz.
+                Sonunda baktığımız şey de belli: satışınız arttı mı, artmadı mı. Bunu
+                garanti ediyor, şartlarını sözleşmeye yazıyoruz.
               </p>
             </div>
 
-            <h3 className="font-heading font-semibold text-fg mt-10 mb-4">Bunu yazılı söze döktük</h3>
+            <h3 className="font-heading font-semibold text-fg mt-10 mb-4">Verdiğimiz sözler</h3>
             <ul className="space-y-3 text-fg-muted text-16 leading-relaxed">
               <li>Reklam hesabı sizin adınıza kalır; şifrenizi istemeyiz.</li>
-              <li>Aylık çalışırız; uzun süreli taahhüt ve çıkış cezası yoktur.</li>
-              <li>Görüşmeden sonra {SOZ.yaziliDonus} içinde yazılı dönüş yaparız.</li>
-              <li>{cumleBasi(SOZ.haftalikOzet)} kısa özet, her ay rapor göndeririz.</li>
+              <li>Aylık çalışabilirsiniz. Aylık çalışmada çıkış cezası yoktur.</li>
+              <li>Görüşmeden sonra {SOZ.yaziliDonus} içinde yazılı döneriz.</li>
+              <li>{cumleBasi(SOZ.haftalikOzet)} görüşür, her ay rapor göndeririz.</li>
             </ul>
             <Link href="/nasil-calisiyoruz" className={`${BAGLANTI} mt-4`}>
               Süreci gün gün görün <Arrow />
@@ -196,7 +195,7 @@ export default function HakkimizdaPage() {
         <Container>
           <SectionHeading
             badge="Değerlerimiz"
-            title="Neye inanıyoruz?"
+            title="Nasıl çalışırız?"
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-4xl mx-auto mt-10">
             <Card variant="surface" hover className="p-6">
@@ -206,10 +205,10 @@ export default function HakkimizdaPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                 </svg>
               </div>
-              <h3 className="font-heading font-semibold text-fg mb-2">Şeffaflık</h3>
+              <h3 className="font-heading font-semibold text-fg mb-2">Saklamayız</h3>
               <p className="text-fg-muted text-14 leading-relaxed">
-                Gizli kalem, sürpriz fatura, anlaşılmayan rapor olmaz.
-                Her şeyi açıkça konuşuruz.
+                Neye ne harcandığını görürsünüz. Kötü giden bir şey varsa
+                önce biz söyleriz.
               </p>
             </Card>
 
@@ -219,10 +218,10 @@ export default function HakkimizdaPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
                 </svg>
               </div>
-              <h3 className="font-heading font-semibold text-fg mb-2">Dürüstlük</h3>
+              <h3 className="font-heading font-semibold text-fg mb-2">Lafı uzatmayız</h3>
               <p className="text-fg-muted text-14 leading-relaxed">
-                Yapamayacağımız şeyi vaat etmeyiz. Durum ne olursa olsun,
-                gerçeği söyleriz.
+                Anlamadığınız bir rapor yazdıysak kabahat bizdedir. Sorun,
+                düz Türkçeyle anlatalım.
               </p>
             </Card>
 
@@ -232,10 +231,10 @@ export default function HakkimizdaPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5m.75-9 3-3 2.148 2.148A12.061 12.061 0 0 1 16.5 7.605" />
                 </svg>
               </div>
-              <h3 className="font-heading font-semibold text-fg mb-2">Veri Odaklılık</h3>
+              <h3 className="font-heading font-semibold text-fg mb-2">Hileye girmeyiz</h3>
               <p className="text-fg-muted text-14 leading-relaxed">
-                Kararlarımızı hislere değil, verilere dayandırırız.
-                Her optimizasyon ölçülebilir sonuçlara dayanır.
+                Sahte yorum yazmaz, takipçi satın almayız. Bugün iyi görünür,
+                yarın markanızın başını ağrıtır.
               </p>
             </Card>
           </div>
@@ -252,8 +251,8 @@ export default function HakkimizdaPage() {
             Tanışalım mı?
           </h2>
           <p className="text-fg-muted text-18 mb-8 max-w-xl mx-auto">
-            İşletmenizi anlamak, ihtiyaçlarınızı dinlemek ve birlikte çalışıp
-            çalışamayacağımızı değerlendirmek için bir görüşme yapalım.
+            Gelin, bir çay içelim ya da görüntülü konuşalım. İşinizi anlatın, birlikte
+            yapabilir miyiz bakalım.
           </p>
           <Button variant="primary" size="lg" href="/iletisim">
             Görüşme ayarla

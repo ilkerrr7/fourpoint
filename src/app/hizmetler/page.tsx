@@ -7,7 +7,7 @@ import { ServiceRow } from "@/components/hizmetler/ServiceRow";
 import { SaglikTesti } from "@/components/hizmetler/SaglikTesti";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbJsonLd } from "@/lib/schema";
-import { REKLAM_GRUPLARI, DESTEK_GRUBU, BASLANGIC_ONERILERI, type HizmetGrubu } from "@/lib/hizmetler";
+import { MARKA_GRUBU, REKLAM_GRUPLARI, DESTEK_GRUBU, BASLANGIC_ONERILERI, type HizmetGrubu } from "@/lib/hizmetler";
 import { SOZ, sayiYazi, cumleBasi } from "@/lib/sozler";
 import { SORULAR } from "@/lib/saglik-testi";
 import {
@@ -30,9 +30,9 @@ const GRUP_OZET_SAYFALARI: Record<string, OdakSayfasi[] | undefined> = {
 };
 
 export const metadata: Metadata = pageMetadata({
-  title: "Meta ve Google Reklam Hizmetleri",
+  title: "Marka, Reklam ve Sosyal Medya Hizmetleri",
   description:
-    "Her hizmetin kapsamı, teslimatı ve süresi açıkça yazılı: Meta ve Google reklam yönetimi, Piksel ve Dönüşüm API ölçümü. Önce Reklam Sağlık Testi'ni yapın.",
+    "Rakip analizi, marka itibarı, konumlandırma, satış artırma garantisi, Meta ve Google reklamları, çekim ve web sitesi. Ne yaptığımız, elinize ne geçeceği yazılı.",
   path: "/hizmetler",
   shareImage: "file",
 });
@@ -99,26 +99,28 @@ export default function HizmetlerPage() {
             as="h1"
             headingId="hizmetler-heading"
             badge="Hizmetler"
-            title="Ne aldığınızı bilerek reklam verin."
-            description="Her hizmette dört şeyi açıkça yazıyoruz: o hizmet yoksa neyi kaybettiğinizi, tam olarak ne yaptığımızı, elinize ne geçtiğini ve ne zaman geçtiğini."
+            title="Ne yapıyoruz, elinize ne geçiyor?"
+            description="Hepsine birden ihtiyacınız olmayabilir. Önce markanızın durumuna bakar, hangisiyle başlayacağımıza birlikte karar veririz."
           />
 
-          {/* Atlama bağlantıları: önce test, sonra platform grupları */}
+          {/* Atlama bağlantıları */}
           <nav className="mt-10 flex flex-wrap items-center justify-center gap-3" aria-label="Sayfa bölümleri">
             <Button href="#saglik-testi" variant="secondary" size="sm">
-              Önce Kendinizi Test Edin
+              Reklamınızı test edin
             </Button>
-            {REKLAM_GRUPLARI.map((grup) => (
+            {[MARKA_GRUBU, ...REKLAM_GRUPLARI].map((grup) => (
               <Button key={grup.id} href={`#${grup.id}`} variant="secondary" size="sm">
                 {grup.label}
               </Button>
             ))}
             <Button href={`#${DESTEK_GRUBU.id}`} variant="ghost" size="sm">
-              Web &amp; İçerik
+              İçerik ve web
             </Button>
           </nav>
         </Container>
       </section>
+
+      <GrupBolumu grup={MARKA_GRUBU} />
 
       {/* İmza bölümü: Reklam Sağlık Testi */}
       <section
@@ -130,12 +132,11 @@ export default function HizmetlerPage() {
           <div className="max-w-4xl space-y-5">
             <Badge>Reklam Sağlık Testi</Badge>
             <h2 id="saglik-testi-heading" className="text-fg">
-              Reklamınız gerçekten çalışıyor mu?
+              Reklamınız işe yarıyor mu?
             </h2>
             <p className="text-fg-muted text-18 leading-relaxed max-w-2xl">
-              {cumleBasi(sayiYazi(SORULAR.length))} soruya dürüstçe cevap verin. Birine bile
-              &ldquo;bilmiyorum&rdquo; diyorsanız, bütçenizin bir kısmı nereye gittiği görünmeden
-              harcanıyor olabilir.
+              {cumleBasi(sayiYazi(SORULAR.length))} soru var, kısa sürer. Birine bile &ldquo;bilmiyorum&rdquo; diyorsanız
+              paranızın bir kısmı boşa gidiyor olabilir.
             </p>
           </div>
           <div className="max-w-5xl">
@@ -156,10 +157,10 @@ export default function HizmetlerPage() {
           <div className="max-w-4xl space-y-5">
             <Badge>Nereden Başlamalı</Badge>
             <h2 id="baslangic-heading" className="text-fg">
-              Hangi hizmetle başlamalısınız?
+              Hangisiyle başlamalı?
             </h2>
             <p className="text-fg-muted text-18 leading-relaxed max-w-2xl">
-              En sık gördüğümüz dört durum ve önerimiz.
+              Bize en çok bu durumlarda geliyorlar.
             </p>
           </div>
 
@@ -184,11 +185,10 @@ export default function HizmetlerPage() {
       {/* Kapanış */}
       <section className="py-16 md:py-24 text-center" aria-label="İletişim çağrısı">
         <Container>
-          <h2 className="text-fg mb-4">Mevcut reklam hesabınıza birlikte bakalım.</h2>
+          <h2 className="text-fg mb-4">Gelin, markanıza birlikte bakalım.</h2>
           <p className="text-fg-muted text-18 mb-8 max-w-2xl mx-auto">
-            Ücretsiz keşif görüşmesinde hesabınızı birlikte açarız. Gördüğümüz eksikleri görüşmeden
-            sonra {SOZ.yaziliDonus} içinde WhatsApp&apos;tan yazılı göndeririz; bizimle çalışmasanız da
-            liste sizde kalır.
+            İnternette nasıl göründüğünüze ve varsa reklam hesabınıza birlikte bakarız. Gördüğümüz eksikleri görüşmeden
+            sonra {SOZ.yaziliDonus} içinde WhatsApp&apos;tan yazarız. Bizimle çalışmasanız da liste sizde kalır.
           </p>
           <Button variant="primary" size="lg" href="/iletisim">
             Görüşme ayarla

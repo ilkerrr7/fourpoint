@@ -17,6 +17,6 @@ export interface MediaSlotConfig {
   priority?: boolean;
 }
 
-// Boş: ana sayfadaki ara görselin yerini canlı konsol aldı (EngineConsole).
+// Boş: ana sayfada ara görsel yok.
 // Yeni bir fotoğraf/video eklenecekse buraya bir slot tanımlanır.
 export const mediaSlots: Record<string, MediaSlotConfig> = {};

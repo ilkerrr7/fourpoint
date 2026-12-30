@@ -8,16 +8,16 @@ import { EASE_OUT_EXPO } from "@/lib/motion";
 
 const steps = [
   {
-    title: "Keşif Görüşmesi",
-    desc: "İşinizi, müşterinizi ve beklentinizi anlıyoruz. Bu görüşme ücretsiz ve bağlayıcı değil.",
+    title: "Tanışırız",
+    desc: "Ne sattığınızı, kime sattığınızı ve nerede tıkandığınızı anlatırsınız. Görüşme ücretsizdir, sizi hiçbir şeye bağlamaz.",
   },
   {
-    title: "Strateji ve Kurulum",
-    desc: "Hedef kitle analizi, reklam stratejisi ve kreatif planlamayı birlikte oluşturuyoruz. Onayınız olmadan reklam açmıyoruz.",
+    title: "Durumunuzu çıkarırız",
+    desc: "Google puanınıza, yorumlarınıza, sosyal medyanıza, sitenize ve rakiplerinize bakarız. Neyiniz iyi, ne eksik, ilk iki ayda ne yapmalı, hepsini önünüze koyarız.",
   },
   {
-    title: "Optimizasyon ve Raporlama",
-    desc: "Reklamları sürekli izliyor, optimize ediyor ve size düzenli, anlaşılır raporlar sunuyoruz.",
+    title: "Her hafta yürütürüz",
+    desc: "Gelecek haftanın işlerini hafta sonuna doğru onayınıza göndeririz. Pazartesi görüşür, geçen haftayı kapatır, yenisine başlarız.",
   },
 ];
 
@@ -35,7 +35,7 @@ export function Process() {
   return (
     <section className="py-section bg-surface">
       <Container>
-        <SectionHeading badge="Süreç" title="Nasıl çalışıyoruz?" description="Üç aşamada net bir süreç. Sürpriz yok, gizli adım yok." />
+        <SectionHeading badge="Süreç" title="Nasıl çalışıyoruz?" description="İlk görüşmeden haftalık düzene kadar işler böyle ilerler." />
 
         {/* Süreç rotası (effects.css "Process route"): adımlar tek bir hatla
             bağlı, düğümler sırayla yanar. Metin canlanması eskisi gibi

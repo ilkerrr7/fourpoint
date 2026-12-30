@@ -33,13 +33,17 @@ export function serializeJsonLd(data: Record<string, unknown>): string {
  * yoksa /hizmetler'deki çapası (2026-12-21: hepsi /hizmetler'e gidiyordu).
  */
 const SERVICES: { name: string; description: string; path: string }[] = [
-  { name: "Meta reklam yönetimi (Instagram ve Facebook)", description: "Instagram ve Facebook reklamlarının kurulumu, yönetimi ve optimizasyonu.", path: "/instagram-reklam-ajansi" },
+  { name: "Marka durum raporu (internet sicili)", description: "Google puanı, yorumlar, sosyal medya, site, haber ve şikâyetlerin taranması; güçlü yanlar, eksikler ve ilk iki ayın planı.", path: "/hizmetler#internet-sicili" },
+  { name: "Marka itibarı yönetimi", description: "Gerçek müşterilerden yorum isteme, yorumlara cevap yazma ve şikâyet takibi.", path: "/hizmetler#marka-itibari" },
+  { name: "Rakip analizi", description: "Rakiplerin puan, yorum, fiyat, kampanya, site ve sosyal medyasının karşılaştırılması.", path: "/hizmetler#rakip-analizi" },
+  { name: "Marka konumlandırma", description: "Markanın neden seçileceğinin belirlenmesi; reklam, site ve profil dilinin buna göre düzenlenmesi.", path: "/hizmetler#marka-konumlandirma" },
+  { name: "Meta reklam yönetimi (Instagram ve Facebook)", description: "Instagram ve Facebook reklamlarının kurulması ve yönetilmesi.", path: "/instagram-reklam-ajansi" },
   { name: "Google reklam yönetimi", description: "Google Arama, Haritalar, Performance Max ve YouTube reklamlarının yönetimi.", path: "/google-ads-ajansi" },
   { name: "Retargeting", description: "Siteyi ziyaret edip ayrılanları geri kazanan yeniden hedefleme kampanyaları.", path: "/hizmetler#retargeting" },
   { name: "Ölçüm altyapısı (Meta Pikseli ve Dönüşüm API'si)", description: "Meta Pikseli ve Dönüşüm API'sinin birlikte kurulumu, olay eşleştirmesi ve testi.", path: "/hizmetler#olcum-altyapisi" },
   { name: "Raporlama ve analiz", description: "Haftalık özet ve aylık rapor: harcama, gelen sonuç ve sonuç başı maliyet.", path: "/hizmetler#raporlama" },
-  { name: "Web sitesi", description: "Reklamın indiği, hızlı açılan ve dönüşüm odaklı sayfalar.", path: "/hizmetler#web-sitesi" },
-  { name: "İçerik ve Reels üretimi", description: "Reklam kreatiflerinin çekimden kurguya üretimi.", path: "/hizmetler#icerik-reels" },
+  { name: "Web sitesi", description: "Telefonda hızlı açılan, mesaja, randevuya ya da satışa götüren sayfalar.", path: "/hizmetler#web-sitesi" },
+  { name: "İçerik ve Reels üretimi", description: "İşletmede çekim, Reels kurgusu ve reklam videoları.", path: "/hizmetler#icerik-reels" },
   { name: "Sosyal medya yönetimi", description: "Düzenli paylaşım, tutarlı görsel dil ve mesaj yanıtlama.", path: "/sosyal-medya-ajansi" },
   { name: "Yapay zekâ asistanı ve WhatsApp otomasyonu", description: "Instagram ve WhatsApp mesajlarına otomatik yanıt, randevu ve hatırlatma.", path: "/hizmetler#yapay-zeka-asistani" },
 ];
@@ -73,6 +77,9 @@ export function organizationJsonLd(): Record<string, unknown> {
     },
     areaServed: HIZMET_BOLGESI,
     knowsAbout: [
+      "Rakip analizi",
+      "Marka konumlandırma",
+      "Marka itibarı yönetimi",
       "Meta reklam yönetimi",
       "Instagram reklamları",
       "Facebook reklamları",

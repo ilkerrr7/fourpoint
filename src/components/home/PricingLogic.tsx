@@ -3,20 +3,20 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 
 const pricingItems = [
   {
-    title: "Ajans Ücreti",
-    description: "Stratejinizi oluşturmak, reklamları yönetmek ve optimize etmek için aldığımız hizmet bedelidir. İşletmenize özel belirlenir.",
+    title: "Bize ödediğiniz",
+    description: "Planı yapmanın, çekimin, reklamı ve hesapları yönetmenin karşılığı. İşinizin büyüklüğüne ve neye ihtiyacınız olduğuna göre konuşuruz.",
   },
   {
-    title: "Reklam Bütçesi",
-    description: "Meta veya Google'a doğrudan ödediğiniz reklam harcamasıdır. Bu para bize değil, reklam platformuna gider.",
+    title: "Reklama giden",
+    description: "Bu parayı kendi kartınızdan doğrudan Meta'ya ya da Google'a ödersiniz. Bizim elimizden geçmez.",
   },
   {
-    title: "Neden Ayrı?",
-    description: "Ajans ücreti ile reklam bütçesi farklı kalemlerdir. Biz ikisini birbirine karıştırmayız, siz de karıştırmayın.",
+    title: "Neden ikisi ayrı?",
+    description: "Ayrı olunca reklama tam olarak ne gittiğini kendi hesabınızda görürsünüz. Bütçeyi artırmak da azaltmak da sizin kararınız.",
   },
   {
-    title: "Gizli Maliyet Yok",
-    description: "Kurulum ücreti, çıkış cezası, sürpriz fatura yok. Başlamadan önce her şeyi konuşuruz.",
+    title: "Sonradan çıkan bir şey yok",
+    description: "Neyi kaça yapacağımızı başlamadan yazarız. Ek bir iş çıkarsa önce size sorarız, siz istemezseniz yapmayız.",
   },
 ];
 
@@ -25,8 +25,8 @@ export function PricingLogic() {
     <section className="py-section">
       <Container>
         <SectionHeading
-          title="Neyi neden ücretlendiriyoruz?"
-          description="Fiyat listesi vermiyoruz çünkü her işletmenin ihtiyacı farklı. Ama neye para ödediğinizi bilmeniz hakkınız."
+          title="Paranız nereye gidiyor?"
+          description="Bir kuaförle bir inşaat firmasının ihtiyacı aynı değil, o yüzden buraya liste koymadık. Ama neye para vereceğinizi baştan bilin isteriz."
         />
         <dl className="mx-auto mt-14 grid max-w-5xl gap-4 md:mt-16 md:grid-cols-2">
           {pricingItems.map((kalem) => (

@@ -11,7 +11,7 @@ export function FAQ() {
   return (
     <section className="bg-surface py-section">
       <Container>
-        <SectionHeading badge="SSS" title="Sıkça Sorulan Sorular" />
+        <SectionHeading badge="SSS" title="En çok sorulanlar" />
 
         <motion.div
           className="max-w-2xl mx-auto mt-14"

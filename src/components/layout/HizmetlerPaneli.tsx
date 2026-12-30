@@ -11,23 +11,22 @@ import { TestKarti } from "./TestKarti";
 const SOZLER = [
   `teklif ${SOZ.yaziliDonus}`,
   `ölçüm, erişimden sonra ${SOZ.olcumKurulumu}`,
-  `kreatif onayı ${SOZ.kreatifOnay}`,
+  `reklamlar onayınıza ${SOZ.kreatifOnay}`,
   `yayın ${SOZ.yayin}`,
 ];
 
 /**
- * Üst menüdeki Hizmetler paneli (1024px ve üstü). Sunucu bileşeni: on üç
- * hizmet, her birinin altında bir satırlık kanca (hizmetler.ts `kanca`),
+ * Üst menüdeki Hizmetler paneli (1024px ve üstü). Sunucu bileşeni: bütün
+ * hizmetler, her birinin altında bir satırlık kanca (hizmetler.ts `kanca`),
  * Reklam Sağlık Testi kartı ve yazılı süreler. Açılıp kapanmasını
  * HeaderIstemci yönetir; bağlantıya tıklanınca panel kapanır.
  *
- * 1280px ve üstünde dört sütun (üç grup + test kartı); 1024–1279px arasında
- * üç grup yan yana, test kartı altta yatay.
+ * Dört grup yan yana, test kartı altta yatay.
  */
 export function HizmetlerPaneli({ soruSayisi }: { soruSayisi: number }) {
   return (
     <Container>
-      <div className="grid grid-cols-3 gap-x-10 gap-y-6 pt-8 pb-7 xl:grid-cols-[1fr_1fr_1fr_1.2fr]">
+      <div className="grid grid-cols-4 gap-x-8 gap-y-6 pt-8 pb-7 xl:gap-x-10">
         {MENU_GRUPLARI.map((grup) => (
           <div key={grup.id}>
             <p
@@ -52,7 +51,7 @@ export function HizmetlerPaneli({ soruSayisi }: { soruSayisi: number }) {
             </ul>
           </div>
         ))}
-        <TestKarti varyant="panel" soruSayisi={soruSayisi} className="col-span-3 xl:col-span-1 xl:self-start" />
+        <TestKarti varyant="panel" soruSayisi={soruSayisi} className="col-span-4" />
       </div>
 
       <div className="flex items-center justify-between gap-6 border-t border-deep py-3.5">

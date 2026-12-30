@@ -19,51 +19,51 @@ const services: Record<TabId, { title: string; desc: string; diagram: ServiceDia
   meta: [
     {
       title: "Instagram Reklam Yönetimi",
-      desc: "Hedef kitlenize görsel ve video reklamlarla ulaşıyoruz. Doğru kitleye, doğru mesajla.",
+      desc: "Reklamınız, sizden alışveriş yapma ihtimali olan kişilere çıkar. Görseli ve videoyu da biz hazırlarız.",
       diagram: "instagram",
     },
     {
       title: "Facebook Reklam Yönetimi",
-      desc: "Geniş Facebook ağında işletmenizi potansiyel müşterilerinizin önüne çıkarıyoruz.",
+      desc: "Müşterilerinizin bir kısmı Instagram'da değil, burada. Onlardan mesaj, arama ya da form toplarız.",
       diagram: "facebook",
     },
     {
-      title: "Retargeting",
-      desc: "Sitenizi ziyaret edip ayrılanları geri kazanıyoruz. İlgilenen kitleyi kaybetmiyoruz.",
+      title: "Yarım kalan müşteri",
+      desc: "Sitenize girip almadan çıkanlara ya da size yazıp vazgeçenlere kendinizi yeniden hatırlatırız.",
       diagram: "retargeting",
     },
   ],
   google: [
     {
       title: "Google Arama Reklamları",
-      desc: "Sizi arayan müşterinin karşısına, aradığı anda çıkıyoruz. Doğru anahtar kelime, boşa gitmeyen bütçe.",
+      desc: "Biri Google'a sizin işinizi yazdığında karşısına siz çıkarsınız. İşinize yaramayan aramalara para gitmez.",
       diagram: "arama",
     },
     {
       title: "Google Haritalar & İşletme Profili",
-      desc: "Yakınınızda arayanlar sizi bulsun. Profilinizi kuruyor, düzenli tutuyor ve haritalarda görünürlüğünüzü artırıyoruz.",
+      desc: "Yakınınızda arayan sizi bulsun. Kaydınızı düzeltir, gerçek müşterilerinizden yorum ister, gelen yoruma cevap yazarız.",
       diagram: "haritalar",
     },
     {
       title: "Performance Max",
-      desc: "Arama, YouTube, Gmail ve Haritalar'da tek kampanyayla görünün. Google'ın tüm ağını hedefinize göre çalıştırıyoruz.",
+      desc: "Google'ın arama, YouTube, Gmail ve Haritalar'daki reklam yerlerini tek kampanyada topluyoruz.",
       diagram: "pmax",
     },
     {
       title: "YouTube Reklamları",
-      desc: "Video reklamlarla markanızı doğru kitleye izletiyoruz. Ölçülebilir erişim, ölçülebilir etki.",
+      desc: "Videonuzu, ilgilendiği konuya bakan kişiye izletiriz. Kaç kişinin izleyip size geldiğini görürsünüz.",
       diagram: "youtube",
     },
     {
       title: "Google Alışveriş Reklamları",
-      desc: "E-ticaret ürünlerinizi fiyatı ve görseliyle arama sonuçlarında öne çıkarıyoruz.",
+      desc: "Ürününüz, arayan kişinin karşısına fotoğrafı ve fiyatıyla çıkar.",
       diagram: "alisveris",
     },
   ],
 };
 
 
-const extras = ["Web sitesi", "İçerik & Reels üretimi", "Sosyal medya yönetimi"];
+const extras = ["Çekim ve Reels", "Sosyal medya yönetimi", "Web ve satış sitesi", "Yorum takibi", "WhatsApp asistanı"];
 
 const rowContainer = {
   hidden: {},
@@ -130,8 +130,8 @@ export function Services() {
       <Container>
         <SectionHeading
           badge="Hizmetler"
-          title="İşletmeniz için ne yapıyoruz?"
-          description="Dijital pazarlama hedeflerinize ulaşmak için etkili ve şeffaf çözümler sunuyoruz."
+          title="Sonra sizi doğru kişinin önüne çıkarırız."
+          description="Hangi reklamı nerede vereceğimize, müşterinizin sizi nerede aradığına bakıp karar veririz."
           align="left"
         />
 
@@ -243,7 +243,7 @@ export function Services() {
         >
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-6">
             <p className="font-heading text-18 font-medium text-fg">
-              Reklamın çalışması için gerekenleri de yapıyoruz.
+              Reklam tek başına satmaz. Gerisi de bizde.
             </p>
             <ul className="flex flex-wrap gap-2" aria-label="Ek hizmetler">
               {extras.map((label) => (
@@ -257,7 +257,7 @@ export function Services() {
             </ul>
           </div>
           <Button href="/iletisim" variant="secondary" size="sm" className="self-start md:self-auto shrink-0">
-            Detay için görüşelim
+            Görüşme ayarla
           </Button>
         </motion.div>
       </Container>

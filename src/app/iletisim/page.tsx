@@ -9,7 +9,7 @@ import { breadcrumbJsonLd, kurumSayfasiJsonLd } from "@/lib/schema";
 import { siteConfig, officeAddressLine, officeMapsUrl, formatPhone } from "@/lib/site-config";
 
 const ILETISIM_ACIKLAMASI =
-  "Ücretsiz keşif görüşmesi için bize yazın. İşletmenizi dinleyelim, reklam ihtiyaçlarınızı birlikte değerlendirip size özel bir yol haritası çıkaralım.";
+  "Ücretsiz keşif görüşmesi için bize yazın. İşinizi anlatın, markanızın internette nasıl göründüğüne birlikte bakalım.";
 
 export const metadata: Metadata = pageMetadata({
   title: "İletişim: Ücretsiz Keşif Görüşmesi",
@@ -37,8 +37,8 @@ export default function IletisimPage() {
             as="h1"
             headingId="iletisim-heading"
             badge="İletişim"
-            title="Ücretsiz keşif görüşmesi için yazın."
-            description="Formu doldurun, en kısa sürede sizinle iletişime geçelim. Bağlayıcı değil, sadece bir tanışma."
+            title="Yazın, konuşalım."
+            description="Formu doldurun ya da WhatsApp'tan yazın, size dönelim. Görüşme ücretsiz, sizi bir şeye bağlamaz."
           />
         </Container>
       </section>
@@ -158,32 +158,32 @@ export default function IletisimPage() {
               {/* Info box */}
               <div className="rounded-[var(--radius-card)] bg-surface border border-deep/50 p-6">
                 <h3 className="font-heading text-14 font-semibold text-fg mb-3">
-                  Görüşmede neler konuşacağız?
+                  Görüşmede ne konuşacağız?
                 </h3>
                 <ul className="space-y-2 text-14 text-fg-muted">
                   <li className="flex items-start gap-2">
                     <svg className="w-4 h-4 text-primary shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                     </svg>
-                    İşletmenizin hedef kitlesini tanımlama
+                    Ne satıyorsunuz, müşteriniz kim
                   </li>
                   <li className="flex items-start gap-2">
                     <svg className="w-4 h-4 text-primary shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                     </svg>
-                    Mevcut reklam durumunuzu değerlendirme
+                    İnternette nasıl görünüyorsunuz, rakipleriniz ne yapıyor
                   </li>
                   <li className="flex items-start gap-2">
                     <svg className="w-4 h-4 text-primary shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                     </svg>
-                    Bütçe ve beklenti konuşması
+                    Ne kadar satmak istiyorsunuz, ne kadar ayırabilirsiniz
                   </li>
                   <li className="flex items-start gap-2">
                     <svg className="w-4 h-4 text-primary shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                     </svg>
-                    Birlikte çalışma uyumunu değerlendirme
+                    Birlikte çalışabilir miyiz
                   </li>
                 </ul>
               </div>

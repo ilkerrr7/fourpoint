@@ -20,7 +20,7 @@ import {
 
 export const metadata: Metadata = pageMetadata({
   title: "Nasıl Çalışıyoruz: Gün Gün Reklam Süreci",
-  description: `Keşif görüşmesinden ilk rapora ${sayiYazi(ADIMLAR.length)} adım ve her adımın süresi: ${SOZ.yaziliDonus} içinde teklif, ${SOZ.olcumKurulumu} içinde ölçüm kurulumu, onayınız olmadan yayın yok.`,
+  description: `İlk görüşmeden ilk rapora ${sayiYazi(ADIMLAR.length)} adım: ${SOZ.yaziliDonus} içinde teklif, ${SOZ.olcumKurulumu} içinde ölçüm kurulumu, satış artırma garantisi ve şartları.`,
   path: "/nasil-calisiyoruz",
   shareImage: "file",
 });
@@ -41,8 +41,8 @@ export default function NasilCalisiyoruzPage() {
             as="h1"
             headingId="nasil-heading"
             badge="Süreç"
-            title="Her adım, her süre."
-            description="İlk görüşmeden ilk rapora ne zaman ne olacağını baştan bilin. Sürpriz yok, gizli adım yok."
+            title="Başlayınca ne olacak?"
+            description="İlk görüşmeden ilk rapora kadar ne yapacağımızı sırasıyla yazdık."
           />
 
           {/* Sözler, rakamla: değerler lib/sozler.ts'den */}
@@ -123,7 +123,7 @@ export default function NasilCalisiyoruzPage() {
               <h2 id="teslimatlar-heading" className="text-fg">
                 Her ay elinize geçenler
               </h2>
-              <p className="text-fg-muted text-18 leading-relaxed">Biri eksikse sormanız yeterli.</p>
+              <p className="text-fg-muted text-18 leading-relaxed">Biri gelmediyse yazın, hesabını verelim.</p>
             </div>
 
             <div className="lg:col-span-7">
@@ -164,7 +164,7 @@ export default function NasilCalisiyoruzPage() {
               ))}
             </dl>
             <p className="mt-6 text-16 text-fg">
-              Raporu okurken bir terime takılırsanız, raporu biz yanlış yazmışız demektir.
+              Raporda anlamadığınız bir kelime varsa kabahat bizdedir, sorun.
             </p>
           </div>
         </Container>
@@ -180,7 +180,7 @@ export default function NasilCalisiyoruzPage() {
                 Sizden ne istiyoruz?
               </h2>
               <p className="text-fg-muted text-18 leading-relaxed">
-                Reklam müşteriyi kapınıza getirir; içeri almak sizin elinizde. Birlikte çalışırken
+                Müşteriyi kapınıza biz getiririz, içeri buyur edecek olan sizsiniz. Bunun için
                 sizden {sayiYazi(SIZDEN.length)} şey istiyoruz.
               </p>
             </div>
@@ -210,10 +210,10 @@ export default function NasilCalisiyoruzPage() {
           <div className="max-w-3xl space-y-5">
             <Badge>İlk 90 Gün</Badge>
             <h2 id="ilk-90-heading" className="text-fg">
-              İlk üç ay: önce yeni müşteri
+              İlk üç ayda ne olur?
             </h2>
             <p className="text-fg-muted text-18 leading-relaxed">
-              İlk üç ay reklam yönetimine odaklanırız; öncelik size yeni müşteri getirmek.
+              İlk işimiz size yeni müşteri getirmek.
             </p>
           </div>
 
@@ -235,10 +235,10 @@ export default function NasilCalisiyoruzPage() {
         <Container>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
             <Card id="garanti" variant="elevated" className="p-6 md:p-10 h-full">
-              <h2 className="text-fg text-28">Garanti veriyor musunuz?</h2>
+              <h2 className="text-fg text-28">Satışı garanti ediyor musunuz?</h2>
               <p className="mt-4 text-fg-muted text-16 leading-relaxed">{GARANTI.giris}</p>
               <p className="mt-6 text-13 font-medium text-fg-subtle">
-                Garanti ettiklerimiz
+                Ayrıca söz verdiklerimiz
               </p>
               <ul className="mt-4 space-y-3">
                 {GARANTI.verdiklerimiz.map((madde) => (
@@ -260,7 +260,7 @@ export default function NasilCalisiyoruzPage() {
             </Card>
 
             <Card id="ayrilik" variant="elevated" className="p-6 md:p-10 h-full">
-              <h2 className="text-fg text-28">Yollarımızı ayırırsak</h2>
+              <h2 className="text-fg text-28">Ayrılmak isterseniz</h2>
               <p className="mt-4 text-fg-muted text-16 leading-relaxed">{AYRILIK.giris}</p>
               <ul className="mt-6 space-y-3">
                 {AYRILIK.maddeler.map((madde) => (
@@ -279,9 +279,9 @@ export default function NasilCalisiyoruzPage() {
       <section className="py-16 md:py-24 text-center" aria-label="İlk adım">
         <Container>
           <Badge>İlk Adım</Badge>
-          <h2 className="text-fg mt-4 mb-4">İlk adımı birlikte atalım.</h2>
+          <h2 className="text-fg mt-4 mb-4">Önce bir tanışalım.</h2>
           <p className="text-fg-muted text-18 mb-8 max-w-xl mx-auto">
-            Keşif görüşmesi ücretsizdir, {SOZ.kesifGorusmesi} sürer ve bağlayıcı değildir. Gördüğümüz
+            Görüşme ücretsiz, {SOZ.kesifGorusmesi} sürer, sizi bir şeye bağlamaz. Gördüğümüz
             eksikleri {SOZ.yaziliDonus} içinde yazılı göndeririz.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">

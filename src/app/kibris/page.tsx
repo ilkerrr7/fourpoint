@@ -18,7 +18,7 @@ import {
 export const metadata: Metadata = pageMetadata({
   title: "Kıbrıs'ta Instagram ve Google Reklam Yönetimi",
   description:
-    "KKTC'deki işletmeler için Instagram, Facebook ve Google reklam yönetimi: Lefkoşa, Girne, Gazimağusa. Hesap sizin adınıza, ölçüm şeffaf, aylık çalışma.",
+    "KKTC'deki işletmeler için Instagram, Facebook ve Google reklam yönetimi: Lefkoşa, Girne, Gazimağusa. Önce markanıza ve rakiplerinize bakarız. Hesap sizin adınıza.",
   path: KIBRIS_YOLU,
   shareImage: "file",
 });
@@ -43,7 +43,7 @@ export default function KibrisPage() {
             headingId="kibris-heading"
             badge="Kuzey Kıbrıs (KKTC)"
             title="Kıbrıs'ta reklamınız doğru kişiye ulaşsın."
-            description={`${KIBRIS_BOLGELERI.slice(0, 3).join(", ")} ve Kuzey Kıbrıs'ın tamamındaki işletmelerin Instagram, Facebook ve Google reklamlarını yönetiyoruz. Ne harcandığını ve karşılığında ne geldiğini her hafta görürsünüz.`}
+            description={`${KIBRIS_BOLGELERI.slice(0, 3).join(", ")} ve Kuzey Kıbrıs'ın tamamındaki işletmelerin Instagram, Facebook ve Google reklamlarını yönetiyoruz. Önce markanıza ve adadaki rakiplerinize bakar, ne geldiğini her hafta konuşuruz.`}
           />
           <p className="mt-8 text-center text-15 text-fg-subtle max-w-2xl mx-auto leading-relaxed">
             Ofisimiz İstanbul&apos;da. Adadaki işletmelerle yüz yüze görüşmeye randevuyla geliyoruz;
@@ -61,8 +61,7 @@ export default function KibrisPage() {
               Kıbrıs&apos;ta reklam vermek neden farklı?
             </h2>
             <p className="text-fg-muted text-18 leading-relaxed max-w-2xl">
-              Türkiye&apos;de işe yarayan kurulum adada aynı sonucu vermeyebilir. En sık gördüğümüz üç
-              durum ve karşılığında yaptığımız iş.
+              Türkiye&apos;de tutan reklam adada tutmayabiliyor. En çok şu üç şeyle karşılaşıyoruz.
             </p>
           </div>
 
@@ -90,7 +89,7 @@ export default function KibrisPage() {
               KKTC&apos;deki işletmeniz için ne yapıyoruz?
             </h2>
             <p className="text-fg-muted text-18 leading-relaxed max-w-2xl">
-              Her hizmetin kapsamı, teslimatı ve süresi Hizmetler sayfasında açıkça yazılı.
+              Ne yaptığımız, elinize ne geçeceği Hizmetler sayfasında yazılı.
             </p>
           </div>
 
@@ -136,10 +135,10 @@ export default function KibrisPage() {
               </li>
               <li>
                 <strong className="text-fg font-medium">Ödeme:</strong> Reklam bütçesi doğrudan Meta&apos;ya ya
-                da Google&apos;a gider; ajans ücreti ayrı bir kalemdir.
+                da Google&apos;a gider; bizim ücretimiz ayrıdır.
               </li>
               <li>
-                <strong className="text-fg font-medium">Süre:</strong> Aylık çalışırız; çıkış cezası yoktur.
+                <strong className="text-fg font-medium">Süre:</strong> Aylık çalışabilirsiniz. Aylık çalışmada çıkış cezası yoktur.
               </li>
             </ul>
             <Link

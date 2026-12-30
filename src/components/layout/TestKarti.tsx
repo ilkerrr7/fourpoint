@@ -184,15 +184,15 @@ export function TestKarti({ varyant, soruSayisi, className = "" }: TestKartiProp
   return (
     <div
       ref={kartRef}
-      className={`rounded-[var(--radius-card)] border border-deep bg-elevated p-6 lg:max-xl:flex lg:max-xl:items-center lg:max-xl:gap-10 ${className}`}
+      className={`rounded-[var(--radius-card)] border border-deep bg-elevated p-6 lg:flex lg:items-center lg:gap-10 ${className}`}
     >
-      <div className="lg:max-xl:flex-1">
+      <div className="lg:flex-1">
         <p className="text-13 font-medium text-accent">{ustEtiket}</p>
         <p className="mt-2.5 text-22 font-semibold leading-snug text-fg">{baslik}</p>
         {olcek}
       </div>
-      <div className="lg:max-xl:flex-1">
-        <p className="mt-4 text-14 leading-relaxed text-fg-muted lg:max-xl:mt-0">{metin}</p>
+      <div className="lg:flex-1">
+        <p className="mt-4 text-14 leading-relaxed text-fg-muted lg:mt-0">{metin}</p>
         <Link
           href={eylem.href}
           className="group mt-4 inline-flex h-10 items-center gap-2 rounded-[var(--radius-button)] border border-accent/60 px-4 text-15 font-medium text-accent transition-colors duration-150 hover:border-accent hover:bg-accent/10"

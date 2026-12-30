@@ -6,20 +6,20 @@ import { EASE_OUT_EXPO } from "@/lib/motion";
 
 const differentiators = [
   {
-    title: "Şeffaf Süreç",
-    description: "Reklam hesabınız sizin adınıza açılır, her adımı görürsünüz. Karanlıkta kalan bir şey olmaz.",
+    title: "Hesap sizin",
+    description: "Reklam hesabınız sizin adınıza açılır. Şifrenizi istemeyiz. Yarın bizimle çalışmasanız da hesap, içindeki her şeyle sizde kalır.",
   },
   {
-    title: "Anlaşılır Raporlama",
-    description: "Teknik jargon değil, somut sonuçlar. Ne harcandı, ne oldu, sırada ne var — net bir dille.",
+    title: "Size sormadan yayın yok",
+    description: "Reklam, gönderi, hatta bir yoruma verilecek cevap bile önce size gelir. Siz tamam demeden hiçbiri yayına çıkmaz.",
   },
   {
-    title: "Bütçe Kontrolü Sizde",
-    description: "Reklam bütçenizi siz belirlersiniz. Biz yönetiriz, ama harcama kararı her zaman sizin.",
+    title: "Her pazartesi konuşuruz",
+    description: "Geçen hafta ne yaptık, ne geldi, bu hafta ne yapacağız: bunları her pazartesi oturup konuşuruz. Raporu çözmek size kalmaz.",
   },
   {
-    title: "Sürekli Optimizasyon",
-    description: "Reklamları açıp bırakmıyoruz. Veriye bakarak sürekli iyileştiriyoruz.",
+    title: "Kötü haberi de veririz",
+    description: "Tutmayan reklamı saklamayız, söyler ve değiştiririz. Hakkınızda bir şikâyet yazıldıysa ilk bizden duyarsınız.",
   },
 ];
 

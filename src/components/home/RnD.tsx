@@ -13,24 +13,24 @@ type Status = "Aktif" | "Geliştiriliyor" | "Yakında";
 
 const projects: { title: string; status: Status; desc: string }[] = [
   {
-    title: "7/24 Reklam Otomasyonu",
+    title: "Reklam takip sistemi",
     status: "Geliştiriliyor",
-    desc: "Meta ve Google'da bütçeyi, kitleyi ve kreatif performansını gece gündüz izlemek için tasarlanan sistem.",
+    desc: "Bütçe bir yere boşa akmaya başladığında ya da maliyet birden arttığında, saat kaç olursa olsun ekibimize haber versin diye yazıyoruz.",
   },
   {
-    title: "Kreatif Yenileme",
+    title: "Eskiyen reklamı yakalama",
     status: "Geliştiriliyor",
-    desc: "Performansı düşmeye başlayan kreatifleri erkenden yakalayıp yenisini hazırlayan akış.",
+    desc: "İnsanlar aynı reklamı görmekten bıkınca sonuç düşer. Bunu erkenden fark edip yenisini hazırlamamız için.",
   },
   {
-    title: "Ölçüm Altyapısı",
+    title: "Satış ölçümü",
     status: "Aktif",
-    desc: "Pixel ve Conversions API (CAPI) ile reklamdan gelen müşteriyi doğru ölçen kurulum.",
+    desc: "Hangi müşteri hangi reklamdan geldi, onu görürüz. Meta Piksel ve Conversions API kullanıyoruz.",
   },
   {
-    title: "Müşteri Rapor Paneli",
+    title: "Müşteri paneli",
     status: "Yakında",
-    desc: "Harcamanızı, gelen müşteriyi ve maliyetini tek ekrandan görebileceğiniz panel.",
+    desc: "Ne harcadınız, kaç kişi geldi, biri size kaça mal oldu: telefonunuzdan açıp bakacağınız tek ekran.",
   },
 ];
 
@@ -75,8 +75,8 @@ export function RnD() {
       <Container>
         <SectionHeading
           badge="AR-GE"
-          title="Sistemi biz yazıyoruz."
-          description="Reklamlarınızı yöneten altyapıyı kendi yazılım ekibimizle geliştiriyoruz. Sahada gördüğümüz her sorun, bir sonraki sürümün iş listesine giriyor."
+          title="Kullandığımız araçları kendimiz yazıyoruz."
+          description="Elle takip edilince gözden kaçan işler oluyor. Yazılım ekibimiz bunlar için araç yapıyor. Hangisi hazır, hangisi yolda, açıkça yazdık."
           align="left"
         />
 

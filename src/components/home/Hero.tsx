@@ -9,7 +9,8 @@ export function Hero() {
         <div className="pointer-events-auto md:max-w-[52%]">
           <h1 className="text-fg">Dijital çağın tamamı, tek noktada.</h1>
           <p className="mt-5 max-w-md text-18 leading-relaxed text-fg-muted">
-            Reklam, çekim, web, Google ve WhatsApp aynı ekipte. Ne harcandı, ne geldi, görürsünüz.
+            Önce markanızın internetteki hâline ve rakiplerinize bakarız. Sonra reklamınızı, çekiminizi, sosyal medyanızı ve
+            web sitenizi tek ekiple yürütür, satışınızı artırırız.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-x-2 gap-y-3">
             <Button variant="primary" size="md" href="/iletisim">

@@ -6,8 +6,8 @@ import { Hero } from "@/components/home/Hero";
 import { PainPoints } from "@/components/home/PainPoints";
 import { Services } from "@/components/home/Services";
 import { Konum } from "@/components/home/Konum";
-import { EngineConsole } from "@/components/home/EngineConsole";
-import { Automation } from "@/components/home/Automation";
+import { Sicil } from "@/components/home/Sicil";
+import { Garanti } from "@/components/home/Garanti";
 import { RnD } from "@/components/home/RnD";
 import { Process } from "@/components/home/Process";
 import { Differentiators } from "@/components/home/Differentiators";
@@ -32,14 +32,14 @@ export default function HomePage() {
       <JsonLd data={faqPageJsonLd(faqItems)} />
       <Hero />
       <PainPoints />
+      <Sicil />
       <Services />
-      <Konum />
-      <EngineConsole />
-      <Automation />
-      <RnD />
+      <Garanti />
       <Process />
       <Differentiators />
       <PricingLogic />
+      <Konum />
+      <RnD />
       <FAQ />
       <ClosingCTA />
     </PageTransition>

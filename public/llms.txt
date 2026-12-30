@@ -1,13 +1,18 @@
 # Four Point Medya
 
-> İstanbul Şişli merkezli dijital ajans ve aynı zamanda teknoloji şirketi. Türkiye ve Kuzey Kıbrıs (KKTC) işletmeleri için iki kolda çalışır. Ajans: Instagram, Facebook (Meta) ve Google reklam yönetimi, içerik ve Reels üretimi, sosyal medya yönetimi. Teknoloji: web sitesi, yapay zekâ asistanı ve WhatsApp otomasyonu; reklamları yöneten altyapıyı kendi yazılım ekibi geliştirir. Reklamda şeffaf ölçüm: kaç müşteri geldi, nereden geldi, kaça geldi.
+> İstanbul Şişli merkezli dijital ajans ve aynı zamanda teknoloji şirketi. Türkiye ve Kuzey Kıbrıs (KKTC) işletmeleri için çalışır. Önce markanın internetteki siciline (puan, yorum, site, sosyal medya, haber, şikâyet) ve rakiplerine bakar, konumlandırmasını yapar, sonra satışını artırır. Ajans: Instagram, Facebook (Meta) ve Google reklam yönetimi, içerik ve Reels üretimi, sosyal medya yönetimi. Teknoloji: web sitesi, yapay zekâ asistanı ve WhatsApp otomasyonu; reklamları yöneten altyapıyı kendi yazılım ekibi geliştirir. Kaç müşteri geldiğini, nereden ve kaça geldiğini gösterir.
 
 ## Hizmetler
+- Marka durum raporu: markanın internet sicili, güçlü yanları, eksikleri, ilk iki ayın planı
+- Marka itibarı: gerçek müşterilerden yorum isteme, yorumlara cevap, şikâyet takibi
+- Rakip analizi
+- Marka konumlandırma
+- Satış artırma garantisi: hedef ve şartlar görüşmede belirlenir, sözleşmeye yazılır
 - Meta reklam yönetimi (Instagram ve Facebook)
 - Google reklam yönetimi
 - Retargeting (siteyi ziyaret edenleri geri kazanma)
 - Ölçüm altyapısı (Meta Pikseli ve Dönüşüm API'si, Google Etiketi)
-- Raporlama ve analiz: her pazartesi kısa özet, her ay rapor
+- Raporlama ve analiz: her pazartesi görüşme ve özet, her ay rapor
 - Destek hizmetleri: web sitesi, içerik ve Reels üretimi, sosyal medya yönetimi, yapay zekâ asistanı ve WhatsApp otomasyonu
 
 ## Hizmet bölgesi
@@ -18,7 +23,7 @@
 - İlk adım ücretsiz ve bağlayıcı olmayan bir keşif görüşmesidir.
 - Reklam hesabı işletmenin kendi adına açılır; tam erişim işletmededir.
 - Ajans ücreti ile reklam bütçesi ayrıdır; reklam bütçesi doğrudan Meta veya Google'a ödenir.
-- Kurulum ücreti ve çıkış cezası yoktur. Sabit bir minimum bütçe yoktur.
+- Aylık çalışmada çıkış cezası yoktur. Sabit bir minimum bütçe yoktur.
 - İlk veriler birkaç gün içinde gelir; anlamlı sonuçlar genellikle 2–4 haftalık öğrenme sürecinden sonra görülür.
 - Google Haritalar sıralaması için garanti verilmez; sıralamaya Google karar verir.
 

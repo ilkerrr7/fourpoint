@@ -15,39 +15,51 @@ export interface FaqItem {
 
 export const faqItems: FaqItem[] = [
   {
-    question: "Google reklamı mı, Meta reklamı mı daha iyi?",
-    answer: "İkisi farklı işler görür. Google, ürününüzü ya da hizmetinizi zaten arayan kişiye ulaşır; Meta ise henüz aramayan ama ilgilenebilecek kitleye. Çoğu işletme için doğru cevap ikisinin dengeli kullanımıdır. Görüşmede işinize uygun dağılımı birlikte belirleriz."
+    question: "Satışımın artacağını gerçekten garanti ediyor musunuz?",
+    answer: "Evet. Önce bugün ne sattığınızı birlikte yazarız, sonra hedefi koyarız. Garantinin şartları her işte aynı olmadığı için görüşmede konuşur, sözleşmenize yazarız."
+  },
+  {
+    question: "Daha önce ajansla çalıştım, olmadı. Sizinle ne değişecek?",
+    answer: "Reklama hemen başlamayız. Önce markanızın internette nasıl göründüğüne ve rakiplerinize bakarız, çünkü sorun bazen reklamda değil, müşterinin reklamdan sonra gördüğü şeydedir. Sonra her pazartesi konuşuruz; ne olduğunu ay sonunda öğrenmezsiniz."
+  },
+  {
+    question: "Hakkımda kötü yorumlar var, sildirebilir misiniz?",
+    answer: "Gerçek bir müşterinin yazdığı yorumu sildirme sözü vermeyiz. Cevabını birlikte yazar, memnun müşterilerinizden de yorum isteriz. Kurallara aykırı ya da sahte bir yorum varsa platforma bildiririz; kararı platform verir. Sahte yorum yazmayız."
+  },
+  {
+    question: "Rakip analizinde neye bakıyorsunuz?",
+    answer: "Çevrenizdeki ve sektörünüzdeki rakiplerin puanına, yorumlarına, fiyatına, kampanyalarına, sitesine ve paylaşımlarına. Hepsini sizinkilerle aynı tabloya koyarız. Herkesin görebildiği bilgileri kullanırız."
+  },
+  {
+    question: "Google reklamı mı vereyim, Instagram mı?",
+    answer: "Müşteriniz sizin işinizi Google'a yazıp arıyorsa Google. Görünce aklına gelecek bir şeyse Instagram. Çoğu işletmede ikisi birden işe yarar. Hangisine ne kadar ayıracağımıza görüşmede bakarız."
   },
   {
     question: "Google Haritalar'da üst sıralara çıkabilir miyim?",
-    answer: "Haritalardaki sıralamayı Google belirler; kimse garanti veremez. Biz işletme profilinizi eksiksiz kurar, güncel tutar ve yerel reklamlarla görünürlüğünüzü artırırız."
+    answer: "Sıraya Google karar verir, o yüzden bunun garantisini kimse veremez. Biz kaydınızı eksiksiz hâle getirir, yorumlarınızı takip eder, gerekirse çevrenizde reklam veririz."
   },
   {
-    question: "Daha önce reklam verdim, sonuç alamadım. Sizinle fark ne olacak?",
-    answer: "Çoğu başarısız reklam deneyiminin sebebi yanlış hedefleme ve takipsizliktir. Biz her kampanyayı veriye dayalı kurar, sürekli izler ve optimize ederiz. İlk görüşmede durumunuzu birlikte değerlendiririz."
+    question: "Reklama en az ne kadar ayırmalıyım?",
+    answer: "Tek bir rakam söylesek yanlış olur; semte, sektöre ve hedefinize göre değişiyor. Görüşmede size bir rakam öneririz, son kararı siz verirsiniz."
   },
   {
-    question: "Minimum bütçe ne kadar olmalı?",
-    answer: "Her işletmenin durumu farklı olduğu için sabit bir minimum bütçe belirlemiyoruz. Görüşmemizde hedeflerinize uygun bir bütçe önerisi sunuyoruz."
+    question: "Sonucu ne zaman görürüm?",
+    answer: `İlk rakamlar birkaç günde gelir. Meta'nın reklamı kime göstereceğini öğrenmesi genellikle ${BEKLENTI.ogrenmeDonemi} sürer. Neyin işe yaradığı genellikle ${BEKLENTI.anlamliSonuc} içinde belli olur.`
   },
   {
-    question: "Sonuçları ne zaman görürüm?",
-    answer: `İlk verileri genellikle birkaç gün içinde görmeye başlarsınız. Meta'nın öğrenme dönemi genellikle ilk ${BEKLENTI.ogrenmeDonemi} sürer; anlamlı sonuçlar genellikle ${BEKLENTI.anlamliSonuc} içinde netleşir.`
+    question: "Reklam hesabım kimin olacak?",
+    answer: "Sizin. Hesap sizin adınıza açılır, şifrenizi istemeyiz. Bizimle çalışmayı bıraksanız da hesap ve içindeki her şey sizde kalır."
   },
   {
-    question: "Reklam hesabım bana mı ait olacak?",
-    answer: "Evet. Reklam hesabınız sizin adınıza açılır ve tüm erişim sizde kalır. Çalışmamız sona erse bile hesap ve veriler sizindir."
+    question: "Hangi sektörlerle çalışıyorsunuz?",
+    answer: "Güzellik salonu ve kuaför, spor salonu, klinik, internetten satış, tadilat ve hizmet işleri, emlak ve inşaat, otomotiv, kurs ve okul, toptan satış ve ihracat. Sizinki burada yoksa yine yazın, konuşalım."
   },
   {
-    question: "Hangi sektörlere hizmet veriyorsunuz?",
-    answer: "E-ticaret, restoran, sağlık, eğitim, emlak, güzellik ve hizmet sektörü başta olmak üzere birçok sektöre hizmet veriyoruz. Görüşmemizde sektörünüze uygun yaklaşımı birlikte belirleriz."
+    question: "Ne yaptığınızı nasıl takip edeceğim?",
+    answer: `${cumleBasi(SOZ.haftalikOzet)} online görüşürüz, özeti WhatsApp grubunuza yazarız. ${cumleBasi(SOZ.aylikRapor)} içinde de aylık rapor gelir: ne harcandı, ne geldi, biri kaça mal oldu, yorumlarınız ne durumda.`
   },
   {
-    question: "Raporları nasıl alacağım?",
-    answer: `${cumleBasi(SOZ.haftalikOzet)} WhatsApp grubunuza kısa bir özet, ${SOZ.aylikRapor} içinde de aylık rapor gönderiyoruz; ardından ${SOZ.degerlendirme}lık bir görüşmeyle birlikte üzerinden geçiyoruz. Teknik jargon yerine harcamayı, gelen sonucu ve sonuç başı maliyeti net bir dille anlatıyoruz.`
-  },
-  {
-    question: "Sözleşme süresi var mı?",
-    answer: `${AYRILIK_OZET} Ayrılırsanız reklam hesabı, Piksel ve kitleler zaten sizin adınıza kayıtlıdır; kreatif dosyalarını teslim eder, erişimimizi ${SOZ.erisimKaldirma} kaldırırız.`
+    question: "Uzun süre bağlanmam gerekiyor mu?",
+    answer: `${AYRILIK_OZET} Ayrılırsanız reklam hesabı zaten sizindir; hazırladığımız dosyaları verir, erişimimizi ${SOZ.erisimKaldirma} kaldırırız.`
   }
 ];

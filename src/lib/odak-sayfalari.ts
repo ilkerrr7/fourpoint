@@ -56,7 +56,7 @@ function kartlar(hizmetler: Hizmet[]): OdakSayfasi["hizmetler"] {
 const ORTAK_BUTCE: FaqItem = {
   question: "Reklam bütçesi ajans ücretine dahil mi?",
   answer:
-    "Hayır. Reklam bütçesi doğrudan Meta'ya ya da Google'a ödenir; bize değil. Ajans ücreti ayrı bir kalemdir ve başlamadan önce yazılı olarak bildirilir.",
+    "Hayır. Reklam parasını doğrudan Meta'ya ya da Google'a ödersiniz, bize değil. Bizim ücretimizi ayrı yazar, başlamadan önce size göndeririz.",
 };
 
 const ORTAK_HESAP: FaqItem = {
@@ -66,7 +66,7 @@ const ORTAK_HESAP: FaqItem = {
 
 const ORTAK_SURE: FaqItem = {
   question: "En az ne kadar süre çalışmak gerekiyor?",
-  answer: "Aylık çalışırız; uzun süreli taahhüt ve çıkış cezası yoktur.",
+  answer: "Aylık çalışabilirsiniz. Aylık çalışmada çıkış cezası yoktur.",
 };
 
 export const INSTAGRAM_SAYFASI: OdakSayfasi = {
@@ -74,18 +74,18 @@ export const INSTAGRAM_SAYFASI: OdakSayfasi = {
   kisaAd: "Instagram Reklam Ajansı",
   title: "Instagram ve Facebook Reklam Ajansı",
   description:
-    "Instagram ve Facebook reklamlarınızı ölçümle yöneten reklam ajansı. Hesap sizin adınıza, her pazartesi özet, aylık çalışma, çıkış cezası yok.",
+    "Instagram ve Facebook reklamlarınızı yöneten ajans. Önce rakiplerinize ve markanıza bakarız. Hesap sizin adınıza, her pazartesi görüşme.",
   hizmetTuru: "Instagram ve Facebook (Meta) reklam yönetimi",
   rozet: "Instagram ve Facebook Reklamları",
   h1: "Instagram reklamınız beğeni değil, müşteri getirsin.",
   giris:
-    "Four Point Medya, işletmelerin Instagram ve Facebook (Meta) reklamlarını yöneten bir reklam ajansıdır. Kampanyayı işletmenizin istediği sonuca göre kurar, ölçümü baştan yapar, ne harcandığını ve karşılığında ne geldiğini her hafta gösteririz.",
+    "Four Point Medya, işletmelerin Instagram ve Facebook reklamlarını yöneten bir ajanstır. Reklamı vermeden önce rakiplerinize ve profilinizin nasıl göründüğüne bakarız. Sonra ne harcandığını, kaç kişinin yazdığını her hafta konuşuruz.",
   kimIcin: {
     baslik: "Bu hizmet kimin için?",
     maddeler: [
-      "“Öne çıkar” butonuyla reklam veren ama karşılığında ne geldiğini göremeyen işletmeler.",
-      "Reklama para harcayan ama kaç müşteri geldiğini ve müşteri başına kaça geldiğini bilmeyen işletmeler.",
-      "Daha önce bir ajansla çalışmış, reklam hesabı ajansın adına kalmış işletmeler.",
+      "“Öne çıkar”a basıp ne geldiğini göremeyenler.",
+      "Reklama para veren ama bir müşterinin kaça geldiğini bilmeyenler.",
+      "Eski ajansından ayrılmış, reklam hesabı onlarda kalmış olanlar.",
     ],
   },
   hizmetBasligi: "Instagram ve Facebook'ta ne yapıyoruz?",
@@ -94,12 +94,12 @@ export const INSTAGRAM_SAYFASI: OdakSayfasi = {
     {
       question: "Instagram reklam ajansı ne yapar?",
       answer:
-        "Kampanyanın amacını, kitlesini ve bütçe dağılımını kurar; kreatifleri hazırlar ve birbiriyle yarıştırır; ölçümü kurar ve sonucu raporlar. Biz her adımı yayından önce onayınıza sunarız; onayınız olmadan reklam yayına girmez.",
+        "Reklamın kime çıkacağını ve paranın nereye gideceğini ayarlar, görselleri ve videoları hazırlar, hangisi işe yarıyor diye bakar. Biz yayından önce hepsini size gösteririz; siz tamam demeden reklam çıkmaz.",
     },
     ORTAK_BUTCE,
     {
       question: "Sonuçları ne zaman görürüm?",
-      answer: `Meta'nın öğrenme dönemi genellikle ${BEKLENTI.ogrenmeDonemi} sürer; anlamlı sonuçlar genellikle ${BEKLENTI.anlamliSonuc} içinde netleşir. Bunlar söz değil, beklentidir: süreyi Meta'nın sistemi belirler. Bizim sözümüz ölçümün erişimden sonra ${SOZ.olcumKurulumu} içinde kurulmasıdır.`,
+      answer: `Meta'nın reklamı kime göstereceğini öğrenmesi genellikle ${BEKLENTI.ogrenmeDonemi} sürer. Neyin işe yaradığı genellikle ${BEKLENTI.anlamliSonuc} içinde belli olur. Bu süreye biz değil Meta karar veriyor. Bizim sözümüz, erişim geldikten sonra ölçümü ${SOZ.olcumKurulumu} içinde kurmak.`,
     },
     ORTAK_HESAP,
     ORTAK_SURE,
@@ -111,18 +111,18 @@ export const GOOGLE_SAYFASI: OdakSayfasi = {
   kisaAd: "Google Ads Ajansı",
   title: "Google Ads Ajansı: Arama ve Haritalar",
   description:
-    "Google Ads reklamlarınızı ve Haritalar görünürlüğünüzü yöneten reklam ajansı. Kelime bazında rapor, ilk günden negatif kelime listesi, aylık çalışma.",
+    "Google Ads reklamlarınızı ve Haritalar kaydınızı yöneten ajans. Hangi kelime ne getirdi görürsünüz, yorumlarınız cevapsız kalmaz.",
   hizmetTuru: "Google Ads reklam yönetimi",
   rozet: "Google Reklamları",
   h1: "Sizi arayan müşterinin karşısına siz çıkın.",
   giris:
-    "Four Point Medya, işletmelerin Google Ads reklamlarını ve Google Haritalar görünürlüğünü yöneten bir reklam ajansıdır. Satın alma niyeti taşıyan aramaları seçer, alakasız aramaları ilk günden dışlar; aramayı, WhatsApp tıklamasını ve formu ayrı ayrı ölçeriz.",
+    "Four Point Medya, işletmelerin Google Ads reklamlarını ve Google Haritalar kaydını yöneten bir ajanstır. Almaya niyetli kişinin yazdığı kelimelerde sizi gösterir, işinize yaramayan aramalara para harcatmayız. Kaç kişi aradı, kaç kişi yazdı, ayrı ayrı sayarız.",
   kimIcin: {
     baslik: "Bu hizmet kimin için?",
     maddeler: [
-      "Müşterisi hizmeti Google'da arayan işletmeler: klinik, hukuk bürosu, tesisat, kuaför.",
-      "Google reklamı veren ama hangi kelimenin müşteri getirdiğini bilmeyen işletmeler.",
-      "Haritada rakibinin altında kalan ya da hiç görünmeyen işletmeler.",
+      "Müşterisi Google'a yazıp arayanlar: klinik, hukuk bürosu, tesisatçı, kuaför.",
+      "Google reklamı veren ama hangi kelimenin müşteri getirdiğini bilmeyenler.",
+      "Haritada rakibinin altında kalan ya da hiç çıkmayanlar.",
     ],
   },
   hizmetBasligi: "Google'da ne yapıyoruz?",
@@ -131,18 +131,18 @@ export const GOOGLE_SAYFASI: OdakSayfasi = {
     {
       question: "Google Ads ajansı ne yapar?",
       answer:
-        "Anahtar kelimeleri ve dışlanacak aramaları seçer, reklam metinlerini yazar, dönüşüm takibini kurar ve bütçeyi sonuç getiren kelimelere kaydırır. Size hangi kelimenin ne harcadığını ve ne getirdiğini gösteren kelime bazında rapor veririz.",
+        "Hangi aramada çıkacağınızı, hangisinde çıkmayacağınızı seçer, reklam yazılarını yazar, parayı müşteri getiren kelimelere kaydırır. Biz size her kelimenin ne harcadığını ve ne getirdiğini gösteririz.",
     },
     {
       question: "Google'da ilk sıraya çıkarır mısınız?",
       answer:
-        "Garanti etmeyiz; kimse dürüstçe edemez. Reklam sırasını açık artırma ve kalite puanı, haritadaki sırayı ise yalnızca Google belirler. Sıralamayı etkileyen her şeyi eksiksiz yaparız.",
+        "Bunu garanti edemeyiz, çünkü sıraya Google karar veriyor. Sırayı etkileyen ne varsa eksiksiz yaparız. Bizim garantimiz sıra için değil, satış için: şartlarını görüşmede konuşur, sözleşmeye yazarız.",
     },
     ORTAK_BUTCE,
     {
       question: "Instagram reklamı mı, Google reklamı mı?",
       answer:
-        "Müşteriniz hizmeti zaten arıyorsa Google'la, sizi henüz tanımıyorsa Instagram'la başlamak genellikle daha doğrudur. Hangisinin işletmenize uyduğuna ücretsiz görüşmede birlikte bakarız.",
+        "Müşteriniz işinizi zaten arıyorsa genellikle Google'la, sizi hiç duymadıysa Instagram'la başlarız. Hangisi size uyar, ücretsiz görüşmede bakarız.",
     },
     ORTAK_HESAP,
     ORTAK_SURE,
@@ -154,18 +154,18 @@ export const SOSYAL_MEDYA_SAYFASI: OdakSayfasi = {
   kisaAd: "Sosyal Medya Ajansı",
   title: "Sosyal Medya Ajansı: Yönetim ve İçerik",
   description:
-    "Instagram profilinizi yöneten, içeriğini ve Reels'ini üreten sosyal medya ajansı. Onaylı aylık takvim, işletmenizde çekim, aylık profil özeti.",
+    "Instagram hesabınızı yöneten, çekimini ve Reels'ini yapan sosyal medya ajansı. Paylaşımlar önce onayınıza gelir, çekim işletmenizde.",
   hizmetTuru: "Sosyal medya yönetimi ve içerik üretimi",
   rozet: "Sosyal Medya Yönetimi",
-  h1: "Profilinize giren kişi kalmak için bir sebep görsün.",
+  h1: "Profilinize giren kişi hemen çıkmasın.",
   giris:
-    "Four Point Medya, işletmelerin Instagram profilini yöneten, içeriğini ve Reels'ini üreten bir sosyal medya ajansıdır. Aylık takvimi onayınıza sunar, içerikleri üretir ve yayınlar, profilin gidişatını her ay raporlarız.",
+    "Four Point Medya, işletmelerin Instagram hesabını yöneten, çekimini ve Reels'ini yapan bir sosyal medya ajansıdır. Gelecek haftanın paylaşımlarını önce size göndeririz, onaylarsanız yayınlarız. Yorumlara ve mesajlara da bakarız.",
   kimIcin: {
     baslik: "Bu hizmet kimin için?",
     maddeler: [
-      "Son paylaşımı haftalar önce kalmış işletmeler.",
-      "Reklam vermek isteyen ama profili buna henüz hazır olmayan işletmeler.",
-      "İçerik üretmeye vakti olmayan işletme sahipleri.",
+      "Son paylaşımı haftalar önce kalmış olanlar.",
+      "Reklam vermek isteyen ama profilini göstermeye çekinenler.",
+      "Dükkânla uğraşmaktan paylaşım yapmaya vakit bulamayanlar.",
     ],
   },
   hizmetBasligi: "Sosyal medyada ne yapıyoruz?",
@@ -174,7 +174,7 @@ export const SOSYAL_MEDYA_SAYFASI: OdakSayfasi = {
     {
       question: "Sosyal medya ajansı ne yapar?",
       answer:
-        "Paylaşım takvimini hazırlar, içerikleri üretir ve yayınlar; profilin erişimini, etkileşimini ve takipçisini raporlar. Biz takvimi ve her içeriği yayından önce onayınıza sunarız.",
+        "Ne paylaşılacağını planlar, çeker, yazar ve yayınlar. Ay sonunda kaç kişinin gördüğünü ve yazdığını söyler. Biz her paylaşımı önce size gösteririz.",
     },
     {
       question: "Çekimi siz mi yapıyorsunuz?",
@@ -182,12 +182,12 @@ export const SOSYAL_MEDYA_SAYFASI: OdakSayfasi = {
     },
     {
       question: "İçerikleri yayınlanmadan önce görür müyüm?",
-      answer: `Evet. Her içerik için ${SOZ.revizyon} revizyon hakkınız vardır; onayınız olmadan hiçbir içerik yayınlanmaz.`,
+      answer: `Evet. Beğenmediğinizi söyleyin, her iş için ${SOZ.revizyon} düzeltme hakkınız var. Siz tamam demeden hiçbir şey yayınlanmaz.`,
     },
     {
       question: "Sosyal medya yönetimi reklamın yerini tutar mı?",
       answer:
-        "Hayır. Yönetim profilinizi güçlendirir; sizi tanımayan kişiye ulaşmak için reklam gerekir. İkisi birlikte çalıştığında reklamdan gelen kişi güven veren bir profille karşılaşır.",
+        "Hayır. Paylaşımlarınızı çoğunlukla sizi zaten takip edenler görür. Sizi hiç duymamış kişiye reklamla ulaşırsınız. O da reklamı görünce profilinize bakar, orası derli toplu olmalı.",
     },
     ORTAK_SURE,
   ],
@@ -200,32 +200,32 @@ export const ISTANBUL_SAYFASI: OdakSayfasi = {
   kisaAd: "İstanbul Medya Ajansı",
   title: "İstanbul Medya ve Reklam Ajansı, Şişli",
   description:
-    "İstanbul Şişli Bomonti'de dijital medya ve reklam ajansı. Instagram, Facebook ve Google reklam yönetimi; çekim işletmenizde, hesap sizin adınıza.",
+    "İstanbul Şişli Bomonti'de dijital medya ve reklam ajansı. Marka analizi, Instagram, Facebook ve Google reklamı; çekim işletmenizde.",
   hizmetTuru: "Dijital medya ve reklam ajansı",
   rozet: "İstanbul · Şişli · Bomonti",
   h1: "İstanbul'da medya ve reklam ajansı: ofisimiz Bomonti'de.",
   giris:
-    "Four Point Medya, İstanbul Şişli'de, Tarihi Bomonti Bira Fabrikası'ndaki Plaza Cubes'ta çalışan bir dijital medya ve reklam ajansıdır. İstanbul'daki işletmelerin Instagram, Facebook ve Google reklamlarını planlar ve yönetir, çekim için işletmenize geliriz.",
+    "Four Point Medya, İstanbul Şişli'de, Tarihi Bomonti Bira Fabrikası'ndaki Plaza Cubes'ta çalışan bir dijital medya ve reklam ajansıdır. İstanbul'daki işletmelerin markasına ve rakiplerine bakar, Instagram, Facebook ve Google reklamlarını yönetir, çekim için işletmenize geliriz.",
   kimIcin: {
     baslik: "İstanbul'da nasıl çalışıyoruz?",
     maddeler: [
       "Görüşme: Bomonti'deki ofisimizde, işletmenizde ya da görüntülü; randevuyla.",
       `Çekim: işletmenizde, yaklaşık ${SOZ.cekimSuresi}.`,
-      "Hedefleme: reklamı işletmenizin çevresindeki yarıçapa ya da seçtiğiniz ilçelere göre kurarız.",
+      "Reklam: işletmenizin çevresinde ya da sizin seçtiğiniz ilçelerde çıkar.",
     ],
   },
   hizmetBasligi: "İstanbul'daki işletmeler için ne yapıyoruz?",
   hizmetler: [
     { ad: INSTAGRAM_SAYFASI.kisaAd, ozet: "Instagram ve Facebook reklam yönetimi.", href: INSTAGRAM_SAYFASI.path },
     { ad: GOOGLE_SAYFASI.kisaAd, ozet: "Google Arama ve Haritalar reklamları.", href: GOOGLE_SAYFASI.path },
-    { ad: SOSYAL_MEDYA_SAYFASI.kisaAd, ozet: "Profil yönetimi, içerik ve Reels.", href: SOSYAL_MEDYA_SAYFASI.path },
-    { ad: "Tüm hizmetler", ozet: "Kapsamı, teslimatı ve süresiyle.", href: "/hizmetler" },
+    { ad: SOSYAL_MEDYA_SAYFASI.kisaAd, ozet: "Hesap yönetimi, çekim ve Reels.", href: SOSYAL_MEDYA_SAYFASI.path },
+    { ad: "Tüm hizmetler", ozet: "Rakip analizinden web sitesine kadar.", href: "/hizmetler" },
   ],
   sss: [
     {
       question: "Medya ajansı ne yapar, siz hangisini yapıyorsunuz?",
       answer:
-        "Medya ajansı, reklamın nerede, kime ve hangi bütçeyle gösterileceğini planlar ve reklam alanını satın alır. Biz bu işin dijital tarafını yapıyoruz: Instagram, Facebook ve Google. Televizyon, radyo ve açık hava reklamı yapmıyoruz. Reklamın yanında web sitesi, yapay zekâ asistanı ve otomasyon da kuruyoruz; kendi yazılım ekibimiz var.",
+        "Medya ajansı reklamın nerede, kime çıkacağına ve ne kadar harcanacağına karar verir, reklam yerini satın alır. Biz bunun dijital tarafını yapıyoruz: Instagram, Facebook ve Google. Televizyon, radyo ve açık hava reklamı yapmıyoruz. Bunun yanında marka itibarınıza ve rakiplerinize bakıyor, web sitesi ve WhatsApp asistanı da kuruyoruz.",
     },
     {
       question: "Ofisiniz nerede?",
@@ -257,7 +257,7 @@ const OLCUM = META.hizmetler.find((h) => h.id === "olcum-altyapisi")!;
 /**
  * Teknoloji tarafı. Tanım (sahibi, 2026-12-21): Four Point yalnızca ajans
  * değil, aynı zamanda bir teknoloji şirketidir. Bu sayfa o cümlenin
- * karşılığıdır; yeni söz yazmaz. Hizmetler /hizmetler'deki kartlardan,
+ * karşılığıdır; hizmetler /hizmetler'deki kartlardan,
  * AR-GE durumu ana sayfadaki AR-GE bölümünden (components/home/RnD.tsx)
  * okunan bilgiyle aynıdır: ölçüm altyapısı kullanımda, reklam otomasyonu ve
  * kreatif yenileme geliştiriliyor, rapor paneli sırada. O bölüm değişirse
@@ -268,26 +268,26 @@ export const TEKNOLOJI_SAYFASI: OdakSayfasi = {
   kisaAd: "Yazılım ve Otomasyon",
   title: "Yazılım ve Otomasyon: Yapay Zekâ Asistanı",
   description:
-    "Web sitesi, yapay zekâ asistanı ve WhatsApp otomasyonu kuran, reklam altyapısını kendi yazılım ekibiyle geliştiren teknoloji şirketi. İstanbul, Bomonti.",
+    "Web sitesi, yapay zekâ asistanı ve WhatsApp otomasyonu kuran, kendi araçlarını yazan ajans ve yazılım ekibi. İstanbul, Bomonti.",
   hizmetTuru: "Web sitesi, yapay zekâ asistanı ve otomasyon",
   rozet: "Teknoloji ve Yazılım",
-  h1: "Reklamı da, arkasındaki sistemi de biz kuruyoruz.",
+  h1: "Sitenizi de yaparız, mesajlarınıza da cevap yetiştiririz.",
   giris:
-    "Four Point Medya yalnızca bir ajans değil, kendi yazılım ekibi olan bir teknoloji şirketidir. İşletmenizin web sitesini kurar, mesajlara cevap veren yapay zekâ asistanını ve WhatsApp otomasyonunu devreye alır, reklamları yöneten altyapıyı kendimiz geliştiririz.",
+    "Four Point Medya'nın kendi yazılım ekibi var. Web sitenizi yaparız, WhatsApp'tan ve Instagram'dan gelen sorulara cevap veren bir asistan kurarız, randevularınızın kaydını tutmasını sağlarız.",
   kimIcin: {
     baslik: "Bu hizmet kimin için?",
     maddeler: [
-      "Gece gelen “fiyat ne kadar?” mesajına sabaha kadar cevap veremeyen işletmeler.",
-      "Reklamdan gelen kişinin yavaş açılan ya da formu bulunmayan bir siteye düştüğü işletmeler.",
-      "Randevuları ve mesaj atan müşterileri elle takip eden işletmeler.",
+      "Gece gelen “fiyat ne kadar?” mesajını sabah görenler.",
+      "Sitesi yavaş açılan ya da telefonda düzgün görünmeyenler.",
+      "Randevuları deftere yazıp takip edenler.",
     ],
   },
-  hizmetBasligi: "Teknoloji tarafında ne yapıyoruz?",
+  hizmetBasligi: "Bu tarafta ne yapıyoruz?",
   hizmetler: [
     ...kartlar([ASISTAN, WEB_SITESI, OLCUM]),
     {
       ad: "AR-GE",
-      ozet: "Kendi yazılım ekibimizin geliştirdikleri ve bugünkü durumları.",
+      ozet: "Kendimiz için yazdığımız araçlar; hangisi hazır, hangisi yolda.",
       href: "/#ar-ge",
     },
   ],
@@ -298,31 +298,31 @@ export const TEKNOLOJI_SAYFASI: OdakSayfasi = {
       baslik: "Web sitesi",
       metin: `Logo, fotoğraf ve metinler bize ulaştıktan sonra tek sayfa ${SOZ.webTekSayfa}, çok sayfalı site ${SOZ.webCokSayfa}.`,
     },
-    { baslik: "Asistan", metin: "Kurulum süresi işletmenizin akışına göre görüşmede belirlenir." },
+    { baslik: "Asistan", metin: "Ne kadar süreceği işinize göre değişir, görüşmede söyleriz." },
     {
       baslik: "Ölçüm",
       metin: "Siteyi Meta Pikseli, Dönüşüm API'si ve Google Etiketi kurulu teslim ederiz.",
     },
   ],
   kapanis: {
-    baslik: "Sisteminize birlikte bakalım.",
-    metin: `Sitenizi, mesajlaşma akışınızı ve ölçümünüzü görüşmede birlikte inceleriz; gördüklerimizi ${SOZ.yaziliDonus} içinde yazılı göndeririz.`,
+    baslik: "Sitenize birlikte bakalım.",
+    metin: `Sitenizi açar, müşterilerin size nasıl yazdığına bakarız. Gördüklerimizi ${SOZ.yaziliDonus} içinde yazılı göndeririz.`,
   },
   sss: [
     {
       question: "Ajans mısınız, yazılım şirketi mi?",
       answer:
-        "İkisi de. Ajans tarafında Instagram, Facebook ve Google reklamlarını yönetiyor, içerik üretiyor, sosyal medya hesaplarını yürütüyoruz. Teknoloji tarafında web sitesi, yapay zekâ asistanı ve otomasyon kuruyor, reklamları yöneten altyapıyı kendi yazılım ekibimizle geliştiriyoruz.",
+        "İkisi de. Reklam, çekim ve sosyal medya işlerini de yapıyoruz, web sitesi ve asistan da kuruyoruz. Aynı ekip olduğu için birinin yaptığından diğerinin haberi oluyor.",
     },
     {
       question: "Yapay zekâ asistanı ne yapar?",
       answer:
-        "Instagram DM ve WhatsApp'a gelen sık soruları (fiyat, adres, saat) otomatik yanıtlar, randevu talebini alır, hatırlatma mesajı gönderir ve mesaj atan her kişiyi müşteri listenize kaydeder. İsterseniz randevuyu kapora ödemesine bağlarız.",
+        "Instagram ve WhatsApp'tan gelen fiyat, adres, saat gibi sorulara hemen cevap verir. Randevu alır, günü yaklaşınca hatırlatır, yazan herkesi müşteri listenize kaydeder. İsterseniz randevuyu kapora ödemesine bağlarız.",
     },
     {
       question: "Yazılımı kendiniz mi geliştiriyorsunuz?",
       answer:
-        "Evet. Reklamları yöneten altyapıyı kendi yazılım ekibimiz geliştiriyor. Ölçüm altyapısı bugün kullanımda; 7/24 reklam otomasyonu ve kreatif yenileme geliştirme aşamasında, müşteri rapor paneli sırada.",
+        "Evet. Satış ölçümünü bugün kullanıyoruz. Reklam takip sistemini ve eskiyen reklamı yakalayan aracı yazıyoruz, müşteri paneli sırada.",
     },
     {
       question: "Web sitesi ne kadar sürede teslim edilir?",
@@ -330,12 +330,12 @@ export const TEKNOLOJI_SAYFASI: OdakSayfasi = {
     },
     {
       question: "Asistanın kurulumu ne kadar sürer?",
-      answer: "Kurulum süresi işletmenizin akışına göre değişir; ilk görüşmede birlikte belirleriz.",
+      answer: "İşinize göre değişir. İlk görüşmede ne kadar süreceğini söyleriz.",
     },
     {
       question: "Web sitesi hangi kurulumlarla teslim edilir?",
       answer:
-        "Meta Pikseli, Dönüşüm API'si ve Google Etiketi kurulu teslim ederiz. WhatsApp, tek dokunuşla arama, konum ve form her sayfada hazır olur; formlarda KVKK onay kutusu ve çerez tercih penceresi hazır gelir.",
+        "Meta Pikseli, Dönüşüm API'si ve Google Etiketi kurulu teslim ederiz. WhatsApp, tek dokunuşla arama, konum ve form her sayfada bulunur. KVKK onayı ve çerez penceresi de hazırdır.",
     },
   ],
 };

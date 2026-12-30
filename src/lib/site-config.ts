@@ -48,7 +48,7 @@ export const siteConfig = {
 
   /** Site açıklaması — meta description, OG vb. */
   description:
-    "İstanbul merkezli dijital ajans ve teknoloji şirketi. Reklam yönetimi, içerik, web sitesi ve yapay zekâ asistanı tek ekipte; ne harcandı, ne geldi, görürsünüz.",
+    "İstanbul'da dijital ajans. Önce markanızın internetteki siciline ve rakiplerinize bakarız, sonra reklamınızı yönetir, satışınızı artırırız. Garantisi sözleşmede.",
 
   keywords,
 

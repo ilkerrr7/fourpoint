@@ -20,33 +20,33 @@ import { KIBRIS_YOLU } from "@/lib/kibris";
  * paragraf bunu söyler, satırlar iki kolu da gösterir.
  *
  * Sunucu bileşeni: metin ilk HTML'de görünür gelir (giriş animasyonu yok).
- * Yeni söz yazılmaz; cümleler /istanbul-medya-ajansi ve /kibris sayfalarında
+ * Cümleler /istanbul-medya-ajansi ve /kibris sayfalarında
  * zaten yazılı olanın özetidir.
  */
 const ALANLAR: { ad: string; ozet: string; href: string }[] = [
   {
     ad: "Instagram ve Facebook reklam ajansı",
-    ozet: "Beğeni değil; mesaj, arama ve randevu getiren kampanyalar.",
+    ozet: "Mesaj, arama ve randevu getiren reklamlar.",
     href: INSTAGRAM_SAYFASI.path,
   },
   {
     ad: "Google Ads ajansı",
-    ozet: "Sizi arayan müşterinin karşısına çıkan arama ve Haritalar reklamları.",
+    ozet: "Sizin işinizi arayan kişi önce sizi görsün.",
     href: GOOGLE_SAYFASI.path,
   },
   {
     ad: "Sosyal medya ajansı",
-    ozet: "Profil yönetimi, içerik ve Reels üretimi.",
+    ozet: "Profilinizin yönetimi, çekim ve Reels.",
     href: SOSYAL_MEDYA_SAYFASI.path,
   },
   {
     ad: "Yazılım ve otomasyon",
-    ozet: "Yapay zekâ asistanı, web sitesi ve kendi geliştirdiğimiz altyapı.",
+    ozet: "Web sitesi, WhatsApp asistanı ve takip araçları.",
     href: TEKNOLOJI_SAYFASI.path,
   },
   {
     ad: "İstanbul medya ve reklam ajansı",
-    ozet: "Bomonti'deki ofisimiz ve İstanbul'da nasıl çalıştığımız.",
+    ozet: "Bomonti'deki ofisimiz, İstanbul'da nasıl çalıştığımız.",
     href: ISTANBUL_SAYFASI.path,
   },
   {
@@ -63,16 +63,15 @@ export function Konum() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8">
           <div className="lg:col-span-5">
             <h2 id="konum-heading" className="text-fg">
-              İstanbul&apos;da bir dijital ajans ve teknoloji şirketi.
+              İstanbul&apos;dayız. Hem ajansız hem yazılım ekibi.
             </h2>
             <p className="mt-6 text-fg-muted text-16 leading-relaxed">
-              İşletmenizin dijitaldeki işlerini tek ekipte yapıyoruz: reklam yönetimi, içerik ve sosyal medya, web
-              sitesi, yapay zekâ asistanı. Reklamları yöneten altyapıyı kendi yazılım ekibimiz geliştiriyor.
+              Reklamınızı yöneten, çekiminizi yapan ve sitenizi yazan kişiler aynı dijital ajansta çalışıyor. Bir işi
+              anlatmak için üç ayrı firmayı aramanız gerekmiyor.
             </p>
             <p className="mt-4 text-fg-muted text-16 leading-relaxed">
-              Şişli Bomonti&apos;deki ofisimizden çalışıyoruz. İstanbul&apos;daki işletmelerle ofiste, işletmede ya da
-              görüntülü görüşüyor; Türkiye&apos;nin diğer şehirlerindeki ve Kuzey Kıbrıs&apos;taki işletmelerle uzaktan
-              çalışıyoruz.
+              Ofisimiz Şişli Bomonti&apos;de. İstanbul&apos;daysanız biz de size gelebiliriz. Türkiye&apos;nin
+              başka bir şehrinde ya da Kuzey Kıbrıs&apos;taysanız görüntülü görüşür, uzaktan çalışırız.
             </p>
             <p className="mt-4 text-fg-subtle text-14 leading-relaxed">{officeAddressLine}</p>
           </div>

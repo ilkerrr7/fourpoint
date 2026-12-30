@@ -1,10 +1,8 @@
-import { HIZMET_SAYISI } from "@/lib/hizmetler";
 import { ADIMLAR } from "@/lib/surec";
 
 /**
  * Üst menü: her başlığın altında, arkasında ne olduğunu söyleyen kısa bir
- * satır ("bilgi kokusu"). Sayılar ve süreler tek kaynaktan gelir
- * (hizmetler.ts, surec.ts, sozler.ts); biri değişince menü de değişir.
+ * satır ("bilgi kokusu"). Adım sayısı surec.ts'den gelir; değişince menü de değişir.
  *
  * Yalnızca sunucuda okunur (components/layout/Header): metinler tarayıcıya
  * hazır HTML olarak gider, veri dosyaları istemci paketine girmez.
@@ -22,13 +20,12 @@ export interface MenuOgesi {
 }
 
 export const UST_MENU: MenuOgesi[] = [
-  { etiket: "Hizmetler", alt: `${HIZMET_SAYISI} hizmet, süreleriyle`, href: "/hizmetler", panel: true },
-  // "çıkış cezası yok": surec.ts AYRILIK_OZET ile aynı söz
-  { etiket: "Nasıl Çalışıyoruz", alt: `${ADIMLAR.length} adım, çıkış cezası yok`, href: "/nasil-calisiyoruz" },
+  { etiket: "Hizmetler", alt: "Markanız, reklam, içerik, web", href: "/hizmetler", panel: true },
+  { etiket: "Nasıl Çalışıyoruz", alt: `${ADIMLAR.length} adım, baştan sona`, href: "/nasil-calisiyoruz" },
   // AR-GE projelerinin çoğu "Geliştiriliyor": bitmiş ürün iddiası yok, ekip var
-  { etiket: "AR-GE", alt: "Kendi yazılım ekibimiz", href: "/#ar-ge" },
+  { etiket: "AR-GE", alt: "Kendi yazdığımız araçlar", href: "/#ar-ge" },
   // /hakkimizda'daki bölüm başlığı ("Değerlerimiz: Neye inanıyoruz?")
-  { etiket: "Hakkımızda", alt: "Neye inanıyoruz", href: "/hakkimizda" },
+  { etiket: "Hakkımızda", alt: "Kimiz, nasıl çalışırız", href: "/hakkimizda" },
   // surec.ts BIZDEN: hafta içi mesai saatlerinde yazılan mesaja aynı iş günü dönüş.
   // Ofis (site-config.ts, Bomonti) /iletisim'de haritayla duruyor.
   {

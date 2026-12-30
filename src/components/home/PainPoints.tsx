@@ -1,10 +1,10 @@
 import { Container } from "@/components/ui";
 
 const painPoints = [
-  "Reklama para harcadım ama kime gösterildiğini bile bilmiyorum.",
-  "Ajansla çalıştım, raporları anlayamadım, sonuç da gelmedi.",
-  "Hedefleme yanlış yapılıyor ama nasıl düzeltileceğini bilmiyorum.",
-  "Reklam veriyorum, tıklama geliyor ama satışa dönmüyor.",
+  "Reklama para verdim, kime gösterildiğini hâlâ bilmiyorum.",
+  "Ajans her ay rapor yolluyor. Açıp bakıyorum, bir şey anlamıyorum.",
+  "Mesaj çok geliyor ama çoğu fiyat sorup kayboluyor.",
+  "Yan sokaktaki rakibim benden iyi değil ama herkes ona gidiyor.",
 ];
 
 export function PainPoints() {

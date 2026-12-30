@@ -20,30 +20,35 @@ export const KIBRIS_FARKLARI: { baslik: string; eksik: string; yapiyoruz: string
   {
     baslik: "Küçük pazarda reklam çabuk yorulur",
     eksik:
-      "Ada küçük: aynı reklam aynı kişilere kısa sürede defalarca gösterilir. Kişi reklamı ezberleyince tıklamaz, maliyet yükselir.",
-    yapiyoruz: `Aynı kişiye kaç kez gösterildiğini izleriz; yorulan kreatifi en geç ${SOZ.kreatifYenileme} içinde yenisiyle değiştiririz.`,
+      "Ada küçük, aynı reklam aynı kişinin karşısına kısa sürede defalarca çıkıyor. İnsan ezberlediği reklama tıklamaz, maliyet artar.",
+    yapiyoruz: `Bir kişinin reklamı kaç kez gördüğüne bakarız. Eskiyen reklamı en geç ${SOZ.kreatifYenileme} içinde değiştiririz.`,
   },
   {
-    baslik: "Tek ada, birbirine benzemeyen kitleler",
+    baslik: "Tek ada, çok farklı müşteriler",
     eksik:
-      "Yerleşikler, üniversite öğrencileri ve ziyaretçiler aynı reklama aynı tepkiyi vermez. Hepsine tek reklam göstermek, bütçeyi ortalama bir sonuca harcamaktır.",
+      "Adada yaşayan, üniversite için gelen ve tatile gelen aynı şeye bakmıyor. Hepsine aynı reklamı gösterirseniz kimseye tam uymuyor.",
     yapiyoruz:
-      "Kitleleri konuma, yaşa ve dile göre ayrı kurar, hangisinin müşteri getirdiğini ayrı satırlarda gösteririz.",
+      "Yere, yaşa ve dile göre ayrı reklam hazırlar, hangisinin müşteri getirdiğini ayrı ayrı gösteririz.",
   },
   {
     baslik: "Adaya yeni gelen önce haritaya bakar",
     eksik:
       "İşletmenizi bilmeyen kişi “yakınımdaki” diye arar. Google Haritalar profiliniz eksikse karşısına rakibiniz çıkar.",
     yapiyoruz:
-      "Google İşletme Profili'nizi eksiksiz doldurur, fotoğrafları yükler, yorum istemenin kolay yolunu kurarız. Sıralamayı yalnızca Google belirler; ilk sırayı garanti etmeyiz.",
+      "Google İşletme Profili'nizi eksiksiz doldurur, fotoğrafları yükler, müşterilerinizden yorum ister, yorumlara cevap yazarız. Sıraya yalnızca Google karar verir.",
   },
 ];
 
 /** Adada verdiğimiz hizmetler; ayrıntısı /hizmetler sayfasında. */
 export const KIBRIS_HIZMETLERI: { ad: string; ozet: string; href: string }[] = [
   {
+    ad: "Marka ve rakip analizi",
+    ozet: "İnternette nasıl göründüğünüz, yorumlarınız, adadaki rakipleriniz.",
+    href: "/hizmetler#marka-itibar",
+  },
+  {
     ad: "Instagram ve Facebook reklam yönetimi",
-    ozet: "Amaç beğeni değil; mesaj, arama ve randevu.",
+    ozet: "Mesaj, arama ve randevu getiren reklamlar.",
     href: "/hizmetler#hizmetler-meta",
   },
   {
@@ -68,7 +73,7 @@ export const KIBRIS_SSS: FaqItem[] = [
   {
     question: "Kıbrıs'ta reklam ajansı olarak ne yapıyorsunuz?",
     answer:
-      "Kuzey Kıbrıs'taki işletmelerin Instagram, Facebook ve Google reklamlarını yönetiyoruz: kampanyayı kurar, ölçümü yapar, sonucu her hafta raporlarız. Her hizmetin kapsamı Hizmetler sayfasında ayrıntısıyla yazılı.",
+      "Önce markanıza ve adadaki rakiplerinize bakarız. Sonra Instagram, Facebook ve Google reklamlarınızı yönetir, ne geldiğini her hafta konuşuruz. Hepsi Hizmetler sayfasında yazılı.",
   },
   {
     question: "KKTC'de ofisiniz var mı?",
@@ -77,12 +82,12 @@ export const KIBRIS_SSS: FaqItem[] = [
   },
   {
     question: "Kuzey Kıbrıs'ta hangi bölgelere hizmet veriyorsunuz?",
-    answer: `${KIBRIS_BOLGELERI.join(", ")} başta olmak üzere Kuzey Kıbrıs'ın tamamına. Reklamı işletmenizin çevresindeki yarıçapa ya da seçtiğiniz bölgelere göre hedefleriz.`,
+    answer: `${KIBRIS_BOLGELERI.join(", ")} başta olmak üzere Kuzey Kıbrıs'ın tamamına. Reklamınız işletmenizin çevresinde ya da sizin seçtiğiniz bölgelerde çıkar.`,
   },
   {
     question: "Reklam bütçesini kime ödüyorum?",
     answer:
-      "Doğrudan Meta'ya ya da Google'a; bize değil. Ajans ücreti ayrı bir kalemdir ve başlamadan önce yazılı olarak bildirilir. Reklam hesabı sizin adınıza kalır, şifrenizi istemeyiz.",
+      "Doğrudan Meta'ya ya da Google'a, bize değil. Bizim ücretimizi ayrı yazar, başlamadan önce göndeririz. Hesap sizin adınıza kalır, şifrenizi istemeyiz.",
   },
   {
     question: "Adada çekim yapıyor musunuz?",
@@ -92,6 +97,6 @@ export const KIBRIS_SSS: FaqItem[] = [
   {
     question: "Uzun süreli sözleşme şart mı?",
     answer:
-      "Hayır. Aylık çalışırız; çıkış cezası yoktur. Ayrılırsanız reklam hesabı, ölçüm kurulumu ve kitleler zaten sizin adınıza kayıtlıdır.",
+      "Hayır. Aylık çalışabilirsiniz. Aylık çalışmada çıkış cezası yoktur. Ayrılırsanız reklam hesabı, ölçüm kurulumu ve kitleler zaten sizin adınıza kayıtlıdır.",
   },
 ];
