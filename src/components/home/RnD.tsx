@@ -1,9 +1,13 @@
 "use client";
 
+import { Ikon } from "@/components/marka/Ikon";
+import type { Bicim } from "@/lib/marka/motor";
 import { useRef } from "react";
 import { motion, useInView } from "motion/react";
 import { Container, SectionHeading, Card } from "@/components/ui";
 import { EASE_OUT_EXPO } from "@/lib/motion";
+
+const BICIMLER: Bicim[] = ["yorunge", "kamera", "arama", "grafik"];
 
 type Status = "Aktif" | "Geliştiriliyor" | "Yakında";
 
@@ -65,7 +69,7 @@ export function RnD() {
     <section
       ref={ref}
       id="ar-ge"
-      className="py-section border-t border-deep"
+      className="py-section"
       data-live={inView ? "on" : "off"}
     >
       <Container>
@@ -79,17 +83,17 @@ export function RnD() {
         <motion.div
           className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mt-16 md:mt-20"
           variants={gridContainer}
-          initial="hidden"
+          initial={false}
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
         >
           {projects.map((project, index) => (
             <motion.div key={project.title} variants={card} className="h-full">
-              <Card hover spotlight className="h-full p-6 md:p-8 flex flex-col">
+              <Card hover className="h-full p-6 md:p-8 flex flex-col">
                 <div className="flex items-start justify-between gap-4">
-                  <span className="font-heading text-14 text-fg-subtle">0{index + 1}</span>
+                  <Ikon bicim={BICIMLER[index]} className="-m-1 size-14" />
                   <span
-                    className={`inline-flex items-center h-6 px-2.5 rounded-[var(--radius-badge)] border text-12 font-medium uppercase tracking-[0.12em] whitespace-nowrap ${STATUS_CLASS[project.status]}`}
+                    className={`inline-flex items-center h-6 px-2.5 rounded-[var(--radius-badge)] border text-12 font-medium whitespace-nowrap ${STATUS_CLASS[project.status]}`}
                   >
                     <span className={`status-dot ${STATUS_DOT[project.status]}`} aria-hidden="true" />
                     {project.status}

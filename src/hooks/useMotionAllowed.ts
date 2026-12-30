@@ -8,15 +8,14 @@ interface NavigatorWithHints extends Navigator {
 }
 
 /**
- * Whether ambient/decorative motion (continuous loops, 3D tilt) should run
+ * Whether ambient/decorative motion (continuous loops) should run
  * at all — not just be visually simplified. False under reduced motion, on
  * narrow/mobile viewports, or on low-power/data-saver devices. Shared by
- * useTilt (FourPointMark) and the Automation section's scan-line loop so
- * the gating rule lives in exactly one place.
+ * every decorative loop so the gating rule lives in exactly one place.
  *
  * `phones: true` keeps the rule but lifts the narrow-viewport cut, for
  * effects cheap enough to run on a phone (transform-only loops on a few
- * layers, see AmbientField). Reduced motion, data saver and low memory
+ * layers). Reduced motion, data saver and low memory
  * still switch those off.
  */
 export function useMotionAllowed({ phones = false }: { phones?: boolean } = {}): boolean {

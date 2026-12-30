@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import { Logo } from "@/components/marka/Logo";
 import { siteConfig, officeAddressLine, officeMapsUrl, formatPhone } from "@/lib/site-config";
 
 // Absolute paths, so every one of these works from any page. The three
@@ -73,23 +73,14 @@ export default function Footer() {
     }));
 
   return (
-    <footer className="bg-surface border-t border-deep/30" id="site-footer">
+    <footer className="zemin-lacivert" id="site-footer">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Main footer grid */}
         <div className="grid grid-cols-1 gap-10 py-12 md:py-16 sm:grid-cols-2 lg:grid-cols-4">
           {/* Column 1: Brand + Contact */}
           <div className="space-y-4">
             <Link href="/" className="flex items-center gap-2.5 group min-h-11">
-              <Image
-                src="/logo.svg"
-                alt="Four Point Medya"
-                width={28}
-                height={28}
-                className="h-7 w-7 text-fg"
-              />
-              <span className="font-heading text-18 font-medium text-fg tracking-tight">
-                {siteConfig.name}
-              </span>
+              <Logo zemin="koyu" className="h-8 md:h-10" />
             </Link>
             <p className="text-14 text-fg-muted leading-relaxed max-w-xs">
               İşletmenizin dijital reklamlarını doğru hedef kitleye,
@@ -140,7 +131,7 @@ export default function Footer() {
 
           {/* Column 2: Services */}
           <div>
-            <h3 className="font-heading text-14 font-semibold text-fg uppercase tracking-wider mb-4">
+            <h3 className="font-heading text-14 font-semibold text-fg mb-4">
               Hizmetler
             </h3>
             <ul className="md:space-y-2.5">
@@ -159,7 +150,7 @@ export default function Footer() {
 
           {/* Column 3: Company */}
           <div>
-            <h3 className="font-heading text-14 font-semibold text-fg uppercase tracking-wider mb-4">
+            <h3 className="font-heading text-14 font-semibold text-fg mb-4">
               Şirket
             </h3>
             <ul className="md:space-y-2.5">
@@ -178,7 +169,7 @@ export default function Footer() {
 
           {/* Column 4: Legal */}
           <div>
-            <h3 className="font-heading text-14 font-semibold text-fg uppercase tracking-wider mb-4">
+            <h3 className="font-heading text-14 font-semibold text-fg mb-4">
               Yasal
             </h3>
             <ul className="md:space-y-2.5">
@@ -208,7 +199,7 @@ export default function Footer() {
         {/* Ticari künye — site-config'teki legal.showInFooter açılınca görünür */}
         {/* TODO: MERSİS no — şirket kuruluşu tamamlanınca site-config legal.mersisNo doldurulup showInFooter açılacak */}
         {siteConfig.legal.showInFooter && (
-          <div className="border-t border-deep/30 py-5">
+          <div className="border-t border-deep py-5">
             <p className="text-12 text-fg-subtle leading-relaxed">
               <span className="text-fg-muted">{siteConfig.companyName}</span>
               {siteConfig.contact.address && (
@@ -236,7 +227,7 @@ export default function Footer() {
         )}
 
         {/* Bottom bar */}
-        <div className="flex flex-col items-center justify-between gap-4 border-t border-deep/30 py-6 sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-deep py-6 sm:flex-row">
           <p className="text-12 text-fg-subtle">
             © {new Date().getFullYear()} {siteConfig.companyName}. Tüm hakları saklıdır.
           </p>

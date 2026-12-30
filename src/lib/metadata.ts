@@ -3,7 +3,7 @@ import { siteConfig } from "@/lib/site-config";
 
 /** The 1200x630 share image (public/media). */
 export const OG_IMAGE = {
-  url: "/media/og-image.png",
+  url: "/media/og-4point.png",
   width: 1200,
   height: 630,
   alt: "Four Point Medya — Reklamlarınız doğru insanlara ulaşsın.",
@@ -21,7 +21,7 @@ interface PageMetaInput {
   /**
    * "file": the route has its own opengraph-image.tsx / twitter-image.tsx
    * (Next file convention); no images are set here, so the generated ones
-   * are used. Default: the shared public/media/og-image.png.
+   * are used. Default: the shared public/media/og-4point.png.
    */
   shareImage?: "file" | "default";
 }

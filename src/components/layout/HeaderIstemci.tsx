@@ -13,7 +13,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { Logo } from "@/components/marka/Logo";
 import { usePathname } from "next/navigation";
 import MobileNav from "./MobileNav";
 import { BUYUME_ADRESI, TEST_ADRESI } from "./TestKarti";
@@ -267,17 +267,7 @@ export function HeaderIstemci({ ogeler, soruSayisi, whatsapp, hizmetlerPaneli }:
             className="group flex min-h-11 shrink-0 items-center gap-2.5"
             aria-label="Four Point Medya ana sayfaya dön"
           >
-            <Image
-              src="/logo.svg"
-              alt="Four Point Medya"
-              width={32}
-              height={32}
-              priority
-              className="h-8 w-8 transition-transform duration-200 ease-out group-hover:scale-110 motion-reduce:group-hover:scale-100"
-            />
-            <span className="whitespace-nowrap font-brand text-14 font-semibold leading-none tracking-[0.2em] text-fg md:text-16">
-              FOUR POINT
-            </span>
+            <Logo className="h-8 md:h-10" />
           </Link>
 
           {/* Masaüstü (1024px+): başlık + altında ne olduğu (1280px+) */}
@@ -368,7 +358,7 @@ export function HeaderIstemci({ ogeler, soruSayisi, whatsapp, hizmetlerPaneli }:
             {/* Reklam Sağlık Testi: yapılmadıysa davet, yapıldıysa ziyaretçinin kendi puanı */}
             <Link href={testHref} className="menu-ogesi group hidden flex-col items-start py-2 lg:flex">
               <span className="flex items-center gap-2 text-14 font-medium text-accent">
-                <LogoUcu />
+                <Nokta />
                 <span className="menu-baslik whitespace-nowrap">
                   {buyumeGoster ? (
                     <>
@@ -395,7 +385,7 @@ export function HeaderIstemci({ ogeler, soruSayisi, whatsapp, hizmetlerPaneli }:
               className="whitespace-nowrap max-lg:hidden"
               id="header-cta"
             >
-              Görüşme Al
+              Görüşme ayarla
             </Button>
 
             {/* Telefon ve tablet: test kısayolu (360px altında sığmaz, menüde var) */}
@@ -469,12 +459,7 @@ function MenuAlt({ children }: { children: ReactNode }) {
   );
 }
 
-/** Logodaki sağ ok ucu: üst yarısı gök mavisi, alt yarısı elektrik mavisi (public/logo.svg). */
-function LogoUcu() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 126 92" className="h-2 w-[11px] shrink-0">
-      <polygon points="126,46 0,0 0,46" className="fill-accent" />
-      <polygon points="126,46 0,92 0,46" className="fill-primary" />
-    </svg>
-  );
+/** Logonun noktası. */
+function Nokta() {
+  return <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-gok" />;
 }

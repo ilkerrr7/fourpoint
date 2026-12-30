@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Küçültülmüş hazır kütüphaneler (three.js).
     "public/panel/v/**",
+    // Marka kimliğinden aynen alınan motor.
+    "src/lib/marka/*.js",
   ]),
 ]);
 

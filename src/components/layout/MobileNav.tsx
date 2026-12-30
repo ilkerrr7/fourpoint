@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type MouseEvent as ReactMouseEvent } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { Logo } from "@/components/marka/Logo";
 import { Button } from "@/components/ui";
 import { trackContact } from "@/lib/meta-pixel-events";
 import type { MenuOgesi } from "@/lib/ust-menu";
@@ -21,7 +21,7 @@ interface MobileNavProps {
 /**
  * Telefon ve tablet menüsü (1024px altı): tam ekran. En üstte Reklam Sağlık
  * Testi kartı (yapıldıysa ziyaretçinin puanı), sonra başlıklar ve altlarında
- * ne olduğu. "Ücretsiz Görüşme Al" ve WhatsApp ekranın altına sabittir:
+ * ne olduğu. "Görüşme ayarla" ve WhatsApp ekranın altına sabittir:
  * küçük telefonlarda liste uzasa da görünür kalırlar.
  *
  * Diyalog: açılınca odak ✕'e gelir, Tab menünün içinde döner, Esc kapatır.
@@ -86,10 +86,7 @@ export default function MobileNav({ isOpen, onClose, ogeler, soruSayisi, whatsap
     >
       <div className="flex h-16 shrink-0 items-center justify-between px-4 sm:px-6 md:h-20">
         <Link href="/" className="flex min-h-11 items-center gap-2.5" aria-label="Four Point Medya ana sayfaya dön">
-          <Image src="/logo.svg" alt="" width={32} height={32} className="h-8 w-8" />
-          <span className="whitespace-nowrap font-brand text-14 font-semibold leading-none tracking-[0.2em] text-fg md:text-16">
-            FOUR POINT
-          </span>
+          <Logo className="h-8 md:h-10" />
         </Link>
         <button
           ref={kapatRef}
@@ -143,7 +140,7 @@ export default function MobileNav({ isOpen, onClose, ogeler, soruSayisi, whatsap
 
       <div className="grid shrink-0 gap-2 border-t border-deep bg-ink px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:grid-cols-2 sm:px-6">
         <Button href="/iletisim" variant="primary" size="md" className="w-full" id="mobile-cta">
-          Ücretsiz Görüşme Al
+          Görüşme ayarla
         </Button>
         {whatsapp && (
           <a

@@ -23,12 +23,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           type={type}
           placeholder={placeholder}
           required={required}
-          className={`w-full bg-surface border ${error ? 'border-red-500' : 'border-line-strong'} rounded-[var(--radius-button)] px-4 py-3 text-fg placeholder:text-fg-subtle focus:border-accent focus:ring-1 focus:ring-accent/40 outline-none transition-[border-color,box-shadow] duration-150`}
+          className={`w-full bg-surface border ${error ? 'border-red-500' : 'border-line-strong'} rounded-[var(--radius-form)] px-4 py-3 text-fg placeholder:text-fg-subtle focus:border-accent focus:ring-1 focus:ring-accent/40 outline-none transition-[border-color,box-shadow] duration-150`}
           {...props}
         />
         {/* yer ayrılmış hata satırı: mesaj belirince alanlar kaymaz, yalnızca
             opaklık ve 4px kayma (effects.css .field-error) */}
-        <p className="field-error text-red-400 text-14 mt-1 min-h-5" data-on={error ? "1" : "0"} aria-live="polite">
+        <p className="field-error text-red-700 text-14 mt-1 min-h-5" data-on={error ? "1" : "0"} aria-live="polite">
           {error ?? "\u00a0"}
         </p>
       </div>

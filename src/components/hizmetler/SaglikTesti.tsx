@@ -286,7 +286,7 @@ function TestAkisi({
 function PuanBasi({ etiket, puan }: { etiket: string; puan: number }) {
   return (
     <>
-      <p className="text-13 font-medium tracking-[0.3em] uppercase text-accent">{etiket}</p>
+      <p className="text-13 font-medium text-accent">{etiket}</p>
       <p className="mt-4 flex items-baseline gap-2">
         <span className="font-heading text-72 font-semibold leading-none text-fg">{puan}</span>
         <span className="text-22 text-fg-muted">/100</span>
@@ -386,7 +386,7 @@ function IkinciKat({ buyume }: { buyume: TestKaydi | null }) {
       aria-labelledby={`${kimlik}-baslik`}
       className="mt-6 rounded-[var(--radius-card)] border border-accent/40 bg-ink/40 p-4 sm:p-6 md:p-10"
     >
-      <p className="text-13 font-medium tracking-[0.3em] uppercase text-accent">İkinci kat · Büyüme Testi</p>
+      <p className="text-13 font-medium text-accent">İkinci kat · Büyüme Testi</p>
       <h3 id={`${kimlik}-baslik`} className="mt-4 text-fg">
         Temeli tam hesaplar için beş soru
       </h3>
@@ -420,7 +420,7 @@ function BuyumeSonuc({ puan, bant, eksikler, sifirla, baslikId }: SonucBilgisi) 
     // on öz-beyandan üçüncü bir kişi hakkında kesin hüküm verilmez.
     return (
       <>
-        <p className="text-13 font-medium tracking-[0.3em] uppercase text-accent">Büyüme · 100/100</p>
+        <p className="text-13 font-medium text-accent">Büyüme · 100/100</p>
         <h4 id={baslikId} className="mt-4 text-22 text-fg">
           Şu an size bir ajans gerekmeyebilir.
         </h4>
@@ -485,7 +485,7 @@ function IlkAdim({ etiket, soru }: { etiket: string; soru: TestSorusu | undefine
   if (!soru) return null;
   return (
     <div className="mt-8 max-w-2xl border-l-2 border-primary pl-5">
-      <p className="text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle">{etiket}</p>
+      <p className="text-13 font-medium text-fg-subtle">{etiket}</p>
       <p className="mt-2 text-18 font-medium text-fg">{soru.cozum.etiket}</p>
       <p className="mt-1 text-16 leading-relaxed text-fg-muted">{soru.ilkAdim}</p>
     </div>
@@ -506,7 +506,7 @@ function EksikListesi({
   const Baslik = seviye;
   return (
     <div className="mt-8">
-      <Baslik className="text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle">{baslik}</Baslik>
+      <Baslik className="text-13 font-medium text-fg-subtle">{baslik}</Baslik>
       <ul className="mt-4 divide-y divide-deep border-y border-deep">
         {eksikler.map((soru) => (
           <li

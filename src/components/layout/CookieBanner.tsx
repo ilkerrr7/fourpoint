@@ -105,7 +105,7 @@ export default function CookieBanner() {
             {currentConsent && (
               <span className="text-12 text-fg-subtle">
                 Mevcut tercihiniz:{" "}
-                <strong className={currentConsent === "accepted" ? "text-green-400" : "text-red-400"}>
+                <strong className={currentConsent === "accepted" ? "text-green-700" : "text-red-700"}>
                   {currentConsent === "accepted" ? "Kabul Edildi" : "Reddedildi"}
                 </strong>
               </span>

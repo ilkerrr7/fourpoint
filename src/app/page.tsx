@@ -6,7 +6,6 @@ import { Hero } from "@/components/home/Hero";
 import { PainPoints } from "@/components/home/PainPoints";
 import { Services } from "@/components/home/Services";
 import { Konum } from "@/components/home/Konum";
-import { ValueStrip } from "@/components/home/ValueStrip";
 import { EngineConsole } from "@/components/home/EngineConsole";
 import { Automation } from "@/components/home/Automation";
 import { RnD } from "@/components/home/RnD";
@@ -15,9 +14,6 @@ import { Differentiators } from "@/components/home/Differentiators";
 import { PricingLogic } from "@/components/home/PricingLogic";
 import { FAQ } from "@/components/home/FAQ";
 import { ClosingCTA } from "@/components/home/ClosingCTA";
-import { CableJoint } from "@/components/effects/CableJoint";
-import { LineSection } from "@/components/effects/LineSection";
-import { AmbientField } from "@/components/home/AmbientField";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faqPageJsonLd } from "@/lib/schema";
 import { faqItems } from "@/lib/faq";
@@ -34,61 +30,17 @@ export default function HomePage() {
     <PageTransition>
       {/* SSS bölümüyle aynı veriden üretilir, elle yazılmaz */}
       <JsonLd data={faqPageJsonLd(faqItems)} />
-      {/* sayfanın arkasındaki ışık alanı: sabit, içeriğin altında, yalnızca ana sayfa */}
-      <AmbientField />
-      {/* Kesintisiz ışık hattı (docs/isik-hatti.md): >=1360px'te her bölümün
-          yanında bir ray, bölümler arasında dirsekler. Ray üst/alt değerleri
-          dirsek geometrisine bağlıdır: üst = düğüm (terminal) + 6, alt = bir
-          sonraki dirseğin başlangıcı (up). 1360 altında yalnızca eski dört
-          kablo çizilir. */}
-      <LineSection rail={{ side: "left", top: "38%", bottom: 120, fadeTop: true }}>
-        <Hero />
-      </LineSection>
-      <CableJoint id="hero-pain" />
-      <LineSection rail={{ side: "left", top: 121, bottom: 0 }}>
-        <PainPoints />
-      </LineSection>
-      <LineSection rail={{ side: "left", top: 0, bottom: 0 }}>
-        <ValueStrip />
-      </LineSection>
-      <LineSection rail={{ side: "left", top: 0, bottom: 0 }}>
-        <Services />
-      </LineSection>
-      {/* Kimiz, neredeyiz: şehir ve hizmet bölgesi + odak sayfalarına gövdeden
-          bağlantı (2026-12-21 denetimi). Ray düz geçer: üstü ve altı 0. */}
-      <LineSection rail={{ side: "left", top: 0, bottom: 0 }}>
-        <Konum />
-      </LineSection>
-      <LineSection rail={{ side: "left", top: 0, bottom: 100 }}>
-        <EngineConsole />
-      </LineSection>
-      <CableJoint id="break-automation" />
-      <LineSection rail={{ side: "left", top: 121, bottom: 0 }}>
-        <Automation />
-      </LineSection>
-      <LineSection rail={{ side: "left", top: 0, bottom: 120 }}>
-        <RnD />
-      </LineSection>
-      <CableJoint id="rnd-process" />
-      {/* Süreç: ray solda kalır; orta ray, adımları bağlayan yatay rotayı
-          (ProcessRoute) keserdi. Başlık ortalı kalır, düğüm SSS'teki gibi
-          kenar boşluğunda. */}
-      <LineSection rail={{ side: "left", top: 121, bottom: 120 }}>
-        <Process />
-      </LineSection>
-      <CableJoint id="process-differentiators" />
-      <LineSection rail={{ side: "left", top: 121, bottom: 120 }}>
-        <Differentiators />
-      </LineSection>
-      <CableJoint id="differentiators-pricing" />
-      <LineSection rail={{ side: "center", top: 121, bottom: 120 }}>
-        <PricingLogic />
-      </LineSection>
-      <CableJoint id="pricing-faq" />
-      <LineSection rail={{ side: "right", top: 121, bottom: 120 }}>
-        <FAQ />
-      </LineSection>
-      <CableJoint id="faq-closing" />
+      <Hero />
+      <PainPoints />
+      <Services />
+      <Konum />
+      <EngineConsole />
+      <Automation />
+      <RnD />
+      <Process />
+      <Differentiators />
+      <PricingLogic />
+      <FAQ />
       <ClosingCTA />
     </PageTransition>
   );

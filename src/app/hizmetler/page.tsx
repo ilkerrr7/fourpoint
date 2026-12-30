@@ -3,7 +3,6 @@ import Link from "next/link";
 import { pageMetadata } from "@/lib/metadata";
 import { Container, SectionHeading, Badge, Button, Card, Arrow } from "@/components/ui";
 import { PageTransition } from "@/components/layout/PageTransition";
-import { AmbientField } from "@/components/home/AmbientField";
 import { ServiceRow } from "@/components/hizmetler/ServiceRow";
 import { SaglikTesti } from "@/components/hizmetler/SaglikTesti";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -51,7 +50,7 @@ function GrupBolumu({ grup, yuzey = false }: { grup: HizmetGrubu; yuzey?: boolea
   return (
     <section
       id={grup.id}
-      className={`py-section-sm border-t border-deep ${yuzey ? "bg-surface" : ""}`}
+      className={`py-section-sm ${yuzey ? "bg-surface" : ""}`}
       aria-labelledby={`${grup.id}-heading`}
     >
       <Container>
@@ -92,9 +91,6 @@ export default function HizmetlerPage() {
   return (
     <PageTransition>
       <JsonLd data={breadcrumbJsonLd([{ name: "Hizmetler", path: "/hizmetler" }])} />
-      {/* sayfanın arkasındaki ışık alanı (ana sayfadaki katman, sayfa modu); bölümler
-          arkaplan sınıfı taşımadığında alan görünür, bg-surface bölümler sakin kalır */}
-      <AmbientField mode="page" />
 
       {/* Header */}
       <section className="py-16 md:py-24" aria-labelledby="hizmetler-heading">
@@ -127,7 +123,7 @@ export default function HizmetlerPage() {
       {/* İmza bölümü: Reklam Sağlık Testi */}
       <section
         id="saglik-testi"
-        className="py-section-sm bg-surface border-t border-deep"
+        className="py-section-sm bg-surface"
         aria-labelledby="saglik-testi-heading"
       >
         <Container>
@@ -155,7 +151,7 @@ export default function HizmetlerPage() {
       <GrupBolumu grup={DESTEK_GRUBU} yuzey />
 
       {/* Nereden başlamalı */}
-      <section className="py-section-sm border-t border-deep" aria-labelledby="baslangic-heading">
+      <section className="py-section-sm" aria-labelledby="baslangic-heading">
         <Container>
           <div className="max-w-4xl space-y-5">
             <Badge>Nereden Başlamalı</Badge>
@@ -169,8 +165,8 @@ export default function HizmetlerPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mt-10 md:mt-12">
             {BASLANGIC_ONERILERI.map((oneri) => (
-              <Card key={oneri.durum} hover spotlight className="h-full p-6 md:p-8 flex flex-col">
-                <p className="text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle">Durumunuz</p>
+              <Card key={oneri.durum} hover className="h-full p-6 md:p-8 flex flex-col">
+                <p className="text-13 font-medium text-fg-subtle">Durumunuz</p>
                 <h3 className="mt-3 text-fg">{oneri.durum}</h3>
                 <p className="mt-3 text-fg-muted text-16 leading-relaxed">{oneri.neden}</p>
                 <a
@@ -186,7 +182,7 @@ export default function HizmetlerPage() {
       </section>
 
       {/* Kapanış */}
-      <section className="py-16 md:py-24 text-center border-t border-deep" aria-label="İletişim çağrısı">
+      <section className="py-16 md:py-24 text-center" aria-label="İletişim çağrısı">
         <Container>
           <h2 className="text-fg mb-4">Mevcut reklam hesabınıza birlikte bakalım.</h2>
           <p className="text-fg-muted text-18 mb-8 max-w-2xl mx-auto">
@@ -195,7 +191,7 @@ export default function HizmetlerPage() {
             liste sizde kalır.
           </p>
           <Button variant="primary" size="lg" href="/iletisim">
-            Ücretsiz Görüşme Al
+            Görüşme ayarla
           </Button>
         </Container>
       </section>

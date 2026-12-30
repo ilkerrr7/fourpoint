@@ -55,7 +55,7 @@ export function KatPlani({
     </>
   );
 
-  const ustKatSinifi = `relative flex w-full items-center justify-between overflow-hidden rounded-t-[var(--radius-button)] border border-b-0 text-left ${
+  const ustKatSinifi = `relative flex w-full items-center justify-between overflow-hidden rounded-t-[var(--radius-form)] border border-b-0 text-left ${
     buyume !== null ? "border-deep" : "border-dashed border-line-strong"
   } ${kucuk ? "h-8 px-3" : "h-12 px-4"}`;
 
@@ -75,7 +75,7 @@ export function KatPlani({
 
       {/* Temel: üst kattan geniş, taralı; temel testi 100 olmadan bu çizim çıkmaz */}
       <div
-        className={`relative flex items-center justify-between overflow-hidden rounded-[var(--radius-button)] border border-deep ${
+        className={`relative flex items-center justify-between overflow-hidden rounded-[var(--radius-form)] border border-deep ${
           kucuk ? "-mx-1 h-9 px-3" : "-mx-2 h-14 px-5"
         }`}
       >

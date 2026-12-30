@@ -32,7 +32,7 @@ export function HizmetlerPaneli({ soruSayisi }: { soruSayisi: number }) {
           <div key={grup.id}>
             <p
               id={`menu-${grup.id}`}
-              className="mb-3 text-13 font-medium uppercase tracking-[0.2em] text-fg-subtle"
+              className="mb-3 text-13 font-medium text-fg-subtle"
             >
               {grup.menuBaslik}
             </p>

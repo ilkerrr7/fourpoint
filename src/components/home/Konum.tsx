@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { Container, Badge, Arrow } from "@/components/ui";
-import { Spotlight } from "@/components/effects/Spotlight";
+import { Container, Arrow } from "@/components/ui";
 import { officeAddressLine } from "@/lib/site-config";
 import {
   INSTAGRAM_SAYFASI,
@@ -59,12 +58,11 @@ const ALANLAR: { ad: string; ozet: string; href: string }[] = [
 
 export function Konum() {
   return (
-    <section className="py-section border-t border-deep" aria-labelledby="konum-heading">
+    <section className="bg-surface py-section" aria-labelledby="konum-heading">
       <Container>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8">
           <div className="lg:col-span-5">
-            <Badge>Kimiz, Neredeyiz</Badge>
-            <h2 id="konum-heading" className="mt-5 text-fg">
+            <h2 id="konum-heading" className="text-fg">
               İstanbul&apos;da bir dijital ajans ve teknoloji şirketi.
             </h2>
             <p className="mt-6 text-fg-muted text-16 leading-relaxed">
@@ -86,8 +84,6 @@ export function Konum() {
                   href={alan.href}
                   className="group relative isolate overflow-hidden grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 py-6 border-b border-deep"
                 >
-                  {/* satır boyunca imleç ışığı; alt çizgi imlecin yakınında parlar */}
-                  <Spotlight edge="bottom" />
                   <h3 className="col-start-1 text-fg-muted transition-colors duration-200 group-hover:text-fg">
                     {alan.ad}
                   </h3>

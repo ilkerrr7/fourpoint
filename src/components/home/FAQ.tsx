@@ -9,13 +9,13 @@ import { faqItems } from "@/lib/faq";
 
 export function FAQ() {
   return (
-    <section className="py-section border-t border-deep">
+    <section className="bg-surface py-section">
       <Container>
         <SectionHeading badge="SSS" title="Sıkça Sorulan Sorular" />
 
         <motion.div
           className="max-w-2xl mx-auto mt-14"
-          initial={{ opacity: 0, y: 20 }}
+          initial={false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.7, ease: EASE_OUT_EXPO }}

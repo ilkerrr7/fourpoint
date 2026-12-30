@@ -1,45 +1,34 @@
 @import "tailwindcss";
 
 /* =============================================
-   Four Point Medya — Kurumsal kimlik token'ları
+   Four Point — marka kimliği token'ları (2026-12)
    =============================================
-   Marka renkleri tek yerden gelir; Tailwind tema renkleri (aşağıdaki @theme)
-   bunlara bağlanır, bileşenler yalnızca tema sınıflarını kullanır. */
+   Renkler tek yerden gelir; bileşenler yalnızca tema sınıflarını kullanır. */
 
 :root {
-  --marka-siyah: #0A0A0A;
-  --marka-krem: #F4F1EA;
-  --marka-gok: #38BDF8;          /* vurgu kelime, üst etiket, ana buton zemini */
-  --marka-elektrik: #0A84FF;     /* grafik çizgi, ikon, koyu zeminde link */
-  --marka-gece-mavisi: #0A1D30;  /* yalnızca logo/başlık arkasında dairesel spot ışık */
-
-  --metin: #F4F1EA;
-  --metin-soluk: #A39F97;
-  --vurgu-metin: #38BDF8;
-  --baglanti: #0A84FF;
-  --cizgi: #2A2A2A;
-  --cizgi-guclu: #6B6B6B;        /* form alanı / ikincil buton kenarı */
-  --buton-zemin: #38BDF8;
-  --buton-metin: #0A0A0A;
-  --odak: #38BDF8;
+  --marka-krem: #F7F4EE;      /* ana zemin */
+  --marka-lacivert: #0B1424;  /* yazı, koyu zemin */
+  --marka-mavi: #1F63E6;      /* buton, büyük alan */
+  --marka-gok: #1FA8E8;       /* nokta; yazı rengi olmaz */
+  --marka-buz: #DDF1FC;       /* sakin alan */
 }
 
 @theme {
-  /* ---- Renkler: marka token'larına bağlı ---- */
-  --color-ink:        var(--marka-siyah);
-  --color-surface:    #121212;
-  --color-elevated:   #1B1B1A;
-  /* primary = elektrik mavisi: ikon, çizgi, link. accent = gök mavisi: vurgu
-     metin, üst etiket, ana buton. İkisi karıştırılmaz. */
-  --color-primary:    var(--marka-elektrik);
-  --color-accent:     var(--marka-gok);
-  --color-deep:       var(--cizgi);
-  --color-line-strong: var(--cizgi-guclu);
-  --color-fg:         var(--metin);
-  --color-fg-muted:   var(--metin-soluk);
-  /* Küçük ikincil metin (etiket, footer, placeholder). #8A867E koyu zeminde
-     5.5:1, surface üzerinde 5.2:1: küçük metin için AA sınırının üstünde. */
-  --color-fg-subtle:  #8A867E;
+  /* ---- Renkler: açık zemin. Koyu/mavi/buz bölümler .zemin-* sınıflarıyla
+     aynı adları yeniden tanımlar, bileşenler değişmez. ---- */
+  --color-ink:        #F7F4EE;  /* sayfa zemini */
+  --color-surface:    #FFFFFF;
+  --color-elevated:   #EAF4FB;
+  --color-primary:    #1F63E6;
+  --color-accent:     #1F63E6;
+  --color-gok:        #1FA8E8;
+  --color-buton:      #1F63E6;
+  --color-buton-yazi: #FFFFFF;
+  --color-deep:       #DAD9D4;
+  --color-line-strong: #7C8594;
+  --color-fg:         #0B1424;
+  --color-fg-muted:   #4A5568;
+  --color-fg-subtle:  #5B6678;
 
   /* ---- Yazı tipi: tek aile, Poppins (layout.tsx, next/font) ----
      --font-poppins değişkenini next/font <html> üzerine yazar; üç isim de
@@ -70,10 +59,11 @@
   --spacing-section: 8rem;
   --spacing-section-sm: 5rem;
 
-  /* ---- Köşe: buton/etiket/form 4px, kart 8px, görsel 0. Gölge yok. ---- */
-  --radius-card: 8px;
-  --radius-button: 4px;
-  --radius-badge: 4px;
+  /* ---- Köşe: buton ve etiket hap, kart 28px, form alanı 16px ---- */
+  --radius-card: 28px;
+  --radius-button: 99px;
+  --radius-form: 16px;
+  --radius-badge: 99px;
 
   /* ---- Geçişler ---- */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -108,7 +98,7 @@ body {
   line-height: 1.6;
 }
 
-/* gök mavisi üzerinde siyah metin: ~10:1 */
+
 ::selection {
   background-color: var(--color-accent);
   color: var(--color-ink);
@@ -163,8 +153,8 @@ body {
 
 /* Klavye odağı */
 :focus-visible {
-  outline: 2px solid var(--odak);
-  outline-offset: 2px;
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
 }
 
 @media (min-width: 768px) {
@@ -176,7 +166,7 @@ body {
    =============================================
    Base katmanında: bir başlığın üzerindeki Tailwind sınıfı (text-*, font-*,
    leading-*) bu varsayılanları ezer. Kurumsal kimlik: başlık 600, cümle
-   düzeni, H1 clamp(40px, 7vw, 96px), H2 clamp(28px, 4vw, 48px), H3 20px.
+   düzeni, H1 36-72px, H2 30-52px, H3 21px.
    --tw-leading: Tailwind'in text-* boyutları satır yüksekliğini
    `var(--tw-leading, …)` üzerinden okur; burada ayarlamak başlıkların
    gövde satır aralığına düşmesini engeller, açık bir leading-* sınıfı yine
@@ -190,21 +180,22 @@ body {
     text-wrap: balance;
   }
   h1 {
-    font-size: clamp(40px, 7vw, 96px);
+    font-size: clamp(36px, 5.2vw, 72px);
     line-height: 1.05;
     --tw-leading: 1.05;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.03em;
   }
   h2 {
-    font-size: clamp(28px, 4vw, 48px);
-    line-height: 1.15;
-    --tw-leading: 1.15;
-    letter-spacing: -0.005em;
+    font-size: clamp(30px, 4.2vw, 52px);
+    line-height: 1.06;
+    --tw-leading: 1.06;
+    letter-spacing: -0.025em;
   }
   h3 {
-    font-size: 20px;
-    line-height: 1.3;
-    --tw-leading: 1.3;
+    font-size: 21px;
+    line-height: 1.25;
+    --tw-leading: 1.25;
+    letter-spacing: -0.01em;
   }
   h4, h5, h6 {
     line-height: 1.3;
@@ -272,32 +263,46 @@ body {
 }
 
 /* =============================================
-   Doku: saf CSS, görsel dosyası yok
+   Zeminler: krem dışındaki renkli bölümler
    ============================================= */
 
-.film-grain {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.5;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+.zemin-lacivert,
+.zemin-mavi,
+.zemin-buz {
+  background-color: var(--color-ink);
+  color: var(--color-fg);
 }
-
-.vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse at center, transparent 40%, var(--color-ink) 100%);
+.zemin-lacivert {
+  --color-ink: #0B1424;
+  --color-surface: #131F33;
+  --color-elevated: #1B2941;
+  --color-primary: #5CCBFA;
+  --color-accent: #5CCBFA;
+  --color-deep: #26344B;
+  --color-line-strong: #7486A2;
+  --color-fg: #F7F4EE;
+  --color-fg-muted: #B6C0CF;
+  --color-fg-subtle: #97A4B8;
 }
-
-/* Kurumsal kimliğin izin verdiği tek renkli geçiş: logo/başlık arkasında
-   gece mavisinden siyaha dairesel spot ışık (hero ve kapanış). */
-.spot-gece {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(circle, var(--marka-gece-mavisi) 0%, var(--marka-siyah) 62%);
+.zemin-mavi {
+  --color-ink: #1F63E6;
+  --color-surface: #2D6DE9;
+  --color-elevated: #3B77EB;
+  --color-primary: #FFFFFF;
+  --color-accent: #FFFFFF;
+  --color-buton: #FFFFFF;
+  --color-buton-yazi: #0B1424;
+  --color-deep: #6594EE;
+  --color-line-strong: #C5D8FA;
+  --color-fg: #FFFFFF;
+  --color-fg-muted: #F1F6FF;
+  --color-fg-subtle: #F1F6FF;
+}
+.zemin-buz {
+  --color-ink: #DDF1FC;
+  --color-primary: #1850C4;
+  --color-accent: #1850C4;
+  --color-deep: #B4D3E4;
 }
 
 /* =============================================
@@ -313,7 +318,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-elevated);
+  background: var(--color-line-strong);
   border-radius: 4px;
 }
 

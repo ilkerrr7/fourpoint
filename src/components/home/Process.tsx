@@ -33,7 +33,7 @@ const stepItem = {
 
 export function Process() {
   return (
-    <section className="py-section bg-surface border-t border-deep">
+    <section className="py-section bg-surface">
       <Container>
         <SectionHeading badge="Süreç" title="Nasıl çalışıyoruz?" description="Üç aşamada net bir süreç. Sürpriz yok, gizli adım yok." />
 
@@ -43,7 +43,7 @@ export function Process() {
         <motion.div
           className="max-w-5xl mx-auto mt-16 md:mt-20"
           variants={stepContainer}
-          initial="hidden"
+          initial={false}
           whileInView="visible"
           viewport={{ once: true, amount: 0.3 }}
         >

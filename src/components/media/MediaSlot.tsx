@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { motion } from "motion/react";
 import { mediaSlots } from "@/lib/media";
-import { FourPointMark } from "@/components/decorative/FourPointMark";
+import { Ikon } from "@/components/marka/Ikon";
 import { EASE_OUT_EXPO } from "@/lib/motion";
 
 interface MediaSlotProps {
@@ -26,7 +26,7 @@ export function MediaSlot({ slot, className = "", revealDelay = 0 }: MediaSlotPr
     <motion.div
       className={`relative overflow-hidden bg-surface border border-deep ${className}`}
       style={{ aspectRatio: config.aspectRatio }}
-      initial={{ clipPath: "inset(0 0 6% 0)", opacity: 0 }}
+      initial={false}
       whileInView={{ clipPath: "inset(0 0 0% 0)", opacity: 1 }}
       viewport={{ once: true, amount: 0.4 }}
       transition={{ duration: 1, delay: revealDelay, ease: EASE_OUT_EXPO }}
@@ -37,7 +37,7 @@ export function MediaSlot({ slot, className = "", revealDelay = 0 }: MediaSlotPr
           1440, 6px at 390). */}
       <motion.div
         className="absolute inset-0"
-        initial={{ scale: 1.03 }}
+        initial={false}
         whileInView={{ scale: 1 }}
         viewport={{ once: true, amount: 0.4 }}
         transition={{ duration: 1, delay: revealDelay, ease: EASE_OUT_EXPO }}
@@ -67,8 +67,7 @@ export function MediaSlot({ slot, className = "", revealDelay = 0 }: MediaSlotPr
           )
         ) : (
           <div className="absolute inset-0 flex items-center justify-center">
-            <div className="film-grain" aria-hidden="true" />
-            <FourPointMark className="w-16 h-16 md:w-20 md:h-20 opacity-[0.1]" interactive={false} />
+            <Ikon bicim="logo" className="size-20" />
           </div>
         )}
       </motion.div>

@@ -10,20 +10,15 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   icon?: React.ReactNode;
 }
 
-/**
- * Kurumsal kimlik: ana buton gök mavisi zemin + siyah yazı, ikincil buton
- * şeffaf zemin + 1px güçlü çizgi kenar + krem yazı. Köşe 4px (--radius-button),
- * Poppins 500 15px, gölge yok. Sayfa başına tek ana buton vurgusu; header'daki
- * "Görüşme Al" ikincil stildedir.
- */
+/** Ana buton marka mavisi hap, ikincil buton ince çerçeveli hap. Mavi zeminde ana buton beyaza döner (globals.css). */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ variant = "primary", size = "md", href, icon, className = "", children, disabled, type = "button", ...props }, ref) => {
     // 150ms ease-out renk/kenar geçişi, :active'de 0.97 basış (azaltılmış
     // harekette kapalı); odak halkası global :focus-visible kuralından gelir.
-    const baseClasses = "group inline-flex items-center justify-center gap-2 font-medium text-15 transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 rounded-[var(--radius-button)]";
+    const baseClasses = "group inline-flex items-center justify-center gap-2 font-medium text-15 transition-[color,background-color,border-color,transform,translate] duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 rounded-[var(--radius-button)]";
 
     const variants = {
-      primary: "bg-accent text-ink hover:bg-accent/85",
+      primary: "bg-buton text-buton-yazi hover:-translate-y-0.5 motion-reduce:hover:translate-y-0",
       secondary: "bg-transparent border border-line-strong text-fg hover:border-fg",
       ghost: "bg-transparent text-fg-muted hover:text-fg",
     };

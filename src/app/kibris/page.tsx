@@ -3,7 +3,6 @@ import Link from "next/link";
 import { pageMetadata } from "@/lib/metadata";
 import { Container, SectionHeading, Card, Badge, Button, Arrow } from "@/components/ui";
 import { PageTransition } from "@/components/layout/PageTransition";
-import { AmbientField } from "@/components/home/AmbientField";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbJsonLd, faqPageJsonLd } from "@/lib/schema";
 import { siteConfig } from "@/lib/site-config";
@@ -35,7 +34,6 @@ export default function KibrisPage() {
     <PageTransition>
       <JsonLd data={breadcrumbJsonLd([{ name: "Kıbrıs (KKTC)", path: KIBRIS_YOLU }])} />
       <JsonLd data={faqPageJsonLd(KIBRIS_SSS)} />
-      <AmbientField mode="page" />
 
       {/* Başlık */}
       <section className="py-16 md:py-24" aria-labelledby="kibris-heading">
@@ -55,7 +53,7 @@ export default function KibrisPage() {
       </section>
 
       {/* Adada reklam neden farklı */}
-      <section className="py-section-sm bg-surface border-t border-deep" aria-labelledby="kibris-fark-heading">
+      <section className="py-section-sm bg-surface" aria-labelledby="kibris-fark-heading">
         <Container>
           <div className="max-w-4xl space-y-5">
             <Badge>Adada Reklam</Badge>
@@ -73,7 +71,7 @@ export default function KibrisPage() {
               <Card key={fark.baslik} variant="elevated" className="h-full p-6 md:p-8 flex flex-col">
                 <h3 className="text-fg">{fark.baslik}</h3>
                 <p className="mt-3 text-fg-muted text-16 leading-relaxed">{fark.eksik}</p>
-                <p className="mt-auto pt-6 text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle">
+                <p className="mt-auto pt-6 text-13 font-medium text-fg-subtle">
                   Ne yapıyoruz
                 </p>
                 <p className="mt-2 text-fg text-15 leading-relaxed">{fark.yapiyoruz}</p>
@@ -84,7 +82,7 @@ export default function KibrisPage() {
       </section>
 
       {/* Hizmetler */}
-      <section className="py-section-sm border-t border-deep" aria-labelledby="kibris-hizmet-heading">
+      <section className="py-section-sm" aria-labelledby="kibris-hizmet-heading">
         <Container>
           <div className="max-w-4xl space-y-5">
             <Badge>Hizmetler</Badge>
@@ -99,7 +97,7 @@ export default function KibrisPage() {
           <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mt-10 md:mt-12">
             {KIBRIS_HIZMETLERI.map((hizmet) => (
               <li key={hizmet.ad}>
-                <Card hover spotlight className="h-full p-6 md:p-8 flex flex-col">
+                <Card hover className="h-full p-6 md:p-8 flex flex-col">
                   <h3 className="text-fg">{hizmet.ad}</h3>
                   <p className="mt-3 text-fg-muted text-16 leading-relaxed">{hizmet.ozet}</p>
                   <Link
@@ -116,7 +114,7 @@ export default function KibrisPage() {
       </section>
 
       {/* Nasıl çalışıyoruz */}
-      <section className="py-section-sm bg-surface border-t border-deep" aria-labelledby="kibris-surec-heading">
+      <section className="py-section-sm bg-surface" aria-labelledby="kibris-surec-heading">
         <Container>
           <div className="max-w-3xl">
             <Badge>Nasıl Çalışıyoruz</Badge>
@@ -155,7 +153,7 @@ export default function KibrisPage() {
       </section>
 
       {/* SSS */}
-      <section className="py-section-sm border-t border-deep" aria-labelledby="kibris-sss-heading">
+      <section className="py-section-sm" aria-labelledby="kibris-sss-heading">
         <Container>
           <div className="max-w-3xl">
             <Badge>Sık Sorulanlar</Badge>
@@ -175,7 +173,7 @@ export default function KibrisPage() {
       </section>
 
       {/* Kapanış */}
-      <section className="py-16 md:py-24 bg-surface text-center border-t border-deep" aria-label="İletişim çağrısı">
+      <section className="py-16 md:py-24 bg-surface text-center" aria-label="İletişim çağrısı">
         <Container>
           <h2 className="text-fg mb-4">Adadaysanız yüz yüze, değilseniz görüntülü görüşelim.</h2>
           <p className="text-fg-muted text-18 mb-8 max-w-2xl mx-auto">
@@ -184,7 +182,7 @@ export default function KibrisPage() {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Button variant="primary" size="lg" href="/iletisim">
-              Ücretsiz Görüşme Al
+              Görüşme ayarla
             </Button>
             {whatsapp && (
               <Button variant="secondary" size="lg" href={whatsapp}>

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Container, SectionHeading, Card, Badge, Button, Arrow } from "@/components/ui";
 import { PageTransition } from "@/components/layout/PageTransition";
-import { AmbientField } from "@/components/home/AmbientField";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbJsonLd, faqPageJsonLd, serviceJsonLd } from "@/lib/schema";
 import { siteConfig, officeAddressLine, officeMapsUrl, formatPhone } from "@/lib/site-config";
@@ -49,7 +48,6 @@ export function OdakSayfasiGorunumu({ sayfa }: { sayfa: OdakSayfasi }) {
         })}
       />
       <JsonLd data={faqPageJsonLd(sayfa.sss)} />
-      <AmbientField mode="page" />
 
       {/* Başlık */}
       <section className="py-16 md:py-24" aria-labelledby={`${kimlik}-heading`}>
@@ -65,7 +63,7 @@ export function OdakSayfasiGorunumu({ sayfa }: { sayfa: OdakSayfasi }) {
       </section>
 
       {/* Kimin için */}
-      <section className="py-section-sm bg-surface border-t border-deep" aria-labelledby={`${kimlik}-kim`}>
+      <section className="py-section-sm bg-surface" aria-labelledby={`${kimlik}-kim`}>
         <Container>
           <div className="max-w-3xl">
             <h2 id={`${kimlik}-kim`} className="text-fg mb-6">
@@ -82,7 +80,7 @@ export function OdakSayfasiGorunumu({ sayfa }: { sayfa: OdakSayfasi }) {
 
             {sayfa.adresGoster && (
               <address className="mt-10 not-italic border-t border-deep pt-8 text-fg-muted text-16 leading-relaxed">
-                <p className="text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle">Ofis</p>
+                <p className="text-13 font-medium text-fg-subtle">Ofis</p>
                 <p className="mt-3 text-fg text-18">{siteConfig.displayName}</p>
                 <p className="mt-1">{officeAddressLine}</p>
                 {siteConfig.contact.phone && (
@@ -110,7 +108,7 @@ export function OdakSayfasiGorunumu({ sayfa }: { sayfa: OdakSayfasi }) {
       </section>
 
       {/* Hizmetler */}
-      <section className="py-section-sm border-t border-deep" aria-labelledby={`${kimlik}-hizmet`}>
+      <section className="py-section-sm" aria-labelledby={`${kimlik}-hizmet`}>
         <Container>
           <div className="max-w-4xl space-y-5">
             <Badge>Hizmetler</Badge>
@@ -125,7 +123,7 @@ export function OdakSayfasiGorunumu({ sayfa }: { sayfa: OdakSayfasi }) {
           <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mt-10 md:mt-12">
             {sayfa.hizmetler.map((hizmet) => (
               <li key={hizmet.href}>
-                <Card hover spotlight className="h-full p-6 md:p-8 flex flex-col">
+                <Card hover className="h-full p-6 md:p-8 flex flex-col">
                   <h3 className="text-fg">{hizmet.ad}</h3>
                   <p className="mt-3 text-fg-muted text-16 leading-relaxed">{hizmet.ozet}</p>
                   <Link
@@ -142,7 +140,7 @@ export function OdakSayfasiGorunumu({ sayfa }: { sayfa: OdakSayfasi }) {
       </section>
 
       {/* Nasıl çalışıyoruz */}
-      <section className="py-section-sm bg-surface border-t border-deep" aria-labelledby={`${kimlik}-surec`}>
+      <section className="py-section-sm bg-surface" aria-labelledby={`${kimlik}-surec`}>
         <Container>
           <div className="max-w-3xl">
             <Badge>Nasıl Çalışıyoruz</Badge>
@@ -167,7 +165,7 @@ export function OdakSayfasiGorunumu({ sayfa }: { sayfa: OdakSayfasi }) {
       </section>
 
       {/* SSS */}
-      <section className="py-section-sm border-t border-deep" aria-labelledby={`${kimlik}-sss`}>
+      <section className="py-section-sm" aria-labelledby={`${kimlik}-sss`}>
         <Container>
           <div className="max-w-3xl">
             <Badge>Sık Sorulanlar</Badge>
@@ -187,13 +185,13 @@ export function OdakSayfasiGorunumu({ sayfa }: { sayfa: OdakSayfasi }) {
       </section>
 
       {/* Kapanış */}
-      <section className="py-16 md:py-24 bg-surface text-center border-t border-deep" aria-label="İletişim çağrısı">
+      <section className="py-16 md:py-24 bg-surface text-center" aria-label="İletişim çağrısı">
         <Container>
           <h2 className="text-fg mb-4">{kapanis.baslik}</h2>
           <p className="text-fg-muted text-18 mb-8 max-w-2xl mx-auto">{kapanis.metin}</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Button variant="primary" size="lg" href="/iletisim">
-              Ücretsiz Görüşme Al
+              Görüşme ayarla
             </Button>
             <Button variant="secondary" size="lg" href="/hizmetler#saglik-testi">
               1 dakikalık reklam testi

@@ -1,4 +1,3 @@
-import { Spotlight } from "@/components/effects/Spotlight";
 import { ServiceDiagram } from "@/components/hizmetler/ServiceDiagram";
 import type { Hizmet } from "@/lib/hizmetler";
 
@@ -23,7 +22,6 @@ export function ServiceRow({ hizmet, sira }: { hizmet: Hizmet; sira: number }) {
       aria-labelledby={baslikId}
       className="relative isolate overflow-hidden py-14 border-b border-deep target:bg-primary/5"
     >
-      <Spotlight edge="bottom" />
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 max-w-4xl">
         <span className="md:col-span-1 font-heading text-14 text-fg-subtle" aria-hidden="true">
           {String(sira).padStart(2, "0")}
@@ -35,7 +33,7 @@ export function ServiceRow({ hizmet, sira }: { hizmet: Hizmet; sira: number }) {
               className="xl:hidden float-right ml-4 mb-2 w-[5.5rem] md:ml-6 md:w-[11rem]"
               aria-hidden="true"
             >
-              <ServiceDiagram id={hizmet.diagram} size="small" margin="-45% 0px -45% 0px" />
+              <ServiceDiagram id={hizmet.diagram} size="small" />
             </div>
           )}
 
@@ -43,7 +41,7 @@ export function ServiceRow({ hizmet, sira }: { hizmet: Hizmet; sira: number }) {
             {hizmet.title}
           </h3>
 
-          <p className="text-13 font-medium tracking-[0.2em] uppercase text-accent">
+          <p className="text-13 font-medium text-accent">
             Bu yoksa ne oluyor?
           </p>
           <p className="mt-3 text-fg-muted text-18 leading-relaxed max-w-2xl">{hizmet.eksik}</p>
@@ -93,20 +91,20 @@ export function ServiceRow({ hizmet, sira }: { hizmet: Hizmet; sira: number }) {
 
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-8">
               <div>
-                <h4 className="text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle mb-4">
+                <h4 className="text-13 font-medium text-fg-subtle mb-4">
                   Ne yapıyoruz
                 </h4>
                 <ul className="space-y-3">
                   {hizmet.yapiyoruz.map((madde) => (
                     <li key={madde} className="flex items-baseline gap-3 text-fg-muted text-15 leading-relaxed">
-                      <span className="text-primary shrink-0" aria-hidden="true">—</span>
+                      <span className="size-2 -translate-y-0.5 shrink-0 rounded-full bg-gok" aria-hidden="true" />
                       {madde}
                     </li>
                   ))}
                 </ul>
               </div>
               <div>
-                <h4 className="text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle mb-4">
+                <h4 className="text-13 font-medium text-fg-subtle mb-4">
                   Elinize geçenler
                 </h4>
                 <ul className="space-y-3">
@@ -137,7 +135,7 @@ export function ServiceRow({ hizmet, sira }: { hizmet: Hizmet; sira: number }) {
           className="hidden xl:block absolute right-0 top-1/2 w-[300px] -translate-y-1/2"
           aria-hidden="true"
         >
-          <ServiceDiagram id={hizmet.diagram} size="stage" margin="-45% 0px -45% 0px" />
+          <ServiceDiagram id={hizmet.diagram} size="stage" />
         </div>
       )}
     </article>

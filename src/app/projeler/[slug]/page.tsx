@@ -43,13 +43,13 @@ export default async function ProjectPage(
       <Container>
         <Link
           href="/hizmetler"
-          className="text-12 font-medium uppercase tracking-[0.14em] text-fg-muted hover:text-fg transition-colors"
+          className="text-12 font-medium text-fg-muted hover:text-fg transition-colors"
         >
           ← Hizmetler
         </Link>
 
         <div className="max-w-3xl mt-8">
-          <span className="text-12 font-medium uppercase tracking-[0.22em] text-accent">
+          <span className="text-12 font-medium text-accent">
             {project.client ?? project.year}
           </span>
           <h1
@@ -86,7 +86,7 @@ export default async function ProjectPage(
           </div>
 
           <div className="md:col-span-4">
-            <h2 className="text-12 font-medium uppercase tracking-[0.14em] text-fg-subtle mb-3">
+            <h2 className="text-12 font-medium text-fg-subtle mb-3">
               Hizmetler
             </h2>
             <ul className="space-y-2">

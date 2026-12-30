@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/metadata";
 import { Container, SectionHeading, Badge, Button, Card } from "@/components/ui";
 import { PageTransition } from "@/components/layout/PageTransition";
-import { AmbientField } from "@/components/home/AmbientField";
 import { ProcessRoute, RouteStep } from "@/components/effects/ProcessRoute";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbJsonLd } from "@/lib/schema";
@@ -34,8 +33,6 @@ export default function NasilCalisiyoruzPage() {
   return (
     <PageTransition>
       <JsonLd data={breadcrumbJsonLd([{ name: "Nasıl Çalışıyoruz", path: "/nasil-calisiyoruz" }])} />
-      {/* sayfanın arkasındaki ışık alanı; adımlar opak (ana sayfadaki Süreç gibi) */}
-      <AmbientField mode="page" />
 
       {/* Header + rakam şeridi */}
       <section className="py-16 md:py-24" aria-labelledby="nasil-heading">
@@ -70,7 +67,7 @@ export default function NasilCalisiyoruzPage() {
       </section>
 
       {/* Adımlar */}
-      <section className="py-12 md:py-20 bg-surface border-t border-deep" aria-labelledby="adimlar-heading">
+      <section className="py-12 md:py-20 bg-surface" aria-labelledby="adimlar-heading">
         <Container>
           <div className="max-w-3xl mx-auto mb-12 md:mb-16 space-y-5">
             <Badge>Adım Adım</Badge>
@@ -118,7 +115,7 @@ export default function NasilCalisiyoruzPage() {
       </section>
 
       {/* Her ay elinize geçenler */}
-      <section id="teslimatlar" className="py-section-sm border-t border-deep" aria-labelledby="teslimatlar-heading">
+      <section id="teslimatlar" className="py-section-sm" aria-labelledby="teslimatlar-heading">
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
             <div className="lg:col-span-5 space-y-5">
@@ -134,9 +131,9 @@ export default function NasilCalisiyoruzPage() {
                 <caption className="sr-only">Her ay elinize geçenler: ne, ne zaman, nasıl</caption>
                 <thead>
                   <tr className="border-b border-line-strong">
-                    <th scope="col" className="py-3 pr-4 text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle">Ne</th>
-                    <th scope="col" className="py-3 pr-4 text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle">Ne zaman</th>
-                    <th scope="col" className="hidden sm:table-cell py-3 text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle">Nasıl</th>
+                    <th scope="col" className="py-3 pr-4 text-13 font-medium text-fg-subtle">Ne</th>
+                    <th scope="col" className="py-3 pr-4 text-13 font-medium text-fg-subtle">Ne zaman</th>
+                    <th scope="col" className="hidden sm:table-cell py-3 text-13 font-medium text-fg-subtle">Nasıl</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -174,7 +171,7 @@ export default function NasilCalisiyoruzPage() {
       </section>
 
       {/* Sizden ne istiyoruz? */}
-      <section id="sorumluluklar" className="py-section-sm bg-surface border-t border-deep" aria-labelledby="sizden-heading">
+      <section id="sorumluluklar" className="py-section-sm bg-surface" aria-labelledby="sizden-heading">
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
             <div className="lg:col-span-5 space-y-5">
@@ -208,7 +205,7 @@ export default function NasilCalisiyoruzPage() {
       </section>
 
       {/* İlk 90 gün */}
-      <section id="ilk-90-gun" className="py-section-sm border-t border-deep" aria-labelledby="ilk-90-heading">
+      <section id="ilk-90-gun" className="py-section-sm" aria-labelledby="ilk-90-heading">
         <Container>
           <div className="max-w-3xl space-y-5">
             <Badge>İlk 90 Gün</Badge>
@@ -234,13 +231,13 @@ export default function NasilCalisiyoruzPage() {
       </section>
 
       {/* Garanti ve ayrılık */}
-      <section className="py-section-sm bg-surface border-t border-deep" aria-label="Garanti ve ayrılık">
+      <section className="py-section-sm bg-surface" aria-label="Garanti ve ayrılık">
         <Container>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
             <Card id="garanti" variant="elevated" className="p-6 md:p-10 h-full">
               <h2 className="text-fg text-28">Garanti veriyor musunuz?</h2>
               <p className="mt-4 text-fg-muted text-16 leading-relaxed">{GARANTI.giris}</p>
-              <p className="mt-6 text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle">
+              <p className="mt-6 text-13 font-medium text-fg-subtle">
                 Garanti ettiklerimiz
               </p>
               <ul className="mt-4 space-y-3">
@@ -268,7 +265,7 @@ export default function NasilCalisiyoruzPage() {
               <ul className="mt-6 space-y-3">
                 {AYRILIK.maddeler.map((madde) => (
                   <li key={madde} className="flex items-start gap-3 text-fg text-16 leading-relaxed">
-                    <span className="text-primary shrink-0" aria-hidden="true">—</span>
+                    <span className="mt-[0.55em] size-2 shrink-0 rounded-full bg-gok" aria-hidden="true" />
                     {madde}
                   </li>
                 ))}
@@ -279,7 +276,7 @@ export default function NasilCalisiyoruzPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 md:py-24 text-center border-t border-deep" aria-label="İlk adım">
+      <section className="py-16 md:py-24 text-center" aria-label="İlk adım">
         <Container>
           <Badge>İlk Adım</Badge>
           <h2 className="text-fg mt-4 mb-4">İlk adımı birlikte atalım.</h2>
@@ -289,7 +286,7 @@ export default function NasilCalisiyoruzPage() {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Button variant="primary" size="lg" href="/iletisim">
-              Ücretsiz Görüşme Al
+              Görüşme ayarla
             </Button>
             <Button variant="secondary" size="lg" href="/hizmetler#saglik-testi">
               Önce Testi Yapın

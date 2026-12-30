@@ -3,8 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Container, SectionHeading, Button } from "@/components/ui";
-import { Spotlight } from "@/components/effects/Spotlight";
-import { ServiceDiagram, type ServiceDiagramId } from "@/components/hizmetler/ServiceDiagram";
+import { Sekil } from "@/components/marka/Sekil";
+import { HIZMET_BICIMI, ServiceDiagram, type ServiceDiagramId } from "@/components/hizmetler/ServiceDiagram";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { EASE_OUT_EXPO } from "@/lib/motion";
 
@@ -62,16 +62,6 @@ const services: Record<TabId, { title: string; desc: string; diagram: ServiceDia
   ],
 };
 
-/**
- * Şema yerleşimi (adım 2 kararı: sahne). lg ve üstünde listenin yanında,
- * etkin satırın şemasını gösteren sabit bir sahne; 1024 altında şema numara
- * ve başlıkla aynı satırda, sağda, küçük. Aynı anda yalnızca etkin satırın
- * şeması oynar: fare/odak olan cihazda etkin satır (ilk satır varsayılan,
- * fare listeden çıkınca son etkin kalır), dokunmatikte okuma çizgisi
- * bandındaki satır. Etkin satırın numarası gök mavisi, başlığı tam
- * parlaklıkta (effects.css ".svc-row").
- */
-const PHONE_BAND = "-45% 0px -45% 0px" as const;
 
 const extras = ["Web sitesi", "İçerik & Reels üretimi", "Sosyal medya yönetimi"];
 
@@ -136,7 +126,7 @@ export function Services() {
   const panelId = (id: TabId) => `${baseId}-panel-${id}`;
 
   return (
-    <section id="hizmetler" className="py-section border-t border-deep">
+    <section id="hizmetler" className="py-section">
       <Container>
         <SectionHeading
           badge="Hizmetler"
@@ -170,7 +160,7 @@ export function Services() {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => selectTab(t.id)}
                 onKeyDown={(e) => onKeyDown(e, i)}
-                className={`h-11 md:h-10 px-3 sm:px-5 rounded-[var(--radius-button)] border text-12 sm:text-14 font-medium uppercase tracking-[0.08em] sm:tracking-[0.12em] whitespace-nowrap transition-[color,background-color,border-color] duration-150 ease-out ${
+                className={`h-11 md:h-10 px-3 sm:px-5 rounded-[var(--radius-button)] border text-12 sm:text-14 font-medium whitespace-nowrap transition-[color,background-color,border-color] duration-150 ease-out ${
                   selected
                     ? "bg-fg text-ink border-fg"
                     : "bg-transparent text-fg-muted border-deep hover:text-fg hover:border-fg/50"
@@ -192,7 +182,7 @@ export function Services() {
             tabIndex={0}
             className="mt-8 md:mt-10 border-t border-deep lg:col-span-7"
             variants={rowContainer}
-            initial="hidden"
+            initial={false}
             whileInView="visible"
             viewport={{ once: true, amount: 0.2 }}
           >
@@ -211,26 +201,17 @@ export function Services() {
                   // 1024 altı: [numara / başlık | şema], açıklama ve ok tam genişlikte altta
                   className="svc-row group relative isolate overflow-hidden grid grid-cols-[minmax(0,1fr)_5.5rem] items-start gap-x-4 gap-y-3 py-8 border-b border-deep lg:grid-cols-12 lg:items-center lg:gap-8 lg:py-10"
                 >
-                  <Spotlight edge="bottom" />
-                  <span className="svc-num col-start-1 row-start-1 font-heading text-14 text-fg-subtle transition-colors duration-200 lg:col-span-1 lg:row-start-auto">
-                    0{index + 1}
-                  </span>
-                  <div className="col-start-2 row-start-1 row-span-2 w-full self-center lg:hidden">
-                    <ServiceDiagram
-                      id={service.diagram}
-                      size="small"
-                      active={hoverable ? isActive : true}
-                      margin={hoverable ? undefined : PHONE_BAND}
-                    />
+                  <div className="col-start-2 row-start-1 w-full self-center lg:hidden">
+                    <ServiceDiagram id={service.diagram} size="small" />
                   </div>
-                  <h3 className="svc-title col-start-1 row-start-2 text-fg-muted transition-colors duration-200 lg:col-span-5 lg:col-start-auto lg:row-start-auto">
+                  <h3 className="svc-title col-start-1 row-start-1 self-center text-fg transition-colors duration-200 lg:col-span-6 lg:col-start-auto lg:row-start-auto">
                     {service.title}
                   </h3>
-                  <p className="col-span-2 row-start-3 text-fg-muted text-16 leading-relaxed transition-colors duration-200 group-hover:text-fg lg:col-span-5 lg:row-start-auto">
+                  <p className="col-span-2 row-start-2 text-fg-muted text-16 leading-relaxed transition-colors duration-200 group-hover:text-fg lg:col-span-5 lg:row-start-auto">
                     {service.desc}
                   </p>
                   <span
-                    className="col-span-2 row-start-4 justify-self-start text-fg-subtle transition-[color,transform] duration-200 ease-out group-hover:text-primary group-hover:translate-x-1 motion-reduce:group-hover:translate-x-0 lg:col-span-1 lg:row-start-auto lg:justify-self-end"
+                    className="col-span-2 row-start-3 justify-self-start text-fg-subtle transition-[color,transform] duration-200 ease-out group-hover:text-primary group-hover:translate-x-1 motion-reduce:group-hover:translate-x-0 lg:col-span-1 lg:row-start-auto lg:justify-self-end"
                     aria-hidden="true"
                   >
                     →
@@ -240,19 +221,14 @@ export function Services() {
             })}
           </motion.div>
 
-          {/* sahne: etkin satırın şeması; hepsi aynı hücrede, yalnızca etkin olan görünür ve oynar.
-              Kart diliyle aynı çerçeve: 8px köşe, --cizgi kenar, dolgu yok. */}
-          <div className="hidden lg:block lg:col-span-5 lg:sticky lg:top-32 lg:mt-10 lg:pt-10" aria-hidden="true">
-            <div className="grid rounded-[var(--radius-card)] border border-deep p-10">
-              {services[tab].map((service, index) => (
-                <div
-                  key={service.title}
-                  className={`col-start-1 row-start-1 transition-opacity duration-300 ease-out ${active === index ? "opacity-100" : "opacity-0"}`}
-                >
-                  <ServiceDiagram id={service.diagram} size="stage" active={active === index} />
-                </div>
-              ))}
-            </div>
+          {/* sahne: etkin satır değişince aynı üç yay ve nokta yeni biçime akar */}
+          <div className="hidden lg:sticky lg:top-28 lg:col-span-5 lg:mt-10 lg:block">
+            <Sekil
+              bicim={HIZMET_BICIMI[services[tab][active].diagram]}
+              egim={[-0.14, 0.34]}
+              boy={0.8}
+              className="aspect-square overflow-hidden rounded-[var(--radius-card)] bg-[#DDF1FC]"
+            />
           </div>
         </div>
 
@@ -260,7 +236,7 @@ export function Services() {
         <motion.div
           id="web-icerik"
           className="mt-8 md:mt-10 flex flex-col gap-5 md:flex-row md:items-center md:justify-between md:gap-8 py-6 border-b border-deep"
-          initial={{ opacity: 0, y: 16 }}
+          initial={false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.4 }}
           transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
@@ -273,7 +249,7 @@ export function Services() {
               {extras.map((label) => (
                 <li
                   key={label}
-                  className="inline-flex items-center h-8 px-3 rounded-[var(--radius-badge)] border border-deep bg-surface text-12 text-fg-muted tracking-wide whitespace-nowrap"
+                  className="inline-flex items-center h-8 px-3 rounded-[var(--radius-badge)] border border-deep bg-surface text-12 text-fg-muted whitespace-nowrap"
                 >
                   {label}
                 </li>

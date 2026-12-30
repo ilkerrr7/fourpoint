@@ -1,5 +1,7 @@
 # Kesintisiz ışık hattı — tasarım notu
 
+> Not (2026-12-30): Bu etki `v2` dalındaki yeni kimlikte kaldırıldı; belge yalnızca canlı sitedeki eski tasarımı anlatır.
+
 Durum: kararlar alındı (2026-11-14), uygulama `isik-hatti` dalında. Açık karar kalmadı; bkz. §9.
 
 ## 1. Amaç

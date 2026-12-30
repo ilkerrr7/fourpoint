@@ -1,8 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Container, Badge } from "@/components/ui";
-import { Spotlight } from "@/components/effects/Spotlight";
+import { Container } from "@/components/ui";
 import { EASE_OUT_EXPO } from "@/lib/motion";
 
 const differentiators = [
@@ -36,18 +35,17 @@ const row = {
 
 export function Differentiators() {
   return (
-    <section className="py-section border-t border-deep">
+    <section className="zemin-buz py-section">
       <Container>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8">
           <div className="lg:col-span-4">
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
+              initial={false}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.6 }}
               transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
             >
-              <Badge>Farkımız</Badge>
-              <h2 className="mt-5 text-fg">
+              <h2 className="text-fg">
                 Neden Four Point?
               </h2>
             </motion.div>
@@ -56,7 +54,7 @@ export function Differentiators() {
           <motion.div
             className="lg:col-span-8 lg:col-start-6 border-t border-deep"
             variants={rowContainer}
-            initial="hidden"
+            initial={false}
             whileInView="visible"
             viewport={{ once: true, amount: 0.2 }}
           >
@@ -66,10 +64,8 @@ export function Differentiators() {
                 variants={row}
                 className="relative isolate overflow-hidden grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-8 py-7 border-b border-deep"
               >
-                {/* pointer light along the row; the bottom rule glows near the cursor */}
-                <Spotlight edge="bottom" />
                 <h3 className="sm:col-span-4 text-fg">{item.title}</h3>
-                <p className="sm:col-span-8 text-fg-muted text-14 leading-relaxed">{item.description}</p>
+                <p className="sm:col-span-8 text-fg-muted text-16 leading-relaxed">{item.description}</p>
               </motion.div>
             ))}
           </motion.div>

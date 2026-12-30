@@ -162,7 +162,7 @@ export function TestKarti({ varyant, soruSayisi, className = "" }: TestKartiProp
         ref={kartRef}
         className={`rounded-[var(--radius-card)] border border-deep bg-elevated px-4 pt-4 pb-2 ${className}`}
       >
-        <p className="text-13 font-medium uppercase tracking-[0.3em] text-accent">{ustEtiket}</p>
+        <p className="text-13 font-medium text-accent">{ustEtiket}</p>
         <p className="mt-1.5 text-18 font-semibold text-fg">{baslik}</p>
         {/* telefon menüsünde kart kısa kalır: çubuk yalnızca temel sonuçta, kat planı sonuç sayfasında */}
         {durum.tur === "temel" && olcek}
@@ -187,7 +187,7 @@ export function TestKarti({ varyant, soruSayisi, className = "" }: TestKartiProp
       className={`rounded-[var(--radius-card)] border border-deep bg-elevated p-6 lg:max-xl:flex lg:max-xl:items-center lg:max-xl:gap-10 ${className}`}
     >
       <div className="lg:max-xl:flex-1">
-        <p className="text-13 font-medium uppercase tracking-[0.3em] text-accent">{ustEtiket}</p>
+        <p className="text-13 font-medium text-accent">{ustEtiket}</p>
         <p className="mt-2.5 text-22 font-semibold leading-snug text-fg">{baslik}</p>
         {olcek}
       </div>

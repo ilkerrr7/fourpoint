@@ -127,6 +127,13 @@ const nextConfig: NextConfig = {
 
   async headers() {
     return [
+      // Yeni kimliğin deneme adresi: asıl siteyle aynı metni taşıdığı için
+      // Google'a kapalı. Yalnızca bu adreste geçerlidir, canlı alan adını etkilemez.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "v2.fourpointmedya.com" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
       {
         source: "/:path*",
         headers: [
