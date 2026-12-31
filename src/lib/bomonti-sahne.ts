@@ -448,7 +448,7 @@ export function bomontiSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean): B
   const boyutla = () => {
     const w = tuval.clientWidth, h = tuval.clientHeight;
     if (!w || !h) return;
-    cizer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    cizer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 600 ? 2 : 1.5));
     cizer.setSize(w, h, false);
     kamera.aspect = w / h;
     // dar ekranda yatay görüş korunur
