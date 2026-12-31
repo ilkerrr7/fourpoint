@@ -89,7 +89,7 @@ export function RnD() {
                 <div className="flex items-start justify-between gap-4">
                   <span className="font-heading text-14 text-fg-subtle">0{index + 1}</span>
                   <span
-                    className={`inline-flex items-center h-6 px-2.5 rounded-[var(--radius-badge)] border text-12 font-medium uppercase tracking-[0.12em] whitespace-nowrap ${STATUS_CLASS[project.status]}`}
+                    className={`inline-flex items-center h-6 px-2.5 rounded-[var(--radius-badge)] border text-12 font-medium whitespace-nowrap ${STATUS_CLASS[project.status]}`}
                   >
                     <span className={`status-dot ${STATUS_DOT[project.status]}`} aria-hidden="true" />
                     {project.status}

@@ -16,11 +16,7 @@ export const SOZ = {
   yaziliDonus: "1 iş günü",
   /** Sözleşmeden sonra Meta Pikseli, Dönüşüm API ve Google Etiketi kurulumu */
   olcumKurulumu: "3 iş günü",
-  /** Sözleşmeden sonra çekimin en geç yapılacağı süre */
-  cekimGunu: "7 gün",
-  /** Çekim gününün yaklaşık süresi */
-  cekimSuresi: "3–4 saat",
-  /** Çekimden (yalnızca Google'da sözleşmeden) sonra plan ve kreatiflerin onaya gelmesi */
+  /** Fotoğraf ve videolar ulaştıktan (yalnızca Google'da sözleşmeden) sonra plan ve kreatiflerin onaya gelmesi */
   kreatifOnay: "7 iş günü",
   /** Onaydan sonra yayına alma */
   yayin: "1 iş günü",

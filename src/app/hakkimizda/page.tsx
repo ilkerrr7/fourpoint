@@ -3,7 +3,6 @@ import Link from "next/link";
 import { pageMetadata } from "@/lib/metadata";
 import { Container, SectionHeading, Card, Badge, Button, Arrow } from "@/components/ui";
 import { PageTransition } from "@/components/layout/PageTransition";
-import { AmbientField } from "@/components/home/AmbientField";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbJsonLd, kurumSayfasiJsonLd } from "@/lib/schema";
 import { siteConfig, officeAddressLine, officeMapsUrl, formatPhone } from "@/lib/site-config";
@@ -58,9 +57,6 @@ export default function HakkimizdaPage() {
           path: "/hakkimizda",
         })}
       />
-      {/* sayfanın arkasındaki ışık alanı; başlık ve değer kartları saydam, okuma
-          bloğu ve çağrı opak (bg-surface) */}
-      <AmbientField mode="page" />
       {/* Header */}
       <section className="py-16 md:py-24" aria-labelledby="hakkimizda-heading">
         <Container>
@@ -103,7 +99,7 @@ export default function HakkimizdaPage() {
             </div>
 
             <address className="mt-8 not-italic border-t border-deep pt-8 text-fg-muted text-16 leading-relaxed">
-              <p className="text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle">Ofis</p>
+              <p className="text-13 font-medium text-fg-subtle">Ofis</p>
               <p className="mt-3 text-fg text-18">{siteConfig.displayName}</p>
               <p className="mt-1">{officeAddressLine}</p>
               {siteConfig.contact.phone && (
@@ -184,7 +180,7 @@ export default function HakkimizdaPage() {
             <h3 className="font-heading font-semibold text-fg mt-10 mb-4">Bunu yazılı söze döktük</h3>
             <ul className="space-y-3 text-fg-muted text-16 leading-relaxed">
               <li>Reklam hesabı sizin adınıza kalır; şifrenizi istemeyiz.</li>
-              <li>Aylık çalışırız; uzun süreli taahhüt ve çıkış cezası yoktur.</li>
+              <li>Bir aylık sözleşmeyle başlayabilirsiniz; ayrılık koşulu imzadan önce sözleşmede yazar.</li>
               <li>Görüşmeden sonra {SOZ.yaziliDonus} içinde yazılı dönüş yaparız.</li>
               <li>{cumleBasi(SOZ.haftalikOzet)} kısa özet, her ay rapor göndeririz.</li>
             </ul>

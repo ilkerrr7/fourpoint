@@ -11,12 +11,12 @@ import { InViewGate } from "@/components/effects/InViewGate";
  */
 
 const items = [
-  "Şeffaf süreç",
-  "Anlaşılır raporlama",
-  "Bütçe kontrolü sizde",
-  "Sürekli optimizasyon",
-  "Pixel ve CAPI ölçümü",
-  "Gizli maliyet yok",
+  "Hesap sizin adınıza",
+  "Her pazartesi özet",
+  "Onaysız harcama yok",
+  "1 iş gününde yazılı teklif",
+  "Ölçümü test edilmiş kurulum",
+  "Ücret ve bütçe ayrı satırda",
 ];
 
 /** Four copies: the track moves by exactly one, so the loop is seamless and a

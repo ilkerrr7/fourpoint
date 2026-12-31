@@ -3,7 +3,6 @@ import Link from "next/link";
 import { pageMetadata } from "@/lib/metadata";
 import { Container, SectionHeading, Badge, Button, Card, Arrow } from "@/components/ui";
 import { PageTransition } from "@/components/layout/PageTransition";
-import { AmbientField } from "@/components/home/AmbientField";
 import { ServiceRow } from "@/components/hizmetler/ServiceRow";
 import { SaglikTesti } from "@/components/hizmetler/SaglikTesti";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -92,9 +91,6 @@ export default function HizmetlerPage() {
   return (
     <PageTransition>
       <JsonLd data={breadcrumbJsonLd([{ name: "Hizmetler", path: "/hizmetler" }])} />
-      {/* sayfanın arkasındaki ışık alanı (ana sayfadaki katman, sayfa modu); bölümler
-          arkaplan sınıfı taşımadığında alan görünür, bg-surface bölümler sakin kalır */}
-      <AmbientField mode="page" />
 
       {/* Header */}
       <section className="py-16 md:py-24" aria-labelledby="hizmetler-heading">
@@ -170,7 +166,7 @@ export default function HizmetlerPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mt-10 md:mt-12">
             {BASLANGIC_ONERILERI.map((oneri) => (
               <Card key={oneri.durum} hover spotlight className="h-full p-6 md:p-8 flex flex-col">
-                <p className="text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle">Durumunuz</p>
+                <p className="text-13 font-medium text-fg-subtle">Durumunuz</p>
                 <h3 className="mt-3 text-fg">{oneri.durum}</h3>
                 <p className="mt-3 text-fg-muted text-16 leading-relaxed">{oneri.neden}</p>
                 <a

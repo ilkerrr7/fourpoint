@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Container, SectionHeading, Card, Badge, Button, Arrow } from "@/components/ui";
 import { PageTransition } from "@/components/layout/PageTransition";
-import { AmbientField } from "@/components/home/AmbientField";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbJsonLd, faqPageJsonLd, serviceJsonLd } from "@/lib/schema";
 import { siteConfig, officeAddressLine, officeMapsUrl, formatPhone } from "@/lib/site-config";
@@ -24,7 +23,7 @@ const REKLAM_SOZLERI: NonNullable<OdakSayfasi["sozler"]> = [
     baslik: "Ödeme",
     metin: "Reklam bütçesi doğrudan Meta'ya ya da Google'a gider; ajans ücreti ayrı bir kalemdir.",
   },
-  { baslik: "Süre", metin: "Aylık çalışırız; çıkış cezası yoktur." },
+  { baslik: "Süre", metin: "Bir aylık sözleşmeyle başlayabilirsiniz; ayrılık koşulu imzadan önce sözleşmede yazar." },
 ];
 
 /** Reklam sayfalarının ortak kapanışı (sayfa kendi kapanışını vermediyse). */
@@ -49,7 +48,6 @@ export function OdakSayfasiGorunumu({ sayfa }: { sayfa: OdakSayfasi }) {
         })}
       />
       <JsonLd data={faqPageJsonLd(sayfa.sss)} />
-      <AmbientField mode="page" />
 
       {/* Başlık */}
       <section className="py-16 md:py-24" aria-labelledby={`${kimlik}-heading`}>
@@ -82,7 +80,7 @@ export function OdakSayfasiGorunumu({ sayfa }: { sayfa: OdakSayfasi }) {
 
             {sayfa.adresGoster && (
               <address className="mt-10 not-italic border-t border-deep pt-8 text-fg-muted text-16 leading-relaxed">
-                <p className="text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle">Ofis</p>
+                <p className="text-13 font-medium text-fg-subtle">Ofis</p>
                 <p className="mt-3 text-fg text-18">{siteConfig.displayName}</p>
                 <p className="mt-1">{officeAddressLine}</p>
                 {siteConfig.contact.phone && (

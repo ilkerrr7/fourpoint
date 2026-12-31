@@ -77,7 +77,7 @@ const META: HizmetGrubu = {
         "Her ay paketinizdeki adet kadar yeni test kreatifi.",
         `${cumleBasi(SOZ.haftalikOzet)} kısa özet, her ay rapor.`,
       ],
-      sure: `İlk plan ve kreatifler çekimden sonra en geç ${SOZ.kreatifOnay} içinde onayınızda. Yorulan kreatif en geç ${SOZ.kreatifYenileme} içinde değişir.`,
+      sure: `İlk plan ve kreatifler görüntüler bize ulaştıktan sonra en geç ${SOZ.kreatifOnay} içinde onayınızda. Yorulan kreatif en geç ${SOZ.kreatifYenileme} içinde değişir.`,
     },
     {
       id: "facebook-reklam",
@@ -291,16 +291,17 @@ const DESTEK: HizmetGrubu = {
       eksik:
         "Reklamın kaderini çoğu zaman ilk birkaç saniye belirler. Aceleyle çekilmiş, ilk saniyede dikkat çekmeyen video, en iyi hedeflemeyi bile boşa çıkarır.",
       yapiyoruz: [
-        `İşletmenizde tek günlük çekim yaparız: yaklaşık ${SOZ.cekimSuresi}, gimbal, ışık ve yaka mikrofonuyla.`,
+        "Neyi, nasıl çekeceğinizi yazan bir çekim listesi hazırlarız; telefonunuzla çekip bize gönderirsiniz.",
+        "Elinizdeki eski videoları da değerlendirir, yeniden kurgularız.",
         "Güncel açılışlarla (hook) Reels kurgularız; reklam için ayrıca test versiyonları hazırlarız.",
         "Her videoyu Reels, Hikâye ve akış ölçülerinde teslim ederiz.",
         "Yapay zekâ destekli kurgu ve seslendirmeyle üretimi hızlandırırız.",
       ],
       teslimler: [
-        "Örnek paket: 1 çekim günü, 12–14 içerik, bunların 4–6'sı reklam kreatifi.",
+        "Paketinizdeki adet kadar kurgulanmış Reels, gönderi ve reklam kreatifi.",
         `Her içerik ve kreatif için ${SOZ.revizyon} revizyon.`,
       ],
-      sure: `Çekim, ilk yüz yüze görüşmede ya da sözleşmeden sonra en geç ${SOZ.cekimGunu} içinde. İlk içerikler çekimden sonra en geç ${SOZ.kreatifOnay} içinde onayınızda.`,
+      sure: `İlk içerikler görüntüler bize ulaştıktan sonra en geç ${SOZ.kreatifOnay} içinde onayınızda.`,
     },
     {
       id: "sosyal-medya",

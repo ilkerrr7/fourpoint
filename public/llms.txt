@@ -16,9 +16,10 @@
 
 ## Nasıl çalışır
 - İlk adım ücretsiz ve bağlayıcı olmayan bir keşif görüşmesidir.
+- Çekimi işletme telefonuyla yapar; çekim listesi, kurgu ve yayın ajanstadır.
 - Reklam hesabı işletmenin kendi adına açılır; tam erişim işletmededir.
 - Ajans ücreti ile reklam bütçesi ayrıdır; reklam bütçesi doğrudan Meta veya Google'a ödenir.
-- Kurulum ücreti ve çıkış cezası yoktur. Sabit bir minimum bütçe yoktur.
+- Bir aylık sözleşmeyle başlanabilir; süre ve ayrılık koşulu sözleşmede yazar. Sabit bir minimum bütçe yoktur.
 - İlk veriler birkaç gün içinde gelir; anlamlı sonuçlar genellikle 2–4 haftalık öğrenme sürecinden sonra görülür.
 - Google Haritalar sıralaması için garanti verilmez; sıralamaya Google karar verir.
 

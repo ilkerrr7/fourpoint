@@ -20,7 +20,7 @@ const pricingItems = [
   },
   {
     title: "Gizli Maliyet Yok",
-    description: "Kurulum ücreti, çıkış cezası, sürpriz fatura yok. Başlamadan önce her şeyi konuşuruz.",
+    description: "Teklifte ne yazıyorsa onu ödersiniz. Süre ve ayrılık koşulu da imzadan önce sözleşmede yazar.",
   },
 ];
 

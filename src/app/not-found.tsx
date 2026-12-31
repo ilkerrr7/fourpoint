@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Container, Badge, Button, Arrow } from "@/components/ui";
 import { FourPointMark } from "@/components/decorative/FourPointMark";
-import { AmbientField } from "@/components/home/AmbientField";
 import "@/components/home/hero.css";
 
 export const metadata: Metadata = {
@@ -19,12 +18,8 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <section className="relative overflow-clip min-h-[calc(100svh-4rem)] md:min-h-[calc(100svh-5rem)]">
-      {/* ana sayfanın dili: arkada ışık alanı, hero'nun vinyeti ve işareti,
-          metin ilk boyamada görünür, giriş yalnızca hareket (hero.css) */}
-      <AmbientField mode="page" />
-      <div className="vignette" aria-hidden="true" />
       <div
-        className="absolute pointer-events-none opacity-[0.08] w-[min(70vw,90svh)] aspect-square -right-[12%] top-1/2 -translate-y-1/2"
+        className="absolute pointer-events-none opacity-20 w-[min(70vw,90svh)] aspect-square -right-[12%] top-1/2 -translate-y-1/2"
         aria-hidden="true"
       >
         <FourPointMark interactive={false} className="w-full h-full" />

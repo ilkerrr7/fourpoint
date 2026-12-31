@@ -37,23 +37,27 @@
   .hero-rise--eyebrow { animation-delay: 0ms; }
 }
 
-/* ---- tek tipografi dışı öğe: FP işareti, büyük ve sessiz ---- */
+/* ---- 4point işareti: sağda, tam renk; telefonda metnin altında ---- */
 .hero-mark {
-  --m: min(62vw, 95svh);
   position: absolute;
   pointer-events: none;
   z-index: 0;
-  aspect-ratio: 1;
-  width: var(--m);
-  right: calc(var(--m) * -0.16);
+  width: min(38vw, 66svh);
+  right: max(4vw, calc((100vw - 80rem) / 2 + 2rem));
   top: 50%;
   transform: translateY(-50%);
-  opacity: 0.1;
 }
-
-/* telefon: "doğru" kendi satırında kalır, böylece 40px'te
-   "doğru insanlara" 375px ekrandan taşmaz */
-@media (max-width: 639px) {
-  .hero-w1 { display: block; }
-  .hero-mark { width: 118vw; right: -44vw; top: 16%; transform: none; }
+/* 3B çizim kutudan taşar ki dönen biçimler kesilmesin */
+.hero-canli {
+  position: absolute;
+  inset: -18%;
+}
+@media (max-width: 1023px) {
+  .hero-mark {
+    width: min(46vw, 15rem);
+    right: 1.5rem;
+    top: auto;
+    bottom: 2rem;
+    transform: none;
+  }
 }

@@ -12,9 +12,9 @@
  * fades only, as the identity allows.
  */
 
-const ELEKTRIK = "10, 132, 255";
-const GOK = "56, 189, 248";
-const KREM = "244, 241, 234";
+const ELEKTRIK = "31, 99, 230";
+const GOK = "31, 168, 232";
+const KREM = "11, 20, 36";
 
 const TAU = Math.PI * 2;
 /** radians per second: one sweep every ~7s */

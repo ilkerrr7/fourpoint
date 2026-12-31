@@ -73,7 +73,7 @@ export default function Footer() {
     }));
 
   return (
-    <footer className="bg-surface border-t border-deep/30" id="site-footer">
+    <footer className="zemin-lacivert" id="site-footer">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Main footer grid */}
         <div className="grid grid-cols-1 gap-10 py-12 md:py-16 sm:grid-cols-2 lg:grid-cols-4">
@@ -81,19 +81,16 @@ export default function Footer() {
           <div className="space-y-4">
             <Link href="/" className="flex items-center gap-2.5 group min-h-11">
               <Image
-                src="/logo.svg"
-                alt="Four Point Medya"
-                width={28}
-                height={28}
-                className="h-7 w-7 text-fg"
+                src="/logo-yatay-koyu.svg"
+                alt={siteConfig.name}
+                width={131}
+                height={40}
+                className="h-10 w-auto"
               />
-              <span className="font-heading text-18 font-medium text-fg tracking-tight">
-                {siteConfig.name}
-              </span>
             </Link>
             <p className="text-14 text-fg-muted leading-relaxed max-w-xs">
-              İşletmenizin dijital reklamlarını doğru hedef kitleye,
-              doğru bütçeyle ulaştırıyoruz.
+              Reklam, sosyal medya, web sitesi ve WhatsApp asistanı tek ekipte.
+              Dördüncü nokta sizsiniz.
             </p>
             <address className="not-italic space-y-2 text-14 text-fg-subtle">
               <p className="font-medium text-fg">{siteConfig.displayName}</p>
@@ -140,7 +137,7 @@ export default function Footer() {
 
           {/* Column 2: Services */}
           <div>
-            <h3 className="font-heading text-14 font-semibold text-fg uppercase tracking-wider mb-4">
+            <h3 className="font-heading text-14 font-semibold text-fg mb-4">
               Hizmetler
             </h3>
             <ul className="md:space-y-2.5">
@@ -159,7 +156,7 @@ export default function Footer() {
 
           {/* Column 3: Company */}
           <div>
-            <h3 className="font-heading text-14 font-semibold text-fg uppercase tracking-wider mb-4">
+            <h3 className="font-heading text-14 font-semibold text-fg mb-4">
               Şirket
             </h3>
             <ul className="md:space-y-2.5">
@@ -178,7 +175,7 @@ export default function Footer() {
 
           {/* Column 4: Legal */}
           <div>
-            <h3 className="font-heading text-14 font-semibold text-fg uppercase tracking-wider mb-4">
+            <h3 className="font-heading text-14 font-semibold text-fg mb-4">
               Yasal
             </h3>
             <ul className="md:space-y-2.5">

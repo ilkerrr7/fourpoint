@@ -13,6 +13,7 @@
 import type { FaqItem } from "@/lib/faq";
 import { REKLAM_GRUPLARI, DESTEK_GRUBU, type Hizmet } from "@/lib/hizmetler";
 import { SOZ, BEKLENTI } from "@/lib/sozler";
+import { AYRILIK_OZET } from "@/lib/surec";
 import { siteConfig } from "@/lib/site-config";
 
 export interface OdakSayfasi {
@@ -66,7 +67,7 @@ const ORTAK_HESAP: FaqItem = {
 
 const ORTAK_SURE: FaqItem = {
   question: "En az ne kadar süre çalışmak gerekiyor?",
-  answer: "Aylık çalışırız; uzun süreli taahhüt ve çıkış cezası yoktur.",
+  answer: AYRILIK_OZET,
 };
 
 export const INSTAGRAM_SAYFASI: OdakSayfasi = {
@@ -74,7 +75,7 @@ export const INSTAGRAM_SAYFASI: OdakSayfasi = {
   kisaAd: "Instagram Reklam Ajansı",
   title: "Instagram ve Facebook Reklam Ajansı",
   description:
-    "Instagram ve Facebook reklamlarınızı ölçümle yöneten reklam ajansı. Hesap sizin adınıza, her pazartesi özet, aylık çalışma, çıkış cezası yok.",
+    "Instagram ve Facebook reklamlarınızı ölçümle yöneten reklam ajansı. Hesap sizin adınıza, her pazartesi özet, bir aylık başlangıç.",
   hizmetTuru: "Instagram ve Facebook (Meta) reklam yönetimi",
   rozet: "Instagram ve Facebook Reklamları",
   h1: "Instagram reklamınız beğeni değil, müşteri getirsin.",
@@ -154,7 +155,7 @@ export const SOSYAL_MEDYA_SAYFASI: OdakSayfasi = {
   kisaAd: "Sosyal Medya Ajansı",
   title: "Sosyal Medya Ajansı: Yönetim ve İçerik",
   description:
-    "Instagram profilinizi yöneten, içeriğini ve Reels'ini üreten sosyal medya ajansı. Onaylı aylık takvim, işletmenizde çekim, aylık profil özeti.",
+    "Instagram profilinizi yöneten, içeriğini ve Reels'ini üreten sosyal medya ajansı. Onaylı aylık takvim, Reels kurgusu, aylık profil özeti.",
   hizmetTuru: "Sosyal medya yönetimi ve içerik üretimi",
   rozet: "Sosyal Medya Yönetimi",
   h1: "Profilinize giren kişi kalmak için bir sebep görsün.",
@@ -178,7 +179,7 @@ export const SOSYAL_MEDYA_SAYFASI: OdakSayfasi = {
     },
     {
       question: "Çekimi siz mi yapıyorsunuz?",
-      answer: `Evet. Çekim, sözleşmeden sonra en geç ${SOZ.cekimGunu} içinde işletmenizde yapılır ve yaklaşık ${SOZ.cekimSuresi} sürer.`,
+      answer: "Çekimi siz telefonunuzla yaparsınız; neyi, nasıl çekeceğinizi yazan listeyi biz hazırlarız. Kurgu, yazı, seslendirme ve yayın bizde.",
     },
     {
       question: "İçerikleri yayınlanmadan önce görür müyüm?",
@@ -200,17 +201,17 @@ export const ISTANBUL_SAYFASI: OdakSayfasi = {
   kisaAd: "İstanbul Medya Ajansı",
   title: "İstanbul Medya ve Reklam Ajansı, Şişli",
   description:
-    "İstanbul Şişli Bomonti'de dijital medya ve reklam ajansı. Instagram, Facebook ve Google reklam yönetimi; çekim işletmenizde, hesap sizin adınıza.",
+    "İstanbul Şişli Bomonti'de dijital medya ve reklam ajansı. Instagram, Facebook ve Google reklam yönetimi, içerik ve web sitesi; hesap sizin adınıza.",
   hizmetTuru: "Dijital medya ve reklam ajansı",
   rozet: "İstanbul · Şişli · Bomonti",
   h1: "İstanbul'da medya ve reklam ajansı: ofisimiz Bomonti'de.",
   giris:
-    "Four Point Medya, İstanbul Şişli'de, Tarihi Bomonti Bira Fabrikası'ndaki Plaza Cubes'ta çalışan bir dijital medya ve reklam ajansıdır. İstanbul'daki işletmelerin Instagram, Facebook ve Google reklamlarını planlar ve yönetir, çekim için işletmenize geliriz.",
+    "Four Point Medya, İstanbul Şişli'de, Tarihi Bomonti Bira Fabrikası'ndaki Plaza Cubes'ta çalışan bir dijital medya ve reklam ajansıdır. İstanbul'daki işletmelerin Instagram, Facebook ve Google reklamlarını planlar ve yönetir, içeriğini hazırlarız.",
   kimIcin: {
     baslik: "İstanbul'da nasıl çalışıyoruz?",
     maddeler: [
       "Görüşme: Bomonti'deki ofisimizde, işletmenizde ya da görüntülü; randevuyla.",
-      `Çekim: işletmenizde, yaklaşık ${SOZ.cekimSuresi}.`,
+      "İçerik: çekim listesini biz hazırlarız, siz çekip gönderirsiniz, kurgusu bizde.",
       "Hedefleme: reklamı işletmenizin çevresindeki yarıçapa ya da seçtiğiniz ilçelere göre kurarız.",
     ],
   },
@@ -234,12 +235,12 @@ export const ISTANBUL_SAYFASI: OdakSayfasi = {
     {
       question: "İstanbul'un hangi ilçelerine hizmet veriyorsunuz?",
       answer:
-        "Tamamına. Avrupa ve Anadolu yakasındaki işletmelerle çalışıyoruz; reklam yönetimi uzaktan yürür, çekim ve yüz yüze görüşme için işletmenize geliriz.",
+        "Tamamına. Avrupa ve Anadolu yakasındaki işletmelerle çalışıyoruz; reklam yönetimi uzaktan yürür, yüz yüze görüşme için işletmenize geliriz.",
     },
     {
       question: "İstanbul dışına hizmet veriyor musunuz?",
       answer:
-        "Evet. Türkiye genelinde ve Kuzey Kıbrıs'ta çalışıyoruz. İstanbul dışında reklam yönetimi uzaktan yürür; çekim ihtiyacını ilk görüşmede birlikte planlarız.",
+        "Evet. Türkiye genelinde ve Kuzey Kıbrıs'ta çalışıyoruz. İstanbul dışında bütün iş uzaktan yürür.",
     },
     {
       question: "Yüz yüze görüşmek şart mı?",

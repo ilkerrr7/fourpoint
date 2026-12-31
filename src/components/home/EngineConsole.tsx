@@ -166,8 +166,8 @@ export function EngineConsole() {
           data-live={inView ? "on" : "off"}
         >
           <div className="flex h-11 items-center justify-between border-b border-deep px-4 md:px-6">
-            <span className="text-12 font-medium uppercase tracking-[0.3em] text-fg-muted">FP·Engine</span>
-            <span className="inline-flex items-center text-12 font-medium uppercase tracking-[0.3em] text-accent">
+            <span className="text-12 font-medium text-fg-muted">Four Point Engine</span>
+            <span className="inline-flex items-center text-12 font-medium text-accent">
               <span className="status-dot status-dot--live" />
               İzliyor
             </span>

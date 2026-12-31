@@ -4,23 +4,32 @@ import { motion } from "motion/react";
 import { Container, Badge } from "@/components/ui";
 import { Spotlight } from "@/components/effects/Spotlight";
 import { EASE_OUT_EXPO } from "@/lib/motion";
+import { SOZ, cumleBasi } from "@/lib/sozler";
 
 const differentiators = [
   {
-    title: "Şeffaf Süreç",
-    description: "Reklam hesabınız sizin adınıza açılır, her adımı görürsünüz. Karanlıkta kalan bir şey olmaz.",
+    title: "Hesap sizin",
+    description: `Reklam hesabı, Piksel ve kitleler sizin adınıza açılır; şifrenizi istemeyiz. Ayrılırsanız erişimimizi ${SOZ.erisimKaldirma} kaldırırız, hepsi sizde kalır.`,
   },
   {
-    title: "Anlaşılır Raporlama",
-    description: "Teknik jargon değil, somut sonuçlar. Ne harcandı, ne oldu, sırada ne var — net bir dille.",
+    title: "Onaysız harcama yok",
+    description: "Bütçeyi siz belirlersiniz. Kampanyayı ve görselleri görüp onay vermeden reklam yayına girmez.",
   },
   {
-    title: "Bütçe Kontrolü Sizde",
-    description: "Reklam bütçenizi siz belirlersiniz. Biz yönetiriz, ama harcama kararı her zaman sizin.",
+    title: "Teklif hemen yazılı",
+    description: `Görüşmeden sonra ${SOZ.yaziliDonus} içinde yazılı teklif alırsınız. Ajans ücreti ile reklam bütçesi ayrı satırda durur.`,
   },
   {
-    title: "Sürekli Optimizasyon",
-    description: "Reklamları açıp bırakmıyoruz. Veriye bakarak sürekli iyileştiriyoruz.",
+    title: "Her pazartesi özet",
+    description: `Ne harcandı, kaç kişi yazdı, biri kaça geldi: WhatsApp grubunuza kısa özet. ${cumleBasi(SOZ.aylikRapor)} içinde de aylık rapor.`,
+  },
+  {
+    title: "Yazınca dönüş",
+    description: `Hafta içi mesai saatlerinde yazdığınız mesaja ${SOZ.mesajDonus} içinde döneriz.`,
+  },
+  {
+    title: "Satış garantisi vermeyiz",
+    description: "Satış; ürününüze, fiyatınıza ve gelen mesaja ne kadar hızlı döndüğünüze de bağlıdır. Garanti ettiğimiz şey kendi işimiz ve yukarıdaki süreler.",
   },
 ];
 
@@ -46,9 +55,9 @@ export function Differentiators() {
               viewport={{ once: true, amount: 0.6 }}
               transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
             >
-              <Badge>Farkımız</Badge>
+              <Badge>Sözümüz</Badge>
               <h2 className="mt-5 text-fg">
-                Neden Four Point?
+                Size verdiğimiz sözler
               </h2>
             </motion.div>
           </div>

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { pageMetadata } from "@/lib/metadata";
 import { Container, SectionHeading, Card, Badge, Button, Arrow } from "@/components/ui";
 import { PageTransition } from "@/components/layout/PageTransition";
-import { AmbientField } from "@/components/home/AmbientField";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbJsonLd, faqPageJsonLd } from "@/lib/schema";
 import { siteConfig } from "@/lib/site-config";
@@ -35,7 +34,6 @@ export default function KibrisPage() {
     <PageTransition>
       <JsonLd data={breadcrumbJsonLd([{ name: "Kıbrıs (KKTC)", path: KIBRIS_YOLU }])} />
       <JsonLd data={faqPageJsonLd(KIBRIS_SSS)} />
-      <AmbientField mode="page" />
 
       {/* Başlık */}
       <section className="py-16 md:py-24" aria-labelledby="kibris-heading">
@@ -73,7 +71,7 @@ export default function KibrisPage() {
               <Card key={fark.baslik} variant="elevated" className="h-full p-6 md:p-8 flex flex-col">
                 <h3 className="text-fg">{fark.baslik}</h3>
                 <p className="mt-3 text-fg-muted text-16 leading-relaxed">{fark.eksik}</p>
-                <p className="mt-auto pt-6 text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle">
+                <p className="mt-auto pt-6 text-13 font-medium text-fg-subtle">
                   Ne yapıyoruz
                 </p>
                 <p className="mt-2 text-fg text-15 leading-relaxed">{fark.yapiyoruz}</p>
@@ -141,7 +139,7 @@ export default function KibrisPage() {
                 da Google&apos;a gider; ajans ücreti ayrı bir kalemdir.
               </li>
               <li>
-                <strong className="text-fg font-medium">Süre:</strong> Aylık çalışırız; çıkış cezası yoktur.
+                <strong className="text-fg font-medium">Süre:</strong> Bir aylık sözleşmeyle başlayabilirsiniz; ayrılık koşulu sözleşmede yazar.
               </li>
             </ul>
             <Link

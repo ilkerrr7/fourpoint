@@ -7,39 +7,48 @@
    bunlara bağlanır, bileşenler yalnızca tema sınıflarını kullanır. */
 
 :root {
-  --marka-siyah: #0A0A0A;
-  --marka-krem: #F4F1EA;
-  --marka-gok: #38BDF8;          /* vurgu kelime, üst etiket, ana buton zemini */
-  --marka-elektrik: #0A84FF;     /* grafik çizgi, ikon, koyu zeminde link */
-  --marka-gece-mavisi: #0A1D30;  /* yalnızca logo/başlık arkasında dairesel spot ışık */
+  /* 4point kimliği (31 Aralık 2026): açık zemin, lacivert yazı, iki mavi. */
+  --marka-lacivert: #0B1424;     /* yazı ve koyu zemin */
+  --marka-krem: #F7F4EE;         /* ana zemin; koyu zeminde yazı */
+  --marka-buz: #DDF1FC;          /* sakin alan */
+  --marka-gok: #1FA8E8;          /* biçim ve nokta; yazı rengi olmaz */
+  --marka-elektrik: #1F63E6;     /* mavi: buton, vurgu yazı, çizgi */
 
-  --metin: #F4F1EA;
-  --metin-soluk: #A39F97;
-  --vurgu-metin: #38BDF8;
-  --baglanti: #0A84FF;
-  --cizgi: #2A2A2A;
-  --cizgi-guclu: #6B6B6B;        /* form alanı / ikincil buton kenarı */
-  --buton-zemin: #38BDF8;
-  --buton-metin: #0A0A0A;
-  --odak: #38BDF8;
+  --metin: #0B1424;
+  --metin-soluk: #4A5568;
+  --cizgi: #DCD6CA;
+  --cizgi-guclu: #7C8494;        /* form alanı / ikincil buton kenarı */
+  --odak: #1F63E6;
+}
+
+/* Koyu ve mavi bölümler: aynı bileşenler, yalnızca renkler değişir. */
+.zemin-lacivert {
+  --color-ink: #0B1424; --color-surface: #0B1424; --color-elevated: #17233A;
+  --color-primary: #5CCBFA; --color-accent: #5CCBFA; --color-deep: #2A3850; --color-line-strong: #7D8AA3;
+  --color-fg: #F7F4EE; --color-fg-muted: #C3CAD6; --color-fg-subtle: #A3AEC0; --odak: #5CCBFA;
+  background-color: #0B1424; color: #F7F4EE;
+}
+.zemin-mavi {
+  --color-ink: #1F63E6; --color-surface: #1F63E6; --color-elevated: #1F63E6;
+  --color-primary: #F7F4EE; --color-accent: #F7F4EE; --color-deep: #5C8DEE; --color-line-strong: #F7F4EE;
+  --color-fg: #FFFFFF; --color-fg-muted: #FFFFFF; --color-fg-subtle: #FFFFFF; --odak: #FFFFFF;
+  background-color: #1F63E6; color: #FFFFFF;
 }
 
 @theme {
   /* ---- Renkler: marka token'larına bağlı ---- */
-  --color-ink:        var(--marka-siyah);
-  --color-surface:    #121212;
-  --color-elevated:   #1B1B1A;
-  /* primary = elektrik mavisi: ikon, çizgi, link. accent = gök mavisi: vurgu
-     metin, üst etiket, ana buton. İkisi karıştırılmaz. */
+  --color-ink:        var(--marka-krem);
+  --color-surface:    #FFFFFF;
+  --color-elevated:   var(--marka-buz);
+  /* accent ve primary: mavi. Gök yalnızca biçim ve nokta (var(--marka-gok)). */
   --color-primary:    var(--marka-elektrik);
-  --color-accent:     var(--marka-gok);
+  --color-accent:     var(--marka-elektrik);
   --color-deep:       var(--cizgi);
   --color-line-strong: var(--cizgi-guclu);
   --color-fg:         var(--metin);
   --color-fg-muted:   var(--metin-soluk);
-  /* Küçük ikincil metin (etiket, footer, placeholder). #8A867E koyu zeminde
-     5.5:1, surface üzerinde 5.2:1: küçük metin için AA sınırının üstünde. */
-  --color-fg-subtle:  #8A867E;
+  /* Küçük ikincil metin: krem, beyaz ve buz üstünde AA. */
+  --color-fg-subtle:  #586376;
 
   /* ---- Yazı tipi: tek aile, Poppins (layout.tsx, next/font) ----
      --font-poppins değişkenini next/font <html> üzerine yazar; üç isim de
@@ -70,10 +79,11 @@
   --spacing-section: 8rem;
   --spacing-section-sm: 5rem;
 
-  /* ---- Köşe: buton/etiket/form 4px, kart 8px, görsel 0. Gölge yok. ---- */
-  --radius-card: 8px;
-  --radius-button: 4px;
-  --radius-badge: 4px;
+  /* ---- Köşe: buton ve etiket hap, kart 28px, form alanı 14px ---- */
+  --radius-card: 28px;
+  --radius-button: 99px;
+  --radius-alan: 14px;
+  --radius-badge: 99px;
 
   /* ---- Geçişler ---- */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -108,7 +118,7 @@ body {
   line-height: 1.6;
 }
 
-/* gök mavisi üzerinde siyah metin: ~10:1 */
+/* mavi üzerinde krem metin */
 ::selection {
   background-color: var(--color-accent);
   color: var(--color-ink);
@@ -193,13 +203,13 @@ body {
     font-size: clamp(40px, 7vw, 96px);
     line-height: 1.05;
     --tw-leading: 1.05;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.025em;
   }
   h2 {
     font-size: clamp(28px, 4vw, 48px);
     line-height: 1.15;
     --tw-leading: 1.15;
-    letter-spacing: -0.005em;
+    letter-spacing: -0.025em;
   }
   h3 {
     font-size: 20px;
@@ -272,35 +282,6 @@ body {
 }
 
 /* =============================================
-   Doku: saf CSS, görsel dosyası yok
-   ============================================= */
-
-.film-grain {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.5;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
-}
-
-.vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse at center, transparent 40%, var(--color-ink) 100%);
-}
-
-/* Kurumsal kimliğin izin verdiği tek renkli geçiş: logo/başlık arkasında
-   gece mavisinden siyaha dairesel spot ışık (hero ve kapanış). */
-.spot-gece {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(circle, var(--marka-gece-mavisi) 0%, var(--marka-siyah) 62%);
-}
-
-/* =============================================
    Kaydırma çubuğu
    ============================================= */
 
@@ -313,7 +294,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-elevated);
+  background: var(--color-line-strong);
   border-radius: 4px;
 }
 

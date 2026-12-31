@@ -17,7 +17,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
         <label htmlFor={checkboxId} className="flex items-start min-h-11 py-3 cursor-pointer select-none">
           <div className="flex items-center h-5 mt-0.5">
             <div
-              className={`relative w-5 h-5 rounded-[var(--radius-button)] border flex items-center justify-center bg-surface border-line-strong has-checked:bg-accent has-checked:border-accent transition-colors duration-150 ${
+              className={`relative w-5 h-5 rounded-[6px] border flex items-center justify-center bg-surface border-line-strong has-checked:bg-accent has-checked:border-accent transition-colors duration-150 ${
                 error ? 'border-red-500' : ''
               }`}
             >

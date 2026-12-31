@@ -87,11 +87,11 @@ export const KIBRIS_SSS: FaqItem[] = [
   {
     question: "Adada çekim yapıyor musunuz?",
     answer:
-      "Çekim ihtiyacını ilk görüşmede birlikte planlarız. Çekim olmadan da başlanabilir: gönderdiğiniz fotoğraf ve videoları reklama uygun ölçüye ve kurguya getiririz.",
+      "Hayır. Neyi, nasıl çekeceğinizi yazan bir liste göndeririz; telefonunuzla çektiğiniz fotoğraf ve videoları reklama uygun ölçüye ve kurguya getiririz.",
   },
   {
     question: "Uzun süreli sözleşme şart mı?",
     answer:
-      "Hayır. Aylık çalışırız; çıkış cezası yoktur. Ayrılırsanız reklam hesabı, ölçüm kurulumu ve kitleler zaten sizin adınıza kayıtlıdır.",
+      "Hayır. Bir aylık sözleşmeyle başlayabilirsiniz; süre ve ayrılık koşulu imzadan önce konuşulur ve sözleşmede yazar. Ayrılırsanız reklam hesabı, ölçüm kurulumu ve kitleler zaten sizin adınıza kayıtlıdır.",
   },
 ];

@@ -34,13 +34,13 @@ export const ADIMLAR: SurecAdimi[] = [
     metin: `Reklam hesabınız sizin adınıza açılır ya da mevcut hesabınıza iş ortağı erişimi alırız; şifrenizi istemeyiz. Erişimler bize ulaştıktan sonra Meta Pikseli, Dönüşüm API'si ve Google Etiketi'ni ${SOZ.olcumKurulumu} içinde kurup test ederiz.`,
   },
   {
-    baslik: "Strateji ve çekim günü",
-    zaman: `En geç ${SOZ.cekimGunu} içinde`,
-    metin: `Hedef kitleyi ve kampanya planını çıkarırız. Çekimi işletmenizde, ilk yüz yüze görüşmede ya da sözleşmeden sonra en geç ${SOZ.cekimGunu} içinde yaparız; yaklaşık ${SOZ.cekimSuresi} sürer.`,
+    baslik: "Strateji ve içerik listesi",
+    zaman: "Ölçüm kurulurken",
+    metin: `Hedef kitleyi ve kampanya planını çıkarırız. Elinizdeki fotoğraf ve videolara bakar, eksik kalanlar için telefonunuzla neyi nasıl çekeceğinizi yazan kısa bir liste göndeririz.`,
   },
   {
     baslik: "Plan ve kreatifler onayınızda",
-    zaman: `Çekimden sonra en geç ${SOZ.kreatifOnay}`,
+    zaman: `Görüntüler gelince en geç ${SOZ.kreatifOnay}`,
     metin: `Reklam videoları, metinler, kitle ve bütçe dağılımı tek mesajda önünüze gelir. Her içerik ve kreatif için ${SOZ.revizyon} revizyon hakkınız var. Yalnızca Google reklamı alıyorsanız bu süre sözleşmeden itibaren işler.`,
   },
   {
@@ -77,10 +77,10 @@ export const ADIMLAR: SurecAdimi[] = [
 export const SOZ_SERIDI: { sayi: string; birim: string; aciklama: string }[] = [
   { ...sayiVeBirim(SOZ.yaziliDonus), aciklama: "Görüşmeden sonra yazılı teklif ve eksik listesi" },
   { ...sayiVeBirim(SOZ.olcumKurulumu), aciklama: "Erişimler gelince ölçüm kurulumu, test edilmiş" },
-  { ...sayiVeBirim(SOZ.kreatifOnay), aciklama: "Çekimden sonra kreatifler onayınızda" },
+  { ...sayiVeBirim(SOZ.kreatifOnay), aciklama: "Görüntüler gelince kreatifler onayınızda" },
   { ...sayiVeBirim(SOZ.yayin), aciklama: "Onayınızdan sonra reklamlar yayında" },
   { ...sayiVeBirim(SOZ.aylikRapor), aciklama: `Aylık rapor, ${SOZ.aylikRapor} içinde` },
-  { sayi: "0", birim: "TL", aciklama: "Çıkış cezası; uzun vadeli taahhüt yok" },
+  { sayi: "0", birim: "TL", aciklama: "Onayınız olmadan harcanan reklam parası" },
 ];
 
 /** "Her ay elinize geçenler" tablosu: ne, ne zaman, nasıl. */
@@ -105,7 +105,7 @@ export const RAPOR_ICERIGI: { etiket: string; metin: string }[] = [
 /** "Sizden ne istiyoruz?" */
 export const SIZDEN: string[] = [
   "Reklam hesabınıza ve sayfanıza iş ortağı erişimi.",
-  `Çekim günü için ${SOZ.cekimSuresi} ve çekime uygun bir alan.`,
+  "İşletmenizden fotoğraf ve video. Ne çekileceğini liste olarak göndeririz; telefon yeter.",
   "Reklamdan gelen mesaj ve aramalara hızlı dönüş. Geç cevaplanan mesaj, parası ödenmiş ama kaçırılmış müşteridir.",
   "Güncel fiyat ve kampanya bilgisi; değiştiğinde bize haber.",
   "Reklam bütçesinin zamanında ödenmesi; ödeme aksarsa reklam durur.",
@@ -128,7 +128,7 @@ export const GARANTI = {
   giris:
     "Satış ya da sıralama garantisi vermiyoruz. Reklamın sonucu ürününüze, fiyatınıza, rekabete ve mesajlara verdiğiniz dönüşe de bağlıdır; bunları garanti eden ajansa dikkat edin.",
   verdiklerimiz: [
-    `Bize bağlı süreler: teklif ${SOZ.yaziliDonus}, ölçüm kurulumu ${SOZ.olcumKurulumu} (erişimler geldikten sonra), kreatif onayı ${SOZ.kreatifOnay}, yayın ${SOZ.yayin}.`,
+    `Bize bağlı süreler: teklif ${SOZ.yaziliDonus}, ölçüm kurulumu ${SOZ.olcumKurulumu} (erişimler geldikten sonra), kreatif onayı ${SOZ.kreatifOnay} (görüntüler geldikten sonra), yayın ${SOZ.yayin}.`,
     "Onayınız olmadan tek kuruş harcanmaması.",
     "Reklam hesabının ve verilerin sizde kalması.",
     `${cumleBasi(SOZ.haftalikOzet)} özet, her ay rapor.`,
@@ -137,7 +137,7 @@ export const GARANTI = {
 
 /** Ayrılık koşulları: sayfa ve SSS aynı cümleleri kullanır. */
 export const AYRILIK_OZET =
-  "Uzun vadeli taahhüt istemiyoruz; çalışma aylık devam eder ve çıkış cezası yoktur.";
+  "Bir aylık sözleşmeyle başlayabilirsiniz; süre ve ayrılık koşulu imzadan önce konuşulur ve sözleşmede yazar.";
 
 export const AYRILIK = {
   giris: `${AYRILIK_OZET} Ayrılmak istediğinizde:`,

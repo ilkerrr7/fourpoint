@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import Link from "next/link";
 import { motion } from "motion/react";
-import { Container, SectionHeading, Button } from "@/components/ui";
+import { Container, SectionHeading, Arrow } from "@/components/ui";
 import { Spotlight } from "@/components/effects/Spotlight";
 import { ServiceDiagram, type ServiceDiagramId } from "@/components/hizmetler/ServiceDiagram";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { EASE_OUT_EXPO } from "@/lib/motion";
+import { SOZ } from "@/lib/sozler";
 
 type TabId = "meta" | "google";
 
@@ -73,7 +75,29 @@ const services: Record<TabId, { title: string; desc: string; diagram: ServiceDia
  */
 const PHONE_BAND = "-45% 0px -45% 0px" as const;
 
-const extras = ["Web sitesi", "İçerik & Reels üretimi", "Sosyal medya yönetimi"];
+/** Reklam dışındaki işler; ayrıntıları /hizmetler'deki kartlarda (lib/hizmetler.ts). */
+const extras: { ad: string; metin: string; href: string }[] = [
+  {
+    ad: "Sosyal medya yönetimi",
+    metin: "Aylık takvimi hazırlar, onayınızla paylaşır, yorum ve mesajları takip ederiz.",
+    href: "/hizmetler#sosyal-medya",
+  },
+  {
+    ad: "İçerik ve Reels",
+    metin: "Çekim listesini veririz, telefonunuzla çekersiniz; kurgu, yazı ve seslendirme bizde.",
+    href: "/hizmetler#icerik-reels",
+  },
+  {
+    ad: "Web sitesi",
+    metin: `Telefonda hızlı açılan, ölçümü kurulu site. İçerikler gelince tek sayfa ${SOZ.webTekSayfa}.`,
+    href: "/hizmetler#web-sitesi",
+  },
+  {
+    ad: "Yapay zekâ asistanı",
+    metin: "WhatsApp ve Instagram'da gece gelen soruya da cevap verir, randevu talebini alır.",
+    href: "/hizmetler#yapay-zeka-asistani",
+  },
+];
 
 const rowContainer = {
   hidden: {},
@@ -141,7 +165,7 @@ export function Services() {
         <SectionHeading
           badge="Hizmetler"
           title="İşletmeniz için ne yapıyoruz?"
-          description="Dijital pazarlama hedeflerinize ulaşmak için etkili ve şeffaf çözümler sunuyoruz."
+          description="Müşteriyi reklamla getiririz; geldiğinde karşılaşacağı profili, siteyi ve cevabı da hazırlarız."
           align="left"
         />
 
@@ -170,7 +194,7 @@ export function Services() {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => selectTab(t.id)}
                 onKeyDown={(e) => onKeyDown(e, i)}
-                className={`h-11 md:h-10 px-3 sm:px-5 rounded-[var(--radius-button)] border text-12 sm:text-14 font-medium uppercase tracking-[0.08em] sm:tracking-[0.12em] whitespace-nowrap transition-[color,background-color,border-color] duration-150 ease-out ${
+                className={`h-11 md:h-10 px-3 sm:px-5 rounded-[var(--radius-button)] border text-12 sm:text-14 font-medium whitespace-nowrap transition-[color,background-color,border-color] duration-150 ease-out ${
                   selected
                     ? "bg-fg text-ink border-fg"
                     : "bg-transparent text-fg-muted border-deep hover:text-fg hover:border-fg/50"
@@ -256,33 +280,32 @@ export function Services() {
           </div>
         </div>
 
-        {/* What the ads need around them: one thin strip, independent of the tabs */}
+        {/* Reklamın dışındaki dört iş: sekmelerden bağımsız */}
         <motion.div
           id="web-icerik"
-          className="mt-8 md:mt-10 flex flex-col gap-5 md:flex-row md:items-center md:justify-between md:gap-8 py-6 border-b border-deep"
+          className="mt-16 md:mt-20"
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
+          viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
         >
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-6">
-            <p className="font-heading text-18 font-medium text-fg">
-              Reklamın çalışması için gerekenleri de yapıyoruz.
-            </p>
-            <ul className="flex flex-wrap gap-2" aria-label="Ek hizmetler">
-              {extras.map((label) => (
-                <li
-                  key={label}
-                  className="inline-flex items-center h-8 px-3 rounded-[var(--radius-badge)] border border-deep bg-surface text-12 text-fg-muted tracking-wide whitespace-nowrap"
+          <h3 className="text-22 md:text-28 text-fg">Reklamın dışındaki işler de bizde</h3>
+          <ul className="mt-6 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            {extras.map((is) => (
+              <li key={is.href}>
+                <Link
+                  href={is.href}
+                  className="group flex h-full flex-col rounded-[var(--radius-card)] bg-elevated p-7 text-fg"
                 >
-                  {label}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <Button href="/iletisim" variant="secondary" size="sm" className="self-start md:self-auto shrink-0">
-            Detay için görüşelim
-          </Button>
+                  <span className="text-18 font-semibold">{is.ad}</span>
+                  <span className="mt-2 text-15 leading-relaxed">{is.metin}</span>
+                  <span className="mt-auto pt-5 text-15 font-medium text-accent">
+                    Ayrıntısı <Arrow />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </motion.div>
       </Container>
     </section>

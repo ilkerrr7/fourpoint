@@ -268,16 +268,13 @@ export function HeaderIstemci({ ogeler, soruSayisi, whatsapp, hizmetlerPaneli }:
             aria-label="Four Point Medya ana sayfaya dön"
           >
             <Image
-              src="/logo.svg"
+              src="/logo-yatay.svg"
               alt="Four Point Medya"
-              width={32}
-              height={32}
+              width={118}
+              height={36}
               priority
-              className="h-8 w-8 transition-transform duration-200 ease-out group-hover:scale-110 motion-reduce:group-hover:scale-100"
+              className="h-8 w-auto md:h-9"
             />
-            <span className="whitespace-nowrap font-brand text-14 font-semibold leading-none tracking-[0.2em] text-fg md:text-16">
-              FOUR POINT
-            </span>
           </Link>
 
           {/* Masaüstü (1024px+): başlık + altında ne olduğu (1280px+) */}
@@ -368,7 +365,7 @@ export function HeaderIstemci({ ogeler, soruSayisi, whatsapp, hizmetlerPaneli }:
             {/* Reklam Sağlık Testi: yapılmadıysa davet, yapıldıysa ziyaretçinin kendi puanı */}
             <Link href={testHref} className="menu-ogesi group hidden flex-col items-start py-2 lg:flex">
               <span className="flex items-center gap-2 text-14 font-medium text-accent">
-                <LogoUcu />
+                <LogoNoktasi />
                 <span className="menu-baslik whitespace-nowrap">
                   {buyumeGoster ? (
                     <>
@@ -469,12 +466,11 @@ function MenuAlt({ children }: { children: ReactNode }) {
   );
 }
 
-/** Logodaki sağ ok ucu: üst yarısı gök mavisi, alt yarısı elektrik mavisi (public/logo.svg). */
-function LogoUcu() {
+/** Logodaki nokta (public/logo.svg). */
+function LogoNoktasi() {
   return (
     <svg aria-hidden="true" viewBox="0 0 126 92" className="h-2 w-[11px] shrink-0">
-      <polygon points="126,46 0,0 0,46" className="fill-accent" />
-      <polygon points="126,46 0,92 0,46" className="fill-primary" />
+      <circle cx="63" cy="46" r="44" className="fill-[var(--marka-gok)]" />
     </svg>
   );
 }

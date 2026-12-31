@@ -39,7 +39,7 @@ const SERVICES: { name: string; description: string; path: string }[] = [
   { name: "Ölçüm altyapısı (Meta Pikseli ve Dönüşüm API'si)", description: "Meta Pikseli ve Dönüşüm API'sinin birlikte kurulumu, olay eşleştirmesi ve testi.", path: "/hizmetler#olcum-altyapisi" },
   { name: "Raporlama ve analiz", description: "Haftalık özet ve aylık rapor: harcama, gelen sonuç ve sonuç başı maliyet.", path: "/hizmetler#raporlama" },
   { name: "Web sitesi", description: "Reklamın indiği, hızlı açılan ve dönüşüm odaklı sayfalar.", path: "/hizmetler#web-sitesi" },
-  { name: "İçerik ve Reels üretimi", description: "Reklam kreatiflerinin çekimden kurguya üretimi.", path: "/hizmetler#icerik-reels" },
+  { name: "İçerik ve Reels üretimi", description: "Çekim listesinden kurguya Reels ve reklam kreatifi üretimi.", path: "/hizmetler#icerik-reels" },
   { name: "Sosyal medya yönetimi", description: "Düzenli paylaşım, tutarlı görsel dil ve mesaj yanıtlama.", path: "/sosyal-medya-ajansi" },
   { name: "Yapay zekâ asistanı ve WhatsApp otomasyonu", description: "Instagram ve WhatsApp mesajlarına otomatik yanıt, randevu ve hatırlatma.", path: "/hizmetler#yapay-zeka-asistani" },
 ];

@@ -80,7 +80,7 @@ export const SORULAR: TestSorusu[] = [
     soru: "Yayındaki reklam görselleriniz son 30 günde yenilendi mi?",
     eksik: "Reklam görselleriniz yorulmuş olabilir.",
     konu: "kreatif yenileme",
-    ilkAdim: `İşletmenizde bir çekim günü yaparız; yeni kreatifler çekimden sonra en geç ${SOZ.kreatifOnay} içinde onayınızda olur.`,
+    ilkAdim: `Size bir çekim listesi göndeririz; yeni kreatifler görüntüler gelince en geç ${SOZ.kreatifOnay} içinde onayınızda olur.`,
     cozum: { etiket: "İçerik ve Reels Üretimi", href: "#icerik-reels" },
   },
   {

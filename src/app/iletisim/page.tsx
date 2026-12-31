@@ -4,7 +4,6 @@ import { Container, SectionHeading } from "@/components/ui";
 import ContactForm from "@/components/forms/ContactForm";
 import { MapEmbed } from "@/components/contact/MapEmbed";
 import { PageTransition } from "@/components/layout/PageTransition";
-import { AmbientField } from "@/components/home/AmbientField";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbJsonLd, kurumSayfasiJsonLd } from "@/lib/schema";
 import { siteConfig, officeAddressLine, officeMapsUrl, formatPhone } from "@/lib/site-config";
@@ -31,9 +30,6 @@ export default function IletisimPage() {
           path: "/iletisim",
         })}
       />
-      {/* sayfanın arkasındaki ışık alanı; form bölümü tam opak: alanların arkasında
-          ışık, üstünde hareket yok (dönüşüm noktası) */}
-      <AmbientField mode="page" />
       {/* Header */}
       <section className="py-16 md:py-24" aria-labelledby="iletisim-heading">
         <Container>

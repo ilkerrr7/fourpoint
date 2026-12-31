@@ -66,7 +66,7 @@ export function Automation() {
 
               <div className="depth-plane depth-plane--2 auto-p2">
                 <div>
-                  <p className="text-12 font-medium uppercase tracking-[0.14em] text-fg-subtle mb-5">
+                  <p className="text-12 font-medium text-fg-subtle mb-5">
                     Sistem şunları izlemek için tasarlanıyor
                   </p>
                   <motion.ul

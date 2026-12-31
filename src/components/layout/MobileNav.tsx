@@ -86,10 +86,7 @@ export default function MobileNav({ isOpen, onClose, ogeler, soruSayisi, whatsap
     >
       <div className="flex h-16 shrink-0 items-center justify-between px-4 sm:px-6 md:h-20">
         <Link href="/" className="flex min-h-11 items-center gap-2.5" aria-label="Four Point Medya ana sayfaya dön">
-          <Image src="/logo.svg" alt="" width={32} height={32} className="h-8 w-8" />
-          <span className="whitespace-nowrap font-brand text-14 font-semibold leading-none tracking-[0.2em] text-fg md:text-16">
-            FOUR POINT
-          </span>
+          <Image src="/logo-yatay.svg" alt="" width={105} height={32} className="h-8 w-auto" />
         </Link>
         <button
           ref={kapatRef}

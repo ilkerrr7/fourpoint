@@ -11,10 +11,8 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 /**
- * Kurumsal kimlik: ana buton gök mavisi zemin + siyah yazı, ikincil buton
- * şeffaf zemin + 1px güçlü çizgi kenar + krem yazı. Köşe 4px (--radius-button),
- * Poppins 500 15px, gölge yok. Sayfa başına tek ana buton vurgusu; header'daki
- * "Görüşme Al" ikincil stildedir.
+ * Kurumsal kimlik: ana buton mavi zemin + krem yazı, ikincil buton şeffaf zemin
+ * + 1px kenar. Hap köşe (--radius-button), Poppins 500 15px, gölge yok.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ variant = "primary", size = "md", href, icon, className = "", children, disabled, type = "button", ...props }, ref) => {

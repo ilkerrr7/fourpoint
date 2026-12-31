@@ -23,8 +23,7 @@ export interface MenuOgesi {
 
 export const UST_MENU: MenuOgesi[] = [
   { etiket: "Hizmetler", alt: `${HIZMET_SAYISI} hizmet, süreleriyle`, href: "/hizmetler", panel: true },
-  // "çıkış cezası yok": surec.ts AYRILIK_OZET ile aynı söz
-  { etiket: "Nasıl Çalışıyoruz", alt: `${ADIMLAR.length} adım, çıkış cezası yok`, href: "/nasil-calisiyoruz" },
+  { etiket: "Nasıl Çalışıyoruz", alt: `${ADIMLAR.length} adım, süreleri yazılı`, href: "/nasil-calisiyoruz" },
   // AR-GE projelerinin çoğu "Geliştiriliyor": bitmiş ürün iddiası yok, ekip var
   { etiket: "AR-GE", alt: "Kendi yazılım ekibimiz", href: "/#ar-ge" },
   // /hakkimizda'daki bölüm başlığı ("Değerlerimiz: Neye inanıyoruz?")

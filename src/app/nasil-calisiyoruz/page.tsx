@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/metadata";
 import { Container, SectionHeading, Badge, Button, Card } from "@/components/ui";
 import { PageTransition } from "@/components/layout/PageTransition";
-import { AmbientField } from "@/components/home/AmbientField";
 import { ProcessRoute, RouteStep } from "@/components/effects/ProcessRoute";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbJsonLd } from "@/lib/schema";
@@ -34,8 +33,6 @@ export default function NasilCalisiyoruzPage() {
   return (
     <PageTransition>
       <JsonLd data={breadcrumbJsonLd([{ name: "Nasıl Çalışıyoruz", path: "/nasil-calisiyoruz" }])} />
-      {/* sayfanın arkasındaki ışık alanı; adımlar opak (ana sayfadaki Süreç gibi) */}
-      <AmbientField mode="page" />
 
       {/* Header + rakam şeridi */}
       <section className="py-16 md:py-24" aria-labelledby="nasil-heading">
@@ -134,9 +131,9 @@ export default function NasilCalisiyoruzPage() {
                 <caption className="sr-only">Her ay elinize geçenler: ne, ne zaman, nasıl</caption>
                 <thead>
                   <tr className="border-b border-line-strong">
-                    <th scope="col" className="py-3 pr-4 text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle">Ne</th>
-                    <th scope="col" className="py-3 pr-4 text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle">Ne zaman</th>
-                    <th scope="col" className="hidden sm:table-cell py-3 text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle">Nasıl</th>
+                    <th scope="col" className="py-3 pr-4 text-13 font-medium text-fg-subtle">Ne</th>
+                    <th scope="col" className="py-3 pr-4 text-13 font-medium text-fg-subtle">Ne zaman</th>
+                    <th scope="col" className="hidden sm:table-cell py-3 text-13 font-medium text-fg-subtle">Nasıl</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -240,7 +237,7 @@ export default function NasilCalisiyoruzPage() {
             <Card id="garanti" variant="elevated" className="p-6 md:p-10 h-full">
               <h2 className="text-fg text-28">Garanti veriyor musunuz?</h2>
               <p className="mt-4 text-fg-muted text-16 leading-relaxed">{GARANTI.giris}</p>
-              <p className="mt-6 text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle">
+              <p className="mt-6 text-13 font-medium text-fg-subtle">
                 Garanti ettiklerimiz
               </p>
               <ul className="mt-4 space-y-3">

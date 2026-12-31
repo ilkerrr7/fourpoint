@@ -43,7 +43,7 @@ export function ServiceRow({ hizmet, sira }: { hizmet: Hizmet; sira: number }) {
             {hizmet.title}
           </h3>
 
-          <p className="text-13 font-medium tracking-[0.2em] uppercase text-accent">
+          <p className="text-13 font-medium text-accent">
             Bu yoksa ne oluyor?
           </p>
           <p className="mt-3 text-fg-muted text-18 leading-relaxed max-w-2xl">{hizmet.eksik}</p>
@@ -93,7 +93,7 @@ export function ServiceRow({ hizmet, sira }: { hizmet: Hizmet; sira: number }) {
 
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-8">
               <div>
-                <h4 className="text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle mb-4">
+                <h4 className="text-13 font-medium text-fg-subtle mb-4">
                   Ne yapıyoruz
                 </h4>
                 <ul className="space-y-3">
@@ -106,7 +106,7 @@ export function ServiceRow({ hizmet, sira }: { hizmet: Hizmet; sira: number }) {
                 </ul>
               </div>
               <div>
-                <h4 className="text-13 font-medium tracking-[0.2em] uppercase text-fg-subtle mb-4">
+                <h4 className="text-13 font-medium text-fg-subtle mb-4">
                   Elinize geçenler
                 </h4>
                 <ul className="space-y-3">

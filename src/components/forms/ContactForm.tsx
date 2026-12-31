@@ -15,7 +15,7 @@ const SERVICE_OPTIONS = [
   { value: "google-haritalar", label: "Google Haritalar / Yerel Görünürlük" },
   { value: "retargeting", label: "Retargeting" },
   { value: "raporlama", label: "Raporlama ve Analiz" },
-  { value: "icerik", label: "İçerik Çekimi / Prodüksiyon" },
+  { value: "icerik", label: "İçerik ve Reels Üretimi" },
   { value: "emin-degilim", label: "Emin değilim / Görüşelim" },
 ];
 
@@ -120,7 +120,7 @@ export default function ContactForm() {
       {/* Progress */}
       <div>
         <div className="flex items-center justify-between mb-3">
-          <span className="text-12 font-medium uppercase tracking-[0.14em] text-fg-subtle">
+          <span className="text-12 font-medium text-fg-subtle">
             0{step} / 0{TOTAL_STEPS} — {STEP_LABELS[step - 1]}
           </span>
         </div>
@@ -160,7 +160,7 @@ export default function ContactForm() {
           {SERVICE_OPTIONS.map((opt) => (
             <label
               key={opt.value}
-              className="relative block border border-line-strong rounded-[var(--radius-button)] p-4 cursor-pointer transition-colors has-checked:border-fg has-checked:bg-elevated"
+              className="relative block border border-line-strong rounded-[var(--radius-alan)] p-4 cursor-pointer transition-colors has-checked:border-fg has-checked:bg-elevated"
             >
               <input
                 type="radio"
@@ -241,7 +241,7 @@ export default function ContactForm() {
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Eklemek istediğiniz bir şey varsa yazabilirsiniz..."
-            className="w-full bg-surface border border-line-strong rounded-[var(--radius-button)] px-4 py-3 text-fg placeholder:text-fg-subtle focus:border-accent focus:ring-1 focus:ring-accent/40 outline-none transition resize-none"
+            className="w-full bg-surface border border-line-strong rounded-[var(--radius-alan)] px-4 py-3 text-fg placeholder:text-fg-subtle focus:border-accent focus:ring-1 focus:ring-accent/40 outline-none transition resize-none"
           />
         </div>
         <input type="hidden" name="message" value={message} readOnly />
