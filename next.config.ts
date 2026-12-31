@@ -107,6 +107,7 @@ const nextConfig: NextConfig = {
       // Ajansın iç paneli. Sayfada veri yoktur, /api/panel şifreyle verir.
       { source: "/panel", destination: "/panel/index.html" },
       { source: "/teklif/pisces-pro", destination: "/teklif/pisces-pro/index.html" },
+      { source: "/teklif/piscespro-ocak", destination: "/teklif/piscespro-ocak/index.html" },
       { source: "/teklif/elita-life", destination: "/teklif/elita-life/index.html" },
       { source: "/teklif/seda-tan", destination: "/teklif/seda-tan/index.html" },
       { source: "/teklif/n-she", destination: "/teklif/n-she/index.html" },

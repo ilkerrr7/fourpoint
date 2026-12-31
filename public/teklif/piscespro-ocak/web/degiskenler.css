@@ -1,0 +1,7 @@
+@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(yazi/poppins-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC}
+@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(yazi/poppins-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02AF, U+1E00-1EFF, U+20A0-20CF}
+@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(yazi/poppins-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC}
+@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(yazi/poppins-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02AF, U+1E00-1EFF, U+20A0-20CF}
+@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(yazi/poppins-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC}
+@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(yazi/poppins-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02AF, U+1E00-1EFF, U+20A0-20CF}
+:root{--krem:#F7F4EE;--lacivert:#0B1424;--mavi:#1F63E6;--gok:#1FA8E8;--buz:#DDF1FC;--beyaz:#FFFFFF;--gri:#4A5568;--koyu-gok:#5CCBFA;--koyu-mavi:#2F7BFF;--bosluk-1:8px;--bosluk-2:14px;--bosluk-3:28px;--bosluk-4:40px;--bosluk-5:112px;--kose-kart:28px;--kose-post:22px;--kose-hap:99px;--golge-ui:0 16px 45px #0b142429}

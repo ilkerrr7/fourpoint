@@ -1,0 +1,25 @@
+/* Four Point ortak oynatıcı. oynat.js ile birlikte, başka dosya gerekmez. */
+.oy-cubuk{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:14px;width:min(860px,calc(100vw - 24px));padding:10px 12px;border-radius:32px;background:#0B1424;color:#F7F4EE;font:500 15px/1.35 Poppins,system-ui,sans-serif;box-shadow:0 16px 45px #0b142447}
+.oy-cubuk[hidden]{display:none}
+.oy-cubuk button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;width:44px;height:44px;border-radius:99px;flex:none;display:grid;place-items:center;padding:0}
+.oy-cubuk button:hover{background:#22324F}.oy-cubuk button:focus-visible{outline:3px solid #F7F4EE;outline-offset:2px}
+.oy-cubuk .oy-ana{background:#1F63E6;color:#fff;width:48px;height:48px}.oy-cubuk .oy-ana:hover{background:#2F7BFF}
+.oy-cubuk svg{width:20px;height:20px;fill:currentColor;display:block}
+.oy-cubuk [hidden]{display:none}.oy-cubuk .oy-davet{width:auto;display:flex;align-items:center;gap:8px;padding:0 16px 0 12px;background:#F7F4EE;color:#0B1424;font-weight:600;white-space:nowrap}.oy-cubuk .oy-davet:hover{background:#DDF1FC}
+.oy-yazi{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.oy-nokta{display:flex;align-items:center;flex:none}
+.oy-cubuk .oy-nokta button{width:26px;height:44px;border-radius:0;position:relative;background:none}
+.oy-nokta button::before{content:"";position:absolute;left:0;right:0;top:21px;height:2px;background:#3A4A66}.oy-nokta button:first-child::before{left:50%}.oy-nokta button:last-child::before{right:50%}
+.oy-nokta button::after{content:"";position:relative;width:9px;height:9px;border-radius:50%;background:#5A6B89;transition:transform .25s}
+.oy-nokta button.gecti::after{background:#C4CEDC}.oy-nokta button.on::after{background:#2F7BFF;transform:scale(1.7)}
+.oy-sure{position:absolute;left:32px;right:32px;bottom:3px;height:3px;border-radius:3px;overflow:hidden}.oy-sure i{display:block;height:100%;background:#2F7BFF;transform:scaleX(0);transform-origin:0 50%}
+/* tam ekran sahne */
+.oy-tam,.oy-tam body{background:var(--oy-zemin,#F7F4EE)!important;overflow-x:hidden}.oy-tam body{visibility:hidden}.oy-tam .oy-cubuk,.oy-tam .oy-sahnede{visibility:visible}.oy-tam .oy-sahnede details,.oy-tam .oy-sahnede .g3-oku,.oy-tam .oy-sahnede .kd{display:none}
+/* anlatılan parça öne çıkar, yanındakiler geri çekilir. Kaybolma yok, yalnız yer değiştirme */
+.oy-gel{animation:oy-gel .7s cubic-bezier(.2,1.25,.4,1) both}@keyframes oy-gel{from{transform:translateY(46px) scale(.97)}to{transform:none}}
+.oy-secili{box-shadow:0 0 0 4px #2F7BFF!important;border-radius:28px;transition:box-shadow .3s}
+.oynuyor{padding-bottom:0}
+.oy-basla{display:inline-flex;align-items:center;gap:10px;font:600 16px/1.2 Poppins,system-ui,sans-serif;color:#0B1424;background:#fff;border:0;border-radius:99px;padding:16px 26px 16px 20px;cursor:pointer;box-shadow:0 6px 18px #0b142414}.oy-basla:hover{background:#DDF1FC}.oy-basla:focus-visible{outline:3px solid #0B1424;outline-offset:3px}.oy-basla svg{width:18px;height:18px;fill:#1F63E6}
+@media(max-width:640px){.oy-cubuk{flex-wrap:wrap;gap:4px 8px;border-radius:26px;padding:10px 12px 12px}.oy-yazi{order:-1;flex:1 0 100%;padding:2px 6px 0;font-size:14px;min-height:40px}.oy-nokta{flex:1;justify-content:center;min-width:0}.oy-cubuk .oy-nokta button{width:auto;flex:0 1 24px;min-width:0}.oy-cubuk .oy-geri,.oy-cubuk .oy-tamd,.oy-cubuk:has(.oy-davet) .oy-ileri{display:none}}
+@media(prefers-reduced-motion:reduce){.oy-gel{animation:none}.oy-nokta button::after,.oy-secili{transition:none}}
+@media print{.oy-cubuk,.oy-basla{display:none!important}}
