@@ -123,6 +123,7 @@ const nextConfig: NextConfig = {
       // Müşterinin haftalık planı ve bize cevap formu. Veri şifrelidir, linkteki kodla tarayıcıda açılır. Kaynak: araclar/hafta.
       { source: "/hafta", destination: "/hafta/index.html" },
       { source: "/teklif/the-nail-bar", destination: "/rapor/index.html" },
+      { source: "/teklif/halime-youtube", destination: "/teklif/halime-youtube/index.html" },
     ];
   },
 

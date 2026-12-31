@@ -1,0 +1,45 @@
+/* Four Point ortak rapor kabı. Bütün müşteri belgeleri bunu kullanır; içerik bileşenleri sayfanın kendi stilinde. */
+body.rapor{background:var(--krem);color:var(--lacivert)}
+.rapor h1{font-size:clamp(38px,5.6vw,76px);line-height:1.04;letter-spacing:-.035em}
+.rapor h2{font-size:clamp(30px,4.1vw,52px);line-height:1.08;letter-spacing:-.03em}
+/* üst çubuk */
+.ust{position:sticky;top:0;z-index:8;background:var(--krem)}
+.ust .w{display:flex;align-items:center;gap:24px;padding-top:12px;padding-bottom:12px}
+.ust .logo{width:138px;height:46px;flex:none;display:block}
+.ust nav{display:flex;gap:4px;margin-left:auto;font-size:15px;overflow-x:auto;scrollbar-width:none}.ust nav::-webkit-scrollbar{display:none}
+.ust nav a{white-space:nowrap;text-decoration:none;font-weight:500;padding:10px 15px;border-radius:var(--kose-hap);opacity:1}
+.ust nav a:hover{background:var(--buz);text-decoration:none}.ust nav a[aria-current=true]{background:var(--lacivert);color:var(--krem)}
+/* kapak */
+.kapak>.w{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:48px;align-items:center;padding-top:36px;padding-bottom:44px}
+.kapak .kim{font-weight:500;color:var(--gri);margin-bottom:18px}
+.kapak .l{font-size:20px;line-height:1.55;margin:26px 0 34px;max-width:32em;color:var(--gri)}
+.sahne-b{background:var(--buz);border-radius:40px;height:min(500px,62vh);min-height:360px;position:relative;overflow:hidden}
+.sahne-b>[data-sahne]{position:absolute;inset:0}
+.sahne-b .haps{position:absolute;inset:auto 16px 18px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.haps a{background:#fff;text-decoration:none;font-size:15px;font-weight:500;padding:11px 18px;border-radius:var(--kose-hap);box-shadow:0 6px 18px #0b142414;transition:transform .2s}.haps a:hover,.haps a:focus-visible{transform:translateY(-3px)}
+/* dört sayı */
+.kapak>.ozs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding-top:0;padding-bottom:84px}
+.ozs li{background:#fff;border-radius:var(--kose-kart);padding:22px 24px 24px;transition:transform .25s;transform-style:preserve-3d;will-change:transform}
+.ozs b{display:block;font-size:clamp(34px,4vw,50px);line-height:1.1;font-weight:600;letter-spacing:-.03em}.ozs span{display:block;color:var(--gri);font-size:15px;line-height:1.4;margin-top:6px}
+/* bölüm başı: yazı solda, bölümün biçimi sağda */
+.bb{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:40px;align-items:center;margin-bottom:44px}.bb .bs{max-width:43em;margin:0}
+.bic{width:190px;height:170px}.bic canvas,.sk canvas{pointer-events:none}
+.sk{float:right;width:112px;height:104px;margin:-8px -8px 6px 14px}
+/* koyu bölüm kart gibi durur */
+.rapor section.koyu{background:none;padding-top:28px;padding-bottom:28px;padding-left:16px;padding-right:16px;color:var(--krem)}
+.rapor section.koyu>.w{background:var(--lacivert);border-radius:40px;padding:56px 48px;max-width:1260px}
+.alt{background:var(--lacivert);color:#C4CEDC;padding:44px 0 52px!important;font-size:15px}.alt .w{display:flex;gap:28px;align-items:center;flex-wrap:wrap}.alt .logo{width:132px;height:44px;flex:none}
+@media(max-width:1000px){.ust nav{display:flex}.ust .w{gap:14px}}
+@media(max-width:860px){.kapak>.ozs.w{grid-template-columns:1fr 1fr;gap:12px;padding-bottom:56px}.kapak>.w{grid-template-columns:minmax(0,1fr);gap:32px;padding-bottom:28px}.sahne-b{height:360px;min-height:0}
+.ust .w{flex-wrap:wrap;gap:4px;padding-bottom:8px}.ust nav{margin:0 -18px;padding:0 18px;width:calc(100% + 36px)}.ust .logo{width:114px;height:38px}}
+@media(max-width:760px){.bb{grid-template-columns:minmax(0,1fr);gap:4px;margin-bottom:30px}.bic{width:120px;height:108px;grid-row:1;margin-left:-14px}.rapor section.koyu{padding-left:8px;padding-right:8px}.rapor section.koyu>.w{padding:34px 18px;border-radius:28px}.sk{width:84px;height:80px}.ozs li{padding:18px 18px 20px}}
+@media(prefers-reduced-motion:reduce){.haps a,.ozs li{transition:none}}
+@media(max-width:480px){.sahne-b .haps{inset:auto 8px 14px;gap:5px;flex-wrap:nowrap}.haps a{padding:10px 12px;font-size:14px;white-space:nowrap}}
+/* sayfa göstergesi: "Sayfa 1/4" yazısı yerine her sayfaya bir nokta. <span class="durak" role="img" aria-label="Sayfa 2, toplam 4"><i></i><i class="on"></i><i></i><i></i></span> */
+.durak{position:relative;display:inline-flex;align-items:center;gap:12px;padding:4px 0}
+.durak::before{content:"";position:absolute;left:4px;right:4px;top:50%;height:2px;margin-top:-1px;border-radius:2px;background:#C9D6E6}
+.durak i{position:relative;width:10px;height:10px;border-radius:50%;background:#C9D6E6;transition:transform .25s,background .25s}
+.durak i.on{background:var(--mavi);transform:scale(1.5)}
+.koyu .durak::before,.koyu .durak i{background:#3A4A66}.koyu .durak i.on{background:var(--koyu-mavi)}
+@media print{.durak,.durak i,.durak::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media(prefers-reduced-motion:reduce){.durak i{transition:none}}
