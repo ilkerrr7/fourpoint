@@ -2,7 +2,12 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import type { BomontiSahnesi } from "@/lib/bomonti-sahne";
+
+type BomontiSahnesi = { cevir: (dx: number) => void; oynat: (acik: boolean) => void; kapat: () => void };
+type Paket = { bomontiSahnesi: (tuval: HTMLCanvasElement, hareketsiz: boolean) => BomontiSahnesi };
+
+/** three.js dahil hazır paket; kaynağı araclar/bomonti-sahne/sahne.ts. */
+const PAKET = "/3d/bomonti.js";
 
 /**
  * Bomontiada avlusu, 3B. three.js yalnızca bölüm yaklaşınca iner; WebGL yoksa
@@ -28,7 +33,7 @@ export function BomontiSahne() {
       ([e]) => {
         if (!e.isIntersecting) return;
         yukle.disconnect();
-        import("@/lib/bomonti-sahne")
+        (import(/* turbopackIgnore: true */ /* webpackIgnore: true */ PAKET) as Promise<Paket>)
           .then(({ bomontiSahnesi }) => {
             if (bitti) return;
             sahne.current = bomontiSahnesi(c, matchMedia("(prefers-reduced-motion: reduce)").matches);

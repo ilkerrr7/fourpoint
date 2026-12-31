@@ -1,3 +1,7 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment */
+// @ts-nocheck: three sitenin bağımlılığı değil, yalnızca bu dosya paketlenirken kurulur.
+// Değişince, bu klasörde: npm i --no-save three@0.188.0 esbuild
+// npx esbuild sahne.ts --bundle --minify --format=esm --legal-comments=eof --outfile=../../public/3d/bomonti.js
 import {
   ACESFilmicToneMapping, AdditiveBlending, BackSide, BoxGeometry, BufferGeometry, CanvasTexture, CapsuleGeometry,
   CatmullRomCurve3, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry,
@@ -7,13 +11,15 @@ import {
   TubeGeometry, Vector3, WebGLRenderer,
 } from "three";
 
+// @ts-nocheck: three sitenin bağımlılığı değil, yalnızca bu dosya paketlenirken kurulur.
+// Paketleme (bu klasörde): npm i --no-save three@0.188.0 esbuild && npx esbuild sahne.ts --bundle --minify --format=esm --outfile=../../public/3d/bomonti.js
 /**
  * Bomontiada avlusu, akşam: ofis bölümündeki 3B sahne.
  *
  * Gerçek avlunun fotoğrafına bakılarak elle kuruldu; dışarıdan model ya da
  * resim yüklenmez. Mekânlardaki işletme tabelaları bilerek konmadı.
  */
-export type BomontiSahnesi = { cevir: (dx: number) => void; oynat: (acik: boolean) => void; kapat: () => void };
+type BomontiSahnesi = { cevir: (dx: number) => void; oynat: (acik: boolean) => void; kapat: () => void };
 
 const HARDAL = "#b98a3c", GRI = "#66645f", TUGLA = "#8a4a34", CELIK = "#15171b", SICAK = "#ffb14a";
 
