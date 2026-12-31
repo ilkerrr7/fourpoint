@@ -206,7 +206,7 @@ export default function IletisimPage() {
             {/* Adres + e-posta */}
             <aside className="lg:col-span-2 flex flex-col justify-center">
               <h2 id="ofis-heading" className="text-fg mb-6">
-                Ofisimiz
+                Ofisimiz: Plaza Cubes, Bomontiada
               </h2>
               <address className="not-italic space-y-5 text-16 text-fg-muted">
                 <div>

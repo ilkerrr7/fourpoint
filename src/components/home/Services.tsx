@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { Container, SectionHeading, Arrow } from "@/components/ui";
@@ -76,26 +77,42 @@ const services: Record<TabId, { title: string; desc: string; diagram: ServiceDia
 const PHONE_BAND = "-45% 0px -45% 0px" as const;
 
 /** Reklam dışındaki işler; ayrıntıları /hizmetler'deki kartlarda (lib/hizmetler.ts). */
-const extras: { ad: string; metin: string; href: string }[] = [
+const extras: { ad: string; metin: string; href: string; gorsel: string }[] = [
   {
     ad: "Sosyal medya yönetimi",
     metin: "Aylık takvimi hazırlar, onayınızla paylaşır, yorum ve mesajları takip ederiz.",
     href: "/hizmetler#sosyal-medya",
+    gorsel: "sosyal",
   },
   {
     ad: "İçerik ve Reels",
     metin: "Çekim listesini veririz, telefonunuzla çekersiniz; kurgu, yazı ve seslendirme bizde.",
     href: "/hizmetler#icerik-reels",
+    gorsel: "reels",
   },
   {
-    ad: "Web sitesi",
-    metin: `Telefonda hızlı açılan, ölçümü kurulu site. İçerikler gelince tek sayfa ${SOZ.webTekSayfa}.`,
-    href: "/hizmetler#web-sitesi",
+    ad: "TikTok",
+    metin: "Hesabınızı kurar, dikey videolarınızı kurgular, isterseniz reklamını da yönetiriz.",
+    href: "/hizmetler#tiktok",
+    gorsel: "tiktok",
+  },
+  {
+    ad: "YouTube",
+    metin: "Kanal düzeni, uzun video ve Shorts kurgusu, kapak görseli ve yayın takvimi.",
+    href: "/hizmetler#youtube",
+    gorsel: "youtube",
+  },
+  {
+    ad: "Web sitesi ve e-ticaret",
+    metin: `Telefonda hızlı açılan tanıtım sitesi ya da online mağaza. İçerikler gelince tek sayfa site ${SOZ.webTekSayfa}.`,
+    href: "/hizmetler#e-ticaret",
+    gorsel: "web",
   },
   {
     ad: "Yapay zekâ asistanı",
     metin: "WhatsApp ve Instagram'da gece gelen soruya da cevap verir, randevu talebini alır.",
     href: "/hizmetler#yapay-zeka-asistani",
+    gorsel: "asistan",
   },
 ];
 
@@ -280,7 +297,7 @@ export function Services() {
           </div>
         </div>
 
-        {/* Reklamın dışındaki dört iş: sekmelerden bağımsız */}
+        {/* Reklamın dışındaki altı iş: sekmelerden bağımsız */}
         <motion.div
           id="web-icerik"
           className="mt-16 md:mt-20"
@@ -290,16 +307,24 @@ export function Services() {
           transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
         >
           <h3 className="text-22 md:text-28 text-fg">Reklamın dışındaki işler de bizde</h3>
-          <ul className="mt-6 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-6 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
             {extras.map((is) => (
               <li key={is.href}>
                 <Link
                   href={is.href}
-                  className="group flex h-full flex-col rounded-[var(--radius-card)] bg-elevated p-7 text-fg"
+                  className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] bg-elevated text-fg"
                 >
-                  <span className="text-18 font-semibold">{is.ad}</span>
-                  <span className="mt-2 text-15 leading-relaxed">{is.metin}</span>
-                  <span className="mt-auto pt-5 text-15 font-medium text-accent">
+                  <Image
+                    src={`/media/alan/${is.gorsel}.webp`}
+                    alt=""
+                    width={960}
+                    height={640}
+                    sizes="(min-width: 1024px) 400px, (min-width: 640px) 46vw, 92vw"
+                    className="aspect-[3/2] w-full object-cover"
+                  />
+                  <span className="px-7 pt-6 text-18 font-semibold">{is.ad}</span>
+                  <span className="mt-2 px-7 text-15 leading-relaxed">{is.metin}</span>
+                  <span className="mt-auto px-7 pb-7 pt-5 text-15 font-medium text-accent">
                     Ayrıntısı <Arrow />
                   </span>
                 </Link>

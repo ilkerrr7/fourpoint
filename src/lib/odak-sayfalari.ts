@@ -2,7 +2,7 @@
  * Odak sayfaları: insanların Google'da gerçekten yazdığı aramalara karşılık
  * gelen dört sayfanın metni (tek kaynak).
  *
- * Neden var: /hizmetler tek sayfada 13 hizmeti anlatır; "instagram reklam
+ * Neden var: /hizmetler tek sayfada bütün hizmetleri anlatır; "instagram reklam
  * ajansı" ya da "istanbul reklam ajansı" diye arayan kişiye doğrudan cevap
  * veren ayrı bir sayfa yoktu. Bu sayfalar hizmetin ayrıntısını tekrar etmez;
  * kısa cevap verir ve ayrıntı için /hizmetler'deki ilgili karta bağlanır.
@@ -170,7 +170,9 @@ export const SOSYAL_MEDYA_SAYFASI: OdakSayfasi = {
     ],
   },
   hizmetBasligi: "Sosyal medyada ne yapıyoruz?",
-  hizmetler: kartlar(DESTEK_GRUBU.hizmetler.filter((h) => h.id === "sosyal-medya" || h.id === "icerik-reels")),
+  hizmetler: kartlar(
+    DESTEK_GRUBU.hizmetler.filter((h) => ["sosyal-medya", "icerik-reels", "tiktok", "youtube"].includes(h.id)),
+  ),
   sss: [
     {
       question: "Sosyal medya ajansı ne yapar?",
@@ -204,13 +206,13 @@ export const ISTANBUL_SAYFASI: OdakSayfasi = {
     "İstanbul Şişli Bomonti'de dijital medya ve reklam ajansı. Instagram, Facebook ve Google reklam yönetimi, içerik ve web sitesi; hesap sizin adınıza.",
   hizmetTuru: "Dijital medya ve reklam ajansı",
   rozet: "İstanbul · Şişli · Bomonti",
-  h1: "İstanbul'da medya ve reklam ajansı: ofisimiz Bomonti'de.",
+  h1: "İstanbul'da medya ve reklam ajansı: ofisimiz Bomontiada'da.",
   giris:
     "Four Point Medya, İstanbul Şişli'de, Tarihi Bomonti Bira Fabrikası'ndaki Plaza Cubes'ta çalışan bir dijital medya ve reklam ajansıdır. İstanbul'daki işletmelerin Instagram, Facebook ve Google reklamlarını planlar ve yönetir, içeriğini hazırlarız.",
   kimIcin: {
     baslik: "İstanbul'da nasıl çalışıyoruz?",
     maddeler: [
-      "Görüşme: Bomonti'deki ofisimizde, işletmenizde ya da görüntülü; randevuyla.",
+      "Görüşme: Bomontiada'daki ofisimizde, işletmenizde ya da görüntülü; randevuyla.",
       "İçerik: çekim listesini biz hazırlarız, siz çekip gönderirsiniz, kurgusu bizde.",
       "Hedefleme: reklamı işletmenizin çevresindeki yarıçapa ya da seçtiğiniz ilçelere göre kurarız.",
     ],
@@ -226,7 +228,7 @@ export const ISTANBUL_SAYFASI: OdakSayfasi = {
     {
       question: "Medya ajansı ne yapar, siz hangisini yapıyorsunuz?",
       answer:
-        "Medya ajansı, reklamın nerede, kime ve hangi bütçeyle gösterileceğini planlar ve reklam alanını satın alır. Biz bu işin dijital tarafını yapıyoruz: Instagram, Facebook ve Google. Televizyon, radyo ve açık hava reklamı yapmıyoruz. Reklamın yanında web sitesi, yapay zekâ asistanı ve otomasyon da kuruyoruz; kendi yazılım ekibimiz var.",
+        "Medya ajansı, reklamın nerede, kime ve hangi bütçeyle gösterileceğini planlar ve reklam alanını satın alır. Biz bu işin dijital tarafını yapıyoruz: Instagram, Facebook, Google, YouTube ve TikTok. Televizyon, radyo ve açık hava reklamı yapmıyoruz. Reklamın yanında web sitesi, yapay zekâ asistanı ve otomasyon da kuruyoruz; kendi yazılım ekibimiz var.",
     },
     {
       question: "Ofisiniz nerede?",

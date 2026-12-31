@@ -8,10 +8,12 @@
 - Retargeting (siteyi ziyaret edenleri geri kazanma)
 - Ölçüm altyapısı (Meta Pikseli ve Dönüşüm API'si, Google Etiketi)
 - Raporlama ve analiz: her pazartesi kısa özet, her ay rapor
+- TikTok yönetimi ve reklamı, YouTube kanal yönetimi, e-ticaret (mağaza, katalog, alışveriş reklamları)
 - Destek hizmetleri: web sitesi, içerik ve Reels üretimi, sosyal medya yönetimi, yapay zekâ asistanı ve WhatsApp otomasyonu
 
 ## Hizmet bölgesi
-- Türkiye geneli. Ofis İstanbul Bomonti'de.
+- Türkiye geneli. Ofis İstanbul'da, Bomontiada'daki Plaza Cubes'ta.
+- Her sektörle çalışır: hekimler ve klinikler (tanıtım yönetmeliğine uygun, bilgilendiren içerik), e-ticaret, güzellik, spor ve yoga, restoran, emlak, eğitim, hizmet ve üretim.
 - Kuzey Kıbrıs (KKTC): Lefkoşa, Girne, Gazimağusa, Güzelyurt, İskele, Lefke. KKTC'de ofis yoktur; ekip adadaki işletmelerle randevuyla yüz yüze görüşür, reklam yönetimi uzaktan yürür.
 
 ## Nasıl çalışır

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Container, Badge, Arrow } from "@/components/ui";
 import { Spotlight } from "@/components/effects/Spotlight";
-import { officeAddressLine } from "@/lib/site-config";
 import {
   INSTAGRAM_SAYFASI,
   GOOGLE_SAYFASI,
@@ -37,7 +36,7 @@ const ALANLAR: { ad: string; ozet: string; href: string }[] = [
   },
   {
     ad: "Sosyal medya ajansı",
-    ozet: "Profil yönetimi, içerik ve Reels üretimi.",
+    ozet: "Instagram, TikTok ve YouTube: profil yönetimi, içerik ve video.",
     href: SOSYAL_MEDYA_SAYFASI.path,
   },
   {
@@ -47,7 +46,7 @@ const ALANLAR: { ad: string; ozet: string; href: string }[] = [
   },
   {
     ad: "İstanbul medya ve reklam ajansı",
-    ozet: "Bomonti'deki ofisimiz ve İstanbul'da nasıl çalıştığımız.",
+    ozet: "Bomontiada'daki ofisimiz ve İstanbul'da nasıl çalıştığımız.",
     href: ISTANBUL_SAYFASI.path,
   },
   {
@@ -72,11 +71,10 @@ export function Konum() {
               sitesi, yapay zekâ asistanı. Reklamları yöneten altyapıyı kendi yazılım ekibimiz geliştiriyor.
             </p>
             <p className="mt-4 text-fg-muted text-16 leading-relaxed">
-              Şişli Bomonti&apos;deki ofisimizden çalışıyoruz. İstanbul&apos;daki işletmelerle ofiste, işletmede ya da
+              Bomontiada&apos;daki ofisimizden çalışıyoruz. İstanbul&apos;daki işletmelerle ofiste, işletmede ya da
               görüntülü görüşüyor; Türkiye&apos;nin diğer şehirlerindeki ve Kuzey Kıbrıs&apos;taki işletmelerle uzaktan
               çalışıyoruz.
             </p>
-            <p className="mt-4 text-fg-subtle text-14 leading-relaxed">{officeAddressLine}</p>
           </div>
 
           <ul className="lg:col-span-6 lg:col-start-7 border-t border-deep">

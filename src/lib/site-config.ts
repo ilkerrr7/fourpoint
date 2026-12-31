@@ -18,6 +18,9 @@ const keywords: string[] = [
   "sosyal medya ajansı",
   "meta reklam yönetimi",
   "kıbrıs reklam yönetimi",
+  "e-ticaret ajansı",
+  "tiktok ajansı",
+  "youtube kanal yönetimi",
 ];
 
 export const siteConfig = {
@@ -48,7 +51,7 @@ export const siteConfig = {
 
   /** Site açıklaması — meta description, OG vb. */
   description:
-    "İstanbul merkezli dijital ajans ve teknoloji şirketi. Reklam yönetimi, içerik, web sitesi ve yapay zekâ asistanı tek ekipte; ne harcandı, ne geldi, görürsünüz.",
+    "Bomontiada'da dijital ajans ve teknoloji şirketi. Reklam, sosyal medya, TikTok, YouTube, e-ticaret, web sitesi ve yapay zekâ asistanı tek ekipte.",
 
   keywords,
 

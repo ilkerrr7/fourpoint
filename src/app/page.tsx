@@ -5,6 +5,8 @@ import { siteConfig } from "@/lib/site-config";
 import { Hero } from "@/components/home/Hero";
 import { PainPoints } from "@/components/home/PainPoints";
 import { Services } from "@/components/home/Services";
+import { Alanlar } from "@/components/home/Alanlar";
+import { Bomonti } from "@/components/home/Bomonti";
 import { Konum } from "@/components/home/Konum";
 import { ValueStrip } from "@/components/home/ValueStrip";
 import { EngineConsole } from "@/components/home/EngineConsole";
@@ -49,7 +51,13 @@ export default function HomePage() {
         <ValueStrip />
       </LineSection>
       <LineSection rail={{ side: "left", top: 0, bottom: 0 }}>
+        <Bomonti />
+      </LineSection>
+      <LineSection rail={{ side: "left", top: 0, bottom: 0 }}>
         <Services />
+      </LineSection>
+      <LineSection rail={{ side: "left", top: 0, bottom: 0 }}>
+        <Alanlar />
       </LineSection>
       {/* Kimiz, neredeyiz: şehir ve hizmet bölgesi + odak sayfalarına gövdeden
           bağlantı (2026-12-21 denetimi). Ray düz geçer: üstü ve altı 0. */}

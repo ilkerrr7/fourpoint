@@ -264,7 +264,7 @@ const DESTEK: HizmetGrubu = {
   id: "web-icerik",
   label: "Destek Hizmetleri",
   title: "Reklamın çalışması için gerekenler",
-  menuBaslik: "Reklamın çalışması için",
+  menuBaslik: "İçerik, site ve otomasyon",
   intro:
     "Reklam ne kadar iyi kurulursa kurulsun, tıklayan kişi kötü bir sayfaya ya da sıradan bir videoya düşerse para boşa gider. Bu hizmetleri reklamın verimini artırmak için veriyoruz.",
   hizmetler: [
@@ -320,6 +320,55 @@ const DESTEK: HizmetGrubu = {
       ],
       sure: "Haftalık paylaşım sayısı paketinizde yazılıdır.",
       sureEtiketi: "Sıklık",
+    },
+    {
+      id: "tiktok",
+      title: "TikTok Yönetimi ve Reklamı",
+      kisaAd: "TikTok",
+      kanca: "Dikey video, kendi diliyle",
+      eksik:
+        "Instagram için hazırlanan video TikTok'ta çoğu zaman yabancı durur. Hesabı olmayan ya da aylardır paylaşım yapmayan işletme, orada vakit geçiren müşteriye hiç görünmez.",
+      yapiyoruz: [
+        "Hesabı işletme hesabı olarak kurar, profili ve bağlantıları düzenleriz.",
+        "Telefonunuzla çektiğiniz görüntüyü TikTok'un temposuna göre kurgular, yazı ve seslendirme ekleriz.",
+        "Yayın takvimini hazırlar, onayınızla paylaşırız.",
+        "İsterseniz reklam hesabını sizin adınıza açar, kampanyayı yönetiriz.",
+      ],
+      teslimler: ["Paketinizdeki adet kadar video, aylık izlenme ve etkileşim özeti."],
+      sure: "Haftalık video sayısı paketinizde yazılıdır.",
+      sureEtiketi: "Sıklık",
+    },
+    {
+      id: "youtube",
+      title: "YouTube Kanal Yönetimi",
+      kisaAd: "YouTube",
+      kanca: "Uzun video ve Shorts",
+      eksik:
+        "Uzmanlığınızı anlatan video YouTube'da ve Google aramalarında bulunabilir. Başlığı, kapağı ve açıklaması düşünülmeden yüklenen video ise çoğu zaman izlenmeden kalır.",
+      yapiyoruz: [
+        "Kanalın kapağını, açıklamasını ve oynatma listelerini düzenleriz.",
+        "Konu listesi ve çekim notları hazırlarız; görüntüyü siz çekersiniz.",
+        "Uzun videoyu kurgular, içinden Shorts çıkarırız.",
+        "Başlık, açıklama ve kapak görselini hazırlar, onayınızla yayınlarız.",
+      ],
+      teslimler: ["Kurgulanmış videolar, kapak görselleri ve aylık kanal özeti."],
+      sure: "Aylık video sayısı paketinizde yazılıdır.",
+      sureEtiketi: "Sıklık",
+    },
+    {
+      id: "e-ticaret",
+      title: "E-ticaret",
+      kanca: "Mağaza, katalog ve reklam birlikte",
+      eksik:
+        "Ürün sayfası yavaş, kargo ve iade bilgisi belirsiz ya da ölçümü eksik bir mağazada reklam bütçesi sepete kadar gelir, orada kalır.",
+      yapiyoruz: [
+        "Online mağazayı kurar ya da mevcut mağazanızı düzenleriz: ürün sayfaları, ödeme ve kargo bağlantıları.",
+        "Ürün kataloğunu Meta ve Google'a bağlarız.",
+        "Alışveriş reklamlarını ve sepeti yarım bırakana hatırlatmayı kurarız.",
+        "Satışı, sepete eklemeyi ve ürün görüntülemeyi ayrı ayrı ölçeriz.",
+      ],
+      teslimler: ["Ölçümü kurulu mağaza ve aylık raporda satış başına reklam maliyeti."],
+      sure: "Kurulum süresi ürün sayısına ve altyapıya göre görüşmede belirlenir.",
     },
     {
       id: "yapay-zeka-asistani",

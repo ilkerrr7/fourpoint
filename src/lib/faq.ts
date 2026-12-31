@@ -40,7 +40,7 @@ export const faqItems: FaqItem[] = [
   },
   {
     question: "Hangi sektörlere hizmet veriyorsunuz?",
-    answer: "E-ticaret, restoran, sağlık, eğitim, emlak, güzellik ve hizmet sektörü başta olmak üzere birçok sektöre hizmet veriyoruz. Görüşmemizde sektörünüze uygun yaklaşımı birlikte belirleriz."
+    answer: "Her sektöre: hekimler ve klinikler, e-ticaret, güzellik, spor ve yoga stüdyoları, restoran, emlak, eğitim, hizmet ve üretim. Sağlıkta reklam dili kullanmaz, bilgilendiren içerik hazırlarız. Görüşmemizde sektörünüze uygun yaklaşımı birlikte belirleriz."
   },
   {
     question: "Raporları nasıl alacağım?",

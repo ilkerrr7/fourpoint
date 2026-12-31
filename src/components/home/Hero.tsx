@@ -18,7 +18,7 @@ export function Hero() {
         <div className="flex min-h-[calc(100svh-4rem)] md:min-h-[calc(100svh-5rem)] flex-col justify-start pt-10 md:justify-center md:pt-8 pb-20">
           <div className="hero-fit">
             <div className="hero-rise hero-rise--eyebrow">
-              <Badge>İstanbul dijital ajans ve teknoloji şirketi</Badge>
+              <Badge>Plaza Cubes, Bomontiada · İstanbul</Badge>
             </div>
 
             <div className="hero-stage mt-6">
@@ -32,8 +32,8 @@ export function Hero() {
 
               <div className="hero-credits hero-rise hero-rise--credits mt-8">
                 <p className="text-16 text-fg-muted leading-relaxed max-w-md">
-                  Instagram ve Google reklamlarınız, sosyal medyanız, web siteniz ve WhatsApp asistanınız
-                  tek ekipte. Hesap sizin adınıza açılır; ne harcandığını ve ne geldiğini her pazartesi görürsünüz.
+                  Instagram, TikTok, YouTube ve Google&apos;da görünürlüğünüz, e-ticaret ya da web siteniz ve WhatsApp
+                  asistanınız tek ekipte. Hesap sizin adınıza açılır; ne harcandığını ve ne geldiğini her pazartesi görürsünüz.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
                   <Button variant="primary" size="md" href="/iletisim">

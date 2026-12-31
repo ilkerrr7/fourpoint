@@ -41,6 +41,9 @@ const SERVICES: { name: string; description: string; path: string }[] = [
   { name: "Web sitesi", description: "Reklamın indiği, hızlı açılan ve dönüşüm odaklı sayfalar.", path: "/hizmetler#web-sitesi" },
   { name: "İçerik ve Reels üretimi", description: "Çekim listesinden kurguya Reels ve reklam kreatifi üretimi.", path: "/hizmetler#icerik-reels" },
   { name: "Sosyal medya yönetimi", description: "Düzenli paylaşım, tutarlı görsel dil ve mesaj yanıtlama.", path: "/sosyal-medya-ajansi" },
+  { name: "TikTok yönetimi", description: "TikTok hesabı, dikey video kurgusu, yayın ve isteğe bağlı reklam yönetimi.", path: "/hizmetler#tiktok" },
+  { name: "YouTube kanal yönetimi", description: "Kanal düzeni, uzun video ve Shorts kurgusu, kapak görseli ve yayın.", path: "/hizmetler#youtube" },
+  { name: "E-ticaret", description: "Online mağaza kurulumu, ürün kataloğu ve alışveriş reklamları.", path: "/hizmetler#e-ticaret" },
   { name: "Yapay zekâ asistanı ve WhatsApp otomasyonu", description: "Instagram ve WhatsApp mesajlarına otomatik yanıt, randevu ve hatırlatma.", path: "/hizmetler#yapay-zeka-asistani" },
 ];
 
@@ -83,6 +86,9 @@ export function organizationJsonLd(): Record<string, unknown> {
       "Dönüşüm API (CAPI)",
       "Sosyal medya yönetimi",
       "İçerik ve Reels üretimi",
+      "TikTok yönetimi",
+      "YouTube kanal yönetimi",
+      "E-ticaret",
       "Web sitesi kurulumu",
       "Yapay zekâ asistanı",
       "WhatsApp otomasyonu",

@@ -33,7 +33,7 @@ export const UST_MENU: MenuOgesi[] = [
   {
     etiket: "İletişim",
     alt: "Mesaide aynı gün dönüş",
-    altTelefon: "Bomonti ofisi · mesaide aynı gün dönüş",
+    altTelefon: "Bomontiada ofisi · mesaide aynı gün dönüş",
     href: "/iletisim",
   },
 ];

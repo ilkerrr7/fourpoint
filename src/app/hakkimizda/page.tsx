@@ -80,7 +80,8 @@ export default function HakkimizdaPage() {
             </h2>
             <div className="space-y-4 text-fg-muted text-18 leading-relaxed">
               <p>
-                Ofisimiz İstanbul Şişli&apos;de, Tarihi Bomonti Bira Fabrikası&apos;ndaki Plaza Cubes&apos;ta.
+                Ofisimiz İstanbul Şişli&apos;de, Bomontiada&apos;daki Plaza Cubes&apos;ta; yani Tarihi Bomonti Bira
+                Fabrikası&apos;nın içinde.
                 Görüşmeler randevuyladır: ofisimizde, işletmenizde ya da görüntülü.
               </p>
               <p>

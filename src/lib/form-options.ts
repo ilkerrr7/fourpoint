@@ -14,10 +14,11 @@ import type { SelectOption } from '@/types';
 export const SECTOR_OPTIONS: SelectOption[] = [
   { value: 'e-ticaret', label: 'E-Ticaret' },
   { value: 'restoran-kafe', label: 'Restoran / Kafe' },
-  { value: 'saglik', label: 'Sağlık' },
+  { value: 'saglik', label: 'Hekim / Klinik / Sağlık' },
   { value: 'egitim', label: 'Eğitim' },
   { value: 'emlak', label: 'Emlak' },
   { value: 'guzellik', label: 'Güzellik & Bakım' },
+  { value: 'spor', label: 'Spor / Pilates / Yoga' },
   { value: 'hizmet', label: 'Hizmet Sektörü' },
   { value: 'uretim', label: 'Üretim' },
   { value: 'diger', label: 'Diğer' },
