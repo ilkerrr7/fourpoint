@@ -1,27 +1,24 @@
 import Image from "next/image";
 import { Container, Badge, Button, Arrow } from "@/components/ui";
+import { BomontiSahne } from "./BomontiSahne";
 import { officeAddressLine, officeMapsUrl } from "@/lib/site-config";
 
 /**
- * Ofis bölümü: Plaza Cubes, Yapı Kredi Bomontiada.
+ * Ofisin içi: yalnızca gerçek fotoğraf girer, üretilmiş görsel girmez.
  *
- * public/media/ofis/{avlu,sokak}.webp: gerçek binanın fotoğraflarına bakılarak
- * yapay zekâyla hazırlandı; resim altı bunu söyler. Ofisin içi bilerek yok:
- * gerçek iç fotoğraf gelmeden oda uydurulmaz.
+ * Plaza Cubes'ın Bomontiada şube sayfasındaki fotoğraflar, yazılı kullanım izni
+ * gelince public/media/ofis/ altına konur ve buraya yazılır. Liste boşken bölüm
+ * sayfada görünmez.
  */
+const IC_FOTOLAR: { src: string; alt: string }[] = [];
+
+/** Ofis bölümü: Plaza Cubes, Yapı Kredi Bomontiada. */
 export function Bomonti() {
   return (
     <section id="ofis" className="py-section border-t border-deep" aria-labelledby="bomonti-heading">
       <Container>
-        <Image
-          src="/media/ofis/avlu.webp"
-          alt="Akşam ışığında Bomontiada: hardal sarısı cepheli tarihi bira fabrikası, tuğla baca ve avlu"
-          width={1536}
-          height={1024}
-          sizes="(min-width: 1280px) 1216px, 94vw"
-          className="aspect-[3/2] w-full rounded-[var(--radius-card)] object-cover object-top md:aspect-[16/9]"
-        />
-        <div className="mt-10 grid grid-cols-1 items-center gap-10 lg:mt-14 lg:grid-cols-12 lg:gap-12">
+        <BomontiSahne />
+        <div className="mt-10 grid grid-cols-1 items-end gap-8 lg:mt-14 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7">
             <Badge>Ofisimiz</Badge>
             <h2 id="bomonti-heading" className="mt-5 text-fg">
@@ -31,7 +28,9 @@ export function Bomonti() {
               Tarihi Bomonti Bira Fabrikası&apos;nın içinde, Şişli&apos;de çalışıyoruz.
               Randevunuzu alın, işletmenizi ofisimizde birlikte konuşalım. Gelemiyorsanız görüntülü görüşürüz.
             </p>
-            <p className="mt-4 max-w-xl text-15 leading-relaxed text-fg-muted">{officeAddressLine}</p>
+          </div>
+          <div className="lg:col-span-5">
+            <p className="text-15 leading-relaxed text-fg-muted">{officeAddressLine}</p>
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
               <Button variant="primary" size="md" href="/iletisim">
                 Ofiste görüşelim
@@ -46,20 +45,22 @@ export function Bomonti() {
               </a>
             </div>
           </div>
-          <figure className="lg:col-span-5">
-            <Image
-              src="/media/ofis/sokak.webp"
-              alt="Bomontiada'nın sokaktan görünüşü"
-              width={1536}
-              height={1024}
-              sizes="(min-width: 1024px) 500px, 94vw"
-              className="aspect-[3/2] w-full rounded-[var(--radius-card)] object-cover"
-            />
-            <figcaption className="mt-3 text-13 text-fg-subtle">
-              Görseller gerçek binaya bakılarak yapay zekâyla hazırlandı.
-            </figcaption>
-          </figure>
         </div>
+        {IC_FOTOLAR.length > 0 && (
+          <div className="mt-12 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
+            {IC_FOTOLAR.map((f, i) => (
+              <Image
+                key={f.src}
+                src={f.src}
+                alt={f.alt}
+                width={1600}
+                height={900}
+                sizes={i === 0 ? "(min-width: 768px) 600px, 94vw" : "(min-width: 768px) 300px, 47vw"}
+                className={`h-full w-full rounded-[var(--radius-card)] object-cover ${i === 0 ? "col-span-2 row-span-2" : "aspect-[4/3]"}`}
+              />
+            ))}
+          </div>
+        )}
       </Container>
     </section>
   );
