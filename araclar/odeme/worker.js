@@ -16,12 +16,12 @@ export const imza = async (metin, anahtar) => b64(await crypto.subtle.sign("HMAC
 const ayni = (a, b) => { const x = utf.encode(a), y = utf.encode(b); let f = x.length ^ y.length; for (let i = 0; i < x.length; i++) f |= x[i] ^ (y[i] ?? 0); return f === 0; };
 const denemeMi = (env) => env.PAYTR_DENEME !== "0", hazir = (env) => !!(env.PAYTR_NO && env.PAYTR_ANAHTAR && env.PAYTR_TUZ && (env.TAHSILAT || denemeMi(env)));
 
-/** İptal edilmemiş son imza, yoksa null (sayfadaki imzali() ile aynı kural). Ödenmişse odendi: true. */
-async function sozlesme(env, kod, h) {
-  const { results } = await env.DB.prepare("SELECT zaman, v, c FROM yanit WHERE kod = ? ORDER BY id DESC LIMIT 100").bind(h).all();
+/** Bu numaranın son imzası (sayfadaki imzalar() ile aynı kural); yoksa ya da iptalse null. Ödenmişse odendi: true. */
+async function sozlesme(env, kod, h, no) {
+  const { results } = await env.DB.prepare("SELECT zaman, v, c FROM yanit WHERE kod = ? ORDER BY id DESC LIMIT 200").bind(h).all();
   const L = (await Promise.all(results.reverse().map(async (r) => ({ ...(await ac(kod, r).catch(() => ({}))), zaman: r.zaman }))));
-  const olay = (y, i) => L.slice(i + 1).filter((o) => o.tur === "ajans" && o.no === y.v.no), i = L.findLastIndex((y, n) => y.tur === "sozlesme" && !olay(y, n).some((o) => o.olay === "iptal"));
-  return i < 0 ? null : { ...L[i], odendi: olay(L[i], i).some((o) => o.olay === "odeme") };
+  const olay = (i) => L.slice(i + 1).filter((o) => o.tur === "ajans" && o.no === no), i = L.findLastIndex((y, n) => y.tur === "sozlesme" && y.v.no === no && !olay(n).some((o) => o.olay === "iptal"));
+  return i < 0 ? null : { ...L[i], odendi: olay(i).some((o) => o.olay === "odeme") };
 }
 
 /** İmzadaki seçimi plandan yeniden kurar: devam paketi ve ekstralar plandaki fiyatıyla gelir, kayıttaki tutar kullanılmaz. Planda olmayan seçimde null. */
@@ -51,7 +51,7 @@ async function basla(g, env) {
   let x, zaman = new Date().toISOString();
   if (deneme) x = { no: g.devam ? `${S.no}-D${g.ay}` : S.no, ay: g.ay, odeme: g.odeme, paket: g.devam, ekstra: Array.isArray(g.ekstra) ? g.ekstra.slice(0, 30).map((ad) => ({ ad })) : [], musteri: { yetkili: "Deneme", unvan: "Deneme", adres: "Deneme" } };
   else {
-    const k = await sozlesme(env, kod, h); if (!k) return json({ hata: "imza" }, 409);
+    const k = await sozlesme(env, kod, h, String(g.no ?? "")); if (!k) return json({ hata: "imza" }, 409);
     // Aynı devam paketi sonra yeniden alınabilir, numarası değişmez: onda yalnız bu imzadan sonra gelen ödeme sayılır.
     if (k.odendi || (await env.DB.prepare("SELECT 1 FROM odeme WHERE kod = ? AND no = ? AND durum = 'odendi' AND deneme = 0 AND bitti >= ?").bind(h, k.v.no, k.v.paket ? k.zaman : "").first())) return json({ hata: "odendi" }, 409);
     x = k.v; zaman = k.zaman;
