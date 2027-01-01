@@ -6,18 +6,23 @@ import { al, liste, yaz } from "./depo.js";
 import { formAc } from "./form.js";
 import { O, bugun, musteri, musteriler } from "./ortam.js";
 import { coz, sifrele } from "/rapor/veri.js";
+import { ODEME, belge, hesap, imzaAlani, kur, metinOzet, yazdir } from "/hafta/sozlesme-metin.js";
 
 const LINK = /\/hafta\?k=([a-z0-9]{16,40})/, ARA = 60_000;
 const kodu = (m) => m.link.map(([, a]) => a.match(LINK)?.[1]).find(Boolean) ?? null;
 const cevaplar = (ad) => liste("yanit", (k) => k.m === ad).sort((a, b) => (a.zaman < b.zaman ? 1 : -1));
 const yeni = (ad) => cevaplar(ad).filter((k) => !k.goruldu);
 const post = async (g) => { const r = await fetch("/api/yanit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(g), cache: "no-store" }); if (!r.ok) throw new Error(r.status); return r.json(); };
-const TUR = { butce: "Bütçe ve cevaplar", sonuc: "Haftanın sonucu", is: "İş işaretledi" };
+const TUR = { butce: "Bütçe ve cevaplar", sonuc: "Haftanın sonucu", is: "İş işaretledi", sozlesme: "Sözleşmeyi imzaladı" };
+// Sözleşmenin ajans tarafı: imza ve ödeme, müşterinin sayfasına { tur: "ajans", no, olay } olarak yazılır, burada `y.ajans` içinde durur.
+// Sayfanın anahtarı müşteride de olduğu için sunucudan gelen `ajans` kaydına burada güvenilmez, okunmaz.
+const sozTutar = (x) => kur(hesap(x.v, x.v.ay).toplam);
+const ajansYaz = async (y, k) => { const kod = kodu(musteri(y.m)), { zaman: z } = await post({ kod, ...(await sifrele(kod, { tur: "ajans", no: y.x.v.no, ...k })) }); yaz({ ...al(y.id), goruldu: true, ajans: { ...al(y.id).ajans, [k.olay]: { ...k, zaman: z } } }); };
 const SONUC = [["yazan", "yazan"], ["randevu", "randevu"], ["gelen", "gelen"], ["satis", "paket"]];
 // Yeni plan sayfası haftalık bütçe gönderir (donem: "hafta", hafta: pazartesi), eskisi aylık.
 const haftalik = (x) => x.donem === "hafta";
 const donemAd = (x) => haftalik(x) ? `${new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(x.hafta))} haftası` : "Ocak";
-const kisaca = (y) => y.x.tur === "butce" ? [y.x.tutar ? `${donemAd(y.x)} bütçesi ${tl(y.x.tutar)}` : (y.x.soru?.length ? y.x.soru.map(([a, c]) => `${a}: ${c}`).join(", ").slice(0, 120) : "Tutar seçmedi"), y.x.not && `“${y.x.not.slice(0, 90)}”`].filter(Boolean).join(", ")
+const kisaca = (y) => y.x.tur === "sozlesme" ? `${y.x.v.ay} ay, ${sozTutar(y.x)}, ${ODEME[y.x.v.odeme]}` : y.x.tur === "butce" ? [y.x.tutar ? `${donemAd(y.x)} bütçesi ${tl(y.x.tutar)}` : (y.x.soru?.length ? y.x.soru.map(([a, c]) => `${a}: ${c}`).join(", ").slice(0, 120) : "Tutar seçmedi"), y.x.not && `“${y.x.not.slice(0, 90)}”`].filter(Boolean).join(", ")
   : y.x.tur === "sonuc" ? SONUC.filter(([k]) => y.x[k] != null).map(([k, ad]) => `${say(y.x[k])} ${ad}`).join(", ") : `${y.x.yapildi ? "Yaptı" : "İşareti kaldırdı"}: ${y.x.ad}`;
 
 /* ---------- sunucudan alma ---------- */
@@ -58,7 +63,14 @@ function ayTopla(ad, ay) {
   for (const x of H.values()) for (const k of ["randevu", "satis", "ciro"]) if (x[k] != null) t[k] = (t[k] ?? 0) + x[k];
   return t;
 }
+function sozKart(y, son) {
+  const x = y.x, a = y.ajans ?? {}, N = x.v.aylar.flatMap((k, i) => (k.not ? [[`${i + 1}. ay için not`, k.not]] : []));
+  return `<li><div class="bas"><h3>${TUR.sozlesme}${y.goruldu ? "" : ` <span class="rz baslangic">Yeni</span>`}</h3><small>${zaman(y.zaman)}</small></div><p class="ytut">${sozTutar(x)}</p><p class="ynot">${x.v.ay} ay, KDV dahil, ${ODEME[x.v.odeme]}. Sözleşme no ${ka(x.v.no)}</p>
+  <dl class="satirlar">${[["İmzalayan", `${x.v.musteri.yetkili}, ${x.v.musteri.unvan}`], ["Fatura", `${x.v.musteri.vergi}, ${x.v.musteri.adres}`], ["İletişim", x.v.musteri.iletisim], ...N, ...(a.iptal ? [["Durum", "Geçersiz, müşteri yeniden imzalayacak"]] : []), ["Ajans imzası", a.imza ? zaman(a.imza.zaman) : "Bekliyor"], ["Ödeme", a.odeme ? `Alındı, ${zaman(a.odeme.zaman)}` : "Bekliyor"]].map(([s, c]) => `<div><dt>${ka(s)}</dt><dd>${ka(c)}</dd></div>`).join("")}</dl>
+  <div class="dugmeler">${son && !a.imza && !a.iptal ? `<button type="button" class="ana" data-is="soz-imza" data-id="${y.id}">Ajans adına imzala</button>` : ""}${son && a.imza && !a.odeme && !a.iptal ? `<button type="button" class="ana" data-is="soz-odeme" data-id="${y.id}">Ödeme alındı</button>` : ""}<button type="button" data-is="soz-oku" data-id="${y.id}">Sözleşmeyi aç</button>${son && !a.odeme && !a.iptal ? `<button type="button" data-is="soz-iptal" data-id="${y.id}">Yeniden imzaya aç</button>` : ""}</div></li>`;
+}
 function kart(m, y, son) {
+  if (y.x.tur === "sozlesme") return sozKart(y, son);
   const x = y.x, h = al(`hedef-${m.kisa}`);
   return `<li><div class="bas"><h3>${TUR[x.tur]}${y.goruldu ? "" : ` <span class="rz baslangic">Yeni</span>`}</h3><small>${zaman(y.zaman)}</small></div>
   ${x.tur === "butce" ? `<p class="ytut">${x.tutar ? tl(x.tutar) : "Tutar seçmedi"}</p>${x.tutar && haftalik(x) ? `<p class="ynot">${donemAd(x)}</p>` : ""}${x.soru.length ? `<dl class="satirlar">${x.soru.map(([s, c]) => `<div><dt>${ka(s)}</dt><dd>${ka(c)}</dd></div>`).join("")}</dl>` : ""}${x.not ? `<p class="ynot">${ka(x.not)}</p>` : ""}`
@@ -91,6 +103,21 @@ export default {
   },
   eylem: {
     "yanit-gor": (b) => { const L = yeni(b.dataset.m); L.forEach((y, i) => yaz({ ...y, goruldu: true }, i < L.length - 1)); },
+    "soz-oku": async (b) => {
+      const y = al(b.dataset.id), d = document.querySelector("#kutu"), saglam = (await metinOzet(y.x.v)) === y.x.ozet, B = belge(y.x.v, { musteri: { imza: y.x.imza, zaman: y.zaman }, ajans: y.ajans?.imza }, y.x.ozet);
+      d.innerHTML = `<div style="background:#fff;padding:20px">${saglam ? "" : `<p class="kirmizi">Metin, müşterinin imzaladığı özetle uyuşmuyor. Kullanmadan önce kontrol edin.</p>`}<div class="dugmeler"><button type="button" class="ana" data-y>Yazdır ya da PDF kaydet</button><button type="button" data-k>Kapat</button></div>${B}</div>`;
+      d.querySelector("[data-y]").onclick = () => { d.close(); yazdir(B); }; d.querySelector("[data-k]").onclick = () => d.close(); d.showModal();
+    },
+    "soz-imza": async (b) => {
+      const y = al(b.dataset.id), d = document.querySelector("#kutu"); if ((await metinOzet(y.x.v)) !== y.x.ozet) { b.textContent = "Metin özeti uyuşmuyor, imzalanmadı"; b.disabled = true; return; }
+      d.innerHTML = `<form method="dialog"><h2>Ajans adına imza</h2><p>${ka(y.x.v.no)}, ${ka(y.x.v.musteri.unvan)}, ${y.x.v.ay} ay, ${sozTutar(y.x)}. İmza yetkilisi ${ka(y.x.v.ajans.yetkili)}. İmza yetkilinin kendisi tarafından çizilir ve müşterinin sayfasında görünür.</p><div data-pad style="aspect-ratio:3;border:2px solid #1F63E6;border-radius:14px;background:#fff;touch-action:none;cursor:crosshair;margin:14px 0"></div><p role="status"></p><div class="dugmeler"><button type="button" data-sil>İmzayı sil</button><span></span><button type="button" class="vazgec">Vazgeç</button><button class="ana" type="submit">İmzala</button></div></form>`;
+      const P = imzaAlani(d.querySelector("[data-pad]")), f = d.firstElementChild, s = d.querySelector("[role=status]"); d.querySelector("[data-sil]").onclick = () => P.sil(); d.querySelector(".vazgec").onclick = () => d.close();
+      f.onsubmit = async (e) => { e.preventDefault(); if (!P.dolu()) { s.textContent = "İmzayı kutunun içine çizin."; return; } const g = f.querySelector("[type=submit]"); g.disabled = true; try { await ajansYaz(y, { olay: "imza", imza: P.al() }); d.close(); } catch { g.disabled = false; s.textContent = "Kaydedilemedi, yeniden deneyin."; } };
+      d.showModal();
+    },
+    // Tarayıcı kutusu açmadan onay: ilk dokunuş sorar, ikincisi yazar.
+    "soz-odeme": async (b) => { if (!b.dataset.emin) { b.dataset.emin = 1; b.textContent = "Para hesapta mı? Evet, müşteriye bildir"; return; } b.disabled = true; try { await ajansYaz(al(b.dataset.id), { olay: "odeme" }); } catch { b.disabled = false; b.textContent = "Yazılamadı, yeniden dene"; } },
+    "soz-iptal": async (b) => { if (!b.dataset.emin) { b.dataset.emin = 1; b.textContent = "Bu imza geçersiz olsun mu? Evet"; return; } b.disabled = true; try { await ajansYaz(al(b.dataset.id), { olay: "iptal" }); } catch { b.disabled = false; b.textContent = "Yazılamadı, yeniden dene"; } },
     "yanit-izin": async (_, { yenile }) => { await Notification.requestPermission(); yenile(); },
     "yanit-sinir": (b) => { const y = al(b.dataset.id), m = musteri(y.m), id = `hedef-${m.kisa}`; yaz({ ...y, goruldu: true }, true); yaz({ kisi: null, ...al(id), id, tur: "hedef", m: m.ad, donem: haftalik(y.x) ? "hafta" : "ay", sinir: y.x.tutar, not: `Müşteri ${zaman(y.zaman)} haftalık plan sayfasından seçti. Onaysız artırılmaz.` }); },
     "yanit-sonuc": (b) => { const y = al(b.dataset.id), m = musteri(y.m), ay = ayi(y.x), id = `sonuc-${m.kisa}-${ay}`; yaz({ ...y, goruldu: true, islendi: true }, true); yaz({ ...al(id), id, tur: "sonuc", m: m.ad, ay, ...ayTopla(m.ad, ay) }); },
@@ -108,6 +135,6 @@ export default {
   },
   uyari: () => musteriler().flatMap((m) => {
     const Y = yeni(m.ad), A = Y.filter((y) => y.x.tur !== "is"), I = Y.filter((y) => y.x.tur === "is" && y.x.yapildi);
-    return [...A.map((y) => ({ o: 1.9, ad: m.ad, b: y.x.tur === "butce" ? "Müşteri bütçe cevabı verdi" : "Müşteri haftanın sonucunu yazdı", a: kisaca(y), crm: 1 })), ...(I.length ? [{ o: 3, ad: m.ad, b: `Müşteri ${I.length} işi tamamladı`, a: I.map((y) => y.x.ad).join(", "), crm: 1 }] : [])];
+    return [...A.map((y) => ({ o: 1.9, ad: m.ad, b: y.x.tur === "sozlesme" ? "Müşteri sözleşmeyi imzaladı" : y.x.tur === "butce" ? "Müşteri bütçe cevabı verdi" : "Müşteri haftanın sonucunu yazdı", a: kisaca(y), crm: 1 })), ...(I.length ? [{ o: 3, ad: m.ad, b: `Müşteri ${I.length} işi tamamladı`, a: I.map((y) => y.x.ad).join(", "), crm: 1 }] : [])];
   }),
 };

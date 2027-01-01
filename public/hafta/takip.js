@@ -2,6 +2,7 @@
 // Haftalar takvimden hesaplanır: sayfa her açılışta bulunulan haftadan başlayıp dört hafta gösterir, yani yenilenmese de boş kalmaz.
 // Müşterinin seçimleri cihazında durur; "WhatsApp'tan gönder" hepsini tek mesaj yapar ve aynı anda CRM'e de yazar (tur: "butce", donem: "hafta").
 import { WA } from "/rapor/veri.js";
+import { gorunur, sozlesmeKur } from "./sozlesme.js";
 
 const $ = (s, k = document) => k.querySelector(s), $$ = (s, k = document) => [...k.querySelectorAll(s)];
 const ka = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -29,11 +30,13 @@ export async function ac({ P, Y, kod, gonder, bugun }) {
   let h = H[0] === buHafta && fark(buHafta, bugun) >= 4 ? H[1] : H[0], sec = 0;
   const K = P.kampanya, sira = (t) => ((fark(P.baslangic, t) / 7) % K.length + K.length) % K.length;
   const odak = (t) => P.odak[t] ?? [`Haftanın konusu: ${K[sira(t)].ad}`, "Sürekli dönen beş reklamdan biri her hafta öne çıkar. O hafta onun videosu ve metni tazelenir."];
-  const icerik = (t) => P.icerik.filter((c) => c.t >= t && c.t <= ekle(t, 6));
+  // Her hafta sabit paylaşımın yanında en az bir video çıkar. Planda adı konmamış haftaya, öne çıkan reklamın videosu yazılır.
+  const icerik = (t) => { const L = P.icerik.filter((c) => c.t >= t && c.t <= ekle(t, 6)); if (!L.some((c) => c.tur !== "video")) L.unshift({ t: ekle(t, 2), ad: "Haftanın sabit paylaşımı", ne: "Konusu ve görselleri bir önceki cuma burada olur." }); return L.some((c) => c.tur === "video") ? L : [...L, { tur: "video", t: ekle(t, 4), saat: "19.30", ad: `Haftanın videosu: ${K[sira(t)].kisa}`, ne: "Konusunu sizden gelen görüntülere göre kesinleştiririz. Hazır olunca burada izleyip karar verirsiniz." }]; };
+  const medya = (c) => c.gorsel?.length || c.tur === "video";
   function kalem(t) {
     const duzen = P.butce.filter((b) => b.t <= t).at(-1).tl, gelen = Y.findLast((y) => y.tur === "butce" && y.hafta === t)?.kalem ?? {}, el = D.butce[t] ?? {};
     return [...K.map((k) => ({ id: k.id, ad: k.ad, kisa: k.kisa, oneri: duzen[k.id] ?? 0, kisi: P.maliyet[k.id] })),
-      ...P.kisaKampanya.map((k) => ({ ...k, gun: Math.max(0, Math.min(6, fark(t, k.bit)) - Math.max(0, fark(t, k.bas)) + 1) })).filter((k) => k.gun > 0).map((k) => ({ id: k.id, ad: k.ad, kisa: k.kisa, oneri: k.gunluk * k.gun, kisi: P.maliyet[k.id], son: k.bit }))]
+      ...P.kisaKampanya.map((k) => ({ ...k, gun: Math.max(0, Math.min(6, fark(t, k.bit)) - Math.max(0, fark(t, k.bas)) + 1) })).filter((k) => k.gun > 0).map((k) => ({ id: k.id, ad: k.ad, kisa: k.kisa, oneri: k.gunluk * k.gun, kisi: P.maliyet[k.id], son: k.bit, gunluk: k.gunluk }))]
       .map((k) => ({ ...k, tl: el[k.id] ?? gelen[k.id] ?? k.oneri }));
   }
   const toplam = (L) => L.reduce((a, k) => a + k.tl, 0), kisiler = (L) => L.reduce((a, k) => a + (k.kisi ? k.tl / k.kisi : 0), 0);
@@ -42,14 +45,14 @@ export async function ac({ P, Y, kod, gonder, bugun }) {
   /* ---------- sayfa ---------- */
   const bolum = (id, sinif, b, a, bicim, ic, renk = "") => `<section id="${id}" class="${sinif}"><div class="w"><div class="bb"><div><h2>${b}</h2><p class="bs">${a}</p></div><div class="bic" data-bic="${bicim}" data-renk="${renk}"></div></div>${ic}</div></section>`;
   const haftaSec = `<div class="hs" role="group" aria-label="Hafta seçin">${H.map((t) => `<button type="button" data-h="${t}">${haftaAd(t)}${etiket(t) ? ` <small>${etiket(t)}</small>` : ""}</button>`).join("")}</div>`;
-  document.body.innerHTML = `<header class="ust"><div class="w"><a class="logo" href="#kapak" aria-label="4point, başa dön"></a><nav aria-label="Bölümler">${[["hafta", "Gün gün"], ["reklam", "Sürekli reklamlar"], ["butce", "Haftalık bütçe"], ["icerik", "Değişecekler"], ["satis", "Satış"]].map(([k, a]) => `<a href="#${k}">${a}</a>`).join("")}</nav></div></header>
-  <main><div class="kapak" id="kapak"><div class="w"><div><p class="kim" id="k-hafta"></p><h1 id="k-b"></h1><p class="l" id="k-a"></p><a class="btn" href="#butce">Haftanın bütçesine bakın</a></div>
+  document.body.innerHTML = `<header class="ust"><div class="w"><a class="logo" href="#kapak" aria-label="4point, başa dön"></a><nav aria-label="Bölümler">${[["hafta", "Gün gün"], ["reklam", "Sürekli reklamlar"], ["butce", "Haftalık bütçe"], ["icerik", "Değişecekler"], ["satis", "Satış"], ...(gorunur(P) ? [["sozlesme", "Sözleşme"]] : [])].map(([k, a]) => `<a href="#${k}">${a}</a>`).join("")}</nav></div></header>
+  <main><div class="kapak" id="kapak"><div class="w"><div><p class="kim" id="k-hafta"></p><h1 id="k-b"></h1><p class="l" id="k-a"></p><a class="btn" href="#butce">Haftanın bütçesini onaylayın</a></div>
   <div class="sahne-b"><div data-sahne id="s-kapak"></div><div class="haps"><a href="#reklam" data-b="oynat">Reklamlar</a><a href="#butce" data-b="grafik">Bütçe</a><a href="#satis" data-b="canta">Satış</a></div></div></div>
   <ul class="w ozs"><li><b>${say(S.yazan)}</b><span>kişi yazdı, ${aralik(S.t, S.bit)}${onceki ? `. Önceki hafta ${say(onceki.yazan)}` : ""}</span></li><li><b id="o-satis"></b><span id="o-satis2"></span></li><li><b id="o-butce"></b><span id="o-butce2"></span></li><li><b id="o-onay"></b><span>içerik sizin kararınızı bekliyor</span></li></ul></div>
   ${bolum("hafta", "beyaz", "Gün gün ne oluyor?", "Plan her cuma yenilenir ve hep önünüzdeki dört haftayı gösterir. Bitirdiğiniz işi işaretleyince bize de ulaşır.", "konum", `${haftaSec}<div class="acik"><span><i></i>Four Point yapar</span><span><i class="k"></i>Siz yaparsınız</span></div><ol id="gunler"></ol><p id="isd" class="hatali" role="status"></p>`)}
   ${bolum("reklam", "buz", "Beş reklam hiç durmadan döner", ka(P.surekliGiris), "yorunge", `<div class="halka" id="halka"><button type="button" class="ok sol" aria-label="Önceki reklam">${OK("M15 5l-7 7 7 7")}</button><button type="button" class="ok sag" aria-label="Sonraki reklam">${OK("M9 5l7 7-7 7")}</button></div><div class="adl" id="adl">${K.map((k) => `<button type="button">${ka(k.kisa)}</button>`).join("")}</div><div id="kd" aria-live="polite"></div>`)}
   ${bolum("butce", "krem", "Bütçe haftalık konur", "Aylık harcama hedefi yok. Her hafta sonuca bakar, sonraki haftanın parasını ona göre böleriz. Sürekli reklamların bütçesi siz onaylamadan artmaz.", "grafik", `${haftaSec}<div class="bt"><div class="sut" id="sut"></div><div class="sa" id="sa" aria-hidden="true"></div><div id="br"></div><div class="tp"><div><span>Bu haftanın toplamı</span><b id="t-tl"></b></div><div><span>Yazması beklenen kişi</span><b id="t-k"></b></div><div class="s"><button type="button" id="b-don" hidden>Önerimize dönün</button><button type="button" class="birinci" id="b-ok"></button></div></div><p class="not" style="margin-top:16px">${ka(P.maliyetNot)}</p></div>`)}
-  ${bolum("icerik", "beyaz", "Bu hafta neler değişecek?", "Yeni çıkacak paylaşımlar burada. Beğendiğinizi ya da değişmesini istediğinizi seçin, hepsi tek WhatsApp mesajında toplanır.", "kamera", `${haftaSec}<div class="ics" id="ics"></div>`)}
+  ${bolum("icerik", "beyaz", "Bu hafta neler değişecek?", "Her hafta bir sabit paylaşım ve en az bir video çıkar. Beğendiğinizi ya da değişmesini istediğinizi seçin, hepsi tek WhatsApp mesajında toplanır.", "kamera", `${haftaSec}<div class="ics" id="ics"></div>`)}
   ${bolum("satis", "krem", "Yazan kaç kişi müşteri oldu?", "Asıl baktığımız sayı satış. Meta yazanları gösterir, randevuyu ve satışı yalnız siz görürsünüz. İki sayı yazmanız yeter, sonraki haftanın parasını satış getirene veririz.", "canta", `<div class="iki"><div><h3>${aralik(S.t, S.bit)}</h3><div id="g-kisi"></div></div><form class="sf" id="sf" novalidate><h3>${aralik(S.t, S.bit)} haftasının satışı</h3><div class="al">${[["randevu", "Kaç kişi randevu aldı?"], ["gelen", "Kaçı geldi?"], ["satis", "Kaçı satın aldı?"], ["ciro", "Toplam tutar (TL), isterseniz"]].map(([k, a]) => `<label>${a}<input type="number" inputmode="numeric" min="0" name="${k}" value="${satisi?.[k] ?? ""}"></label>`).join("")}</div><button class="birinci" type="submit">Satışı gönderin</button><p role="status" id="sfd">${satisi ? "Bu hafta için sayılarınız bizde. Değişirse yeniden gönderebilirsiniz." : ""}</p></form></div>
   <div class="iki hk"><div><h3>Bir kişinin yazması kaça geldi?</h3><div id="g-tl"></div></div><div><h3>Reklam nerede göründü?</h3><div id="g-yer"></div></div></div><p class="not">Sohbet başına TL. Kısa çubuk daha ucuz demektir.</p>
   <div class="bul">${S.bulgu.map(([a, m]) => `<div><h3>${ka(a)}</h3><p>${ka(m)}</p></div>`).join("")}</div>
@@ -70,7 +73,7 @@ export async function ac({ P, Y, kod, gonder, bugun }) {
   /* ---------- gün gün ---------- */
   const yapildi = (id) => Y.findLast((y) => y.tur === "is" && y.id === id)?.yapildi;
   function isler(t) {
-    return [0, 1, 2, 3, 4, 5, 6].map((i) => { const g = ekle(t, i); return { g, is: [...P.icerik.filter((c) => c.t === g && c.gorsel?.length).map((c) => ({ kim: "biz", ad: `${c.ad}, ${c.saat}`, ne: c.gun })), ...P.ozel.filter((x) => x.t === g), ...(P.ritim[i] ?? []).map((x) => ({ ...x, id: `${x.id}-${t}` }))] }; }).filter((x) => x.is.length);
+    return [0, 1, 2, 3, 4, 5, 6].map((i) => { const g = ekle(t, i); return { g, is: [...icerik(t).filter((c) => c.t === g && medya(c)).map((c) => ({ kim: "biz", ad: `${c.ad}, ${c.saat}`, ne: c.gun })), ...P.ozel.filter((x) => x.t === g), ...(P.ritim[i] ?? []).map((x) => ({ ...x, id: `${x.id}-${t}` }))] }; }).filter((x) => x.is.length);
   }
   const isHtml = (i) => i.kim === "biz" ? `<li class="is"><i></i><div><b>${ka(i.ad)}</b><p>${ka(i.ne)}</p></div></li>` : `<li class="is${yapildi(i.id) ? " ok" : ""}"><input type="checkbox" id="i-${i.id}" data-is="${i.id}" data-ad="${ka(i.ad)}"${yapildi(i.id) ? " checked" : ""}><div><label for="i-${i.id}">${ka(i.ad)}</label><p>${ka(i.ne)}</p>${i.mesaj ? `<p class="mes">${ka(i.mesaj)}</p><button type="button" data-kopya="${ka(i.mesaj)}">Mesajı kopyalayın</button>` : ""}</div></li>`;
   $("#gunler").addEventListener("change", async (e) => {
@@ -164,12 +167,12 @@ export async function ac({ P, Y, kod, gonder, bugun }) {
   function butceYaz(id, n) { const k = kalem(h).find((x) => x.id === id), y = Math.max(0, Math.min(TAVAN, Math.round(n / 100) * 100)); D.butce[h] = { ...D.butce[h], [id]: Math.abs(y - k.oneri) < 60 ? k.oneri : y }; delete D.onay[h]; butceGuncelle(); sakla(); }
   function butceKur() {
     const L = kalem(h); $("#sa").style.gridTemplateColumns = `repeat(${L.length},minmax(0,1fr))`; $("#sa").innerHTML = L.map((k) => `<span>${ka(k.kisa)}</span>`).join("");
-    $("#br").innerHTML = L.map((k) => `<div class="br"><label for="b-${k.id}">${ka(k.ad)}${k.son ? `<small>${yaz(k.son, { day: "numeric", month: "long" })} günü biter</small>` : ""}</label><input type="range" id="b-${k.id}" data-b="${k.id}" min="0" max="${TAVAN}" step="1"><output for="b-${k.id}"></output><span></span></div>`).join(""); butceGuncelle();
+    $("#br").innerHTML = L.map((k) => `<div class="br"><label for="b-${k.id}">${ka(k.ad)}${k.son ? `<small>Günde ${tl(k.gunluk)}, sabit. ${yaz(k.son, { day: "numeric", month: "long" })} günü biter</small>` : ""}</label><input type="range" id="b-${k.id}" data-b="${k.id}" min="0" max="${TAVAN}" step="1"><output for="b-${k.id}"></output><span></span></div>`).join(""); butceGuncelle();
   }
   function butceGuncelle() {
     const L = kalem(h); for (const k of L) { const i = $(`#b-${k.id}`), r = i.parentNode; i.value = k.tl; i.setAttribute("aria-valuetext", tl(k.tl)); $("output", r).textContent = tl(k.tl); r.lastChild.textContent = k.kisi ? `yaklaşık ${say(k.tl / k.kisi)} kişi` : "ilk hafta ölçeriz"; }
     $("#t-tl").textContent = tl(toplam(L)); $("#t-k").textContent = `yaklaşık ${say(kisiler(L))}`; $("#b-don").hidden = L.every((k) => k.tl === k.oneri); const o = D.onay[h], g = gonderildi(h);
-    $("#b-ok").textContent = o ? "Cevabınıza eklendi" : g ? "Onayınız bizde" : "Bu bütçe uygun"; $("#b-ok").disabled = !o && g; $("#o-butce").textContent = tl(toplam(L)); $("#o-butce2").textContent = `${haftaAd(h)} için reklam bütçesi, ${o || g ? "onayladınız" : "önerimiz"}`; sut?.kur(L); sut?.uyan();
+    $("#b-ok").textContent = o ? "Cevabınıza eklendi" : g ? "Onayınız bizde" : "Haftanın bütçesini onaylayın"; $("#b-ok").disabled = !o && g; $("#o-butce").textContent = tl(toplam(L)); $("#o-butce2").textContent = `${haftaAd(h)} için reklam bütçesi, ${o || g ? "onayladınız" : "önerimiz"}`; sut?.kur(L); sut?.uyan();
     const d = $("#kd dd"); if (d) d.textContent = tl(L[sec].tl);
   }
   /** Müşterinin gönderdiği bütçe ekrandakiyle aynı mı? */
@@ -182,7 +185,7 @@ export async function ac({ P, Y, kod, gonder, bugun }) {
   /* ---------- içerik ---------- */
   const oyYollandi = (id) => Y.findLast((y) => y.tur === "butce" && y.oy?.[id])?.oy[id];
   function icerikCiz() {
-    const L = icerik(h); $("#ics").innerHTML = L.length ? L.map((c) => c.gorsel?.length ? `<article class="ic"><div><ul tabindex="0" aria-label="${ka(c.ad)}, ${c.gorsel.length} sayfa">${c.gorsel.map((g, i) => `<li><img src="${ka(g)}" width="900" height="1125" alt="${ka(c.ad)}, ${i + 1}. sayfa"${i ? ' loading="lazy"' : ""}></li>`).join("")}</ul>${c.gorsel.length > 1 ? `<span class="durak" role="img" aria-label="Sayfa 1, toplam ${c.gorsel.length}">${c.gorsel.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span>` : ""}</div><div><p class="not">${yaz(c.t, { day: "numeric", month: "long", weekday: "long" })}, ${c.saat}</p><h3>${ka(c.ad)}</h3><p>${ka(c.ne)}</p>${oyHtml(c.id)}${oyYollandi(c.id) ? `<p class="not" style="margin-top:12px">Son cevabınız: ${ka(oyYollandi(c.id))}</p>` : ""}</div></article>`
+    const L = icerik(h); $("#ics").innerHTML = L.length ? L.map((c) => c.tur === "video" ? `<article class="ic vd"><div>${c.video ? `<video controls playsinline preload="none" poster="${ka(c.kapak)}" src="${ka(c.video)}"></video>` : `<div class="vb"${c.kapak ? ` style="background-image:url(${ka(c.kapak)})"` : ""}><span>Video hazırlanıyor</span></div>`}</div><div><p class="not">Haftanın videosu, ${yaz(c.t, { day: "numeric", month: "long", weekday: "long" })}, ${c.saat}</p><h3>${ka(c.ad)}</h3><p>${ka(c.ne)}</p>${c.iste ? `<p class="iste"><b>Sizden isteğimiz:</b> ${ka(c.iste)}</p>` : ""}${c.id ? oyHtml(c.id) : ""}${oyYollandi(c.id) ? `<p class="not" style="margin-top:12px">Son cevabınız: ${ka(oyYollandi(c.id))}</p>` : ""}</div></article>` : c.gorsel?.length ? `<article class="ic"><div><ul tabindex="0" aria-label="${ka(c.ad)}, ${c.gorsel.length} sayfa">${c.gorsel.map((g, i) => `<li><img src="${ka(g)}" width="900" height="1125" alt="${ka(c.ad)}, ${i + 1}. sayfa"${i ? ' loading="lazy"' : ""}></li>`).join("")}</ul>${c.gorsel.length > 1 ? `<span class="durak" role="img" aria-label="Sayfa 1, toplam ${c.gorsel.length}">${c.gorsel.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span>` : ""}</div><div><p class="not">${yaz(c.t, { day: "numeric", month: "long", weekday: "long" })}, ${c.saat}</p><h3>${ka(c.ad)}</h3><p>${ka(c.ne)}</p>${oyHtml(c.id)}${oyYollandi(c.id) ? `<p class="not" style="margin-top:12px">Son cevabınız: ${ka(oyYollandi(c.id))}</p>` : ""}</div></article>`
       : `<article class="ic bos"><p class="not">${yaz(c.t, { day: "numeric", month: "long", weekday: "long" })}</p><h3>${ka(c.ad)}</h3><p>${ka(c.ne)}</p></article>`).join("") : `<article class="ic bos"><h3>Bu haftanın paylaşımları hazırlanıyor</h3><p>Hazır olunca burada görürsünüz. En geç bir önceki cuma yerinde olur.</p></article>`;
     $$("#ics ul").forEach((u) => { const d = u.nextElementSibling; u.onscroll = () => { const i = Math.round(u.scrollLeft / u.clientWidth); $$("i", d ?? u).forEach((x, n) => x.classList.toggle("on", n === i)); d?.setAttribute("aria-label", `Sayfa ${i + 1}, toplam ${u.children.length}`); }; });
   }
@@ -199,7 +202,7 @@ export async function ac({ P, Y, kod, gonder, bugun }) {
   const adi = (id) => K.find((k) => k.id === id)?.ad ?? P.icerik.find((c) => c.id === id)?.ad, oylar = () => Object.entries(D.oy).filter(([id, o]) => o.o && adi(id)).map(([id, o]) => [id, adi(id), [o.o, o.o === "Değişsin" && o.n?.trim()].filter(Boolean).join(": ")]).filter(([id, , c]) => oyYollandi(id) !== c);
   const onaylar = () => Object.keys(D.onay).filter((t) => H.includes(t)).sort();
   function cubuk() {
-    const O = oylar(), B = onaylar(), n = O.length + B.length, bek = icerik(h).filter((c) => c.gorsel?.length && !D.oy[c.id]?.o && !oyYollandi(c.id)).length; $("#o-onay").textContent = bek;
+    const O = oylar(), B = onaylar(), n = O.length + B.length, bek = icerik(h).filter((c) => c.id && medya(c) && !D.oy[c.id]?.o && !oyYollandi(c.id)).length; $("#o-onay").textContent = bek;
     $("#c-g").hidden = !n; if (!$("#c-y").dataset.kal || n) { delete $("#c-y").dataset.kal; $("#c-y").innerHTML = n ? `<b>${n} cevabınız hazır</b><small>Hepsi tek mesajda gider.</small>` : `Bütçeyi ve paylaşımları seçin, hepsini tek mesajda gönderin.`; }
     $("#c-g").href = `https://wa.me/${WA}?text=${encodeURIComponent([`${P.ad}, haftalık plan cevabımız`, ...B.map((t) => { const L = kalem(t), f = L.filter((k) => k.tl !== k.oneri); return `${haftaAd(t)} bütçesi: ${tl(toplam(L))}, uygun${f.length ? `\nDeğişen: ${f.map((k) => `${k.ad} ${tl(k.tl)}`).join(", ")}` : ""}`; }), ...O.map(([, a, c]) => `${a}: ${c}`)].join("\n"))}`;
   }
@@ -226,6 +229,7 @@ export async function ac({ P, Y, kod, gonder, bugun }) {
 
   /* ---------- açılış ---------- */
   haftaCiz(); satisCiz();
+  if (gorunur(P)) sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik, T, az, bolum });
   if (FP) {
     FP.mount($(".ust .logo"), { yazi: "yan", renk: "acik", golge: false }); FP.mount($("#alt-logo"), { yazi: "yan", renk: "koyu", golge: false, kendi: false });
     const kp = FP.mount($("#s-kapak"), { bicim: "logo", dizi: ["logo", "oynat", "grafik", "mesaj", "canta"], bekle: 2.4, boy: 0.78, y: 0.06, tut: true, egim: [-0.14, 0.34] }); $$(".haps a").forEach((a) => a.addEventListener("pointerenter", () => kp.git(a.dataset.b)));
