@@ -164,6 +164,8 @@ export async function ac({ P, Y, kod, gonder: yolla, bugun }) {
     $$(".bic").forEach((e) => FP.mount(e, { bicim: e.dataset.bic, renk: e.dataset.renk || "acik", boy: 0.86, egim: [-0.12, 0.36] }));
   } else $(".ust .logo").textContent = "Four Point";
   const takvim = takvimKur({ P: { ...P, icerik: V }, D, H, bugun, buHafta, icerik, odak, haftaAd, ekle, pzt, yaz, oyHtml, oyYollandi, az }); document.addEventListener("takvimkapandi", () => videoSec(sec));
+  // Sayfanın kapanışı: dokununca açılan büyük 4point logosu, her müşteride aynı
+  import("/marka/4point-imza.js").then(() => window.FourPointImza.kapanis($("footer.alt"))).catch(console.error);
   kayitListe = kayitKur({ bugun, veri: () => kayitlar({ P, Y, aralik, haftaAd, ekle }) });
   sekmeKur({ sekmeler: [["Bu hafta", ["kapak", "hafta"]], ["Videolar", ["ornek", "video", "cekim"]], ["Sorular", ["karar"]], ["Rakipler", ["rakip", "kural"]], ["Aylık plan", ["takvim", "aylik", "sozlesme"]], ["Rapor", ["satis"]], ["Kayıtlar", ["kayit"]]], az, acilinca: (id) => { document.body.dataset.sekme = id; $$("video").forEach((v) => v.pause()); if (id === "rakip") rakipCiz(); if (id === "takvim") takvim.ciz(); } });
 }
