@@ -1,6 +1,6 @@
 import Image from "next/image";
-import { Container, Badge, Button, Arrow } from "@/components/ui";
-import { BomontiSahne } from "./BomontiSahne";
+import { Container, Button, Arrow } from "@/components/ui";
+import { BomontiAda } from "./BomontiAda";
 import { officeAddressLine, officeMapsUrl } from "@/lib/site-config";
 
 /**
@@ -15,19 +15,16 @@ const IC_FOTOLAR: { src: string; alt: string }[] = [];
 /** Ofis bölümü: Plaza Cubes, Yapı Kredi Bomontiada. */
 export function Bomonti() {
   return (
-    <section id="ofis" className="py-section border-t border-deep" aria-labelledby="bomonti-heading">
-      <Container>
-        <BomontiSahne />
-        <div className="mt-10 grid grid-cols-1 items-end gap-8 lg:mt-14 lg:grid-cols-12 lg:gap-12">
+    <section id="ofis" className="border-t border-deep" aria-labelledby="bomonti-heading">
+      <BomontiAda />
+      <Container className="py-section">
+        <div id="ofis-bilgi" className="grid scroll-mt-28 grid-cols-1 items-end gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7">
-            <Badge>Ofisimiz</Badge>
-            <h2 id="bomonti-heading" className="mt-5 text-fg">
-              Plaza Cubes, Bomontiada&apos;dayız.
-            </h2>
-            <p className="mt-6 max-w-xl text-18 leading-relaxed text-fg-muted">
+            <p className="max-w-xl text-18 leading-relaxed text-fg">
               Tarihi Bomonti Bira Fabrikası&apos;nın içinde, Şişli&apos;de çalışıyoruz.
               Randevunuzu alın, işletmenizi ofisimizde birlikte konuşalım. Gelemiyorsanız görüntülü görüşürüz.
             </p>
+            <p className="mt-4 text-13 text-fg-subtle">Ada çizimi temsilidir, Bomontiada&apos;nın binalarından esinlendi.</p>
           </div>
           <div className="lg:col-span-5">
             <p className="text-15 leading-relaxed text-fg-muted">{officeAddressLine}</p>

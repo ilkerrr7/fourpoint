@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-this-alias, @typescript-eslint/no-unused-vars */
 /* Next'in paketinde olmayan işlevler. ES5 yazılır; yalnızca eski tarayıcı yükler. */
 (function () {
   function ekle(o, ad, f) { if (o && !o[ad]) Object.defineProperty(o, ad, { value: f, writable: true, configurable: true }); }
