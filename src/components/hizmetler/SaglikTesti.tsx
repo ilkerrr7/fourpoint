@@ -145,6 +145,8 @@ function TestAkisi({
   // Sonuçta çözümüne bakılan eksikler ve en son bakılan
   const [kapanan, setKapanan] = useState<string[]>([]);
   const isaretci = useRef(false);
+  // Cevaptan sonra sıradaki soruya kendiliğinden geçişe kalan süre (ms); 0 = geçiş beklenmiyor
+  const [bekleme, setBekleme] = useState(0);
   const gecis = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(gecis.current), []);
 
@@ -172,6 +174,7 @@ function TestAkisi({
 
   const adimaGit = (yeni: number | null) => {
     clearTimeout(gecis.current);
+    setBekleme(0);
     setKapanan([]);
     setAdim(yeni);
   };
@@ -185,6 +188,15 @@ function TestAkisi({
     });
   };
 
+  // Sisin dağılışı görülsün, eksik okunsun, sonra sıradaki soru kendi gelsin. Klavyede ok tuşu
+  // seçenekler arasında gezerken de seçer: süre uzundur ve her tuşta baştan başlar.
+  const ilerlet = (cevap: Cevap) => {
+    const sure = isaretci.current ? (cevap === "evet" ? 1100 : 2200) : 3000;
+    clearTimeout(gecis.current);
+    setBekleme(sure);
+    gecis.current = setTimeout(isaretci.current ? () => adimaGit(null) : sonrakiSoru, sure);
+  };
+
   const sec = (soruId: string, cevap: Cevap) => {
     const sonraki: Cevaplar = { ...cevaplar, [soruId]: cevap };
     const tamam = tamamMi(sonraki);
@@ -194,10 +206,13 @@ function TestAkisi({
     }
     setTaslak(sonraki);
     if (oyun) {
-      // Sisin dağılışı görülsün, eksik okunsun, sonra sıradaki soru gelsin. Klavyede ok tuşu
-      // seçenekler arasında gezerken de seçer; orada "Sonraki soru" beklenir.
       adimaGit(tanim.sorular.findIndex((soru) => soru.id === soruId));
-      if (isaretci.current) gecis.current = setTimeout(() => setAdim(null), cevap === "evet" ? 1900 : 3600);
+      ilerlet(cevap);
+    } else if (!tamam) {
+      // Düz listede sıradaki cevapsız soru ekranın ortasına gelir (son cevapta sonuç gelir)
+      clearTimeout(gecis.current);
+      const yer = tanim.sorular.findIndex((soru) => !sonraki[soru.id]);
+      gecis.current = setTimeout(() => listeRef.current?.children[yer]?.scrollIntoView({ block: "center" }), isaretci.current ? 400 : 1600);
     }
     // biten test (ve sonradan değişen her cevap) menünün göstereceği kayda yazılır
     if (tamam) kaydet(testOzeti(sonraki as Record<string, Cevap>, tanim));
@@ -320,6 +335,8 @@ function TestAkisi({
                             value={secenek.deger}
                             checked={secili === secenek.deger}
                             onChange={() => sec(soru.id, secenek.deger)}
+                            // dönülen soruda aynı cevaba yeniden basmak da ilerletir
+                            onClick={() => oyun && secili === secenek.deger && !bekleme && ilerlet(secenek.deger)}
                             className="peer sr-only"
                           />
                           {/* seçili hal: gök mavisi çerçeve + açık zemin + ✓ (ana butonla
@@ -364,8 +381,9 @@ function TestAkisi({
                 <button
                   type="button"
                   onClick={sonrakiSoru}
-                  className="inline-flex min-h-11 shrink-0 items-center gap-2 font-medium text-primary hover:text-fg"
+                  className="test-sonraki inline-flex min-h-11 shrink-0 items-center gap-2 font-medium text-primary hover:text-fg"
                 >
+                  {bekleme > 0 && <i key={`${aktif}-${aktifCevap}`} aria-hidden="true" style={{ animationDuration: `${bekleme}ms` }} />}
                   {bitti ? "Sonucu gör" : "Sonraki soru"} <Arrow />
                 </button>
               )}
