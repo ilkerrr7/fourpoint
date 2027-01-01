@@ -9,7 +9,7 @@ button,.btn{font:500 16px/1.3 Poppins,system-ui,sans-serif;color:var(--lacivert)
 .beyaz{background:#fff}.buz{background:var(--buz)}.rapor .kapak .l{margin-bottom:28px}
 body.takip{padding-bottom:96px}
 .ust nav a{flex:none;color:inherit}.haps a{color:inherit}.g3 button{min-height:0;display:block;border-radius:10px}
-#s-kapak{touch-action:pan-y;cursor:grab}#s-kapak>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.lgd{position:absolute;inset:36px 36px 90px;display:grid;place-items:center}.lgd svg{width:100%;height:100%}/* hafta seçimi */
+#s-kapak{touch-action:pan-y;cursor:grab}#s-kapak>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.haps a.on{background:var(--lacivert);color:var(--krem)}.lgd{position:absolute;inset:36px 36px 90px;display:grid;place-items:center}.lgd svg{width:100%;height:100%}/* hafta seçimi */
 .hs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px;margin:0 -4px 28px}.hs button{flex:none;background:var(--krem);padding:10px 20px}.buz .hs button,.krem .hs button{background:#fff}.hs small{font-size:14px;font-weight:400}.hs button[aria-pressed=true]{background:var(--lacivert);color:var(--krem)}
 /* gün gün */
 .gun{display:grid;grid-template-columns:150px minmax(0,1fr);gap:28px;padding:24px 0;border-top:1px solid #DCD6CA}.gun:last-child{border-bottom:1px solid #DCD6CA}.gun>div>b{display:block;font-size:20px;line-height:1.3}.gun.bu>div>b{color:var(--mavi)}

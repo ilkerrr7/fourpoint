@@ -157,7 +157,7 @@ export async function ac({ P, Y, kod, gonder: yolla, bugun }) {
   /* ---------- açılış ---------- */
   haftaCiz(); videoSec(sec); cubuk(); raporCiz();
   if (gorunur(P)) { aylikKur({ P, H, haftaAd, icerik, sahne, parlak, isik, T, az, bolum }); sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik, T, az, bolum }); }
-  if (P.logo) { const { logoKur } = await import("./logo3b.js"), kutu = $("#s-kapak"), lg = logoKur(kutu, P.logo); kutu.setAttribute("role", "img"); kutu.setAttribute("aria-label", `${P.ad} logosu`); if (lg) $$(".haps a").forEach((a) => a.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && lg.tur())); }
+  if (P.logo) { const { logoKur } = await import("./logo3b.js"), kutu = $("#s-kapak"); logoKur(kutu, P.logo, $$(".haps a")); kutu.setAttribute("role", "img"); kutu.setAttribute("aria-label", `${P.ad} logosu`); }
   if (FP) {
     FP.mount($(".ust .logo"), { yazi: "yan", renk: "acik", golge: false }); FP.mount($("#alt-logo"), { yazi: "yan", renk: "koyu", golge: false, kendi: false });
     if (!P.logo) { const kp = FP.mount($("#s-kapak"), { bicim: "logo", dizi: ["logo", "tabak", "hilal", "oynat", "grafik"], bekle: 2.4, boy: 0.78, y: 0.06, tut: true, egim: [-0.14, 0.34] }); $$(".haps a").forEach((a) => a.addEventListener("pointerenter", () => kp.git(a.dataset.b))); }
