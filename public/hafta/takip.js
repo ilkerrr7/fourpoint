@@ -3,6 +3,7 @@
 // Müşterinin seçimleri cihazında durur; "WhatsApp'tan gönder" hepsini tek mesaj yapar ve aynı anda CRM'e de yazar (tur: "butce", donem: "hafta").
 import { WA } from "/rapor/veri.js";
 import { gorunur, sozlesmeKur } from "./sozlesme.js";
+import { aylikKur } from "./aylik.js";
 
 const $ = (s, k = document) => k.querySelector(s), $$ = (s, k = document) => [...k.querySelectorAll(s)];
 const ka = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -45,7 +46,7 @@ export async function ac({ P, Y, kod, gonder, bugun }) {
   /* ---------- sayfa ---------- */
   const bolum = (id, sinif, b, a, bicim, ic, renk = "") => `<section id="${id}" class="${sinif}"><div class="w"><div class="bb"><div><h2>${b}</h2><p class="bs">${a}</p></div><div class="bic" data-bic="${bicim}" data-renk="${renk}"></div></div>${ic}</div></section>`;
   const haftaSec = `<div class="hs" role="group" aria-label="Hafta seçin">${H.map((t) => `<button type="button" data-h="${t}">${haftaAd(t)}${etiket(t) ? ` <small>${etiket(t)}</small>` : ""}</button>`).join("")}</div>`;
-  document.body.innerHTML = `<header class="ust"><div class="w"><a class="logo" href="#kapak" aria-label="4point, başa dön"></a><nav aria-label="Bölümler">${[["hafta", "Gün gün"], ["reklam", "Sürekli reklamlar"], ["butce", "Haftalık bütçe"], ["icerik", "Değişecekler"], ["satis", "Satış"], ...(gorunur(P) ? [["sozlesme", "Sözleşme"]] : [])].map(([k, a]) => `<a href="#${k}">${a}</a>`).join("")}</nav></div></header>
+  document.body.innerHTML = `<header class="ust"><div class="w"><a class="logo" href="#kapak" aria-label="4point, başa dön"></a><nav aria-label="Bölümler">${[["hafta", "Gün gün"], ...(gorunur(P) ? [["aylik", "Aylık plan"]] : []), ["reklam", "Sürekli reklamlar"], ["butce", "Haftalık bütçe"], ["icerik", "Değişecekler"], ["satis", "Satış"], ...(gorunur(P) ? [["sozlesme", "Sözleşme"]] : [])].map(([k, a]) => `<a href="#${k}">${a}</a>`).join("")}</nav></div></header>
   <main><div class="kapak" id="kapak"><div class="w"><div><p class="kim" id="k-hafta"></p><h1 id="k-b"></h1><p class="l" id="k-a"></p><a class="btn" href="#butce">Haftanın bütçesini onaylayın</a></div>
   <div class="sahne-b"><div data-sahne id="s-kapak"></div><div class="haps"><a href="#reklam" data-b="oynat">Reklamlar</a><a href="#butce" data-b="grafik">Bütçe</a><a href="#satis" data-b="canta">Satış</a></div></div></div>
   <ul class="w ozs"><li><b>${say(S.yazan)}</b><span>kişi yazdı, ${aralik(S.t, S.bit)}${onceki ? `. Önceki hafta ${say(onceki.yazan)}` : ""}</span></li><li><b id="o-satis"></b><span id="o-satis2"></span></li><li><b id="o-butce"></b><span id="o-butce2"></span></li><li><b id="o-onay"></b><span>içerik sizin kararınızı bekliyor</span></li></ul></div>
@@ -229,7 +230,7 @@ export async function ac({ P, Y, kod, gonder, bugun }) {
 
   /* ---------- açılış ---------- */
   haftaCiz(); satisCiz();
-  if (gorunur(P)) sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik, T, az, bolum });
+  if (gorunur(P)) { aylikKur({ P, H, haftaAd, icerik, sahne, parlak, isik, T, az, bolum }); sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik, T, az, bolum }); }
   if (FP) {
     FP.mount($(".ust .logo"), { yazi: "yan", renk: "acik", golge: false }); FP.mount($("#alt-logo"), { yazi: "yan", renk: "koyu", golge: false, kendi: false });
     const kp = FP.mount($("#s-kapak"), { bicim: "logo", dizi: ["logo", "oynat", "grafik", "mesaj", "canta"], bekle: 2.4, boy: 0.78, y: 0.06, tut: true, egim: [-0.14, 0.34] }); $$(".haps a").forEach((a) => a.addEventListener("pointerenter", () => kp.git(a.dataset.b)));

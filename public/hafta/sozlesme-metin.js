@@ -24,6 +24,7 @@ const SABLON = {
     F("Müşteri bu hizmeti ticari veya mesleki amaçla alır. İmzalayan kişiler, temsil ettikleri tarafı bağlamaya yetkili olduklarını beyan eder.");
     Mad("Hizmet"); F(`Ajans, Müşteri’ye ${n} ay boyunca şu işleri yapar:`); L(v.kapsam);
     F("Her ayın iş listesi bu Sözleşme’nin Ek 1’indedir. Müşteri listeyi imzadan önce ay ay onaylamıştır.");
+    if (v.aylar.some((a) => a.ek?.length)) F("Ek 1’de bir ay için “eklenen” olarak yazılan hizmetler, o aydan sözleşmenin sonuna kadar ilk ayın hizmetlerine ek olarak verilir. Bunlar için ayrıca ücret alınmaz.");
     F("Listede olmayan işler, fiyatı önceden yazılı bildirilip Müşteri onaylarsa ayrıca yapılır. Her iş için iki düzeltme hakkı vardır.");
     F("Çekimi Müşteri yapar. Ajans ne çekileceğini yazar, gelen görüntüyü kurgular ve yayına hazırlar.");
     Mad("Çalışma düzeni");
@@ -83,7 +84,7 @@ const SABLON = {
     Mad("İmza");
     F("Taraflar Sözleşme’yi Müşteri’ye özel plan sayfasında ekrana çizdikleri imzayla onaylar. Bu imza, 5070 sayılı Kanun’daki güvenli elektronik imza değildir; taraflar ekran kaydının delil olarak kullanılacağını kabul eder. Taraflardan biri isterse aynı metin kâğıda basılıp elle de imzalanır.");
     B.push(["ek", "Ek 1. Ay ay yapılacak işler"]);
-    v.aylar.forEach((a, i) => { B.push(["h", `${i + 1}. ay: ${a.ad}`]); L(a.is); B.push(["p", `Müşteri’den beklenen: ${a.siz}`]); if (a.not) B.push(["p", `Müşteri’nin notu: ${a.not}`]); });
+    v.aylar.forEach((a, i) => { B.push(["h", `${i + 1}. ay: ${a.ad}`]); L(a.is); if (a.ek?.length) { B.push(["p", "Bu aydan itibaren eklenen ve sözleşme sonuna kadar süren hizmetler:"]); L(a.ek); } B.push(["p", `Müşteri’den beklenen: ${a.siz}`]); if (a.not) B.push(["p", `Müşteri’nin notu: ${a.not}`]); });
     if (v.aylar.some((a) => a.not)) B.push(["p", "Müşteri’nin notları, Ajans’ın imzasıyla kabul edilmiş sayılır."]);
     return B;
   },
@@ -100,7 +101,7 @@ export function imzaAlani(kutu, degisti = () => {}) {
   let C = [], ciz = null; kutu.innerHTML = `<svg viewBox="0 0 600 200" aria-hidden="true"><path fill="none" stroke="#0B1424" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`; const s = kutu.firstChild, p = s.firstChild, boya = () => p.setAttribute("d", yol(C));
   const nokta = (e) => { const k = s.getBoundingClientRect(); return [Math.round(Math.max(0, Math.min(600, ((e.clientX - k.left) / k.width) * 600))), Math.round(Math.max(0, Math.min(200, ((e.clientY - k.top) / k.height) * 200)))]; };
   kutu.onpointerdown = (e) => { e.preventDefault(); kutu.setPointerCapture(e.pointerId); ciz = nokta(e); C.push(ciz); boya(); };
-  kutu.onpointermove = (e) => { if (!ciz || C.flat().length > 1000) return; const [x, y] = nokta(e); if (Math.hypot(x - ciz.at(-2), y - ciz.at(-1)) < 8) return; ciz.push(x, y); boya(); };
+  kutu.onpointermove = (e) => { if (!ciz || C.flat().length > 800) return; const [x, y] = nokta(e); if (Math.hypot(x - ciz.at(-2), y - ciz.at(-1)) < 8) return; ciz.push(x, y); boya(); };
   kutu.onpointerup = kutu.onpointercancel = () => { if (ciz) { ciz = null; degisti(); } };
   return { al: () => C, sil() { C = []; boya(); degisti(); }, /** Tek nokta ya da kısa bir çizik imza sayılmaz. */ dolu: () => C.reduce((a, c) => { for (let i = 2; i < c.length; i += 2) a += Math.hypot(c[i] - c[i - 2], c[i + 1] - c[i - 1]); return a; }, 0) > 180 };
 }
