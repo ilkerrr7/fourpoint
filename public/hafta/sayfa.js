@@ -112,4 +112,4 @@ try {
   ciz(); document.body.className = "";
   }
   if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
-} catch (e) { console.error(e); document.body.className = "yok"; }
+} catch (e) { console.error(e); document.body.className = "yok"; const h = $(".hata"); if (h) h.hidden = false; }

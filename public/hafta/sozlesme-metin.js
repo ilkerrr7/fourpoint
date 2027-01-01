@@ -9,7 +9,7 @@ export const ODEME = { kart6: "Kredi kartı, 6 taksit", kart3: "Kredi kartı, 3 
 /** kart6 -> 6, kart1 -> 1, havale -> 0 */
 export const taksit = (o) => Number(/^kart(\d+)$/.exec(o)?.[1] ?? 0);
 /** Müşteriye açılan ödeme seçenekleri. Fiyat hepsinde aynıdır, taksit yalnız 2 ve 3 ayda vardır. Ödeme sunucusu da yalnız bunları kabul eder. */
-export const odemeler = (S, ay) => (S.odemeler ?? ["kart6", "kart1", "havale"]).filter((k) => ODEME[k] && (ay > 1 || taksit(k) < 2));
+export const odemeler = (S, ay) => (S.odemeler ?? ["kart6", "kart3", "kart1", "havale"]).filter((k) => ODEME[k] && (ay > 1 || taksit(k) < 2));
 /** Süre seçiminin hesabı. `liste` paketin gerçek aylık ücretidir, sadakat indirimi (`sure`) yalnız onun üzerinden hesaplanır.
  *  `giris`: { fiyat, son, uzun } müşteriye özel ilk ay fiyatı, `son` gününe kadar geçerli. uzun: true ise 2 ve 3 ayda da ilk ay bu fiyattandır. KDV en son eklenir. */
 export function hesap(s, ay) {

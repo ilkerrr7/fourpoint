@@ -21,8 +21,8 @@ const OK = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 
 export async function ac({ P, Y, kod, gonder: yolla, bugun }) {
   let kayitListe; const gonder = async (x) => { await yolla(x); kayitListe?.ciz(); };
-  $$('link[rel=stylesheet]').forEach((l) => l.remove());
-  await Promise.all(["web/degiskenler.css", "takip.css", "web/rapor.css", "web/grafik3b.css"].map((f) => stil(`/hafta/${f}`)));
+  const eskiStil = $$('link[rel=stylesheet]'); // yenisi yüklenince kaldırılır, yoksa sayfa bir an stilsiz kalır
+  await Promise.all(["web/degiskenler.css", "takip.css", "web/rapor.css", "web/grafik3b.css"].map((f) => stil(`/hafta/${f}`))); eskiStil.forEach((l) => l.remove());
   try { await yukle("/hafta/web/three.min.js"); await yukle("/hafta/web/fourpoint.js"); await yukle("/hafta/web/grafik3b.js"); } catch { /* 3B yüklenmezse yazı, düğme ve formlar çalışır */ }
   const FP = window.FourPoint, T = window.THREE, AN = `takip-${kod.slice(0, 6)}`;
   let D = {}; try { D = JSON.parse(localStorage.getItem(AN)) ?? {}; } catch { /* boş başlar */ }
