@@ -106,7 +106,7 @@ try {
   if (!/^[a-z0-9]{16,40}$/.test(kod)) throw new Error("kod");
   const [p, y] = await Promise.all([fetch(`/hafta/v/${await ozet(kod)}.json`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then(oku), post({ kodlar: [kod] }).catch(() => ({}))]);
   P = p; Y = (await Promise.all((y[kod] ?? []).map(async (x) => ({ ...(await oku(x)), zaman: x.zaman })).map((x) => x.catch(() => null)))).filter(Boolean);
-  if (P.surum === 2) await (await import("/hafta/takip.js")).ac({ P, Y, kod, gonder, bugun });
+  if (P.surum === 2) await (await import(P.tur === "kanal" ? "/hafta/kanal.js" : "/hafta/takip.js")).ac({ P, Y, kod, gonder, bugun });
   else {
   document.title = `${P.ad}, haftalık plan`;
   ciz(); document.body.className = "";
