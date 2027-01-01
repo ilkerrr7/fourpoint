@@ -10,6 +10,7 @@ import { DESTEK_GRUBU, HIZMET_SAYISI, REKLAM_GRUPLARI, type Hizmet } from "@/lib
 import { formatPhone, officeAddressLine, officeMapsUrl, siteConfig } from "@/lib/site-config";
 import { SOZ } from "@/lib/sozler";
 import { ADIMLAR } from "@/lib/surec";
+import { efekt } from "@/lib/ada-ses";
 
 /** Ofisteki duraklar: hizmetin kendi id'si ya da sitenin bir sayfası */
 export type Sayfa = "hizmetler" | "surec" | "arge" | "hakkimizda" | "iletisim";
@@ -48,6 +49,7 @@ export function OyunPaneli({ ad, siradaki, kapat, yuru, gec, bak, hoplat }: Kol 
   const adimSec = (i: number) => {
     setAdim(i);
     hoplat();
+    efekt("kart", 1 + i * 0.122);
   };
   const sec = (h: Hizmet | null) => {
     setAdim(0);

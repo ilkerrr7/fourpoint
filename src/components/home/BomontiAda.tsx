@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge, Button } from "@/components/ui";
 import { hafifMi } from "@/lib/eski-tarayici";
-import { ritim, soyle, sus } from "@/lib/ada-ses";
+import { efekt, ortam, soyle, sus } from "@/lib/ada-ses";
 import { MENU_GRUPLARI } from "@/lib/hizmetler";
 import { MaskotSec } from "./MaskotSec";
 import type { PanelAdi } from "./OyunPaneli";
@@ -34,7 +34,7 @@ type Ada = {
   sahneler: number[];
   yap: (ad: string) => void;
 };
-type Paket = { adaSahnesi: (tuval: HTMLCanvasElement, hareketsiz: boolean, bildir: (d: Durum) => void) => Ada };
+type Paket = { adaSahnesi: (tuval: HTMLCanvasElement, hareketsiz: boolean, bildir: (d: Durum) => void, ses?: (ad: string) => void) => Ada };
 
 /** three.js dahil hazır paket; kaynağı araclar/bomonti-ada/ada.ts. */
 const PAKET = "/3d/ada.js";
@@ -43,7 +43,7 @@ const PAKET = "/3d/ada.js";
 const SUNUM: SunumSahnesi[] = [
   { ses: "avlu", ad: "Bomontiada'ya hoş geldiniz", metin: "Ofisimiz, tarihi Bomonti Bira Fabrikası'nın içinde. Avludan birlikte geçelim." },
   { ses: "sahne", ad: "Karşımız Babylon", metin: "Konserin yerini bilen buraya gelir. İşletmenizin yeri de bilinsin diye çalışıyoruz." },
-  { ses: "kapi", ad: "Plaza Cubes, ofis 12", metin: "Basamakları çıkınca kapıdayız. Bütün hizmetlerimiz içeride." },
+  { ses: "kapi-soz", ad: "Plaza Cubes, ofis 12", metin: "Basamakları çıkınca kapıdayız. Bütün hizmetlerimiz içeride." },
   { ses: "instagram", ad: "Instagram ve Facebook", metin: "Sizi henüz tanımayan ama ihtiyacı olan kişiye ulaşırız." },
   { ses: "google", ad: "Google", metin: "Sizi o an arayanın karşısına siz çıkarsınız." },
   { ses: "icerik", ad: "İçerik, site ve otomasyon", metin: "Gelen kişinin göreceği videoyu, sayfayı ve mesajına gelecek cevabı hazırlarız." },
@@ -123,6 +123,7 @@ export function BomontiAda() {
   const [isikli, setIsikli] = useState(false);
   const [sahneler, setSahneler] = useState<number[]>([]);
   const sunumdu = useRef(false);
+  const sesKapali = useRef(false);
   const sunum = useSunum({ yol, sahneler, sahne, hazir, oyun, liste: SUNUM });
   const sonSahne = sahne === SUNUM.length;
   const etiketler = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -176,7 +177,7 @@ export function BomontiAda() {
           setMekan(avluda ? d.durak : "");
           if (avluda) setGezilen((l) => (l.includes(d.durak) ? l : [...l, d.durak]));
           setDurak(d.durak);
-        });
+        }, efekt);
         setSahneler(ada.current.sahneler);
         olc();
         oynat();
@@ -314,7 +315,7 @@ export function BomontiAda() {
     return () => window.removeEventListener("keydown", bas);
   }, [oyun, hazir, sahne]);
 
-  // Ses açıksa mekânın sözü söylenir, Babylon'da ritim çalar
+  // Ses açıksa mekânın sözü söylenir, bulunulan yerin sesi ve müziği çalar
   const { sesli } = sunum;
   useEffect(() => {
     if (!oyun || !sesli) return;
@@ -323,19 +324,27 @@ export function BomontiAda() {
     return sus;
   }, [oyun, sesli, mekan]);
   useEffect(() => {
-    if (!oyun || !sesli || etki !== "m-babylon") return;
-    sus();
-    ritim(true);
-    return () => ritim(false);
-  }, [oyun, sesli, etki]);
+    if (oyun && etki === "m-babylon") sus();
+  }, [oyun, etki]);
+  const sesIceride = oyun ? iceride : sahne > 3;
+  const parti = oyun && etki === "m-babylon" ? "sahne" : (oyun ? mekan === "m-babylon" : sahne === 2) ? "uzak" : "";
+  useEffect(() => {
+    if (sesli) ortam({ iceride: sesIceride, parti });
+  }, [sesli, sesIceride, parti]);
 
   const basla = () => {
     sunum.dur();
     sus();
+    // oyuna bilerek girilir: ses, ziyaretçi kapatmadıysa açık başlar
+    if (!sesKapali.current) sunum.sesAyarla(true);
     setOyun(true);
   };
+  const sesCevir = () => {
+    sesKapali.current = sesli;
+    sunum.sesAyarla(!sesli);
+  };
   const sesDugmesi = (
-    <button type="button" className="ses-dugme" aria-pressed={sesli} aria-label={sesli ? "Sesi kapat" : "Sesi aç"} onClick={() => sunum.sesAyarla(!sesli)}>
+    <button type="button" className="ses-dugme" aria-pressed={sesli} aria-label={sesli ? "Sesi kapat" : "Sesi aç"} onClick={sesCevir}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor" />
         {sesli ? <path d="M15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11" /> : <path d="M16 9.5l5 5M21 9.5l-5 5" />}
@@ -373,6 +382,7 @@ export function BomontiAda() {
           }}
           onClick={(e) => {
             const dugme = (e.target as HTMLElement).closest("a,button");
+            if (dugme) efekt("dugme");
             // fareyle basılan düğmede odak kalmasın, Enter sıradakine bassın
             if (dugme instanceof HTMLButtonElement && e.detail > 0) dugme.blur();
             if (dugme || (e.target as HTMLElement).closest(".ada-kart,.oyun-panel,.oyun-cubuk,.sunum")) return;

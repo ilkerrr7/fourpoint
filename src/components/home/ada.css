@@ -161,7 +161,7 @@
 .oyun-ses { position: absolute; z-index: 2; right: 16px; top: 78px; }
 .ses-dugme { display: flex; flex: none; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: #fff; color: #0b1424; }
 .ses-dugme:hover { background: #ddf1fc; }
-.ses-dugme[aria-pressed="true"] { background: #0b1424; color: #fff; }
+.ses-dugme[aria-pressed="true"] { background: #0b1424; color: #fff; box-shadow: 0 0 0 2px #fff; }
 /* Sunum çubuğu: oynat, ses, devam. Çerez kutusu açıkken onun üstünde durur (CookieBanner, --cerez). */
 .sunum { position: absolute; z-index: 2; left: 16px; right: 16px; bottom: 20px; max-width: 440px; margin: 0 auto; transform: translateY(calc(-1 * var(--cerez, 0px) - var(--bar, 0px))); transition: transform 0.3s; }
 .sunum-yer { display: flex; margin: 0 4px 12px; }
