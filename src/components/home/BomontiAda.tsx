@@ -26,7 +26,7 @@ const PAKET = "/3d/ada.js";
 const DURAKLAR = [
   { ad: "Birahane Sokak, No 42", metin: "Tarihi Bomonti Bira Fabrikası'nın kapısındayız." },
   { ad: "Bomontiada avlusu", metin: "Eski fabrikanın ortasında masalar, ağaçlar, akşam ışıkları." },
-  { ad: "Plaza Cubes", metin: "Ofisimiz burada. Buyurun, çıkalım." },
+  { ad: "Plaza Cubes", metin: "Merdivenden kemerli kapıya, girince sola, yukarı. Ofisimiz orada." },
   { ad: "Hoş geldiniz", metin: "Kahveniz hazır. İşletmenizi bu masada birlikte konuşalım." },
 ];
 
@@ -197,7 +197,7 @@ export function BomontiAda() {
           <div className="ada-gece" aria-hidden="true" />
           <Image
             src="/media/ofis/ada-giris.webp"
-            alt="Bomontiada'nın izometrik çizimi: hardal renkli kule, kemerli taş bina, kiremit çatılı tuğla bina, masalı avlu ve teraslı cam bina"
+            alt="Bomontiada'nın izometrik çizimi: hardal renkli kule, merdivenli kemerli kapısıyla gri taş bina, kiremit çatılı tuğla bina, masalı avlu ve teraslı cam bina"
             width={1400}
             height={1400}
             sizes="(min-width: 1280px) 1000px, 100vw"
