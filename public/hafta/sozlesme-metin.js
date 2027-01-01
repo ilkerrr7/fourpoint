@@ -6,8 +6,13 @@ export const kur = (n) => `${n.toLocaleString("tr-TR", { minimumFractionDigits: 
 const gunYaz = (t) => new Intl.DateTimeFormat("tr-TR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" }).format(new Date(`${t}T12:00Z`));
 const yuv = (n) => Math.round(n * 100) / 100;
 export const ODEME = { kart3: "Kredi kartı, 3 taksit", kart1: "Kredi kartı, tek çekim", havale: "Havale veya EFT" };
-/** Süre seçiminin hesabı. KDV indirimden sonra eklenir. */
-export function hesap(s, ay) { const ind = s.sure.find(([a]) => a === ay)[1], aylik = yuv((s.liste * (100 - ind)) / 100), ara = yuv(aylik * ay), kdv = yuv((ara * s.kdv) / 100); return { ay, ind, aylik, ara, kdv, toplam: yuv(ara + kdv) }; }
+/** Süre seçiminin hesabı. `liste` paketin gerçek aylık ücretidir, sadakat indirimi (`sure`) yalnız onun üzerinden hesaplanır.
+ *  `giris`: { fiyat, son, uzun } müşteriye özel ilk ay fiyatı, `son` gününe kadar geçerli. uzun: true ise 2 ve 3 ayda da ilk ay bu fiyattandır. KDV en son eklenir. */
+export function hesap(s, ay) {
+  const ind = s.sure.find(([a]) => a === ay)[1], g = s.giris && s.gun <= s.giris.son && (ay === 1 || s.giris.uzun) ? s.giris.fiyat : null, aylik = yuv((s.liste * (100 - ind)) / 100);
+  const aylar = Array.from({ length: ay }, (_, i) => (i === 0 && g != null ? g : aylik)), ara = yuv(aylar.reduce((a, b) => a + b, 0)), kdvli = (n) => yuv(n * (1 + s.kdv / 100)), toplam = kdvli(ara);
+  return { ay, ind, giris: g, aylik, aylar, ara, kdv: yuv(toplam - ara), toplam, gercek: kdvli(s.liste * ay), /** k. aydan sonra kalan ayların KDV dahil bedeli */ kalan: (k) => kdvli(aylar.slice(k).reduce((a, b) => a + b, 0)) };
+}
 
 const SABLON = {
   "2027-01"(v) {
@@ -28,10 +33,13 @@ const SABLON = {
     F("Sözleşme, iki tarafın imzası ve bedelin ödenmesiyle yürürlüğe girer. Kartla taksitli ödemede bedel, kart işleminin yapıldığı gün ödenmiş sayılır.");
     F(`Hizmet ödeme günü başlar ve ${n} ay sürer. Kendiliğinden yenilenmez; devam etmek için yeni sözleşme yapılır.`);
     Mad("Bedel ve ödeme");
-    T([["Aylık ücret (KDV hariç)", `${kur(h.aylik)}${h.ind ? `, ${n} aylık dönem için %${h.ind} indirimli` : ""}`], [`${n} aylık toplam (KDV hariç)`, kur(h.ara)], [`KDV (%${v.kdv})`, kur(h.kdv)], ["Ödenecek toplam", kur(h.toplam)], ["Ödeme", v.odeme === "kart3" ? `${ODEME.kart3}, taksit başına ${kur(yuv(h.toplam / 3))}` : ODEME[v.odeme]]]);
+    T([["Paketin gerçek aylık ücreti (KDV hariç)", kur(v.liste)], ...h.aylar.map((x, i) => [`${i + 1}. ay (KDV hariç)`, `${kur(x)}${i === 0 && h.giris != null ? ", Müşteri’ye özel giriş fiyatı" : h.ind ? `, %${h.ind} sadakat indirimli` : ""}`]), [`${n} aylık toplam (KDV hariç)`, kur(h.ara)], [`KDV (%${v.kdv})`, kur(h.kdv)], ["Ödenecek toplam", kur(h.toplam)], ["Ödeme", v.odeme === "kart3" ? `${ODEME.kart3}, taksit başına ${kur(yuv(h.toplam / 3))}` : ODEME[v.odeme]]]);
+    if (h.giris != null) F(`Giriş fiyatı yalnızca ilk hizmet ayı içindir ve bir kez uygulanır.${v.hediye?.length ? " İlk ay şu işler için ayrıca ücret alınmaz; sonraki aylarda bunlar paket ücretine dahildir:" : ""}`);
+    if (h.giris != null && v.hediye?.length) L(v.hediye);
+    if (h.ind) F("Sadakat indirimi, paketin gerçek aylık ücreti üzerinden hesaplanır.");
     F("Bedel, imzadan sonra 3 iş günü içinde ödenir.");
     if (v.odeme === "havale") F(`Hesap sahibi ${A.hesap}, IBAN ${A.iban}. Açıklamaya ${v.no} yazılır.`);
-    else F("Kart işleminin komisyonu Ajans’a aittir; Müşteri’den komisyon veya vade farkı alınmaz. Kart bilgisi yalnızca ödeme kuruluşunun sayfasına girilir, Ajans kart bilgisini görmez ve saklamaz.");
+    else F("Kart işleminin komisyonu Ajans’a aittir; Müşteri’den komisyon veya vade farkı alınmaz. Kart bilgisi yalnızca ödeme kuruluşu PayTR’nin sayfasına girilir, Ajans kart bilgisini görmez ve saklamaz.");
     F("Ajans, yasal süresi içinde Müşteri adına fatura düzenler.");
     F("Reklam bütçesi bu bedele dahil değildir. Müşteri bütçeyi doğrudan reklam platformuna öder. Ajans, Müşteri’nin onayladığı haftalık bütçeyi aşmaz.");
     Mad("Rapor");
@@ -46,7 +54,7 @@ const SABLON = {
     F("Reklam hesabı, sayfa, alan adı ve müşteri listesi Müşteri’ye aittir. Ajans şifre istemez, platformun iş ortağı erişimini kullanır.");
     Mad("Sonuç ve sorumluluk");
     F("Sonuç; bütçe, rekabet, fiyat ve platform kararlarına da bağlıdır. Ajans özenle çalışmayı üstlenir, belirli bir satış, müşteri veya sıralama garantisi vermez.");
-    F("Her taraf kendi kusuruyla verdiği doğrudan zararı karşılar. Ajans’ın hafif kusurundan doğan sorumluluğu bir aylık ücretle sınırlıdır. Kast ve ağır kusurda, ayrıca kanunun sınırlamaya izin vermediği hâllerde bu sınır uygulanmaz.");
+    F("Her taraf kendi kusuruyla verdiği doğrudan zararı karşılar. Ajans’ın hafif kusurundan doğan sorumluluğu paketin gerçek aylık ücretiyle sınırlıdır. Kast ve ağır kusurda, ayrıca kanunun sınırlamaya izin vermediği hâllerde bu sınır uygulanmaz.");
     Mad("Gizlilik ve kişisel veriler");
     F("Taraflar birbirlerinin ticari bilgilerini gizli tutar. Bu yükümlülük Sözleşme bittikten sonra da sürer.");
     F("Müşteri’nin müşterilerine ait verilerde Müşteri veri sorumlusu, Ajans veri işleyendir. Ajans bu verileri yalnızca Müşteri’nin talimatıyla ve bu hizmet için işler, güvenliğini sağlar, bir ihlali öğrendiğinde gecikmeden bildirir.");
@@ -61,7 +69,7 @@ const SABLON = {
       F("Müşteri erken ayrılırsa kullandığı ayların bedelini öder. Başlamış ay tam sayılır.");
       F(`Müşteri ilk 90 günde ayrılırsa ayrıca, kullanmadığı ayların KDV dahil bedeli üzerinden %${v.cayma} oranında cayma bedeli öder. Bu bedel, zamansız ayrılma nedeniyle Ajans’ın ayırdığı ekip ve planlama giderinin karşılığıdır. İlk 90 gün, ilk üç hizmet ayı olarak hesaplanır.`);
       F("Ödenen tutarın kullanılmayan aylara ait kalanı iade edilir (tutarlar KDV dahildir):");
-      T([["Ayrılma zamanı", "Cayma bedeli", "Müşteri’ye iade"], ...Array.from({ length: n - 1 }, (_, i) => { const kalan = yuv((h.toplam * (n - i - 1)) / n), c = yuv((kalan * v.cayma) / 100); return [`${i + 1}. ay içinde`, kur(c), kur(yuv(kalan - c))]; })], true);
+      T([["Ayrılma zamanı", "Cayma bedeli", "Müşteri’ye iade"], ...Array.from({ length: n - 1 }, (_, i) => { const kalan = h.kalan(i + 1), c = yuv((kalan * v.cayma) / 100); return [`${i + 1}. ay içinde`, kur(c), kur(yuv(kalan - c))]; })], true);
       F(`${n}. ay başladıktan sonra ayrılmada cayma bedeli alınmaz, iade de yapılmaz.`);
     } else F("Müşteri ay içinde ayrılırsa başlamış ayın bedelini öder; bu nedenle iade yapılmaz.");
     F("Ajans ayrılırsa veya Müşteri, Ajans’ın 7 gün içinde gidermediği bir aykırılık nedeniyle ayrılırsa, verilmeyen günlerin bedeli iade edilir ve cayma bedeli alınmaz. Müşteri’nin diğer haklı sebeplerle ayrılmasında da cayma bedeli alınmaz.");
