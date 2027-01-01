@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import Link from "next/link";
 import { Arrow, Button } from "@/components/ui";
 import { siteConfig } from "@/lib/site-config";
 import { SOZ, YAZILI_DONUS_SOZU, cumleBasi, sayiYazi } from "@/lib/sozler";
@@ -32,6 +31,8 @@ import {
 import { TEST_SURESI } from "@/lib/test-sabitleri";
 import { trackContact, trackCustomEvent } from "@/lib/meta-pixel-events";
 import { KatPlani } from "./KatPlani";
+import { TestOyunu } from "./TestOyunu";
+import "./hizmet-adasi.css";
 
 type Cevaplar = Partial<Record<string, Cevap>>;
 
@@ -57,6 +58,10 @@ interface SonucBilgisi {
  * nereden büyüyebileceğine bakan beş soru daha. İkinci katta da 100 alana
  * dürüst cevap verilir: şu an bir ajans gerekmeyebilir. Kat planı çizimi
  * (KatPlani) iki katın durumunu gösterir.
+ *
+ * Güçlü cihazda test bir three.js oyununa döner (TestOyunu): sorular tek tek
+ * gelir, her cevapta vinç temele bir taş bırakır. Radyo düğmeleri aynıdır;
+ * sahne açılamazsa beş soru alt alta listelenir.
  *
  * Biten testler bu tarayıcıda saklanır (lib/test-kaydi.ts): üst menü puanı
  * gösterir, ziyaretçi geri gelince sonucu burada bulur. "Testi baştan al"
@@ -101,6 +106,12 @@ export function SaglikTesti() {
   );
 }
 
+/** Oyunda cevaptan sonra görünen kısa cümle */
+const TAS: Record<"temel" | "buyume", Record<Cevap, string>> = {
+  temel: { evet: "Taş sağlam oturdu.", bilmiyorum: "Taş çatlak kaldı.", hayir: "Burası boş kaldı." },
+  buyume: { evet: "Oda hazır.", bilmiyorum: "Oda yarım kaldı.", hayir: "Burası boş kaldı." },
+};
+
 /**
  * Bir testin akışı: sorular, ilerleme, sonuç bölümü. Temel test de ikinci kat
  * da bununla çizilir; sonuç bölümünün içi `sonuc` ile verilir.
@@ -132,6 +143,12 @@ function TestAkisi({
   const sonucRef = useRef<HTMLElement>(null);
   const listeRef = useRef<HTMLOListElement>(null);
   const yeniBitti = useRef(false);
+  // Oyun: sahne hazır mı, elle açılan soru (null = sıradaki cevapsız, hepsi bittiyse sonuç)
+  const [oyun, setOyun] = useState(false);
+  const [adim, setAdim] = useState<number | null>(null);
+  const isaretci = useRef(false);
+  const gecis = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(gecis.current), []);
 
   const tamamMi = (cevaplar: Cevaplar) => tanim.sorular.every((soru) => cevaplar[soru.id]);
 
@@ -150,6 +167,22 @@ function TestAkisi({
   const cevaplanan = tanim.sorular.filter((soru) => cevaplar[soru.id]).length;
   const bitti = cevaplanan === soruSayisi;
   const puan = puanHesapla(cevaplar, tanim);
+  const siradaki = tanim.sorular.findIndex((soru) => !cevaplar[soru.id]);
+  const aktif = adim ?? (bitti ? soruSayisi : siradaki);
+  const aktifCevap = cevaplar[tanim.sorular[aktif]?.id];
+
+  const adimaGit = (yeni: number | null) => {
+    clearTimeout(gecis.current);
+    setAdim(yeni);
+  };
+  // Klavyeyle ilerleyince odak yeni soruya (ya da sonuç düğmesine) geçer.
+  const sonrakiSoru = () => {
+    adimaGit(null);
+    requestAnimationFrame(() => {
+      const yan = listeRef.current?.parentElement;
+      yan?.querySelector<HTMLElement>("li:not([hidden]) input, [data-bitis] button")?.focus({ preventScroll: true });
+    });
+  };
 
   const sec = (soruId: string, cevap: Cevap) => {
     const sonraki: Cevaplar = { ...cevaplar, [soruId]: cevap };
@@ -159,6 +192,12 @@ function TestAkisi({
       trackCustomEvent(pikselOlayi);
     }
     setTaslak(sonraki);
+    if (oyun) {
+      // Taşın düşüşü görülsün, sonra sıradaki soru gelsin. Klavyede ok tuşu
+      // seçenekler arasında gezerken de seçer; orada "Sonraki soru" beklenir.
+      adimaGit(tanim.sorular.findIndex((soru) => soru.id === soruId));
+      if (isaretci.current) gecis.current = setTimeout(() => setAdim(null), 1500);
+    }
     // biten test (ve sonradan değişen her cevap) menünün göstereceği kayda yazılır
     if (tamam) kaydet(testOzeti(sonraki as Record<string, Cevap>, tanim));
   };
@@ -168,8 +207,12 @@ function TestAkisi({
   const sifirla = () => {
     yeniBitti.current = false;
     setTaslak({});
+    adimaGit(null);
     sil();
-    listeRef.current?.querySelector<HTMLInputElement>("input")?.focus();
+    requestAnimationFrame(() => {
+      listeRef.current?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: oyun });
+      if (oyun) listeRef.current?.closest(".test-oyun")?.scrollIntoView({ block: "center" });
+    });
   };
 
   // Son cevapla açılan sonuç, telefonda ekranın altında kalmasın: görünür
@@ -178,9 +221,10 @@ function TestAkisi({
   useEffect(() => {
     if (bitti && yeniBitti.current) {
       yeniBitti.current = false;
-      sonucRef.current?.scrollIntoView({ block: "nearest" });
+      // Oyunda önce dükkânın inişi izlenir; sonuca "Sonucu oku" götürür.
+      if (!oyun) sonucRef.current?.scrollIntoView({ block: "nearest" });
     }
-  }, [bitti]);
+  }, [bitti, oyun]);
 
   const bilgi: SonucBilgisi = {
     puan,
@@ -192,74 +236,146 @@ function TestAkisi({
 
   return (
     <>
-      <ol ref={listeRef} className="space-y-3">
-        {tanim.sorular.map((soru, index) => {
-          const soruMetniId = `${kimlik}-${soru.id}`;
-          const secili = cevaplar[soru.id];
-          return (
-            <li
-              key={soru.id}
-              className="rounded-[var(--radius-card)] border border-deep bg-ink/40 p-5 md:p-6"
-            >
-              <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
-                <div className="flex gap-4">
-                  <span className="font-heading text-14 text-fg-subtle pt-1" aria-hidden="true">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <p id={soruMetniId} className="text-fg text-16 md:text-18 leading-relaxed">
-                      {soru.soru}
-                    </p>
-                    {soru.ipucu && (
-                      <p id={`${soruMetniId}-ipucu`} className="mt-1 text-14 text-fg-subtle">
-                        {soru.ipucu}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div
-                  role="radiogroup"
-                  aria-labelledby={soruMetniId}
-                  aria-describedby={soru.ipucu ? `${soruMetniId}-ipucu` : undefined}
-                  className="grid shrink-0 grid-cols-3 gap-2 sm:flex sm:pl-8 lg:pl-0"
+      <div className="test-oyun" data-oyun={oyun || undefined}>
+        <TestOyunu
+          kat={tanim.id === "temel" ? 1 : 2}
+          cevaplar={tanim.sorular.map((soru) => cevaplar[soru.id])}
+          soru={Math.min(aktif, soruSayisi - 1)}
+          sec={(cevap) => {
+            if (aktif >= soruSayisi) return;
+            isaretci.current = true;
+            sec(tanim.sorular[aktif].id, cevap);
+          }}
+          hazir={setOyun}
+          acik={oyun}
+        />
+        <div
+          className={oyun ? "test-yan" : undefined}
+          onPointerDown={() => { isaretci.current = true; }}
+          onKeyDown={() => { isaretci.current = false; }}
+        >
+          {oyun && (
+            <div className="test-adimlar">
+              {tanim.sorular.map((soru, index) => (
+                <button
+                  key={soru.id}
+                  type="button"
+                  aria-label={`${index + 1}. soru`}
+                  aria-current={index === aktif ? "step" : undefined}
+                  data-cevap={cevaplar[soru.id]}
+                  disabled={!cevaplar[soru.id] && index !== siradaki}
+                  onClick={() => adimaGit(index)}
+                />
+              ))}
+            </div>
+          )}
+          <ol ref={listeRef} className={oyun ? undefined : "space-y-3"}>
+            {tanim.sorular.map((soru, index) => {
+              const soruMetniId = `${kimlik}-${soru.id}`;
+              const secili = cevaplar[soru.id];
+              return (
+                <li
+                  key={soru.id}
+                  hidden={oyun && index !== aktif}
+                  className={oyun ? undefined : "rounded-[var(--radius-card)] border border-deep bg-ink/40 p-5 md:p-6"}
                 >
-                  {SECENEKLER.map((secenek) => (
-                    <label key={secenek.deger} className="relative block">
-                      <input
-                        type="radio"
-                        name={soruMetniId}
-                        value={secenek.deger}
-                        checked={secili === secenek.deger}
-                        onChange={() => sec(soru.id, secenek.deger)}
-                        className="peer sr-only"
-                      />
-                      {/* seçili hal: gök mavisi çerçeve + açık zemin + ✓ (ana butonla
-                          karışmasın diye dolu zemin değil); yüksek karşıtlık modunda
-                          renkler ezilir, altı çizili yazı seçimi gösterir */}
-                      <span className="flex h-11 w-full cursor-pointer select-none items-center justify-center gap-1.5 rounded-[var(--radius-button)] border border-line-strong px-1.5 text-14 font-medium text-fg-muted transition-colors duration-150 hover:border-fg hover:text-fg sm:min-w-[5.5rem] sm:px-4 sm:text-15 peer-checked:border-accent peer-checked:bg-accent/10 peer-checked:text-accent peer-checked:hover:border-accent peer-checked:hover:text-accent forced-colors:peer-checked:underline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
-                        {secili === secenek.deger && (
-                          <svg
-                            className="hidden h-4 w-4 shrink-0 sm:block"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            strokeWidth={2}
-                            stroke="currentColor"
-                            aria-hidden="true"
-                          >
-                            <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                          </svg>
-                        )}
-                        {secenek.etiket}
+                  <div className={oyun ? "flex flex-col gap-5" : "flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-10"}>
+                    <div className="flex gap-4">
+                      <span className="font-heading text-14 text-fg-subtle pt-1" aria-hidden="true" hidden={oyun}>
+                        {String(index + 1).padStart(2, "0")}
                       </span>
-                    </label>
-                  ))}
-                </div>
+                      <div>
+                        <p id={soruMetniId} className="text-fg text-16 md:text-18 leading-relaxed">
+                          {soru.soru}
+                        </p>
+                        {soru.ipucu && (
+                          <p id={`${soruMetniId}-ipucu`} className="mt-1 text-14 text-fg-subtle">
+                            {soru.ipucu}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div
+                      role="radiogroup"
+                      aria-labelledby={soruMetniId}
+                      aria-describedby={soru.ipucu ? `${soruMetniId}-ipucu` : undefined}
+                      className={oyun ? "test-secenek" : "grid shrink-0 grid-cols-3 gap-2 sm:flex sm:pl-8 lg:pl-0"}
+                    >
+                      {SECENEKLER.map((secenek) => (
+                        <label key={secenek.deger} className="relative block">
+                          <input
+                            type="radio"
+                            name={soruMetniId}
+                            value={secenek.deger}
+                            checked={secili === secenek.deger}
+                            onChange={() => sec(soru.id, secenek.deger)}
+                            className="peer sr-only"
+                          />
+                          {/* seçili hal: gök mavisi çerçeve + açık zemin + ✓ (ana butonla
+                              karışmasın diye dolu zemin değil); yüksek karşıtlık modunda
+                              renkler ezilir, altı çizili yazı seçimi gösterir */}
+                          <span className="flex h-11 w-full cursor-pointer select-none items-center justify-center gap-1.5 rounded-[var(--radius-button)] border border-line-strong px-1.5 text-14 font-medium text-fg-muted transition-colors duration-150 hover:border-fg hover:text-fg sm:min-w-[5.5rem] sm:px-4 sm:text-15 peer-checked:border-accent peer-checked:bg-accent/10 peer-checked:text-accent peer-checked:hover:border-accent peer-checked:hover:text-accent forced-colors:peer-checked:underline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+                            {oyun && <span className="test-nokta" data-cevap={secenek.deger} aria-hidden="true" />}
+                            {!oyun && secili === secenek.deger && (
+                              <svg
+                                className="hidden h-4 w-4 shrink-0 sm:block"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                strokeWidth={2}
+                                stroke="currentColor"
+                                aria-hidden="true"
+                              >
+                                <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                              </svg>
+                            )}
+                            {secenek.etiket}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+          {oyun && aktif < soruSayisi && (
+            <div className="mt-4 flex min-h-11 items-center justify-between gap-4 text-14 text-fg-muted">
+              <span>
+                {aktifCevap
+                  ? TAS[tanim.id][aktifCevap]
+                  : tanim.id === "temel"
+                    ? "Her cevap temele bir taş koyar. Plakalara da basabilirsiniz."
+                    : "Her cevap üst kata bir oda ekler. Plakalara da basabilirsiniz."}
+              </span>
+              {aktifCevap && (
+                <button
+                  type="button"
+                  onClick={sonrakiSoru}
+                  className="inline-flex min-h-11 shrink-0 items-center gap-2 font-medium text-primary hover:text-fg"
+                >
+                  {bitti ? "Sonucu gör" : "Sonraki soru"} <Arrow />
+                </button>
+              )}
+            </div>
+          )}
+          {oyun && aktif === soruSayisi && (
+            <div data-bitis="">
+              <p className="flex items-baseline gap-2">
+                <span className="font-heading text-72 font-semibold leading-none text-fg">{puan}</span>
+                <span className="text-22 text-fg-muted">/100</span>
+              </p>
+              <p className="mt-4 text-18 font-medium text-fg">{bilgi.bant.baslik}</p>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <Button onClick={() => sonucRef.current?.scrollIntoView({ block: "start" })}>Sonucu oku</Button>
+                <Button variant="ghost" onClick={sifirla}>
+                  Yeniden oyna
+                </Button>
               </div>
-            </li>
-          );
-        })}
-      </ol>
+            </div>
+          )}
+        </div>
+      </div>
 
       <p className="mt-5 text-14 text-fg-subtle" aria-live="polite">
         {bitti
@@ -271,7 +387,7 @@ function TestAkisi({
         <section
           ref={sonucRef}
           aria-labelledby={bilgi.baslikId}
-          className="mt-6 rounded-[var(--radius-card)] border border-deep bg-elevated p-6 md:p-10"
+          className="mt-6 scroll-mt-24 rounded-[var(--radius-card)] border border-deep bg-elevated p-6 md:p-10"
         >
           {sonuc(bilgi)}
         </section>

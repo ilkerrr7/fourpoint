@@ -11,3 +11,32 @@
 .hizmet-kart:nth-child(4n + 2) .mini-ada { background: #fbe7bf; }
 .hizmet-kart:nth-child(4n + 3) .mini-ada { background: #d9eee3; }
 .hizmet-kart:nth-child(4n) .mini-ada { background: #f8ddd2; }
+
+/* ---- Reklam Sağlık Testi oyunu (TestOyunu.tsx) ---- */
+.test-oyun[data-oyun] { border: 1px solid #dcd6ca; border-radius: var(--radius-card); overflow: hidden; background: #fff; }
+.test-sahne { position: relative; background: #ddf1fc; }
+.test-sahne[hidden] { display: none; }
+.test-sahne::before { content: ""; display: block; padding-top: 82%; }
+.test-sahne canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; cursor: pointer; }
+.test-yan { padding: 18px 18px 20px; }
+.test-adimlar { display: flex; margin: 0 -4px 14px; }
+.test-adimlar button { flex: 1; height: 36px; padding: 0 4px; background: none; border: 0; cursor: pointer; }
+.test-adimlar button::before { content: ""; display: block; height: 6px; border-radius: 3px; background: #dcd6ca; }
+.test-adimlar button[data-cevap="evet"]::before { background: #1f63e6; }
+.test-adimlar button[data-cevap="bilmiyorum"]::before { background: #e9b44c; }
+.test-adimlar button[data-cevap="hayir"]::before { background: #c8694a; }
+.test-adimlar button[aria-current]::before { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #0b1424; }
+.test-secenek { display: flex; margin: 0 -4px; }
+.test-secenek > label { flex: 1 1 0%; margin: 0 4px; }
+.test-secenek > label:nth-child(2) { flex-grow: 1.45; }
+/* Telefonda çerez penceresi cevap düğmelerini örtmesin: test ekrandayken bekler, geçince geri gelir. */
+@media (max-width: 767px) { html[data-testte] #cookie-banner { display: none; } }
+.test-nokta { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.test-nokta[data-cevap="evet"] { background: #1f63e6; }
+.test-nokta[data-cevap="bilmiyorum"] { background: #e9b44c; }
+.test-nokta[data-cevap="hayir"] { background: #c8694a; }
+@media (min-width: 1024px) {
+  .test-oyun[data-oyun] { display: flex; align-items: stretch; }
+  .test-oyun[data-oyun] .test-sahne { width: 58%; flex: none; }
+  .test-oyun[data-oyun] .test-yan { flex: 1; min-width: 0; padding: 28px; display: flex; flex-direction: column; justify-content: center; }
+}
