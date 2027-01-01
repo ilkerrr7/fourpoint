@@ -9,8 +9,8 @@ export const ODEME = { kart3: "Kredi kartı, 3 taksit", kart1: "Kredi kartı, te
 /** Süre seçiminin hesabı. `liste` paketin gerçek aylık ücretidir, sadakat indirimi (`sure`) yalnız onun üzerinden hesaplanır.
  *  `giris`: { fiyat, son, uzun } müşteriye özel ilk ay fiyatı, `son` gününe kadar geçerli. uzun: true ise 2 ve 3 ayda da ilk ay bu fiyattandır. KDV en son eklenir. */
 export function hesap(s, ay) {
-  const ind = s.sure.find(([a]) => a === ay)[1], g = s.giris && s.gun <= s.giris.son && (ay === 1 || s.giris.uzun) ? s.giris.fiyat : null, aylik = yuv((s.liste * (100 - ind)) / 100);
-  const aylar = Array.from({ length: ay }, (_, i) => (i === 0 && g != null ? g : aylik)), ara = yuv(aylar.reduce((a, b) => a + b, 0)), kdvli = (n) => yuv(n * (1 + s.kdv / 100)), toplam = kdvli(ara);
+  const ind = s.sure.find(([a]) => a === ay)[1], g = s.giris && s.gun <= s.giris.son && (ay === 1 || s.giris.uzun) ? s.giris.fiyat : null, aylik = (s.liste * (100 - ind)) / 100;
+  const aylar = Array.from({ length: ay }, (_, i) => (i === 0 && g != null ? g : aylik)), ara = yuv(aylar.reduce((a, b) => a + b, 0)), kdvli = (n) => yuv(n * (1 + s.kdv / 100)), toplam = kdvli(aylar.reduce((a, b) => a + b, 0));
   return { ay, ind, giris: g, kdvli, aylik, aylar, ara, kdv: yuv(toplam - ara), toplam, gercek: kdvli(s.liste * ay), /** k. aydan sonra kalan ayların KDV dahil bedeli */ kalan: (k) => kdvli(aylar.slice(k).reduce((a, b) => a + b, 0)) };
 }
 
@@ -79,6 +79,75 @@ const SABLON = {
     Mad("Bildirimler");
     F("Günlük iletişim ve onaylar plan sayfası, e-posta veya WhatsApp ile yapılabilir ve delil olarak kullanılabilir. Temerrüt ve sona erdirme bildirimleri noter, taahhütlü mektup veya güvenli elektronik imzalı KEP ile yapılır.");
     Mad("Uyuşmazlık");
+    F("Türk hukuku uygulanır. Her iki taraf da tacir ise İstanbul Mahkemeleri ve İcra Daireleri, değilse kanunen yetkili yerler yetkilidir. Zorunlu arabuluculuk kuralları saklıdır.");
+    F("Damga vergisini taraflar yarı yarıya karşılar. Değişiklikler ancak iki tarafın imzaladığı belgeyle yapılır.");
+    Mad("İmza");
+    F("Taraflar Sözleşme’yi Müşteri’ye özel plan sayfasında ekrana çizdikleri imzayla onaylar. Bu imza, 5070 sayılı Kanun’daki güvenli elektronik imza değildir; taraflar ekran kaydının delil olarak kullanılacağını kabul eder. Taraflardan biri isterse aynı metin kâğıda basılıp elle de imzalanır.");
+    B.push(["ek", "Ek 1. Ay ay yapılacak işler"]);
+    v.aylar.forEach((a, i) => { B.push(["h", `${i + 1}. ay: ${a.ad}`]); L(a.is); if (a.ek?.length) { B.push(["p", "Bu aydan itibaren eklenen ve sözleşme sonuna kadar süren hizmetler:"]); L(a.ek); } B.push(["p", `Müşteri’den beklenen: ${a.siz}`]); if (a.not) B.push(["p", `Müşteri’nin notu: ${a.not}`]); });
+    if (v.aylar.some((a) => a.not)) B.push(["p", "Müşteri’nin notları, Ajans’ın imzasıyla kabul edilmiş sayılır."]);
+    return B;
+  },
+  // Bilgilendirme kanalı (reklamsız): kısa video hazırlama ve yayın. Sağlık çalışanının tanıtım kurallarına göre yazıldı. Fiyat girilmemişse (liste boş) tutarlar noktalı çıkar.
+  "2027-01-kanal"(v) {
+    const B = [], n = v.ay, A = v.ajans, M = v.musteri, bos = !v.liste, h = hesap({ ...v, liste: v.liste || 0 }, n), K = (x) => (bos ? "………… TL" : kur(x)); let m = 0, f = 0;
+    const Mad = (x) => { m++; f = 0; B.push(["h", `Madde ${m}. ${x}`]); }, F = (x) => { f++; B.push(["f", `${m}.${f}`, x]); }, L = (x) => B.push(["l", x]), T = (x, bas) => B.push(["t", x, !!bas]);
+    Mad("Taraflar");
+    T([["Hizmet veren (“Ajans”)", A.unvan], ["Yetkili", A.yetkili], ["Vergi dairesi ve no", A.vergi], ["Adres", A.adres], ["Telefon ve e-posta", A.iletisim]]);
+    T([["Hizmet alan (“Müşteri”)", M.unvan], ["İmzalayan", M.yetkili], ["Vergi dairesi ve no", M.vergi], ["Adres", M.adres], ["Telefon ve e-posta", M.iletisim]]);
+    F("Müşteri bu hizmeti mesleki amaçla alır. İmzalayan kişiler, temsil ettikleri tarafı bağlamaya yetkili olduklarını beyan eder.");
+    Mad("Hizmet"); F(`Ajans, Müşteri’nin bilgilendirme kanalı için ${n} ay boyunca şu işleri yapar:`); L(v.kapsam);
+    F("Her ayın iş listesi bu Sözleşme’nin Ek 1’indedir. Müşteri listeyi imzadan önce ay ay onaylamıştır.");
+    if (v.aylar.some((a) => a.ek?.length)) F("Ek 1’de bir ay için “eklenen” olarak yazılan hizmetler, o aydan sözleşmenin sonuna kadar ilk ayın hizmetlerine ek olarak verilir. Bunlar için ayrıca ücret alınmaz.");
+    F("Listede olmayan işler, fiyatı önceden yazılı bildirilip Müşteri onaylarsa ayrıca yapılır. Her video için iki düzeltme hakkı vardır.");
+    F("Çekimi Müşteri yapar. Ajans ne çekileceğini yazar, gelen görüntüyü kurgular ve yayına hazırlar.");
+    Mad("Onay ve yayın");
+    F("Ajans gelecek haftanın videolarını plan sayfasına koyar. Müşteri sayfadan ya da WhatsApp’tan onaylar. Ajans, onaylanmayan videoyu, metni veya yorum yanıtını yayınlamaz.");
+    F("Çekim veya onay gecikirse yayın günü aynı süre kadar kayar. Ajans’tan kaynaklanan gecikmede eksik kalan video, Sözleşme süresi dolsa da ayrıca ücret alınmadan tamamlanır.");
+    Mad("Sağlık bilgisi ve tanıtım kuralları"); v.itibar.forEach(F);
+    F("Sağlık bilgisinin doğruluğundan ve mesleki onayından Müşteri, Ajans’ın eklediği yazı ve görselin onaylanan metne uygunluğundan Ajans sorumludur.");
+    F("Taraflardan biri bir içeriğin mevzuata aykırı olabileceğini bildirirse içerik yayınlanmaz, yayındaysa en geç 1 iş günü içinde kaldırılır. Her taraf kendi kusurundan doğan idari yaptırımdan sorumludur.");
+    Mad("Süre ve başlangıç");
+    F("Sözleşme, iki tarafın imzası ve bedelin ödenmesiyle yürürlüğe girer. Kartla taksitli ödemede bedel, kart işleminin yapıldığı gün ödenmiş sayılır.");
+    F(`Hizmet ödeme günü başlar ve ${n} ay sürer. Kendiliğinden yenilenmez; devam etmek için yeni sözleşme yapılır.`);
+    Mad("Bedel ve ödeme");
+    T([["Paketin gerçek aylık ücreti", K(h.kdvli(v.liste || 0))], ...h.aylar.map((x, i) => [`${i + 1}. ay`, `${K(h.kdvli(x))}${i === 0 && h.giris != null ? ", Müşteri’ye özel giriş fiyatı" : h.ind ? `, %${h.ind} sadakat indirimli` : ""}`]), ["Ödenecek toplam", K(h.toplam)], [`Toplamın içindeki KDV (%${v.kdv})`, K(h.kdv)], ["Ödeme", v.odeme === "kart3" ? `${ODEME.kart3}, taksit başına ${K(yuv(h.toplam / 3))}` : ODEME[v.odeme]]]);
+    F(`Bu Sözleşme’deki bütün tutarlara %${v.kdv} KDV dahildir.`);
+    if (h.giris != null) F(`Giriş fiyatı yalnızca ilk hizmet ayı içindir ve bir kez uygulanır.${v.hediye?.length ? " İlk ay şu işler için ayrıca ücret alınmaz; sonraki aylarda bunlar paket ücretine dahildir:" : ""}`);
+    if (h.giris != null && v.hediye?.length) L(v.hediye);
+    if (h.ind) F("Sadakat indirimi, paketin gerçek aylık ücreti üzerinden hesaplanır.");
+    F("Bedel, imzadan sonra 3 iş günü içinde ödenir.");
+    if (v.odeme === "havale") F(`Hesap sahibi ${A.hesap}, IBAN ${A.iban}. Açıklamaya ${v.no} yazılır.`);
+    else F("Kart işleminin komisyonu Ajans’a aittir; Müşteri’den komisyon veya vade farkı alınmaz. Kart bilgisi yalnızca ödeme kuruluşu PayTR’nin sayfasına girilir, Ajans kart bilgisini görmez ve saklamaz.");
+    F("Ajans, yasal süresi içinde Müşteri adına fatura düzenler.");
+    Mad("Rapor ve sonuç");
+    F("Ajans her hafta plan sayfasında videoların izlenme sayısını gösterir, her hizmet ayının bitiminden sonra 5 iş günü içinde yazılı özet gönderir.");
+    F("İzlenme, konuya ve platform kararlarına da bağlıdır. Ajans özenle çalışmayı üstlenir, belirli bir izlenme, abone veya danışan sayısı garantisi vermez. Sahte izlenme, takipçi veya yorum kullanmaz.");
+    F("Her taraf kendi kusuruyla verdiği doğrudan zararı karşılar. Ajans’ın hafif kusurundan doğan sorumluluğu paketin gerçek aylık ücretiyle sınırlıdır. Kast ve ağır kusurda, ayrıca kanunun sınırlamaya izin vermediği hâllerde bu sınır uygulanmaz.");
+    Mad("Hesaplar ve içeriklerin hakları");
+    F("Kanal ve sosyal medya hesapları Müşteri’nin e-postasıyla açılır ve Müşteri’ye aittir. Ajans şifre istemez, platformun yetkili erişimini kullanır.");
+    F("Müşteri’nin adı, yüzü ve sesi yalnızca bu hizmet için ve onaylanan videolarda kullanılır. Ajans bunlardan yapay zekâ ile yeni görüntü veya ses üretmez.");
+    F("Ajans, bedeli ödenen içerikleri çoğaltma, yayma, temsil, umuma iletme ve işleme haklarını, Müşteri’nin kendi kanalları için süresiz ve yer sınırı olmadan kullanması için vermeyi taahhüt eder. Haklar, her dönemin teslim listesinin yazılı ve imzalı olarak verilmesiyle Müşteri’ye geçer.");
+    F("Ajans yaptığı işi ancak Müşteri’nin yazılı izniyle referans gösterebilir.");
+    Mad("Gizlilik ve kişisel veriler");
+    F("Taraflar birbirlerinin ticari bilgilerini gizli tutar. Bu yükümlülük Sözleşme bittikten sonra da sürer.");
+    F("Müşteri, danışanlarının adını, sağlık bilgisini veya görüntüsünü Ajans’a göndermez. Yanlışlıkla gönderilirse Ajans öğrendiği anda siler ve Müşteri’ye haber verir.");
+    F("Yorum yazan kişilerin verilerinde Müşteri veri sorumlusu, Ajans veri işleyendir. Ajans bu verileri yalnızca Müşteri’nin talimatıyla ve bu hizmet için kullanır.");
+    F("Sözleşme bitince Ajans erişimlerini aynı gün kaldırır, ham görüntüleri Müşteri’ye teslim eder ve kanunen saklaması gerekmeyenleri 30 gün içinde siler.");
+    Mad("Erken sona erme");
+    F(`Taraflardan her biri Sözleşme’yi her zaman yazılı bildirimle sona erdirebilir.${n > 1 ? "" : " Cayma bedeli yoktur."}`);
+    if (n > 1) {
+      F("Müşteri erken ayrılırsa kullandığı ayların bedelini öder. Başlamış ay tam sayılır.");
+      F(`Müşteri ilk 90 günde ayrılırsa ayrıca, kullanmadığı ayların KDV dahil bedeli üzerinden %${v.cayma} oranında cayma bedeli öder. Bu bedel, zamansız ayrılma nedeniyle Ajans’ın ayırdığı ekip ve planlama giderinin karşılığıdır. İlk 90 gün, ilk üç hizmet ayı olarak hesaplanır.`);
+      F("Ödenen tutarın kullanılmayan aylara ait kalanı iade edilir (tutarlar KDV dahildir):");
+      T([["Ayrılma zamanı", "Cayma bedeli", "Müşteri’ye iade"], ...Array.from({ length: n - 1 }, (_, i) => { const kalan = h.kalan(i + 1), c = yuv((kalan * v.cayma) / 100); return [`${i + 1}. ay içinde`, K(c), K(yuv(kalan - c))]; })], true);
+      F(`${n}. ay başladıktan sonra ayrılmada cayma bedeli alınmaz, iade de yapılmaz.`);
+    } else F("Müşteri ay içinde ayrılırsa başlamış ayın bedelini öder; bu nedenle iade yapılmaz.");
+    F("Mevzuat değişikliği veya yetkili makam kararıyla yayın yapılamaz hâle gelirse Sözleşme cayma bedeli olmadan sona erer, verilmeyen hizmetin bedeli iade edilir.");
+    F("Ajans ayrılırsa veya Müşteri, Ajans’ın 7 gün içinde gidermediği bir aykırılık nedeniyle ayrılırsa, verilmeyen günlerin bedeli iade edilir ve cayma bedeli alınmaz. Müşteri’nin diğer haklı sebeplerle ayrılmasında da cayma bedeli alınmaz.");
+    F("İade, sona ermeden sonra 14 gün içinde ödemenin yapıldığı yolla yapılır.");
+    Mad("Bildirimler ve uyuşmazlık");
+    F("Günlük iletişim ve onaylar plan sayfası, e-posta veya WhatsApp ile yapılabilir ve delil olarak kullanılabilir. Temerrüt ve sona erdirme bildirimleri noter, taahhütlü mektup veya güvenli elektronik imzalı KEP ile yapılır.");
     F("Türk hukuku uygulanır. Her iki taraf da tacir ise İstanbul Mahkemeleri ve İcra Daireleri, değilse kanunen yetkili yerler yetkilidir. Zorunlu arabuluculuk kuralları saklıdır.");
     F("Damga vergisini taraflar yarı yarıya karşılar. Değişiklikler ancak iki tarafın imzaladığı belgeyle yapılır.");
     Mad("İmza");
