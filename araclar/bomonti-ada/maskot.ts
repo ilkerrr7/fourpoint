@@ -227,6 +227,7 @@ function govdeKur(ust: Group, tur: Tur) {
       govde.rotation.z = Math.sin(faz) * 0.05 * hiz;
       govde.scale.y = 1 + nefes * 0.012;
       bas.position.y = BY + nefes * 0.02;
+      bas.rotation.x = 0;
       bas.rotation.z = hal === "merak" ? 0.14 : Math.sin(t * 1.3) * 0.05 * (1 - hiz);
       bas.rotation.y = Math.sin(t * 0.7) * 0.16 * (1 - hiz);
       kuyruk.rotation.set(0, 0, Math.sin(t * 2.1) * 0.09 + Math.sin(faz) * 0.08 * hiz);
@@ -239,6 +240,11 @@ function govdeKur(ust: Group, tur: Tur) {
     otur(sur: boolean) {
       for (const b of bacak) b.rotation.x = sur ? -1.05 : -1.5;
       if (sur) kol.forEach((k, i) => k.rotation.set(-1.25, 0, i ? 0.1 : -0.1));
+    },
+    /** poz'dan sonra: sağ el bardakla ağza kalkar, 0..1 */
+    ic1(b: number) {
+      kol[1].rotation.set(-0.9 - b * 1.15, 0, 0.1 - b * 0.35);
+      bas.rotation.x = -b * 0.16;
     },
   };
 }
@@ -267,6 +273,7 @@ export function maskotKur(ust: Group | Scene, sabit?: Tur) {
       o.poz(faz, hiz, salla, t);
     },
     otur: (sur: boolean) => o.otur(sur),
+    yudum: (b: number) => o.ic1(b),
     birak: () => removeEventListener(OLAY, degis),
   };
 }

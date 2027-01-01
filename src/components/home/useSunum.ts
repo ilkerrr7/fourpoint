@@ -77,7 +77,7 @@ export function useSunum({ yol, sahneler, sahne, hazir, oyun, liste }: {
         // ses dokunuşla aynı anda başlamalı, yoksa iPhone çalmaz
         const soz = sesliRef.current ? soyle(s.ses) : null;
         await git(i, no);
-        const okuma = 1400 + (s.ad.length + s.metin.length) * 52;
+        const okuma = 2600 + s.ad.length * 52; // cümle yalnız sesle okunur
         const caldi = soz ? await soz : false;
         if (no !== is.current) return;
         // ses yoksa ya da kapandıysa okuma süresi kadar bekler

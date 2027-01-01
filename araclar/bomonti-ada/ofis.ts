@@ -4,8 +4,8 @@
  * 12 numaralı ofis: adanın içine girilince görülen ayrı sahne. Plaza Cubes
  * fotoğraflarından: taş zeminli tuğla kemerli koridor, sola çıkan merdiven,
  * kemerli pencereler ve altlarında gizli ışık, alçak koltuklar, hardal duvar
- * resmi, uzun ahşap masa, cam oda. Ölçüsü bilerek büyütüldü: bütün hizmetler
- * (hizmet.ts sahneleri) burada sergilenir.
+ * resmi, uzun ahşap masa, cam oda. Bütün hizmetler (hizmet.ts sahneleri) üç
+ * kürsüde sırayla sergilenir (istasyon.ts); gerisi dekordur, tıklanmaz.
  *
  * Eksenler adadakiyle aynı; ofis katı HY yüksekte, koridor önde ve aşağıda.
  */
@@ -13,24 +13,19 @@ import { BufferGeometry, CanvasTexture, CylinderGeometry, ExtrudeGeometry, Group
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { R, grup, takim, yay, yazi, type Oturak } from "./kil";
 import { sergi } from "./hizmet";
+import { ISTASYONLAR } from "./istasyon";
 import { HIZMET_RENGI, SIMGELER, type SimgeAdi } from "./platform";
 
 export const HY = 2.6;
 const X0 = -17, X1 = 17, Z0 = -13, Z1 = 7, Z2 = 11, MER = [-7, -13] as const;
 
-/** Hizmetlerin yeri: [id, x, z]. Sıra src/lib/hizmetler.ts ile aynı; karakter önünde (z + 1,95) durur. */
-export const SERGI: [string, number, number][] = [
-  ["instagram-reklam", -14.9, -7.6], ["facebook-reklam", -11.5, -7.6], ["retargeting", -8.1, -7.6], ["olcum-altyapisi", -13.2, -3.1], ["raporlama", -9.8, -3.1],
-  ["google-arama", -3.2, -7.6], ["google-haritalar", 0.2, -7.6], ["performance-max", -3.2, -3.1], ["donusum-takibi", 0.2, -3.1],
-  ["web-sitesi", 5, -7.6], ["icerik-reels", 8.4, -7.6], ["sosyal-medya", 11.8, -7.6], ["tiktok", 15.1, -7.6], ["youtube", 6.7, -3.1], ["e-ticaret", 10.1, -3.1], ["yapay-zeka-asistani", 13.5, -3.1],
-];
-/** Ofisteki öteki duraklar: sitenin sayfaları */
-export const SAYFA: [string, number, number][] = [["surec", -6.6, 4.1], ["arge", 11.2, 4.2], ["hakkimizda", -5.3, -10.9], ["iletisim", 5.6, 3.2]];
+/** Karakterin durduğu yer: kürsünün önü; Hızlı Test'te kendisi */
+export const DURMA = ISTASYONLAR.map((i) => ({ ad: i.id, x: i.x, z: i.hizmetler.length ? i.z + 3.6 : i.z }));
 /** Kaydırınca yürünen yol; kapıdan uzun masaya */
 export const IC_YOL: [number, number][] = [[4, 10.3], [3, 9.2], [-4.5, 8.8], [-7, 8.65], [-13, 8.65], [-14.9, 8.4], [-14.9, 6], [-14.6, 1.2], [-12.9, -0.5], [-11.5, -0.7], [-6, -0.6], [-1.5, -0.7], [4, -0.6], [10, -0.7], [8.4, 0.6], [6.9, 2.4], [6.2, 4.8], [1, 5.3]];
 
 const DUVAR: [number, number, number, number][] = [
-  ...SERGI.map(([, x, v]) => [x - 1.3, v - 1.3, x + 1.3, v + 1.3] as [number, number, number, number]),
+  ...ISTASYONLAR.filter((i) => i.hizmetler.length).map(({ x, z: v }) => [x - 2.5, v - 2.5, x + 2.5, v + 2.5] as [number, number, number, number]),
   [-2, 2.55, 4, 3.85], [-8, 2.1, -5.2, 2.6], [-13.4, 2.6, -10.2, 4.4], [8.9, 1.7, 17, 1.9], [8.9, 1.7, 9.1, 3], [8.9, 5.2, 9.1, 7], [12.3, 3.2, 15.3, 5.2],
   ...[-14, -9, -1, 4, 9, 14].map((x) => [x - 1.5, -13, x + 1.5, -11.9] as [number, number, number, number]),
 ];
@@ -143,14 +138,9 @@ export function ofisKur(sahne: Scene) {
     k.silindir(x, HY + 0.02, v, 0.05, 0.32, 0.44, R.gece, 10).kutu(x, HY + 0.46, v, 0.6, 0.1, 0.6, renk, 0.04).kutu(x - Math.sin(a) * 0.29, HY + 0.58, v - Math.cos(a) * 0.29, 0.1 + Math.abs(Math.cos(a)) * 0.48, 0.66, 0.1 + Math.abs(Math.sin(a)) * 0.48, renk, 0.04);
     oturak.push({ x, y: HY + 0.5, z: v, yon: a });
   };
-  const yuzler: BufferGeometry[] = [], simgeler = simgeDokusu();
-  const EKRANDA: SimgeAdi[] = ["instagram", "google", "tiktok", "facebook", "youtube", "whatsapp", "haritalar", "meta", "analytics"];
+  const simgeler = simgeDokusu(), EKRAN = [R.gok, R.hardal, R.mavi, R.tugla];
   let ekranNo = 0;
-  const ekran = (x: number, y: number, v: number) => {
-    const ad = EKRANDA[ekranNo++ % EKRANDA.length], z = SIMGELER[ad].zemin;
-    yuzler.push(simgeYuzu(ad, 0.31).translate(x, y + 0.22, v - 0.035));
-    return ekranGovde(x, y, v, z[z.length >> 1]);
-  };
+  const ekran = (x: number, y: number, v: number) => ekranGovde(x, y, v, EKRAN[ekranNo++ % EKRAN.length]);
   const ekranGovde = (x: number, y: number, v: number, renk: string) => k.kutu(x, y, v + 0.14, 0.62, 0.03, 0.42, R.cizgi, 0).kutu(x, y + 0.02, v - 0.08, 0.62, 0.4, 0.03, R.lacivert, 0).kutu(x, y + 0.05, v - 0.06, 0.54, 0.33, 0.02, renk, 0);
   /* uzun ahşap masa ve sarkan lambalar */
   k.kutu(1, HY + 0.8, 3.2, 6.2, 0.16, 1.4, R.ahsap, 0.04).kutu(1, HY + 0.97, 3.2, 3.4, 0.02, 0.14, R.gece, 0);
@@ -192,57 +182,60 @@ export function ofisKur(sahne: Scene) {
   }
 
   /* ---- yazılar ---- */
-  const yere = (t: string, x: number, v: number, h: number) => { const o = yazi(t, h, "#FFFFFF"); o.rotation.x = -Math.PI / 2; o.position.set(x, HY + 0.09, v); g.add(o); };
-  yere("Instagram ve Facebook", -11.5, 0.3, 0.95); yere("Google", -1.5, 0.3, 0.95); yere("İçerik, site ve otomasyon", 10, 0.3, 0.95);
   const no = yazi("OFİS 12", 0.4, "#FFE2A8"); no.position.set(-14.9, HY + 3.06, Z1 + 0.12); g.add(no);
   const pc = yazi("PLAZA CUBES", 0.34, "#FFE2A8"); pc.position.set(11.4, 2, Z1 + 0.03); g.add(pc);
 
-  const ekranlar = new Mesh(mergeGeometries(yuzler)!, simgeler);
-  g.add(ekranlar);
-
-  /* ---- hizmetler: her biri kaidesinde, sırayla kurulur ---- */
-  const kareler: { id: string; s: Group; tabela: Group; x: number; z: number; f: (t: number, h: number) => void }[] = [];
-  let kurulan = 0;
-  const kur = (): boolean => {
-    if (kurulan >= SERGI.length) return false;
-    const [id, x, v] = SERGI[kurulan++], { simge, renk } = HIZMET_RENGI[id], s = new Group(), f = sergi(s, id, renk);
-    s.scale.setScalar(0.37);
-    s.position.set(x, HY + 0.56, v);
-    s.traverse((o) => { o.castShadow = false; });
-    g.add(s);
-    f(1 + kurulan, 0);
-    // masa: platformun renginde tezgâh, ön yüzünde simgeler; köşesinde direkli tabela
-    const m = new Kova(), t = new Kova(), on: BufferGeometry[] = [], ust: BufferGeometry[] = [], tabela = grup(g), n = simge.length, B = n > 1 ? 0.66 : 0.92, AR = B + 0.16, Y0 = 1.5 - (n > 1 ? 0.12 : 0);
-    m.kutu(x, HY + 0.04, v, 2.86, 0.12, 2.86, renk, 0.05).silindir(x + 1.2, HY + 0.1, v - 1.2, 0.045, 0.045, Y0 - 0.1, R.gece, 8);
-    simge.forEach((ad, i) => {
-      const d = i - (simge.length - 1) / 2, z = SIMGELER[ad].zemin, yan = z.length > 1 ? z[2] : z[0] === "#FFFFFF" ? "#E4E7EC" : z[0];
-      on.push(simgeYuzu(ad, 0.36).translate(x + d * 0.46, HY + 0.35, v + 1.235), simgeYuzu(ad, 0.36).rotateY(Math.PI / 2).translate(x + 1.235, HY + 0.35, v - d * 0.46));
-      t.kutu(0, (n - 1 - i) * AR - 0.05, 0, B + 0.1, B + 0.1, 0.2, yan, 0.09);
-      ust.push(simgeYuzu(ad, B - 0.06).translate(0, (n - 1 - i) * AR + B / 2, 0.103), simgeYuzu(ad, B - 0.06).rotateY(Math.PI).translate(0, (n - 1 - i) * AR + B / 2, -0.103));
-    });
+  /* ---- istasyonlar: bölümün ortasında tek kürsü; hizmetler üstünde sırayla durur ---- */
+  const BOY = 0.7, UST = HY + 0.96;
+  const kursuler = ISTASYONLAR.filter((i) => i.hizmetler.length).map(({ id, x, z: v, simge, renk, hizmetler }) => {
+    const m = new Kova(), t = new Kova(), ust: BufferGeometry[] = [], tabela = grup(g), sergiler = grup(g), B = 1.05, AR = B + 0.18, n = simge.length;
+    m.kutu(x, HY + 0.04, v, 5, 0.14, 5, renk, 0.06).silindir(x + 2.2, HY + 0.1, v - 2.2, 0.06, 0.06, 2.6, R.gece, 8);
     m.bitir(g);
-    g.add(new Mesh(mergeGeometries(on)!, simgeler));
+    simge.forEach((ad, i) => {
+      const z = SIMGELER[ad].zemin, y = (n - 1 - i) * AR;
+      t.kutu(0, y - 0.05, 0, B + 0.1, B + 0.1, 0.2, z[0] === "#FFFFFF" ? "#E4E7EC" : z[z.length >> 1], 0.12);
+      ust.push(simgeYuzu(ad, B - 0.1).translate(0, y + B / 2, 0.103), simgeYuzu(ad, B - 0.1).rotateY(Math.PI).translate(0, y + B / 2, -0.103));
+    });
     t.bitir(tabela);
     tabela.add(new Mesh(mergeGeometries(ust)!, simgeler));
     tabela.traverse((o) => { o.castShadow = false; });
-    tabela.position.set(x + 1.2, HY + Y0, v - 1.2);
-    kareler.push({ id, s, tabela, x, z: v, f });
+    tabela.position.set(x + 2.2, HY + 2.7, v - 2.2);
+    sergiler.position.set(x, UST, v);
+    return { id, x, z: v, tabela, sergiler, hizmetler, kurulu: [] as { id: string; s: Group; f: (t: number, h: number) => void }[], sira: 0, an: x * 0.1, pat: 1 };
+  });
+  /** Her çağrıda bir hizmet kurar: önce her kürsünün ilki, sonra ikincisi… */
+  const kur = (): boolean => {
+    const k1 = kursuler.filter((o) => o.kurulu.length < o.hizmetler.length).sort((a, b) => a.kurulu.length - b.kurulu.length)[0];
+    if (!k1) return false;
+    const id = k1.hizmetler[k1.kurulu.length], s = grup(k1.sergiler), f = sergi(s, id, HIZMET_RENGI[id].renk);
+    s.scale.setScalar(BOY);
+    s.traverse((o) => { o.castShadow = false; });
+    f(1 + k1.kurulu.length, 0);
+    s.visible = !k1.kurulu.length;
+    k1.kurulu.push({ id, s, f });
     return true;
   };
   return {
     g, oturak, kur,
-    /** Yalnızca karakterin yakınındakiler kıpırdar; açılan hizmet (secili) öne çıkar, parmakla döner, dokununca zıplar */
-    kare(t: number, q: Vector3, uzak: number, secili: { id: string; f: number; don: number; hop: number }) {
-      for (const o of kareler) {
-        const sec = o.id === secili.id, f = sec ? secili.f : 0;
-        if (sec || Math.hypot(o.x - q.x, o.z - q.z) < uzak) o.f(t + o.x + 20, f);
-        // tabela kameraya bakar, ara ara bir tur atar
-        const tur = (t * 0.16 + o.x * 0.13 + o.z * 0.07) % 1;
-        o.tabela.rotation.y = Math.PI / 4 + (tur > 0.86 ? (1 - Math.cos(((tur - 0.86) / 0.14) * Math.PI)) * Math.PI : 0);
-        // açılan hizmetin önünü komşu tabelalar kapatmasın
-        o.tabela.scale.setScalar(sec ? 1 : 1 - 0.5 * secili.f);
-        o.s.rotation.y = sec ? secili.don : 0;
-        o.s.position.y = HY + 0.56 + (sec ? Math.abs(Math.sin(secili.hop * Math.PI * 2)) * secili.hop * 0.5 : 0);
+    /** Yalnızca karakterin yakınındaki kürsüler kıpırdar. Açılan istasyonda seçilen hizmet durur; seçilmediyse kürsü sıradakine geçer */
+    kare(t: number, q: Vector3, uzak: number, secili: { ist: string; id: string; f: number; don: number; hop: number }, dt: number) {
+      for (const o of kursuler) {
+        const sec = o.id === secili.ist, f = sec ? secili.f : 0;
+        if (!o.kurulu.length) continue;
+        const istenen = sec ? o.kurulu.findIndex((a) => a.id === secili.id) : -1;
+        o.an += dt;
+        let yeni = o.sira;
+        if (istenen >= 0) { yeni = istenen; o.an = 0; }
+        else if (o.an > 5) { yeni = (o.sira + 1) % o.kurulu.length; o.an = 0; }
+        if (yeni !== o.sira) { o.kurulu[o.sira].s.visible = false; o.kurulu[yeni].s.visible = true; o.sira = yeni; o.pat = 0; }
+        o.pat = Math.min(1, o.pat + dt * 2.6);
+        if (sec || Math.hypot(o.x - q.x, o.z - q.z) < uzak) o.kurulu[o.sira].f(t + o.x + 20, f);
+        // yeni gelen hafif taşarak büyür
+        const p = o.pat - 1;
+        o.sergiler.scale.setScalar(Math.max(0.01, 1 + 2.7 * p * p * p + 1.7 * p * p));
+        o.sergiler.rotation.y = sec ? secili.don : 0;
+        o.sergiler.position.y = UST + (sec ? Math.abs(Math.sin(secili.hop * Math.PI * 2)) * secili.hop * 0.5 : 0);
+        o.tabela.rotation.y = Math.PI / 4 + Math.sin(t * 0.7 + o.x) * 0.22;
       }
     },
   };
