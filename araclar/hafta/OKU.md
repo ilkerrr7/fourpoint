@@ -10,3 +10,5 @@
 - Plan dosyasında `surum: 2` varsa `sayfa.js` çizimi `takip.js`'e bırakır (stil `takip.css`, 3B motor `web/`). Haftalar takvimden hesaplanır, hep dört hafta görünür.
 - Cevap `tur: "butce", donem: "hafta", hafta: <pazartesi>, kalem: { reklam: TL }` olarak gelir; CRM bunu haftalık sınır yapar.
 - Üretici `musteri-takip/uret.mjs` proje dosyalarındadır, kodu ve açık planı buraya yazmaz.
+
+Ödeme günü ve tahsilat (2 Ocak 2027): müşteri ödeme gününü sözleşmenin altındaki bölümde seçer (public/hafta/odeme-gunu.js, cevap `{ tur: "odemegunu", gun }`). CRM > Tahsilat imzayı ve günü ödemeye çevirir (public/panel/crm/tahsilat.js). Kayıtlar Worker + D1 fourpoint-tahsilat'ta (araclar/tahsilat), çünkü hatırlatma panel kapalıyken gider. Günler ve mesaj metni tek yerde: public/panel/crm/hatirlat.js. Worker'da GONDER "1" ve WA_ANAHTAR gizlisi yoksa mesaj çıkmaz.

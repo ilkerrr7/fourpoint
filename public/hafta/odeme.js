@@ -16,7 +16,7 @@ export async function odemeKur(kutu, { x, deneme, bitti }) {
   f.onsubmit = async (e) => {
     e.preventDefault(); b.disabled = true; de("Güvenli ödeme sayfası açılıyor");
     try {
-      const k = kod(), y = await sor({ is: "basla", kod: k, eposta: f.elements.eposta.value.trim(), telefon: f.elements.telefon.value, ...(deneme ? { deneme: true, ay: x.ay, odeme: x.odeme } : {}) });
+      const k = kod(), y = await sor({ is: "basla", kod: k, eposta: f.elements.eposta.value.trim(), telefon: f.elements.telefon.value, ...(deneme ? { deneme: true, ay: x.ay, odeme: x.odeme, devam: !!x.paket, ekstra: (x.ekstra ?? []).map((e) => e.ad) } : {}) });
       sessionStorage.setItem("fp-kod", k); f.hidden = true; de("");
       const c = document.createElement("iframe"); c.className = "kart"; c.title = "PayTR güvenli ödeme formu"; c.src = `https://www.paytr.com/odeme/guvenli/${encodeURIComponent(y.token)}`; f.after(c);
       // Sonuç yönlendirmeden değil, PayTR'nin sunucumuza yaptığı bildirimden okunur.

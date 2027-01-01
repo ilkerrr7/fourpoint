@@ -45,5 +45,5 @@ export function takvimKur({ P, D, H, bugun, buHafta, icerik, odak, haftaAd, ekle
   });
   pen.addEventListener("click", (e) => { if (e.target === pen || e.target.closest(".kpt")) pen.close(); });
   pen.addEventListener("close", () => { const i = L.findIndex((c) => c.ad === pen.getAttribute("aria-label")); pen.innerHTML = ""; ciz(); $(`[data-ic="${i}"]`, kutu)?.focus({ preventScroll: true }); document.dispatchEvent(new Event("takvimkapandi")); });
-  ciz(); return { ciz };
+  ciz(); return { ciz, ac: (id) => { const c = P.icerik.find((x) => x.id === id); if (c) ac(c); } };
 }
