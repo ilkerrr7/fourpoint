@@ -16,7 +16,13 @@ const PAKET = "/3d/hizmet.js";
  * gelince yaklaşır ve fareye doğru döner. Zayıf cihazda ve azaltılmış harekette
  * resmi kalır.
  */
-export function HizmetAdasi({ id, sizes, className = "" }: { id: string; sizes: string; className?: string }) {
+export function HizmetAdasi({ id, sizes, className = "", oyunda = false }: {
+  id: string;
+  sizes: string;
+  className?: string;
+  /** Oyun panelinde: telefonda büyük ada zaten çiziliyor, ikinci 3B sahne açılmaz */
+  oyunda?: boolean;
+}) {
   const kok = useRef<HTMLSpanElement>(null);
   const tuval = useRef<HTMLCanvasElement>(null);
   const [canli, setCanli] = useState(false);
@@ -25,6 +31,7 @@ export function HizmetAdasi({ id, sizes, className = "" }: { id: string; sizes: 
     const k = kok.current;
     const c = tuval.current;
     if (!k || !c || hafifMi() || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (oyunda && matchMedia("(pointer: coarse)").matches) return;
     const alan = k.closest<HTMLElement>("[data-kart]") ?? k;
     let kol: Kol | null = null;
     let istendi = false;
@@ -69,7 +76,7 @@ export function HizmetAdasi({ id, sizes, className = "" }: { id: string; sizes: 
       alan.removeEventListener("pointerleave", ayrildi);
       kol?.kapat();
     };
-  }, [id]);
+  }, [id, oyunda]);
 
   return (
     <span ref={kok} className={`mini-ada ${className}`} data-canli={canli || undefined} aria-hidden="true">

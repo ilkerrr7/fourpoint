@@ -1,16 +1,24 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge, Button } from "@/components/ui";
 import { hafifMi } from "@/lib/eski-tarayici";
+import type { PanelAdi } from "./OyunPaneli";
 import "./ada.css";
 import "./hero.css";
 
-type Durum = { nokta: number; aksam: number; oyun: boolean };
+const OyunPaneli = dynamic(() => import("./OyunPaneli").then((m) => m.OyunPaneli), { ssr: false });
+
+type Durum = { nokta: number; aksam: number; oyun: boolean; durak: number };
 type Ada = {
   ilerle: (p: number) => void;
-  oyna: (acik: boolean) => void;
+  oyna: (acik: boolean, acildi?: boolean) => void;
+  git: (i: number) => void;
+  tikla: (x: number, y: number) => void;
+  panel: (acik: boolean) => void;
+  etiketle: (l: (HTMLElement | null)[]) => void;
   yonver: (x: number, y: number) => void;
   cevir: (a: number) => void;
   zipla: () => void;
@@ -22,12 +30,28 @@ type Paket = { adaSahnesi: (tuval: HTMLCanvasElement, hareketsiz: boolean, bildi
 /** three.js dahil hazır paket; kaynağı araclar/bomonti-ada/ada.ts. */
 const PAKET = "/3d/ada.js";
 
-/** Karakterin yolda topladığı dört nokta. */
-const DURAKLAR = [
-  { ad: "Birahane Sokak, No 42", metin: "Tarihi Bomonti Bira Fabrikası'nın kapısındayız." },
-  { ad: "Bomontiada avlusu", metin: "Eski fabrikanın ortasında masalar, ağaçlar, akşam ışıkları." },
-  { ad: "Plaza Cubes", metin: "Merdivenden kemerli kapıya, girince sola, yukarı. Ofisimiz orada." },
-  { ad: "Hoş geldiniz", metin: "Kahveniz hazır. İşletmenizi bu masada birlikte konuşalım." },
+/** Kaydırınca toplanan dört nokta: üçü bizim işimiz, dördüncüsü ziyaretçi. */
+const NOKTALAR = [
+  { ad: "Birinci nokta: Instagram ve Facebook", metin: "Sizi henüz tanımayan ama ihtiyacı olan kişiye ulaşırız." },
+  { ad: "İkinci nokta: Google", metin: "Sizi o an arayanın karşısına siz çıkarsınız." },
+  { ad: "Üçüncü nokta: içerik, site ve otomasyon", metin: "Gelen kişinin göreceği videoyu, sayfayı ve mesajına gelecek cevabı hazırlarız." },
+  {
+    ad: "Dördüncü nokta sizsiniz",
+    metin: "İşletmeniz gelince şekil tamamlanır. Hesap sizin adınıza kalır, bütçeye siz karar verirsiniz, üç noktayı tek ekip yürütür.",
+  },
+];
+
+/** Oyundaki duraklar; sıra araclar/bomonti-ada/ada.ts içindeki GEZI ile aynıdır. */
+const DURAKLAR: { ad: string; panel: PanelAdi }[] = [
+  { ad: "Instagram ve Facebook", panel: "meta" },
+  { ad: "Google", panel: "google" },
+  { ad: "İçerik, site ve otomasyon", panel: "destek" },
+  { ad: "Dördüncü nokta", panel: "siz" },
+  { ad: "Hizmetler", panel: "hizmetler" },
+  { ad: "Nasıl çalışıyoruz", panel: "surec" },
+  { ad: "AR-GE", panel: "arge" },
+  { ad: "Hakkımızda", panel: "hakkimizda" },
+  { ad: "İletişim", panel: "iletisim" },
 ];
 
 const YONLER: Record<string, [number, number]> = {
@@ -37,8 +61,9 @@ const YONLER: Record<string, [number, number]> = {
 
 /**
  * Sitenin girişi: Bomonti adası. Kaydırdıkça karakter sokaktan ofise yürür;
- * "Kendin oyna" ile yön tuşlarına ya da parmağa geçer, adaya dağılan dört
- * noktayı toplar. Zayıf cihazda, azaltılmış harekette ya da 3B açılmazsa
+ * "Kendin oyna" ile yön tuşlarına, tıklamaya ya da parmağa geçer. İlk üç
+ * nokta hizmetleri açar, dördüncüsü ofistedir; onu da bulunca sitenin sayfaları
+ * adada gezilir (OyunPaneli). Esc paneli, panel kapalıysa oyunu kapatır. Zayıf cihazda, azaltılmış harekette ya da 3B açılmazsa
  * bölüm kısalır ve adanın resmi kalır (ada.css, "duran hâl").
  */
 export function BomontiAda() {
@@ -55,6 +80,12 @@ export function BomontiAda() {
   const [acilir, setAcilir] = useState(false);
   const [zorla, setZorla] = useState(false);
   const [oyun, setOyun] = useState(false);
+  const [panel, setPanel] = useState<PanelAdi | null>(null);
+  const [toplanan, setToplanan] = useState<PanelAdi[]>([]);
+  const etiketler = useRef<(HTMLButtonElement | null)[]>([]);
+  const acildi = toplanan.includes("siz");
+  const kapatRef = useRef<() => void>(() => {});
+  const panelRef = useRef<PanelAdi | null>(null);
 
   useEffect(() => {
     const k = kok.current;
@@ -69,6 +100,7 @@ export function BomontiAda() {
     }
     let bitti = false;
     let gorunur = false;
+    let sonDurak = -1;
     const olc = () => {
       const kutu = y.getBoundingClientRect();
       ada.current?.ilerle(-kutu.top / Math.max(1, kutu.height - window.innerHeight));
@@ -84,6 +116,13 @@ export function BomontiAda() {
         ada.current = adaSahnesi(c, false, (d) => {
           k.style.setProperty("--aksam", d.aksam.toFixed(3));
           setNokta(d.nokta);
+          if (d.durak === sonDurak) return;
+          sonDurak = d.durak;
+          if (d.oyun && d.durak >= 0) {
+            const ad = DURAKLAR[d.durak].panel;
+            setPanel(ad);
+            if (d.durak < 4) setToplanan((l) => (l.includes(ad) ? l : [...l, ad]));
+          }
         });
         olc();
         oynat();
@@ -108,6 +147,39 @@ export function BomontiAda() {
     };
   }, [zorla]);
 
+  const oncekiAcik = useRef(false);
+  useEffect(() => {
+    oncekiAcik.current = acildi;
+  }, [acildi]);
+
+  useEffect(() => {
+    panelRef.current = panel;
+    ada.current?.panel(panel !== null);
+  }, [panel]);
+
+  const panelKapat = useCallback(() => {
+    ada.current?.git(-1);
+    setPanel(null);
+  }, []);
+  /** Sıradaki noktaya yürür; panel varınca kendisi açılır. */
+  const yuru = useCallback((ad: PanelAdi) => {
+    setPanel(null);
+    ada.current?.git(DURAKLAR.findIndex((d) => d.panel === ad));
+  }, []);
+  /** Ada açıldıktan sonra: sayfa hemen açılır, karakter arkada oraya yürür. */
+  const gec = useCallback((ad: PanelAdi) => {
+    setPanel(ad);
+    ada.current?.git(DURAKLAR.findIndex((d) => d.panel === ad));
+  }, []);
+  const cik = useCallback(() => {
+    setPanel(null);
+    setToplanan((l) => (l.includes("siz") ? l : []));
+    setOyun(false);
+  }, []);
+  useEffect(() => {
+    kapatRef.current = () => (panelRef.current ? panelKapat() : cik());
+  }, [panelKapat, cik]);
+
   // Oyun açıkken sayfa durur, tuşlar karakteri yürütür
   useEffect(() => {
     oynaniyor.current = oyun;
@@ -117,7 +189,8 @@ export function BomontiAda() {
     window.scrollTo({ top: 0, behavior: "instant" });
     kokOge.style.overflow = "hidden";
     kokOge.setAttribute("data-oyunda", "");
-    ada.current?.oyna(true);
+    ada.current?.oyna(true, oncekiAcik.current);
+    ada.current?.etiketle(etiketler.current);
     const yonla = () => {
       let x = 0;
       let y = 0;
@@ -128,7 +201,8 @@ export function BomontiAda() {
       ada.current?.yonver(x, y);
     };
     const bas = (e: KeyboardEvent) => {
-      if (e.code === "Escape") return setOyun(false);
+      if (e.code === "Escape") return kapatRef.current();
+      if (panelRef.current) return;
       if (e.code === "Space" && !(e.target instanceof HTMLElement && e.target.closest("a,button"))) {
         e.preventDefault();
         ada.current?.zipla();
@@ -183,6 +257,8 @@ export function BomontiAda() {
       data-acilir={acilir || undefined}
       data-zorla={zorla || undefined}
       data-oyun={oyun || undefined}
+      data-panel={(oyun && panel) || undefined}
+      data-acildi={acildi || undefined}
     >
       <div ref={yol} className="ada-yol">
         <div
@@ -191,13 +267,15 @@ export function BomontiAda() {
             if (e.pointerType === "mouse") ada.current?.cevir((0.5 - e.clientX / window.innerWidth) * 0.7);
           }}
           onClick={(e) => {
-            if (!(e.target as HTMLElement).closest("a,button,.ada-kart,.ada-kol")) ada.current?.zipla();
+            if ((e.target as HTMLElement).closest("a,button,.ada-kart,.ada-kol,.oyun-panel,.oyun-cubuk")) return;
+            if (oyun) ada.current?.tikla(e.clientX, e.clientY);
+            else ada.current?.zipla();
           }}
         >
           <div className="ada-gece" aria-hidden="true" />
           <Image
-            src="/media/ofis/ada-giris.webp"
-            alt="Bomontiada'nın izometrik çizimi: hardal renkli kule, merdivenli kemerli kapısıyla gri taş bina, kiremit çatılı tuğla bina, masalı avlu ve teraslı cam bina"
+            src="/media/ofis/ada-avlu.webp"
+            alt="Bomontiada'nın izometrik çizimi: geniş merdivenli kemerli giriş, uzun gri salon, hardal bina, kiremit çatılı bina, teraslı cam bina ve masalı avlu"
             width={1400}
             height={1400}
             sizes="(min-width: 1280px) 1000px, 100vw"
@@ -212,7 +290,7 @@ export function BomontiAda() {
               <span className="hero-line hero-l2">nokta</span>
               <span className="hero-line hero-l3 text-accent">sizsiniz.</span>
             </h1>
-            <p className="ada-soz">Reklam, sosyal medya, web ve yapay zekâ tek ekipte. Kaydırın, ofise yürüyelim.</p>
+            <p className="ada-soz">Üç noktayı biz kurarız: Instagram ve Facebook, Google, içerik ve yazılım. Dördüncüsü işletmeniz.</p>
             <div className="ada-dugmeler">
               <Button variant="primary" size="sm" href="/iletisim">
                 Ücretsiz görüşme al
@@ -234,21 +312,24 @@ export function BomontiAda() {
               </div>
               {oyun ? (
                 <div>
-                  <strong>{nokta === 4 ? "Dördüncü nokta sizsiniz." : nokta ? `${nokta} nokta toplandı` : "Dört noktayı topla"}</strong>
+                  <strong>{acildi ? "Ada senin" : nokta === 3 ? "Dördüncü nokta ofiste" : "Üç noktayı topla"}</strong>
                   <span>
-                    {nokta === 4 ? (
-                      "Hepsini buldun. Sıradaki durak gerçek ofisimiz."
+                    {acildi ? (
+                      "Bir nesneye yürü ya da alttan seç, sayfası açılsın."
+                    ) : nokta === 3 ? (
+                      "Merdivenden kapıya çık, girince sola dön, yukarı."
                     ) : (
                       <>
-                        <span className="pointer-coarse:hidden">Ok tuşlarıyla yürü, boşlukla zıpla. Biri ofisin içinde.</span>
-                        <span className="hidden pointer-coarse:inline">Soldaki topuzu sürükle, zıplamak için adaya dokun. Biri ofisin içinde.</span>
+                        Her nokta hizmetlerimizin bir bölümünü açar.{" "}
+                        <span className="pointer-coarse:hidden">Ok tuşlarıyla yürü ya da gideceğin yere tıkla.</span>
+                        <span className="hidden pointer-coarse:inline">Gideceğin yere dokun ya da topuzu sürükle.</span>
                       </>
                     )}
                   </span>
                 </div>
               ) : (
                 <div className="ada-duraklar">
-                  {DURAKLAR.map((d, i) => (
+                  {NOKTALAR.map((d, i) => (
                     <div key={d.ad} className="ada-durak" data-acik={nokta === i + 1 || undefined}>
                       <strong>{d.ad}</strong>
                       <span>{d.metin}</span>
@@ -256,22 +337,48 @@ export function BomontiAda() {
                   ))}
                 </div>
               )}
-              {(oyun || nokta === 4) && (
+              {!oyun && nokta === 4 && (
                 <div className="mt-4 flex flex-wrap gap-2">
-                  {nokta === 4 && (
-                    <Button variant="primary" size="sm" href="/iletisim">
-                      Ofiste görüşelim
-                    </Button>
-                  )}
-                  {oyun && (
-                    <Button variant="secondary" size="sm" onClick={() => setOyun(false)}>
-                      Oyundan çık
-                    </Button>
-                  )}
+                  <Button variant="primary" size="sm" href="/iletisim">
+                    Ofiste görüşelim
+                  </Button>
                 </div>
               )}
             </div>
           </div>
+          {oyun && (
+            <>
+              {DURAKLAR.map((d, i) => (
+                <button
+                  key={d.panel}
+                  ref={(e) => {
+                    etiketler.current[i] = e;
+                  }}
+                  type="button"
+                  className="oyun-etiket"
+                  onClick={() => ada.current?.git(i)}
+                >
+                  {d.ad}
+                </button>
+              ))}
+              <button type="button" className="oyun-esc" onClick={() => kapatRef.current()} aria-label={panel ? "Paneli kapat" : "Siteye dön"}>
+                <span className="pointer-coarse:hidden">Esc</span>
+                <svg className="hidden pointer-coarse:block" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M4 4l12 12M16 4L4 16" />
+                </svg>
+              </button>
+              {acildi && (
+                <nav className="oyun-cubuk" aria-label="Adadaki sayfalar">
+                  {DURAKLAR.slice(4).map((d) => (
+                    <button key={d.panel} type="button" data-acik={panel === d.panel || undefined} onClick={() => gec(d.panel)}>
+                      {d.ad}
+                    </button>
+                  ))}
+                </nav>
+              )}
+              {panel && <OyunPaneli key={panel} ad={panel} toplanan={toplanan} kapat={panelKapat} yuru={yuru} gec={gec} />}
+            </>
+          )}
           <div
             ref={kol}
             className="ada-kol"

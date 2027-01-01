@@ -3,7 +3,6 @@
 import { motion } from "motion/react";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
-import { FourPointMark } from "@/components/decorative/FourPointMark";
 import { EASE_OUT_EXPO } from "@/lib/motion";
 import { SOZ } from "@/lib/sozler";
 
@@ -19,7 +18,6 @@ export function ClosingCTA() {
           viewport={{ once: true, amount: 0.4 }}
           transition={{ duration: 0.9, ease: EASE_OUT_EXPO }}
         >
-          <FourPointMark className="w-16 h-16 md:w-20 md:h-20 mb-10" zemin="mavi" />
           <h2 className="text-fg">
             İşletmenize birlikte bakalım.
           </h2>

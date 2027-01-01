@@ -3,36 +3,12 @@
 import { useRef } from "react";
 import { motion, useInView } from "motion/react";
 import { Container, SectionHeading, Card } from "@/components/ui";
+import { ARGE_PROJELERI, type ArGeDurumu } from "@/lib/ar-ge";
 import { EASE_OUT_EXPO } from "@/lib/motion";
-
-type Status = "Aktif" | "Geliştiriliyor" | "Yakında";
-
-const projects: { title: string; status: Status; desc: string }[] = [
-  {
-    title: "7/24 Reklam Otomasyonu",
-    status: "Geliştiriliyor",
-    desc: "Meta ve Google'da bütçeyi, kitleyi ve kreatif performansını gece gündüz izlemek için tasarlanan sistem.",
-  },
-  {
-    title: "Kreatif Yenileme",
-    status: "Geliştiriliyor",
-    desc: "Performansı düşmeye başlayan kreatifleri erkenden yakalayıp yenisini hazırlayan akış.",
-  },
-  {
-    title: "Ölçüm Altyapısı",
-    status: "Aktif",
-    desc: "Pixel ve Conversions API (CAPI) ile reklamdan gelen müşteriyi doğru ölçen kurulum.",
-  },
-  {
-    title: "Müşteri Rapor Paneli",
-    status: "Yakında",
-    desc: "Harcamanızı, gelen müşteriyi ve maliyetini tek ekrandan görebileceğiniz panel.",
-  },
-];
 
 // "Aktif" is the one live item, so it alone gets the brand sky blue (accent);
 // the in-progress states stay in the neutral greys of the palette.
-const STATUS_CLASS: Record<Status, string> = {
+const STATUS_CLASS: Record<ArGeDurumu, string> = {
   Aktif: "text-accent border-accent/40 bg-accent/10",
   Geliştiriliyor: "text-fg-muted border-deep bg-elevated",
   Yakında: "text-fg-subtle border-deep bg-elevated/60",
@@ -40,7 +16,7 @@ const STATUS_CLASS: Record<Status, string> = {
 
 // The dot in front of each label (effects.css): a pulse for the live item, a
 // slow breath for work in progress, a hollow ring for what has not started.
-const STATUS_DOT: Record<Status, string> = {
+const STATUS_DOT: Record<ArGeDurumu, string> = {
   Aktif: "status-dot--live",
   Geliştiriliyor: "status-dot--dev",
   Yakında: "status-dot--soon",
@@ -83,7 +59,7 @@ export function RnD() {
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
         >
-          {projects.map((project, index) => (
+          {ARGE_PROJELERI.map((project, index) => (
             <motion.div key={project.title} variants={card} className="h-full">
               <Card hover spotlight className="h-full p-6 md:p-8 flex flex-col">
                 <div className="flex items-start justify-between gap-4">
