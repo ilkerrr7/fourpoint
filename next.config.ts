@@ -110,6 +110,7 @@ const nextConfig: NextConfig = {
       { source: "/teklif/piscespro-ocak", destination: "/teklif/piscespro-ocak/index.html" },
       { source: "/teklif/elita-life", destination: "/teklif/elita-life/index.html" },
       { source: "/teklif/elita-ekstra", destination: "/teklif/elita-ekstra/index.html" },
+      { source: "/teklif/elita-hafta", destination: "/teklif/elita-hafta/index.html" },
       { source: "/teklif/seda-tan", destination: "/teklif/seda-tan/index.html" },
       { source: "/teklif/n-she", destination: "/teklif/n-she/index.html" },
       { source: "/teklif/n-she-hafta", destination: "/teklif/n-she-hafta/index.html" },
