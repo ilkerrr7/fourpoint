@@ -12,24 +12,27 @@ import { SOZ } from "@/lib/sozler";
 import { ADIMLAR } from "@/lib/surec";
 
 /** Ofisteki duraklar: hizmetin kendi id'si ya da sitenin bir sayfası */
-export type Sayfa = "siz" | "hizmetler" | "surec" | "arge" | "hakkimizda" | "iletisim";
+export type Sayfa = "hizmetler" | "surec" | "arge" | "hakkimizda" | "iletisim";
 export type PanelAdi = Sayfa | (string & {});
 
 const GRUPLAR = [...REKLAM_GRUPLARI, DESTEK_GRUBU];
-const SIRA = ["Birinci nokta", "İkinci nokta", "Üçüncü nokta"];
 
 type Kol = {
-  /** Karakterin başına gittiği hizmetler ve açtığı sayfalar */
-  toplanan: PanelAdi[];
+  /** Henüz açılmamış ilk hizmet; hepsi açıldıysa iletişim */
+  siradaki: { id: string; ad: string };
   kapat: () => void;
   yuru: (ad: PanelAdi) => void;
   gec: (ad: PanelAdi) => void;
+  /** Kamerayı hizmetin sergisine yaklaştırır; boş ad bırakır */
+  bak: (id: string) => void;
+  hoplat: () => void;
 };
 
-/** Oyunda bir durağa varınca açılan sayfa. Metinler sitenin kendi kaynaklarından gelir. */
-export function OyunPaneli({ ad, toplanan, kapat, yuru, gec }: Kol & { ad: PanelAdi }) {
+/** Oyunda bir durağın önünde Enter'a ya da düğmeye basınca açılan sayfa. Metinler sitenin kendi kaynaklarından gelir. */
+export function OyunPaneli({ ad, siradaki, kapat, yuru, gec, bak, hoplat }: Kol & { ad: PanelAdi }) {
   const kutu = useRef<HTMLDivElement>(null);
   const [secilen, setHizmet] = useState<Hizmet | null>(null);
+  const [adim, setAdim] = useState(0);
   const baslik = `oyun-${ad}`;
 
   useEffect(() => {
@@ -37,17 +40,30 @@ export function OyunPaneli({ ad, toplanan, kapat, yuru, gec }: Kol & { ad: Panel
   }, []);
   useEffect(() => {
     kutu.current?.scrollTo({ top: 0 });
-  }, [secilen]);
+  }, [secilen, adim]);
 
-  const acildi = toplanan.includes("siz");
   const no = GRUPLAR.findIndex((g) => g.hizmetler.some((h) => h.id === ad));
   const hizmet = secilen ?? GRUPLAR[no]?.hizmetler.find((h) => h.id === ad);
-  const siradaki = GRUPLAR.find((g) => !g.hizmetler.some((h) => toplanan.includes(h.id)));
+  const acik = hizmet?.id ?? "";
+  const adimSec = (i: number) => {
+    setAdim(i);
+    hoplat();
+  };
+  const sec = (h: Hizmet | null) => {
+    setAdim(0);
+    setHizmet(h);
+  };
+
+  // açık hizmet sahnede öne gelir, panel kapanınca yerine döner
+  useEffect(() => {
+    bak(acik);
+    return () => bak("");
+  }, [acik, bak]);
 
   return (
-    <div ref={kutu} className="oyun-panel" role="dialog" aria-labelledby={baslik} tabIndex={-1}>
+    <div ref={kutu} className="oyun-panel" data-hizmet={acik ? "" : undefined} role="dialog" aria-labelledby={baslik} tabIndex={-1}>
       {hizmet ? (
-        <HizmetDetayi hizmet={hizmet} id={baslik} ust={secilen ? undefined : SIRA[no] + ": " + GRUPLAR[no].menuBaslik} don={secilen ? () => setHizmet(null) : undefined} />
+        <HizmetDetayi hizmet={hizmet} id={baslik} ust={secilen ? undefined : GRUPLAR[no].menuBaslik} don={secilen ? () => sec(null) : undefined} adim={adim} adimSec={adimSec} />
       ) : ad === "hizmetler" ? (
         <>
           <p className="oyun-ust">Hizmetler</p>
@@ -55,12 +71,10 @@ export function OyunPaneli({ ad, toplanan, kapat, yuru, gec }: Kol & { ad: Panel
           {GRUPLAR.map((g) => (
             <section key={g.id}>
               <h3 className="oyun-ara">{g.menuBaslik}</h3>
-              <Kartlar hizmetler={g.hizmetler} sec={setHizmet} />
+              <Kartlar hizmetler={g.hizmetler} sec={sec} />
             </section>
           ))}
         </>
-      ) : ad === "siz" ? (
-        <Siz id={baslik} />
       ) : ad === "surec" ? (
         <>
           <p className="oyun-ust">Nasıl çalışıyoruz</p>
@@ -140,31 +154,24 @@ export function OyunPaneli({ ad, toplanan, kapat, yuru, gec }: Kol & { ad: Panel
       )}
 
       <div className="oyun-alt">
-        {!acildi && no >= 0 && (
-          <Button variant="primary" size="md" onClick={() => yuru(siradaki ? siradaki.hizmetler[0].id : "siz")}>
-            {siradaki ? `Sıradaki: ${siradaki.menuBaslik}` : "Dördüncü noktaya yürü"}
+        {hizmet && adim < ADIMLARI.length - 1 && (
+          <Button variant="primary" size="md" onClick={() => adimSec(adim + 1)}>
+            {ADIMLARI[adim + 1]}
           </Button>
         )}
-        {ad === "siz" && (
-          <>
-            <Button variant="primary" size="md" onClick={() => gec("iletisim")}>
-              İşletmemi anlatayım
-            </Button>
-            <Button variant="secondary" size="md" onClick={() => gec("hizmetler")}>
-              Hizmetleri gezeyim
-            </Button>
-          </>
-        )}
-        {acildi && ad !== "iletisim" && ad !== "siz" && (
-          <Button variant="primary" size="md" onClick={() => gec("iletisim")}>
-            İletişime geç
+        {hizmet && adim === ADIMLARI.length - 1 && !secilen && (
+          <Button variant="primary" size="md" onClick={() => yuru(siradaki.id)}>
+            Sıradaki: {siradaki.ad}
           </Button>
         )}
-        {ad !== "siz" && (
-          <Button variant="secondary" size="md" onClick={kapat}>
-            Ofise dön
+        {ad !== "iletisim" && (!hizmet || adim === ADIMLARI.length - 1) && (
+          <Button variant={hizmet && !secilen ? "secondary" : "primary"} size="md" onClick={() => gec("iletisim")}>
+            {hizmet ? "Bunu konuşalım" : "İletişime geç"}
           </Button>
         )}
+        <Button variant="secondary" size="md" onClick={kapat}>
+          Ofise dön
+        </Button>
       </div>
     </div>
   );
@@ -186,7 +193,17 @@ function Kartlar({ hizmetler, sec }: { hizmetler: Hizmet[]; sec: (h: Hizmet) => 
   );
 }
 
-function HizmetDetayi({ hizmet: h, id, ust, don }: { hizmet: Hizmet; id: string; ust?: string; don?: () => void }) {
+/** Hizmetin üç adımı; düğme, Enter ya da üstteki sekmeler ilerletir */
+const ADIMLARI = ["Eksik ne?", "Ne yapıyoruz?", "Elinize ne geçiyor?"];
+
+function HizmetDetayi({ hizmet: h, id, ust, don, adim, adimSec }: {
+  hizmet: Hizmet;
+  id: string;
+  ust?: string;
+  don?: () => void;
+  adim: number;
+  adimSec: (i: number) => void;
+}) {
   return (
     <>
       {ust && <p className="oyun-ust">{ust}</p>}
@@ -195,75 +212,41 @@ function HizmetDetayi({ hizmet: h, id, ust, don }: { hizmet: Hizmet; id: string;
           Tüm kartlar
         </button>
       )}
-      <div className="hizmet-kart" data-kart="">
-        <HizmetAdasi oyunda id={h.id} sizes="480px" className="oyun-buyuk rounded-[24px]" />
-      </div>
       <h2 id={id}>{h.title}</h2>
-      <p className="oyun-metin">{h.eksik}</p>
-      <h3 className="oyun-ara">Ne yapıyoruz?</h3>
-      <ul className="oyun-madde">
-        {h.yapiyoruz.map((m) => (
-          <li key={m}>{m}</li>
+      <div className="oyun-sekme">
+        {ADIMLARI.map((a, i) => (
+          <button key={a} type="button" aria-pressed={adim === i} onClick={() => adimSec(i)}>
+            {a}
+          </button>
         ))}
-      </ul>
-      <h3 className="oyun-ara">Elinize ne geçiyor?</h3>
-      <ul className="oyun-madde">
-        {h.teslimler.map((m) => (
-          <li key={m}>{m}</li>
-        ))}
-      </ul>
-      {h.sure && (
-        <p className="oyun-sure">
-          <strong>{h.sureEtiketi ?? "Süre"}</strong> {h.sure}
-        </p>
-      )}
-      {h.not && (
-        <p className="oyun-sure">
-          <strong>{h.not.baslik}</strong> {h.not.metin}
-        </p>
-      )}
-      <Link href={`/hizmetler#${h.id}`} className="oyun-bag">
-        Sayfasında açın
-      </Link>
-    </>
-  );
-}
-
-/** "Dördüncü nokta sizsiniz": markanın fikri ve işin nasıl bölüşüldüğü. */
-function Siz({ id }: { id: string }) {
-  return (
-    <>
-      <p className="oyun-ust">Dördüncü nokta</p>
-      <h2 id={id}>Dördüncü nokta sizsiniz.</h2>
-      <p className="oyun-metin">
-        Ofiste gezdiğiniz üç bölüm bizim işimiz, dördüncü nokta işletmeniz. Adımız da buradan okunur: Four Point, dört noktayı aynı masada
-        buluşturan ekiptir. Siz gelince şekil tamamlanır.
-      </p>
-      <ol className="oyun-dort">
-        <li>
-          <strong>Instagram ve Facebook</strong>
-          <span>Sizi henüz tanımayan kişiye ulaşırız.</span>
-        </li>
-        <li>
-          <strong>Google</strong>
-          <span>Sizi o an arayanın karşısına çıkarırız.</span>
-        </li>
-        <li>
-          <strong>İçerik, site ve otomasyon</strong>
-          <span>Gelen kişinin göreceği videoyu, sayfayı ve mesajına gelecek cevabı hazırlarız.</span>
-        </li>
-        <li>
-          <strong>Siz</strong>
-          <span>İşinizi en iyi siz bilirsiniz. Neyin yayına gireceğine ve ne kadar harcanacağına siz karar verirsiniz.</span>
-        </li>
-      </ol>
-      <h3 className="oyun-ara">Masaya ne koyuyoruz?</h3>
-      <ul className="oyun-madde">
-        <li>Reklam hesabı sizin adınıza kalır, şifrenizi istemeyiz.</li>
-        <li>Onayınız olmadan tek kuruş harcanmaz.</li>
-        <li>Ne harcandığını ve ne geldiğini {SOZ.haftalikOzet} yazarız.</li>
-        <li>Görüşmeden sonra {SOZ.yaziliDonus} içinde yazılı teklif alırsınız.</li>
-      </ul>
+      </div>
+      <div key={adim} className="oyun-adim" aria-live="polite">
+        {adim === 0 && <p className="oyun-metin">{h.eksik}</p>}
+        {adim > 0 && (
+          <ul className="oyun-madde">
+            {(adim === 1 ? h.yapiyoruz : h.teslimler).map((m, i) => (
+              <li key={m} style={{ animationDelay: `${i * 90}ms` }}>
+                {m}
+              </li>
+            ))}
+          </ul>
+        )}
+        {adim === 2 && h.sure && (
+          <p className="oyun-sure">
+            <strong>{h.sureEtiketi ?? "Süre"}</strong> {h.sure}
+          </p>
+        )}
+        {adim === 2 && h.not && (
+          <p className="oyun-sure">
+            <strong>{h.not.baslik}</strong> {h.not.metin}
+          </p>
+        )}
+        {adim === 2 && (
+          <Link href={`/hizmetler#${h.id}`} className="oyun-bag">
+            Sayfasında açın
+          </Link>
+        )}
+      </div>
     </>
   );
 }
