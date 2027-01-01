@@ -108,6 +108,7 @@ const nextConfig: NextConfig = {
       { source: "/panel", destination: "/panel/index.html" },
       { source: "/teklif/pisces-pro", destination: "/teklif/pisces-pro/index.html" },
       { source: "/teklif/piscespro-ocak", destination: "/teklif/piscespro-ocak/index.html" },
+      { source: "/teklif/piscespro-plan", destination: "/teklif/piscespro-plan/index.html" },
       { source: "/teklif/elita-life", destination: "/teklif/elita-life/index.html" },
       { source: "/teklif/elita-ekstra", destination: "/teklif/elita-ekstra/index.html" },
       { source: "/teklif/elita-hafta", destination: "/teklif/elita-hafta/index.html" },
@@ -149,6 +150,17 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: permissionsPolicy },
           { key: "X-DNS-Prefetch-Control", value: "on" },
+        ],
+      },
+      // Bu planın videoları şifrelidir, tarayıcıda çözülüp blob olarak oynar. Yalnız bu sayfada media-src'ye blob: eklenir.
+      {
+        source: "/teklif/piscespro-plan",
+        headers: [
+          {
+            key: CSP_REPORT_ONLY ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy",
+            value: csp.replace("media-src 'self'", "media-src 'self' blob:"),
+          },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
       },
     ];
