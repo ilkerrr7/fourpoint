@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { soyle, sus } from "@/lib/ada-ses";
+import { sesAc, sesBeklet, sesKapat, soyle, sus } from "@/lib/ada-ses";
 
 export type SunumSahnesi = { ses: string; ad: string; metin: string };
 
@@ -60,7 +60,8 @@ export function useSunum({ yol, sahneler, sahne, hazir, oyun, liste }: {
   const sesAyarla = useCallback((acik: boolean) => {
     sesliRef.current = acik;
     setSesli(acik);
-    if (!acik) sus();
+    if (acik) sesAc();
+    else sesKapat();
   }, []);
 
   const oynat = useCallback(
@@ -161,14 +162,14 @@ export function useSunum({ yol, sahneler, sahne, hazir, oyun, liste }: {
     const y = yol.current;
     if (!y) return;
     const izle = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) sus();
+      sesBeklet(!e.isIntersecting);
     });
     izle.observe(y);
     return () => {
       izle.disconnect();
       // eslint-disable-next-line react-hooks/exhaustive-deps -- sayaç, öğe değil
       is.current++;
-      sus();
+      sesKapat();
     };
   }, [yol]);
 

@@ -9,6 +9,7 @@ const SUZ = [["", "Hepsi"], ["biz", "Four Point"], ["siz", "Siz"], ["onay", "Ona
 
 export function kayitlar({ P, Y, aralik, haftaAd, ekle }) {
   const L = (P.kayit ?? []).map((k) => ({ kim: "biz", grup: "is", ...k }));
+  for (const x of P.rapor ?? []) L.push({ t: x.t, kim: "biz", grup: "rapor", ad: x.baslik, ne: x.sayi.map(([a, d]) => `${a}: ${d}`).join(", "), uzun: x.metin });
   for (const x of P.sonuc ?? []) L.push({ t: ekle(x.bit, 1), kim: "biz", grup: "rapor", ad: `${aralik(x.t, x.bit)} sonuçları`, ne: `${tl(x.harcama)} harcandı, ${say(x.yazan)} kişi yazdı, kişi başı ${tl(x.harcama / x.yazan)}.` });
   // Aynı gün aynı iş birkaç kez işaretlenip kaldırıldıysa yalnız son hâli yazılır.
   const sonIs = new Map(); Y.forEach((y, i) => y.tur === "is" && sonIs.set(`${y.id}|${gun(y.zaman)}`, i));

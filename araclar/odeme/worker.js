@@ -4,7 +4,7 @@
 // Tutar tarayıcıdan alınmaz: şifreli plan ve imza kaydı buradan açılır, sayfadaki hesabın aynısı yapılır.
 // Kart bilgisi buraya hiç gelmez, PayTR'nin çerçevesine girilir. Belge: https://dev.paytr.com/iframe-api
 import { coz, ozet, sifrele } from "./veri.js";
-import { hesap, sunulanHal } from "./sozlesme-metin.js";
+import { hesap, odemeler, sunulanHal, taksit } from "./sozlesme-metin.js";
 
 const KOD = /^[a-z0-9]{16,40}$/, OID = /^FP[A-Z0-9]{10,60}$/, SITE = "https://fourpointmedya.com", SAATLIK = 10;
 const json = (x, status = 200) => Response.json(x, { status, headers: { "Cache-Control": "no-store" } });
@@ -48,7 +48,7 @@ async function basla(g, env) {
     if (k.odendi || (await env.DB.prepare("SELECT 1 FROM odeme WHERE kod = ? AND no = ? AND durum = 'odendi' AND deneme = 0").bind(h, k.v.no).first())) return json({ hata: "odendi" }, 409);
     x = k.v; zaman = k.zaman;
   }
-  if (!["kart1", "kart3"].includes(x.odeme) || !S.sure.some(([a]) => a === x.ay) || x.no !== S.no) return json({ hata: "degisti" }, 409);
+  if (!taksit(x.odeme) || !odemeler(S).includes(x.odeme) || !S.sure.some(([a]) => a === x.ay) || x.no !== S.no) return json({ hata: "degisti" }, 409);
   const tl = hesap({ ...S, gun: gun(zaman) }, x.ay).toplam;
   if (!(tl > 0)) return json({ hata: "kapali" }, 503);
   // Plan imzadan sonra değiştiyse müşteri imzaladığından başka bir tutar görmesin.
@@ -56,7 +56,7 @@ async function basla(g, env) {
 
   const tutar = Math.round(tl * 100), oid = `FP${Date.now().toString(36)}${[...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join("")}`.toUpperCase();
   const sepet = b64(utf.encode(JSON.stringify([[`Dijital ajans hizmeti, ${x.ay} ay (${x.no})`, tl.toFixed(2), 1]])));
-  const tek = x.odeme === "kart1" ? "1" : "0", enCok = x.odeme === "kart3" ? "3" : "0", dm = deneme ? "1" : "0", adres = String(ip || "").slice(0, 39);
+  const t = taksit(x.odeme), tek = t === 1 ? "1" : "0", enCok = t > 1 ? String(t) : "0", dm = deneme ? "1" : "0", adres = String(ip || "").slice(0, 39);
   const token = await imza(env.PAYTR_NO + adres + oid + eposta + tutar + sepet + tek + enCok + "TL" + dm + env.PAYTR_TUZ, env.PAYTR_ANAHTAR);
   // Kayıt token'dan önce yazılır: bildirim geldiğinde satır her zaman vardır.
   const s = await sifrele(kod, { tur: "ajans", no: x.no, olay: "odeme", yol: "paytr", oid });

@@ -9,9 +9,11 @@
  *
  * Eksenler adadakiyle aynı; ofis katı HY yüksekte, koridor önde ve aşağıda.
  */
-import { BufferGeometry, CylinderGeometry, ExtrudeGeometry, Group, MeshLambertMaterial, Scene, Shape, TorusGeometry, Vector3 } from "three";
+import { BufferGeometry, CanvasTexture, CylinderGeometry, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, Scene, Shape, SRGBColorSpace, TorusGeometry, Vector3 } from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { R, grup, takim, yay, yazi, type Oturak } from "./kil";
 import { sergi } from "./hizmet";
+import { HIZMET_RENGI, SIMGELER, type SimgeAdi } from "./platform";
 
 export const HY = 2.6;
 const X0 = -17, X1 = 17, Z0 = -13, Z1 = 7, Z2 = 11, MER = [-7, -13] as const;
@@ -42,6 +44,36 @@ export const icGecer = (x: number, v: number) => {
 export const cikista = (x: number, v: number) => v > 10.35 && x > 3 && x < 5;
 
 const HALI = "#77717C", DUV = "#6A5F66", ALT = "#584E55", KOLTUK = "#B98D66", PUF = "#7A5A48";
+
+/* Platform simgeleri tek dokuda: masalardaki ve ekranlardaki levhalar buradan keser */
+const ADLAR = Object.keys(SIMGELER) as SimgeAdi[], SUTUN = 4, HUCRE = 256;
+function simgeDokusu() {
+  const t = document.createElement("canvas"), c = t.getContext("2d")!;
+  t.width = t.height = SUTUN * HUCRE;
+  ADLAR.forEach((ad, i) => {
+    const s = SIMGELER[ad], x = (i % SUTUN) * HUCRE, y = Math.floor(i / SUTUN) * HUCRE, b = (HUCRE * 0.7) / s.kutu;
+    const gr = c.createLinearGradient(x + HUCRE * 0.15, y + HUCRE, x + HUCRE * 0.85, y);
+    s.zemin.forEach((r, j) => gr.addColorStop(s.zemin.length > 1 ? j / (s.zemin.length - 1) : 0, r));
+    c.fillStyle = gr;
+    c.fillRect(x, y, HUCRE, HUCRE);
+    for (const [d, renk, dx = 0, dy = 0] of s.yol) {
+      c.setTransform(b, 0, 0, b, x + HUCRE * 0.15 + dx * b, y + HUCRE * 0.15 + dy * b);
+      c.fillStyle = renk;
+      c.fill(new Path2D(d));
+    }
+    c.setTransform(1, 0, 0, 1, 0, 0);
+  });
+  const d = new CanvasTexture(t);
+  d.colorSpace = SRGBColorSpace;
+  d.anisotropy = 8;
+  return new MeshBasicMaterial({ map: d });
+}
+/** Simgenin yüzü, +z'ye bakar; w x h levhanın ortasına oturur */
+function simgeYuzu(ad: SimgeAdi, b: number) {
+  const i = ADLAR.indexOf(ad), g = new PlaneGeometry(b, b), u = g.attributes.uv;
+  for (let j = 0; j < 4; j++) u.setXY(j, ((i % SUTUN) + 0.02 + u.getX(j) * 0.96) / SUTUN, 1 - (Math.floor(i / SUTUN) + 1 - 0.02 - u.getY(j) * 0.96) / SUTUN);
+  return g;
+}
 
 export function ofisKur(sahne: Scene) {
   const T = takim(12), { Kova } = T, g = grup(sahne), k = new Kova();
@@ -111,7 +143,15 @@ export function ofisKur(sahne: Scene) {
     k.silindir(x, HY + 0.02, v, 0.05, 0.32, 0.44, R.gece, 10).kutu(x, HY + 0.46, v, 0.6, 0.1, 0.6, renk, 0.04).kutu(x - Math.sin(a) * 0.29, HY + 0.58, v - Math.cos(a) * 0.29, 0.1 + Math.abs(Math.cos(a)) * 0.48, 0.66, 0.1 + Math.abs(Math.sin(a)) * 0.48, renk, 0.04);
     oturak.push({ x, y: HY + 0.5, z: v, yon: a });
   };
-  const ekran = (x: number, y: number, v: number) => k.kutu(x, y, v + 0.14, 0.62, 0.03, 0.42, R.cizgi, 0).kutu(x, y + 0.02, v - 0.08, 0.62, 0.4, 0.03, R.cizgi, 0).kutu(x, y + 0.05, v - 0.06, 0.54, 0.33, 0.02, R.gok, 0);
+  const yuzler: BufferGeometry[] = [], simgeler = simgeDokusu();
+  const EKRANDA: SimgeAdi[] = ["instagram", "google", "tiktok", "facebook", "youtube", "whatsapp", "haritalar", "meta", "analytics"];
+  let ekranNo = 0;
+  const ekran = (x: number, y: number, v: number) => {
+    const ad = EKRANDA[ekranNo++ % EKRANDA.length], z = SIMGELER[ad].zemin;
+    yuzler.push(simgeYuzu(ad, 0.31).translate(x, y + 0.22, v - 0.035));
+    return ekranGovde(x, y, v, z[z.length >> 1]);
+  };
+  const ekranGovde = (x: number, y: number, v: number, renk: string) => k.kutu(x, y, v + 0.14, 0.62, 0.03, 0.42, R.cizgi, 0).kutu(x, y + 0.02, v - 0.08, 0.62, 0.4, 0.03, R.lacivert, 0).kutu(x, y + 0.05, v - 0.06, 0.54, 0.33, 0.02, renk, 0);
   /* uzun ahşap masa ve sarkan lambalar */
   k.kutu(1, HY + 0.8, 3.2, 6.2, 0.16, 1.4, R.ahsap, 0.04).kutu(1, HY + 0.97, 3.2, 3.4, 0.02, 0.14, R.gece, 0);
   for (const x of [-1.5, 3.5]) k.kutu(x, HY + 0.02, 3.2, 0.2, 0.8, 1.1, R.ahsapKoyu, 0.02);
@@ -157,18 +197,36 @@ export function ofisKur(sahne: Scene) {
   const no = yazi("OFİS 12", 0.4, "#FFE2A8"); no.position.set(-14.9, HY + 3.06, Z1 + 0.12); g.add(no);
   const pc = yazi("PLAZA CUBES", 0.34, "#FFE2A8"); pc.position.set(11.4, 2, Z1 + 0.03); g.add(pc);
 
+  const ekranlar = new Mesh(mergeGeometries(yuzler)!, simgeler);
+  g.add(ekranlar);
+
   /* ---- hizmetler: her biri kaidesinde, sırayla kurulur ---- */
-  const kareler: { id: string; s: Group; x: number; z: number; f: (t: number, h: number) => void }[] = [];
+  const kareler: { id: string; s: Group; tabela: Group; x: number; z: number; f: (t: number, h: number) => void }[] = [];
   let kurulan = 0;
   const kur = (): boolean => {
     if (kurulan >= SERGI.length) return false;
-    const [id, x, v] = SERGI[kurulan++], s = new Group(), f = sergi(s, id);
+    const [id, x, v] = SERGI[kurulan++], { simge, renk } = HIZMET_RENGI[id], s = new Group(), f = sergi(s, id, renk);
     s.scale.setScalar(0.37);
     s.position.set(x, HY + 0.56, v);
     s.traverse((o) => { o.castShadow = false; });
     g.add(s);
     f(1 + kurulan, 0);
-    kareler.push({ id, s, x, z: v, f });
+    // masa: platformun renginde tezgâh, ön yüzünde simgeler; köşesinde direkli tabela
+    const m = new Kova(), t = new Kova(), on: BufferGeometry[] = [], ust: BufferGeometry[] = [], tabela = grup(g), n = simge.length, B = n > 1 ? 0.66 : 0.92, AR = B + 0.16, Y0 = 1.5 - (n > 1 ? 0.12 : 0);
+    m.kutu(x, HY + 0.04, v, 2.86, 0.12, 2.86, renk, 0.05).silindir(x + 1.2, HY + 0.1, v - 1.2, 0.045, 0.045, Y0 - 0.1, R.gece, 8);
+    simge.forEach((ad, i) => {
+      const d = i - (simge.length - 1) / 2, z = SIMGELER[ad].zemin, yan = z.length > 1 ? z[2] : z[0] === "#FFFFFF" ? "#E4E7EC" : z[0];
+      on.push(simgeYuzu(ad, 0.36).translate(x + d * 0.46, HY + 0.35, v + 1.235), simgeYuzu(ad, 0.36).rotateY(Math.PI / 2).translate(x + 1.235, HY + 0.35, v - d * 0.46));
+      t.kutu(0, (n - 1 - i) * AR - 0.05, 0, B + 0.1, B + 0.1, 0.2, yan, 0.09);
+      ust.push(simgeYuzu(ad, B - 0.06).translate(0, (n - 1 - i) * AR + B / 2, 0.103), simgeYuzu(ad, B - 0.06).rotateY(Math.PI).translate(0, (n - 1 - i) * AR + B / 2, -0.103));
+    });
+    m.bitir(g);
+    g.add(new Mesh(mergeGeometries(on)!, simgeler));
+    t.bitir(tabela);
+    tabela.add(new Mesh(mergeGeometries(ust)!, simgeler));
+    tabela.traverse((o) => { o.castShadow = false; });
+    tabela.position.set(x + 1.2, HY + Y0, v - 1.2);
+    kareler.push({ id, s, tabela, x, z: v, f });
     return true;
   };
   return {
@@ -177,7 +235,12 @@ export function ofisKur(sahne: Scene) {
     kare(t: number, q: Vector3, uzak: number, secili: { id: string; f: number; don: number; hop: number }) {
       for (const o of kareler) {
         const sec = o.id === secili.id, f = sec ? secili.f : 0;
-        if (sec || Math.hypot(o.x - q.x, o.z - q.z) < uzak) o.f(t + o.x, f);
+        if (sec || Math.hypot(o.x - q.x, o.z - q.z) < uzak) o.f(t + o.x + 20, f);
+        // tabela kameraya bakar, ara ara bir tur atar
+        const tur = (t * 0.16 + o.x * 0.13 + o.z * 0.07) % 1;
+        o.tabela.rotation.y = Math.PI / 4 + (tur > 0.86 ? (1 - Math.cos(((tur - 0.86) / 0.14) * Math.PI)) * Math.PI : 0);
+        // açılan hizmetin önünü komşu tabelalar kapatmasın
+        o.tabela.scale.setScalar(sec ? 1 : 1 - 0.5 * secili.f);
         o.s.rotation.y = sec ? secili.don : 0;
         o.s.position.y = HY + 0.56 + (sec ? Math.abs(Math.sin(secili.hop * Math.PI * 2)) * secili.hop * 0.5 : 0);
       }

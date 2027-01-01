@@ -15,7 +15,7 @@
  */
 import {
   BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, Color, ConeGeometry,
-  CylinderGeometry, DirectionalLight, ExtrudeGeometry, HemisphereLight, 
+  CylinderGeometry, DirectionalLight, ExtrudeGeometry, HemisphereLight, IcosahedronGeometry, InstancedMesh, Object3D,
   Mesh, MeshBasicMaterial, MeshLambertMaterial, OrthographicCamera, PCFShadowMap, Plane, PlaneGeometry, PointLight, Points, PointsMaterial, Raycaster, Scene,
   Shape, SphereGeometry, TorusGeometry, TubeGeometry, Vector2, Vector3, WebGLRenderer, AdditiveBlending,
 } from "three";
@@ -60,7 +60,7 @@ type Ada = {
   /** Mekânda yapılacak iş: sahneye çık, masaya otur, ışıkları yak; ikinci kez basınca biter */
   yap: (ad: string) => void };
 
-export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir: (d: Durum) => void): Ada {
+export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir: (d: Durum) => void, ses: (ad: string) => void = () => {}): Ada {
   const cizer = new WebGLRenderer({ canvas: tuval, antialias: true, alpha: true, powerPreference: "high-performance" });
   cizer.shadowMap.enabled = true;
   cizer.shadowMap.type = PCFShadowMap;
@@ -464,6 +464,70 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
     return o;
   });
 
+  /* ---- küçük parçalar: toz, konfeti, ışıltı. Ölen tanenin boyu sıfırdır, yeri yenisine kalır ---- */
+  type Tane = { x: number; y: number; z: number; a: number; b: number; c: number; omur: number; son: number; boy: number; agir: number; don: number };
+  const tk = new Object3D(), tRenk = new Color();
+  const kume = (geo: BufferGeometry, n: number) => {
+    const m = new InstancedMesh(geo, new MeshBasicMaterial(), n), l: Tane[] = [];
+    m.frustumCulled = false;
+    m.visible = false;
+    for (let i = 0; i < n; i++) { l.push({ x: 0, y: 0, z: 0, a: 0, b: 0, c: 0, omur: 1, son: 1, boy: 0, agir: 0, don: 0 }); m.setColorAt(i, tRenk.set("#fff")); }
+    ana.add(m);
+    let sira = 0;
+    return {
+      at(renk: string, t: Omit<Tane, "omur" | "don">) {
+        if (hareketsiz) return;
+        m.setColorAt(sira, tRenk.set(renk).multiplyScalar(iceride ? 0.95 : 1 - aksam * 0.25));
+        m.instanceColor.needsUpdate = true;
+        l[sira] = { ...t, omur: 0, don: Math.random() * 6 };
+        sira = (sira + 1) % n;
+        m.visible = true;
+      },
+      kare(dt: number) {
+        if (!m.visible) return;
+        let canli = false;
+        l.forEach((t, i) => {
+          t.omur += dt;
+          const f = t.omur / t.son;
+          if (f < 1) {
+            canli = true;
+            t.b -= t.agir * dt;
+            const s = Math.exp(-dt * 1.6);
+            t.a *= s; t.c *= s;
+            t.x += t.a * dt; t.y += t.b * dt; t.z += t.c * dt;
+          }
+          tk.position.set(t.x, t.y, t.z);
+          tk.rotation.set(t.don + t.omur * 5, t.don * 2 + t.omur * 3, 0);
+          tk.scale.setScalar(f < 1 ? t.boy * Math.min(1, f * 8) * (1 - f * f) : 0);
+          tk.updateMatrix();
+          m.setMatrixAt(i, tk.matrix);
+        });
+        m.instanceMatrix.needsUpdate = true;
+        m.visible = canli;
+      },
+    };
+  };
+  const tozlar = kume(new IcosahedronGeometry(1, 1), 60), pullar = kume(new BoxGeometry(1, 0.18, 0.62), 150), isiltilar = kume(new IcosahedronGeometry(1, 0), 70);
+  const KONFETI = [R.mavi, R.gok, R.hardal, R.tugla, "#FFFFFF", "#3FE07A"];
+  const rast = (a: number) => (Math.random() - 0.5) * 2 * a;
+  const toz = (x: number, y: number, v: number, n: number, guc: number) => {
+    for (let i = 0; i < n; i++) { const a = (i / n) * 6.28 + rast(0.4); tozlar.at(iceride ? "#E9DCC8" : R.krem, { x, y: y + 0.08, z: v, a: Math.cos(a) * guc, b: 0.5 + Math.random() * 0.4, c: Math.sin(a) * guc, son: 0.5 + Math.random() * 0.25, boy: 0.1 + Math.random() * 0.07, agir: 0.6 }); }
+  };
+  const konfeti = (x: number, y: number, v: number, n: number, guc = 1) => {
+    for (let i = 0; i < n; i++) pullar.at(KONFETI[i % KONFETI.length], { x: x + rast(0.4), y, z: v + rast(0.4), a: rast(4.2) * guc, b: (4 + Math.random() * 3.5) * guc, c: rast(4.2) * guc, son: 1.5 + Math.random() * 0.9, boy: (0.13 + Math.random() * 0.08) * (iceride ? 1 : 1.7), agir: 6.5 });
+  };
+  const parilti = (x: number, y: number, v: number, n: number, yay1: number, renkler = [R.hardal, R.gok, "#FFFFFF"]) => {
+    for (let i = 0; i < n; i++) { const a = (i / n) * 6.28 + rast(0.3); isiltilar.at(renkler[i % renkler.length], { x: x + Math.cos(a) * yay1, y: y + rast(0.5), z: v + Math.sin(a) * yay1, a: Math.cos(a) * 1.3, b: 1 + Math.random() * 1.3, c: Math.sin(a) * 1.3, son: 0.7 + Math.random() * 0.5, boy: 0.06 + Math.random() * 0.06, agir: 0.4 }); }
+  };
+  /* akşam avluda dolaşan ateş böcekleri */
+  const BOCEK = 26, bYer = new Float32Array(BOCEK * 3), bg = new BufferGeometry();
+  bg.setAttribute("position", new BufferAttribute(bYer, 3));
+  const bm = new PointsMaterial({ map: isilti, transparent: true, depthWrite: false, blending: AdditiveBlending, sizeAttenuation: false, opacity: 0 });
+  const bocekler = new Points(bg, bm);
+  bocekler.frustumCulled = false;
+  sahne.add(bocekler);
+  let oncekiAdim = 0, adimAn = 0, oncekiDy = 0, oncekiBin = false, oncekiDurak = "", dumanAn = 0, konfetiAn = 0;
+
   /* dokunulan yer: karakter varana kadar orada bir halka durur */
   const varis = new Mesh(new TorusGeometry(0.42, 0.07, 8, 32).rotateX(Math.PI / 2), new MeshBasicMaterial({ color: R.mavi }));
   varis.visible = false;
@@ -696,7 +760,7 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
       yon += Math.atan2(Math.sin(bak - yon), Math.cos(bak - yon)) * (1 - Math.exp(-dt * 9));
     }
     sonU = p;
-    if (iceride !== sonIceride) { sonIceride = iceride; isiklar(); }
+    if (iceride !== sonIceride) { ses("kapi"); sonIceride = iceride; isiklar(); }
     sahne.visible = !iceride;
     if (ofis) ofis.g.visible = iceride;
     const faz = sacik ? oyunFaz : p * U1 * 2.5, son1 = sacik ? 0 : yumusak(p, 0.94, 0.99), basta = sacik ? 0 : 1 - yumusak(p, 0.02, 0.06);
@@ -751,6 +815,20 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
       nokta.rotation.y = yon + Math.sin(t * 3.2) * 0.9;
       poz(t * 6.4, 0.55, 1, t);
     }
+    // adım, zıplama, scooter: sesi ve tozu
+    const adimS = Math.floor(faz / Math.PI + 0.5);
+    if (adimS !== oncekiAdim) {
+      if (hiz > 0.35 && !dy && !biniyor && !oturan && !gecisYon && t - adimAn > 0.13) { adimAn = t; ses(iceride ? "ahsap" : "tas"); toz(q.x, y, q.z, 2, 0.5); }
+      oncekiAdim = adimS;
+    }
+    if (dy && !oncekiDy) { ses("zipla"); toz(q.x, y, q.z, 5, 0.9); }
+    else if (!dy && oncekiDy) { ses(iceride ? "ahsap" : "tas"); toz(q.x, y, q.z, 9, 1.7); }
+    oncekiDy = dy;
+    if (biniyor !== oncekiBin) { oncekiBin = biniyor; ses(biniyor ? "motor" : "motor-sus"); }
+    if (biniyor && yuru && t - dumanAn > 0.09) { dumanAn = t; toz(q.x - Math.sin(yon) * 0.9, y + 0.1, q.z - Math.cos(yon) * 0.9, 1, 0.3); }
+    if (durak !== oncekiDurak) { if (durak && sacik) { ses("varis"); parilti(q.x, y + 0.5, q.z, 10, 0.6); } oncekiDurak = durak; }
+    if ((dans || (!sacik && sunumSahne === 2)) && t - konfetiAn > (dans ? 0.5 : 1.1)) { konfetiAn = t; konfeti(1.4 + Math.random() * 6, GIR + 1.6, -7, 9, 0.75); }
+    tozlar.kare(dt); pullar.kare(dt); isiltilar.kare(dt);
     // kedi sevilince zıplar, kalpler yükselir
     sevgi = Math.max(0, sevgi - dt / 2.2);
     kedi.position.y = 0.13 + (sevgi > 0 ? Math.abs(Math.sin(t * 8)) * 0.3 * sevgi : 0);
@@ -777,6 +855,17 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
     cam.color.copy(camR(e)); cam.emissive.copy(camI(e)); cam.emissiveIntensity = 0.6 + e * 0.35;
     ampul.color.copy(ampR(e));
     pm.opacity = e * 0.75;
+    bocekler.visible = e > 0.25 && !iceride;
+    if (bocekler.visible) {
+      for (let i = 0; i < BOCEK; i++) {
+        const a = i * 2.4, u = 3 + ((i * 37) % 9);
+        bYer[i * 3] = 1 + Math.cos(a + t * 0.13) * u + Math.sin(t * 0.7 + i) * 0.7;
+        bYer[i * 3 + 1] = 1.3 + ((i * 13) % 7) * 0.45 + Math.sin(t * 0.9 + i * 1.7) * 0.5;
+        bYer[i * 3 + 2] = 3.5 + Math.sin(a + t * 0.11) * u * 0.8 + Math.cos(t * 0.6 + i) * 0.6;
+      }
+      bg.attributes.position.needsUpdate = true;
+      bm.opacity = (e - 0.25) * (0.75 + 0.25 * Math.sin(t * 2.3));
+    }
 
     // kamera
     const oran = en / boy || 1;
@@ -786,10 +875,11 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
     yakinS = sacik && !gecisYon ? yakinS + (yakinH - yakinS) * (1 - Math.exp(-dt * 3)) : yakinH;
     const yarim = Math.max(22, 24.5 / oran) * yakinS;
     pm.size = ((1.7 * boy) / (2 * yarim)) * cizer.getPixelRatio();
+    bm.size = pm.size * 0.45;
     kamera.left = -yarim * oran; kamera.right = yarim * oran; kamera.top = yarim; kamera.bottom = -yarim;
     // yazı geniş ekranda solda, telefonda altta: ada boş tarafa kayar
     panelE += ((paneldeyiz ? 1 : 0) - panelE) * (1 - Math.exp(-dt * 5));
-    if (sacik) kamera.setViewOffset(en, boy, oran > 1 ? en * 0.19 * panelE : 0, oran > 1 ? 0 : boy * (secili.acik ? 0.27 : 0.33) * panelE, en, boy);
+    if (sacik) kamera.setViewOffset(en, boy, oran > 1 ? en * 0.19 * panelE : secili.acik ? en * 0.07 * panelE : 0, oran > 1 ? 0 : boy * (secili.acik ? 0.335 : 0.33) * panelE, en, boy);
     else if (ortada) kamera.clearViewOffset();
     else if (oran > 1.15) kamera.setViewOffset(en, boy, -en * 0.13, -boy * 0.03, en, boy);
     else kamera.setViewOffset(en, boy, 0, -boy * (0.15 - 0.09 * yumusak(p, 0.08, 0.2)), en, boy);
@@ -901,12 +991,12 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
       else if (ad === "in") in1();
       else if (ad === "kalk") kalk();
       else if (ad === "otur") { if (yakinOturak) otur1(yakinOturak); }
-      else if (ad === "kedi") { kalk(); sevgi = 1; if (Math.hypot(4.9 - yurX, 3.6 - yurZ) > 1.6) rotaBul(4, 4.4); }
+      else if (ad === "kedi") { kalk(); sevgi = 1; ses("kedi"); if (Math.hypot(4.9 - yurX, 3.6 - yurZ) > 1.6) rotaBul(4, 4.4); }
       else if (ad === "avlu") { kalk(); rotaBul(4, 10.6); }
       else gitDurak(ad);
     },
     tikla(x, y) {
-      if (paneldeyiz && secili.acik) secili.hop = 1;
+      if (paneldeyiz && secili.acik) { secili.hop = 1; ses("kart"); parilti(secili.x, HY + 1, secili.z, 10, 1.2); }
       if (!sacik || paneldeyiz || gecisYon > 0) return;
       const k = tuval.getBoundingClientRect();
       isin.setFromCamera(fare.set(((x - k.left) / k.width) * 2 - 1, 1 - ((y - k.top) / k.height) * 2), kamera);
@@ -942,12 +1032,15 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
     sahneler: SAHNE,
     yap(ad) {
       if (!sacik || iceride) return;
-      if (ad === "m-giris") { isikli = !isikli; if (isikli) hizY = 5; return; }
+      if (ad === "m-giris") { isikli = !isikli; ses("isik");
+        if (isikli) { hizY = 5; for (let i = 0; i < isikYer.length; i += 6) parilti(isikYer[i], isikYer[i + 1], isikYer[i + 2], 4, 0.2, [R.hardal, "#FFF3CF"]); }
+        return; }
       if (etki === ad) { kalk(); etki = ""; return; }
       kalk();
       etki = ad;
-      if (ad === "m-babylon") { yon = Math.PI / 4; return; }
+      if (ad === "m-babylon") { yon = Math.PI / 4; ses("alkis"); konfeti(2, GIR + 1, -7, 40); konfeti(6.6, GIR + 1, -7, 40); konfetiAn = son / 1000 + 1; return; }
       const m = MEKAN.find((a) => a.ad === ad)!, { o, m: [mx, mz] } = masaBul(m.x, m.z), g = ikram[ad === "m-populist" ? 0 : 1];
+      ses(ad === "m-populist" ? "bardak" : "tabak");
       oturan = o;
       yurX = m.x; yurZ = m.z;
       g.position.set(mx + (o.x - mx) * 0.24, zemin(mx, mz) + 0.78, mz + (o.z - mz) * 0.24);
@@ -963,6 +1056,7 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
       if (!o) return;
       if (secili.id !== id) { secili.f = 0; secili.don = 0; }
       secili.id = id; secili.hedef = 0; secili.x = o[1]; secili.z = o[2]; secili.hop = 1;
+      ses("ac"); parilti(o[1], HY + 1, o[2], 26, 1.3); konfeti(o[1], HY + 0.9, o[2], 22, 0.55);
     },
     cevirHizmet(a) { secili.hedef += a; },
     hoplat() { secili.hop = 1; },

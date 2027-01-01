@@ -5,7 +5,11 @@ const ka = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0
 export const kur = (n) => `${n.toLocaleString("tr-TR", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })} TL`;
 const gunYaz = (t) => new Intl.DateTimeFormat("tr-TR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" }).format(new Date(`${t}T12:00Z`));
 const yuv = (n) => Math.round(n * 100) / 100;
-export const ODEME = { kart3: "Kredi kartı, 3 taksit", kart1: "Kredi kartı, tek çekim", havale: "Havale veya EFT" };
+export const ODEME = { kart6: "Kredi kartı, 6 taksit", kart3: "Kredi kartı, 3 taksit", kart1: "Kredi kartı, tek çekim", havale: "Havale veya EFT" };
+/** kart6 -> 6, kart1 -> 1, havale -> 0 */
+export const taksit = (o) => Number(/^kart(\d+)$/.exec(o)?.[1] ?? 0);
+/** Müşteriye açılan ödeme seçenekleri: planda `sozlesme.odemeler`, yoksa 3 taksit, tek çekim, havale. Ödeme sunucusu da yalnız bunları kabul eder. */
+export const odemeler = (S) => (S.odemeler ?? ["kart3", "kart1", "havale"]).filter((k) => ODEME[k]);
 /** Süre seçiminin hesabı. `liste` paketin gerçek aylık ücretidir, sadakat indirimi (`sure`) yalnız onun üzerinden hesaplanır.
  *  `giris`: { fiyat, son, uzun } müşteriye özel ilk ay fiyatı, `son` gününe kadar geçerli. uzun: true ise 2 ve 3 ayda da ilk ay bu fiyattandır. KDV en son eklenir. */
 export function hesap(s, ay) {
@@ -38,7 +42,7 @@ const SABLON = {
     F("Sözleşme, iki tarafın imzası ve bedelin ödenmesiyle yürürlüğe girer. Kartla taksitli ödemede bedel, kart işleminin yapıldığı gün ödenmiş sayılır.");
     F(`Hizmet ödeme günü başlar ve ${n} ay sürer. Kendiliğinden yenilenmez; devam etmek için yeni sözleşme yapılır.`);
     Mad("Bedel ve ödeme");
-    T([["Paketin gerçek aylık ücreti", kur(h.kdvli(v.liste))], ...h.aylar.map((x, i) => [`${i + 1}. ay`, `${kur(h.kdvli(x))}${i === 0 && h.giris != null ? ", Müşteri’ye özel giriş fiyatı" : h.ind ? `, %${h.ind} sadakat indirimli` : ""}`]), ["Ödenecek toplam", kur(h.toplam)], [`Toplamın içindeki KDV (%${v.kdv})`, kur(h.kdv)], ["Ödeme", v.odeme === "kart3" ? `${ODEME.kart3}, taksit başına ${kur(yuv(h.toplam / 3))}` : ODEME[v.odeme]]]);
+    T([["Paketin gerçek aylık ücreti", kur(h.kdvli(v.liste))], ...h.aylar.map((x, i) => [`${i + 1}. ay`, `${kur(h.kdvli(x))}${i === 0 && h.giris != null ? ", Müşteri’ye özel giriş fiyatı" : h.ind ? `, %${h.ind} sadakat indirimli` : ""}`]), ["Ödenecek toplam", kur(h.toplam)], [`Toplamın içindeki KDV (%${v.kdv})`, kur(h.kdv)], ["Ödeme", taksit(v.odeme) > 1 ? `${ODEME[v.odeme]}, taksit başına ${kur(yuv(h.toplam / taksit(v.odeme)))}` : ODEME[v.odeme]]]);
     F(`Bu Sözleşme’deki bütün tutarlara %${v.kdv} KDV dahildir.`);
     if (h.giris != null) F(`Giriş fiyatı yalnızca ilk hizmet ayı içindir ve bir kez uygulanır.${v.hediye?.length ? " İlk ay şu işler için ayrıca ücret alınmaz; sonraki aylarda bunlar paket ücretine dahildir:" : ""}`);
     if (h.giris != null && v.hediye?.length) L(v.hediye);
@@ -115,7 +119,7 @@ const SABLON = {
     F("Sözleşme, iki tarafın imzası ve bedelin ödenmesiyle yürürlüğe girer. Kartla taksitli ödemede bedel, kart işleminin yapıldığı gün ödenmiş sayılır.");
     F(`Hizmet ödeme günü başlar ve ${n} ay sürer. Kendiliğinden yenilenmez; devam etmek için yeni sözleşme yapılır.`);
     Mad("Bedel ve ödeme");
-    T([["Paketin gerçek aylık ücreti", K(h.kdvli(v.liste || 0))], ...h.aylar.map((x, i) => [`${i + 1}. ay`, `${K(h.kdvli(x))}${i === 0 && h.giris != null ? ", Müşteri’ye özel giriş fiyatı" : h.ind ? `, %${h.ind} sadakat indirimli` : ""}`]), ["Ödenecek toplam", K(h.toplam)], [`Toplamın içindeki KDV (%${v.kdv})`, K(h.kdv)], ["Ödeme", v.odeme === "kart3" ? `${ODEME.kart3}, taksit başına ${K(yuv(h.toplam / 3))}` : ODEME[v.odeme]]]);
+    T([["Paketin gerçek aylık ücreti", K(h.kdvli(v.liste || 0))], ...h.aylar.map((x, i) => [`${i + 1}. ay`, `${K(h.kdvli(x))}${i === 0 && h.giris != null ? ", Müşteri’ye özel giriş fiyatı" : h.ind ? `, %${h.ind} sadakat indirimli` : ""}`]), ["Ödenecek toplam", K(h.toplam)], [`Toplamın içindeki KDV (%${v.kdv})`, K(h.kdv)], ["Ödeme", taksit(v.odeme) > 1 ? `${ODEME[v.odeme]}, taksit başına ${K(yuv(h.toplam / taksit(v.odeme)))}` : ODEME[v.odeme]]]);
     F(`Bu Sözleşme’deki bütün tutarlara %${v.kdv} KDV dahildir.`);
     if (h.giris != null) F(`Giriş fiyatı yalnızca ilk hizmet ayı içindir ve bir kez uygulanır.${v.hediye?.length ? " İlk ay şu işler için ayrıca ücret alınmaz; sonraki aylarda bunlar paket ücretine dahildir:" : ""}`);
     if (h.giris != null && v.hediye?.length) L(v.hediye);
