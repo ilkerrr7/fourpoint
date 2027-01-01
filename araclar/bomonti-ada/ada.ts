@@ -879,7 +879,7 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
     kamera.left = -yarim * oran; kamera.right = yarim * oran; kamera.top = yarim; kamera.bottom = -yarim;
     // yazı geniş ekranda solda, telefonda altta: ada boş tarafa kayar
     panelE += ((paneldeyiz ? 1 : 0) - panelE) * (1 - Math.exp(-dt * 5));
-    if (sacik) kamera.setViewOffset(en, boy, oran > 1 ? en * 0.19 * panelE : 0, oran > 1 ? 0 : boy * (secili.acik ? 0.27 : 0.33) * panelE, en, boy);
+    if (sacik) kamera.setViewOffset(en, boy, oran > 1 ? en * 0.19 * panelE : secili.acik ? en * 0.07 * panelE : 0, oran > 1 ? 0 : boy * (secili.acik ? 0.335 : 0.33) * panelE, en, boy);
     else if (ortada) kamera.clearViewOffset();
     else if (oran > 1.15) kamera.setViewOffset(en, boy, -en * 0.13, -boy * 0.03, en, boy);
     else kamera.setViewOffset(en, boy, 0, -boy * (0.15 - 0.09 * yumusak(p, 0.08, 0.2)), en, boy);

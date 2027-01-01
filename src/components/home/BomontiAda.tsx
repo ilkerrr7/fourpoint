@@ -8,6 +8,7 @@ import { hafifMi } from "@/lib/eski-tarayici";
 import { efekt, ortam, soyle, sus } from "@/lib/ada-ses";
 import { MENU_GRUPLARI } from "@/lib/hizmetler";
 import { MaskotSec } from "./MaskotSec";
+import { HizmetSimgeleri } from "./Simge";
 import type { PanelAdi } from "./OyunPaneli";
 import { useSunum, type SunumSahnesi } from "./useSunum";
 import "./ada.css";
@@ -66,9 +67,9 @@ const SAYFALAR: { ad: string; panel: PanelAdi; kanca: string }[] = [
   { ad: "İletişim", panel: "iletisim", kanca: "WhatsApp, telefon ve form" },
 ];
 /** Sahnedeki etiketler: hizmetler (id'leriyle), sayfalar ve dışarıda oturmak, scooter */
-const ETIKETLER: { ad: string; id: string; sade?: boolean }[] = [
+const ETIKETLER: { ad: string; id: string; sade?: boolean; hizmet?: boolean }[] = [
   { ad: "Ofise gir", id: "ofis" },
-  ...MENU_GRUPLARI.flatMap((g) => g.hizmetler.map((h) => ({ ad: h.kisaAd ?? h.title, id: h.id }))),
+  ...MENU_GRUPLARI.flatMap((g) => g.hizmetler.map((h) => ({ ad: h.kisaAd ?? h.title, id: h.id, hizmet: true }))),
   ...SAYFALAR.map((s) => ({ ad: s.ad, id: s.panel as string })),
   { ad: "Avluya çık", id: "avlu", sade: true },
   { ad: "Scooter'a bin", id: "bin", sade: true },
@@ -436,7 +437,10 @@ export function BomontiAda() {
                 </div>
               ) : oyun && onunde ? (
                 <div>
-                  <strong>{onunde.ad}</strong>
+                  <strong>
+                    <HizmetSimgeleri id={onunde.id} b={26} />
+                    {onunde.ad}
+                  </strong>
                   <span>{onunde.kanca}</span>
                 </div>
               ) : oyun ? (
@@ -515,6 +519,7 @@ export function BomontiAda() {
                   data-sade={e.sade}
                   onClick={() => ada.current?.git(e.id)}
                 >
+                  {e.hizmet && <HizmetSimgeleri id={e.id} b={22} />}
                   {e.ad}
                 </button>
               ))}

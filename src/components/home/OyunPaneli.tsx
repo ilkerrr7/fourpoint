@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Button } from "@/components/ui";
 import ContactForm from "@/components/forms/ContactForm";
 import { HizmetAdasi } from "@/components/hizmetler/HizmetAdasi";
@@ -11,6 +11,9 @@ import { formatPhone, officeAddressLine, officeMapsUrl, siteConfig } from "@/lib
 import { SOZ } from "@/lib/sozler";
 import { ADIMLAR } from "@/lib/surec";
 import { efekt } from "@/lib/ada-ses";
+import { HIZMET_RENGI } from "../../../araclar/bomonti-ada/platform";
+import { HizmetFilmi } from "./HizmetFilmi";
+import { HizmetSimgeleri } from "./Simge";
 
 /** Ofisteki duraklar: hizmetin kendi id'si ya da sitenin bir sayfası */
 export type Sayfa = "hizmetler" | "surec" | "arge" | "hakkimizda" | "iletisim";
@@ -62,10 +65,19 @@ export function OyunPaneli({ ad, siradaki, kapat, yuru, gec, bak, hoplat }: Kol 
     return () => bak("");
   }, [acik, bak]);
 
+  const renk = HIZMET_RENGI[acik];
   return (
-    <div ref={kutu} className="oyun-panel" data-hizmet={acik ? "" : undefined} role="dialog" aria-labelledby={baslik} tabIndex={-1}>
+    <div
+      ref={kutu}
+      className="oyun-panel"
+      data-hizmet={acik ? "" : undefined}
+      style={renk && ({ "--hizmet": renk.renk, "--hizmet-acik": renk.acik } as CSSProperties)}
+      role="dialog"
+      aria-labelledby={baslik}
+      tabIndex={-1}
+    >
       {hizmet ? (
-        <HizmetDetayi hizmet={hizmet} id={baslik} ust={secilen ? undefined : GRUPLAR[no].menuBaslik} don={secilen ? () => sec(null) : undefined} adim={adim} adimSec={adimSec} />
+        <HizmetDetayi hizmet={hizmet} id={baslik} ust={secilen ? undefined : GRUPLAR[no].menuBaslik} don={secilen ? () => sec(null) : undefined} adim={adim} adimSec={adimSec} hoplat={hoplat} />
       ) : ad === "hizmetler" ? (
         <>
           <p className="oyun-ust">Hizmetler</p>
@@ -186,7 +198,10 @@ function Kartlar({ hizmetler, sec }: { hizmetler: Hizmet[]; sec: (h: Hizmet) => 
         <li key={h.id} className="hizmet-kart" data-kart="">
           <button type="button" onClick={() => sec(h)}>
             <HizmetAdasi oyunda id={h.id} sizes="220px" className="rounded-[18px]" />
-            <strong>{h.kisaAd ?? h.title}</strong>
+            <strong>
+              <HizmetSimgeleri id={h.id} b={22} />
+              {h.kisaAd ?? h.title}
+            </strong>
             <span>{h.kanca}</span>
           </button>
         </li>
@@ -195,26 +210,32 @@ function Kartlar({ hizmetler, sec }: { hizmetler: Hizmet[]; sec: (h: Hizmet) => 
   );
 }
 
-/** Hizmetin üç adımı; düğme, Enter ya da üstteki sekmeler ilerletir */
-const ADIMLARI = ["Eksik ne?", "Ne yapıyoruz?", "Elinize ne geçiyor?"];
+/** Hizmetin dört adımı; düğme, Enter ya da üstteki sekmeler ilerletir */
+const ADIMLARI = ["Nasıl işliyor?", "Yoksa ne olur?", "Ne yapıyoruz?", "Elinize ne geçer?"];
 
-function HizmetDetayi({ hizmet: h, id, ust, don, adim, adimSec }: {
+function HizmetDetayi({ hizmet: h, id, ust, don, adim, adimSec, hoplat }: {
   hizmet: Hizmet;
   id: string;
   ust?: string;
   don?: () => void;
   adim: number;
   adimSec: (i: number) => void;
+  hoplat: () => void;
 }) {
   return (
     <>
-      {ust && <p className="oyun-ust">{ust}</p>}
       {don && (
         <button type="button" className="oyun-don" onClick={don}>
           Tüm kartlar
         </button>
       )}
-      <h2 id={id}>{h.title}</h2>
+      <div className="hizmet-bas">
+        <HizmetSimgeleri id={h.id} b={46} />
+        <div>
+          {ust && <p className="oyun-ust">{ust}</p>}
+          <h2 id={id}>{h.title}</h2>
+        </div>
+      </div>
       <div className="oyun-sekme">
         {ADIMLARI.map((a, i) => (
           <button key={a} type="button" aria-pressed={adim === i} onClick={() => adimSec(i)}>
@@ -222,33 +243,44 @@ function HizmetDetayi({ hizmet: h, id, ust, don, adim, adimSec }: {
           </button>
         ))}
       </div>
-      <div key={adim} className="oyun-adim" aria-live="polite">
-        {adim === 0 && <p className="oyun-metin">{h.eksik}</p>}
-        {adim > 0 && (
-          <ul className="oyun-madde">
-            {(adim === 1 ? h.yapiyoruz : h.teslimler).map((m, i) => (
-              <li key={m} style={{ animationDelay: `${i * 90}ms` }}>
-                {m}
-              </li>
-            ))}
-          </ul>
-        )}
-        {adim === 2 && h.sure && (
-          <p className="oyun-sure">
-            <strong>{h.sureEtiketi ?? "Süre"}</strong> {h.sure}
-          </p>
-        )}
-        {adim === 2 && h.not && (
-          <p className="oyun-sure">
-            <strong>{h.not.baslik}</strong> {h.not.metin}
-          </p>
-        )}
-        {adim === 2 && (
-          <Link href={`/hizmetler#${h.id}`} className="oyun-bag">
-            Sayfasında açın
-          </Link>
-        )}
-      </div>
+      {adim === 0 ? (
+        <HizmetFilmi id={h.id} sahnede={hoplat} />
+      ) : (
+        <div key={adim} className="oyun-adim" aria-live="polite">
+          {adim === 1 && <p className="hizmet-eksik">{h.eksik}</p>}
+          {adim > 1 && (
+            <ol className="hizmet-is" data-onay={adim === 3 || undefined}>
+              {(adim === 2 ? h.yapiyoruz : h.teslimler).map((m, i) => (
+                <li key={m} style={{ animationDelay: `${i * 110}ms` }}>
+                  <span aria-hidden="true">{adim === 2 ? i + 1 : <Onay />}</span>
+                  {m}
+                </li>
+              ))}
+            </ol>
+          )}
+          {adim === 3 && h.sure && (
+            <p className="oyun-sure">
+              <strong>{h.sureEtiketi ?? "Süre"}</strong> {h.sure}
+            </p>
+          )}
+          {adim === 3 && h.not && (
+            <p className="oyun-sure">
+              <strong>{h.not.baslik}</strong> {h.not.metin}
+            </p>
+          )}
+          {adim === 3 && (
+            <Link href={`/hizmetler#${h.id}`} className="oyun-bag">
+              Sayfasında açın
+            </Link>
+          )}
+        </div>
+      )}
     </>
   );
 }
+
+const Onay = () => (
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M2.5 7.5l3 3 6-7" />
+  </svg>
+);

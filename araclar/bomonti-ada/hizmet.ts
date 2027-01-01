@@ -5,7 +5,7 @@
  * Hizmet adaları: her hizmet (src/lib/hizmetler.ts id'si) için hareketli küçük
  * bir izometrik sahne. Sayfada onlarca kart olabilir ama tek WebGL bağlamı
  * vardır: sahneler sırayla burada çizilir, sonuç kartın 2B tuvaline kopyalanır.
- * Platform logosu kullanılmaz; nesne işi anlatır.
+ * Sahnede platform logosu yoktur, nesne işi anlatır; simgeler ofiste masanın üstünde durur (ofis.ts).
  */
 import {
   CatmullRomCurve3, ConeGeometry, CylinderGeometry, DirectionalLight, ExtrudeGeometry, Group, HemisphereLight,
@@ -475,8 +475,8 @@ const kur = (k: Kart) => {
   k.ortam = o;
 };
 /** Hizmetin sahnesini başka bir dünyaya kurar (ofis.ts); dönen işlev her karede çağrılır. */
-export function sergi(ust: Group, id: string): Kare {
-  const [zemin, kenar, f] = SAHNE[id], o = ortam(zemin, kenar, ust);
+export function sergi(ust: Group, id: string, masa?: string): Kare {
+  const [zemin, kenar, f] = SAHNE[id], o = ortam(zemin, masa ?? kenar, ust);
   sira = Object.keys(SAHNE).indexOf(id);
   const k = f(o);
   o.k.bitir(o.yon);
