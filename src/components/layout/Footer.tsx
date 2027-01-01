@@ -28,6 +28,8 @@ const FOOTER_LEGAL = [
   { label: "KVKK Aydınlatma Metni", href: "/kvkk" },
   { label: "Gizlilik Politikası", href: "/gizlilik-politikasi" },
   { label: "Çerez Politikası", href: "/cerez-politikasi" },
+  { label: "Mesafeli Satış Sözleşmesi", href: "/mesafeli-satis-sozlesmesi" },
+  { label: "İptal ve İade Koşulları", href: "/iptal-ve-iade" },
 ];
 
 const SOCIAL_ICONS: Record<string, React.ReactNode> = {

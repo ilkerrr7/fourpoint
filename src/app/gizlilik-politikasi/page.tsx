@@ -62,6 +62,12 @@ export default function GizlilikPolitikasiPage() {
                 performansını ölçmek amacıyla anonim kullanım verileri toplar.
                 Detaylar için çerez politikamızı inceleyebilirsiniz.
               </p>
+              <p>
+                Kartla ödeme yaptığınızda adınız, e-postanız, telefonunuz, adresiniz
+                ve IP adresiniz ödemenin alınması için PayTR&apos;ye iletilir. Kart
+                bilgilerinizi yalnızca PayTR&apos;nin sayfasına girersiniz, biz görmeyiz
+                ve saklamayız.
+              </p>
 
               <h2 className="font-heading text-22 font-semibold text-fg mt-8">
                 Veri Güvenliği

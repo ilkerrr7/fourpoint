@@ -1,6 +1,7 @@
 // Plan sayfasının sözleşme bölümü: süre seçimi, ay ay iş onayı, sözleşme, ekranda imza, ödeme. Yalnız planda `sozlesme` varsa açılır.
 // `acik: false` iken bölüm yalnız linke &onizle=1 eklenince görünür ve hiçbir şey göndermez.
 import { WA } from "/rapor/veri.js";
+import { odemeKur } from "./odeme.js";
 import { ODEME, SURUM, belge, hesap, imzaAlani, kur, metinOzet, yazdir } from "./sozlesme-metin.js";
 const ka = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const onizle = () => new URLSearchParams(location.search).has("onizle");
@@ -10,8 +11,8 @@ const ALAN = [["unvan", "Ticari unvan", "organization"], ["yetkili", "İmzalayan
 export function sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik, T, az, bolum }) {
   const S = P.sozlesme, deneme = !S.acik, $ = (s) => document.querySelector(s); D.sz ??= {}; const d = D.sz; d.ay ??= S.oneri; d.odeme ??= "kart3"; d.onay ??= {}; d.not ??= {}; d.m ??= {};
   const yer = document.createElement("template"); yer.innerHTML = bolum("sozlesme", "buz", "Kaç ay birlikte çalışalım?", "Bir, iki ya da üç ay seçin. Her ay ne yapacağımızı onaylayın, sözleşmeyi burada imzalayın ve ödeyin.", "logo", `${deneme ? `<p class="szo">Ön izleme. Bu bölümü müşteri görmez, imzalarsanız hiçbir yere gönderilmez.</p>` : ""}<div id="sz"></div>`);
-  $("#satis").after(yer.content); const kok = $("#sz"); let denemeKayit = null;
-  const imzali = () => { const L = denemeKayit ? [...Y, denemeKayit] : Y, i = L.findLastIndex((y) => y.tur === "sozlesme"); if (i < 0) return null; const k = L[i], s = L.slice(i + 1).filter((y) => y.tur === "ajans" && y.no === k.v.no); return s.some((y) => y.olay === "iptal") ? null : { ...k, ajans: s.findLast((y) => y.olay === "imza"), odeme: s.findLast((y) => y.olay === "odeme") }; };
+  $("#satis").after(yer.content); const kok = $("#sz"); let denemeKayit = null, denemeOdeme = null;
+  const imzali = () => { const L = denemeKayit ? [...Y, denemeKayit, ...(denemeOdeme ? [denemeOdeme] : [])] : Y, i = L.findLastIndex((y) => y.tur === "sozlesme"); if (i < 0) return null; const k = L[i], s = L.slice(i + 1).filter((y) => y.tur === "ajans" && y.no === k.v.no); return s.some((y) => y.olay === "iptal") ? null : { ...k, ajans: s.findLast((y) => y.olay === "imza"), odeme: s.findLast((y) => y.olay === "odeme") }; };
   const v = () => ({ sablon: SURUM, no: S.no, gun: bugun, liste: S.liste, sure: S.sure, kdv: S.kdv, cayma: S.cayma, giris: S.giris, hediye: S.hediye, ay: d.ay, odeme: d.odeme, ajans: S.ajans, musteri: Object.fromEntries(ALAN.map(([k]) => [k, d.m[k]?.trim() || "…………………"])), kapsam: S.kapsam, itibar: S.itibar, aylar: S.aylar.slice(0, d.ay).map((a, i) => ({ ...a, ...(d.not[i]?.trim() ? { not: d.not[i].trim() } : {}) })) });
 
   /* ---------- logonun üç yayı üç ay: seçilen ay kadar yay kalkar ve renklenir ---------- */
@@ -57,7 +58,7 @@ export function sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik
   kok.addEventListener("input", (e) => { const t = e.target; if (t.dataset.an) { d.not[t.dataset.an] = t.value; sakla(); } else if (ALAN.some(([k]) => k === t.name)) { d.m[t.name] = t.value; t.removeAttribute("aria-invalid"); sakla(); } });
   kok.addEventListener("change", metin);
   kok.addEventListener("submit", async (e) => {
-    e.preventDefault(); const H = $("#szh"), dur = (m, o) => { H.className = "hatali"; H.textContent = m; o?.scrollIntoView({ block: "center", behavior: az.matches ? "auto" : "smooth" }); o?.focus?.({ preventScroll: true }); };
+    if (e.target.id !== "szf") return; e.preventDefault(); const H = $("#szh"), dur = (m, o) => { H.className = "hatali"; H.textContent = m; o?.scrollIntoView({ block: "center", behavior: az.matches ? "auto" : "smooth" }); o?.focus?.({ preventScroll: true }); };
     const ay = [...Array(d.ay).keys()].find((i) => !d.onay[i]); if (ay != null) return dur(`Önce ${ay + 1}. ayın işlerini onaylayın.`, $(`[data-on="${ay}"]`));
     const bos = ALAN.find(([k]) => !d.m[k]?.trim()); if (bos) { const g = e.target.elements[bos[0]]; g.setAttribute("aria-invalid", true); return dur(`${bos[1]} boş kaldı.`, g); }
     if (!pad.dolu()) return dur("İmzanızı kutunun içine çizin.", $("#pad")); if (!$("#szok").checked) return dur("Sözleşmeyi okuduğunuzu işaretleyin.", $("#szok"));
@@ -73,10 +74,11 @@ export function sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik
     const wa = (m) => `https://wa.me/${WA}?text=${encodeURIComponent(m)}`, iste = wa(`${P.ad}, ${x.no} numaralı sözleşmeyi imzaladık. ${x.ay} ay, toplam ${kur(h.toplam)}. ${ODEME[x.odeme]} için ödeme bağlantısını gönderir misiniz?`);
     kok.innerHTML = `<ol class="adim"><li class="ok"><b>Siz imzaladınız</b><span>${saat(k.zaman)}</span></li><li class="${k.ajans ? "ok" : ""}"><b>${k.ajans ? "Four Point imzaladı" : "Four Point imzalayacak"}</b><span>${k.ajans ? saat(k.ajans.zaman) : "İmzalayınca burada görünür"}</span></li><li class="${k.odeme ? "ok" : ""}"><b>${k.odeme ? "Ödemeniz ulaştı" : "Ödeme"}</b><span>${k.odeme ? `${saat(k.odeme.zaman)}, hizmet başladı` : "Ödeme günü hizmet başlar"}</span></li></ol>
     <div class="ode">${k.odeme ? `<h3>${x.ay} aylık çalışmamız başladı</h3><p>Toplam ${kur(h.toplam)}, KDV dahil. Haftanın işlerini bu sayfanın başında görürsünüz.</p>` : `<div class="szt"><div><span>${x.ay} ay, KDV dahil</span><b>${kur(h.toplam)}</b></div><p>${ODEME[x.odeme]}${x.odeme === "kart3" ? `, 3 x ${kur(Math.round(h.toplam / 3 * 100) / 100)}` : ""}</p></div>
-      ${kart ? (link ? `<a class="btn" href="${ka(link)}" target="_blank" rel="noopener">Kartla ödeyin</a>` : `<a class="btn" href="${iste}" target="_blank" rel="noopener">Ödeme bağlantısını WhatsApp’tan isteyin</a>`) + `<p class="not">Kart bilgisi bu sayfada istenmez, PayTR’nin güvenli sayfasına girilir. Komisyonu biz karşılarız.</p>`
+      ${kart ? `<div id="kod">` + (link ? `<a class="btn" href="${ka(link)}" target="_blank" rel="noopener">Kartla ödeyin</a>` : `<a class="btn" href="${iste}" target="_blank" rel="noopener">Ödeme bağlantısını WhatsApp’tan isteyin</a>`) + `</div><p class="not">Kart bilgisi bu sayfada istenmez, PayTR’nin güvenli sayfasına girilir. Komisyonu biz karşılarız.</p>`
         : `<dl><dt>Hesap sahibi</dt><dd>${ka(x.ajans.hesap)}</dd><dt>IBAN</dt><dd>${ka(x.ajans.iban)}</dd><dt>Açıklama</dt><dd>${ka(x.no)}</dd></dl><button type="button" id="ibk">IBAN’ı kopyalayın</button><p class="not">IBAN’ın değiştiğini söyleyen bir mesaj alırsanız ödemeden önce bizi arayın.</p>`}`}</div>
     <div class="szd"><button type="button" id="szp">Sözleşmeyi yazdırın ya da PDF kaydedin</button></div><details id="szm"><summary>İmzalanan sözleşme</summary><div id="szb"></div></details><p class="not">Bir şeyi değiştirmek isterseniz <a href="${wa(`${P.ad}, ${x.no} numaralı sözleşmede bir değişiklik istiyoruz.`)}" target="_blank" rel="noopener">bize yazın</a>.</p>`;
     const B = () => belge(x, { musteri: k, ajans: k.ajans }, k.ozet); $("#szp").onclick = () => yazdir(B()); $("#szm").ontoggle = (e) => { if (e.target.open) $("#szb").innerHTML = B(); };
+    if (kart && !k.odeme) odemeKur($("#kod"), { x, deneme, bitti() { const z = { tur: "ajans", no: x.no, olay: "odeme", zaman: new Date().toISOString() }; if (deneme) denemeOdeme = z; else Y.push(z); durum(); } });
     const c = $("#ibk"); if (c) c.onclick = async () => { try { await navigator.clipboard.writeText(x.ajans.iban.replaceAll(" ", "")); c.textContent = "Kopyalandı"; } catch { getSelection().selectAllChildren(kok.querySelectorAll(".ode dd")[1]); c.textContent = "Seçildi, kopyalayın"; } };
   }
   durum();

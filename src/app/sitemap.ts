@@ -27,6 +27,8 @@ const SAYFALAR: {
   { path: "/kvkk", degisti: "2026-12-17", changeFrequency: "yearly", priority: 0.3 },
   { path: "/gizlilik-politikasi", degisti: "2026-12-17", changeFrequency: "yearly", priority: 0.3 },
   { path: "/cerez-politikasi", degisti: "2026-12-05", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/mesafeli-satis-sozlesmesi", degisti: "2027-01-02", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/iptal-ve-iade", degisti: "2027-01-02", changeFrequency: "yearly", priority: 0.3 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

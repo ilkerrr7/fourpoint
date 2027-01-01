@@ -8,7 +8,8 @@ import { coz, ozet, sifrele, WA } from "/rapor/veri.js";
 const $ = (s) => document.querySelector(s);
 const ka = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const say = (n) => Number(n).toLocaleString("tr-TR"), tl = (n) => `${say(n)} TL`;
-const kod = new URLSearchParams(location.search).get("k") ?? "";
+// PayTR'den dönüşte adreste kod olmaz (ödeme kuruluşuna müşteri linki verilmez), bu sekmeden okunur.
+const arama = new URLSearchParams(location.search), kod = arama.get("k") ?? (arama.has("odeme") ? sessionStorage.getItem("fp-kod") : null) ?? "";
 const oku = async (s) => JSON.parse(new TextDecoder().decode(await coz(kod, s)));
 const TZ = "Europe/Istanbul", bugun = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(Date.now());
 const gunYaz = (t, o) => new Intl.DateTimeFormat("tr-TR", { timeZone: TZ, ...o }).format(new Date(t.length === 10 ? `${t}T12:00:00+03:00` : t));
