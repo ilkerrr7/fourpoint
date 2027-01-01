@@ -54,14 +54,19 @@ const DURAKLAR: { ad: string; panel: PanelAdi }[] = [
   { ad: "İletişim", panel: "iletisim" },
 ];
 
+/** Telefon ve tablet: kaydırmak adayı ilerletmez, oyun dokunarak oynanır (ada.css ile aynı koşul). */
+const DOKUNMALI = "(pointer: coarse), (max-width: 767px)";
+
 const YONLER: Record<string, [number, number]> = {
   ArrowUp: [0, 1], KeyW: [0, 1], ArrowDown: [0, -1], KeyS: [0, -1],
   ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0],
 };
 
 /**
- * Sitenin girişi: Bomonti adası. Kaydırdıkça karakter sokaktan ofise yürür;
- * "Kendin oyna" ile yön tuşlarına, tıklamaya ya da parmağa geçer. İlk üç
+ * Sitenin girişi: Bomonti adası. Bilgisayarda kaydırdıkça karakter sokaktan
+ * ofise yürür, "Kendin oyna" ile yön tuşlarına ve tıklamaya geçer. Telefonda
+ * kaydırmak yalnızca sayfayı kaydırır; adaya dokununca oyun başlar, karakter
+ * dokunulan yere ya da düğmedeki sıradaki noktaya yürür. İlk üç
  * nokta hizmetleri açar, dördüncüsü ofistedir; onu da bulunca sitenin sayfaları
  * adada gezilir (OyunPaneli). Esc paneli, panel kapalıysa oyunu kapatır. Zayıf cihazda, azaltılmış harekette ya da 3B açılmazsa
  * bölüm kısalır ve adanın resmi kalır (ada.css, "duran hâl").
@@ -70,10 +75,8 @@ export function BomontiAda() {
   const yol = useRef<HTMLDivElement>(null);
   const kok = useRef<HTMLElement>(null);
   const tuval = useRef<HTMLCanvasElement>(null);
-  const kol = useRef<HTMLDivElement>(null);
-  const topuz = useRef<HTMLElement>(null);
+  const dokunma = useRef(0);
   const ada = useRef<Ada | null>(null);
-  const oynaniyor = useRef(false);
   const [nokta, setNokta] = useState(0);
   const [hazir, setHazir] = useState(false);
   const [duz, setDuz] = useState(false);
@@ -84,6 +87,7 @@ export function BomontiAda() {
   const [toplanan, setToplanan] = useState<PanelAdi[]>([]);
   const etiketler = useRef<(HTMLButtonElement | null)[]>([]);
   const acildi = toplanan.includes("siz");
+  const siradaki = DURAKLAR.slice(0, 4).find((d) => !toplanan.includes(d.panel));
   const kapatRef = useRef<() => void>(() => {});
   const panelRef = useRef<PanelAdi | null>(null);
 
@@ -101,7 +105,9 @@ export function BomontiAda() {
     let bitti = false;
     let gorunur = false;
     let sonDurak = -1;
+    const dokunmali = matchMedia(DOKUNMALI);
     const olc = () => {
+      if (dokunmali.matches) return ada.current?.ilerle(0);
       const kutu = y.getBoundingClientRect();
       ada.current?.ilerle(-kutu.top / Math.max(1, kutu.height - window.innerHeight));
     };
@@ -182,7 +188,6 @@ export function BomontiAda() {
 
   // Oyun açıkken sayfa durur, tuşlar karakteri yürütür
   useEffect(() => {
-    oynaniyor.current = oyun;
     if (!oyun) return;
     const kokOge = document.documentElement;
     const basili = new Set<string>();
@@ -232,20 +237,6 @@ export function BomontiAda() {
     };
   }, [oyun]);
 
-  const kolla = (e: React.PointerEvent, birakildi = false) => {
-    const k = kol.current;
-    const t = topuz.current;
-    if (!k || !t) return;
-    const r = k.getBoundingClientRect();
-    let x = birakildi ? 0 : (e.clientX - r.left - r.width / 2) / 44;
-    let y = birakildi ? 0 : (e.clientY - r.top - r.height / 2) / 44;
-    const u = Math.max(1, Math.hypot(x, y));
-    x /= u;
-    y /= u;
-    t.style.transform = `translate(${x * 44}px, ${y * 44}px)`;
-    ada.current?.yonver(x, -y);
-  };
-
   return (
     <section
       ref={kok}
@@ -266,9 +257,17 @@ export function BomontiAda() {
           onPointerMove={(e) => {
             if (e.pointerType === "mouse") ada.current?.cevir((0.5 - e.clientX / window.innerWidth) * 0.7);
           }}
+          onPointerDown={(e) => {
+            if (!oyun || e.pointerType === "mouse" || e.target !== tuval.current) return;
+            dokunma.current = e.timeStamp;
+            ada.current?.tikla(e.clientX, e.clientY);
+          }}
           onClick={(e) => {
-            if ((e.target as HTMLElement).closest("a,button,.ada-kart,.ada-kol,.oyun-panel,.oyun-cubuk")) return;
-            if (oyun) ada.current?.tikla(e.clientX, e.clientY);
+            if ((e.target as HTMLElement).closest("a,button,.ada-kart,.oyun-panel,.oyun-cubuk")) return;
+            if (oyun) {
+              // parmak basar basmaz yürüdü, ardından gelen tıklama sayılmaz
+              if (e.timeStamp - dokunma.current > 800) ada.current?.tikla(e.clientX, e.clientY);
+            } else if (hazir && matchMedia(DOKUNMALI).matches) setOyun(true);
             else ada.current?.zipla();
           }}
         >
@@ -296,7 +295,8 @@ export function BomontiAda() {
                 Ücretsiz görüşme al
               </Button>
               <Button variant="secondary" size="sm" className="ada-oyna" onClick={() => setOyun(true)} disabled={!hazir}>
-                Kendin oyna
+                <span className="ada-fare">Kendin oyna</span>
+                <span className="ada-dok">Adayı gez</span>
               </Button>
               <Button variant="secondary" size="sm" className="ada-ac" onClick={() => setZorla(true)}>
                 3D adayı aç
@@ -315,14 +315,17 @@ export function BomontiAda() {
                   <strong>{acildi ? "Ada senin" : nokta === 3 ? "Dördüncü nokta ofiste" : "Üç noktayı topla"}</strong>
                   <span>
                     {acildi ? (
-                      "Bir nesneye yürü ya da alttan seç, sayfası açılsın."
+                      "Bir nesneye git ya da alttan seç, sayfası açılsın."
                     ) : nokta === 3 ? (
-                      "Merdivenden kapıya çık, girince sola dön, yukarı."
+                      <>
+                        <span className="ada-fare">Merdivenden kapıya çık, girince sola dön, yukarı.</span>
+                        <span className="ada-dok">Alttaki düğmeye dokun, merdivenden ofise çıksın.</span>
+                      </>
                     ) : (
                       <>
                         Her nokta hizmetlerimizin bir bölümünü açar.{" "}
-                        <span className="pointer-coarse:hidden">Ok tuşlarıyla yürü ya da gideceğin yere tıkla.</span>
-                        <span className="hidden pointer-coarse:inline">Gideceğin yere dokun ya da topuzu sürükle.</span>
+                        <span className="ada-fare">Ok tuşlarıyla yürü ya da gideceğin yere tıkla.</span>
+                        <span className="ada-dok">Gideceği yere dokun, yürüsün.</span>
                       </>
                     )}
                   </span>
@@ -362,11 +365,16 @@ export function BomontiAda() {
                 </button>
               ))}
               <button type="button" className="oyun-esc" onClick={() => kapatRef.current()} aria-label={panel ? "Paneli kapat" : "Siteye dön"}>
-                <span className="pointer-coarse:hidden">Esc</span>
-                <svg className="hidden pointer-coarse:block" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <span className="ada-fare">Esc</span>
+                <svg className="ada-dok" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
                   <path d="M4 4l12 12M16 4L4 16" />
                 </svg>
               </button>
+              {!acildi && !panel && siradaki && (
+                <button type="button" className="oyun-git" onClick={() => yuru(siradaki.panel)}>
+                  Sıradaki: {siradaki.ad}
+                </button>
+              )}
               {acildi && (
                 <nav className="oyun-cubuk" aria-label="Adadaki sayfalar">
                   {DURAKLAR.slice(4).map((d) => (
@@ -379,22 +387,6 @@ export function BomontiAda() {
               {panel && <OyunPaneli key={panel} ad={panel} toplanan={toplanan} kapat={panelKapat} yuru={yuru} gec={gec} />}
             </>
           )}
-          <div
-            ref={kol}
-            className="ada-kol"
-            aria-hidden="true"
-            onPointerDown={(e) => {
-              e.currentTarget.setPointerCapture(e.pointerId);
-              kolla(e);
-            }}
-            onPointerMove={(e) => {
-              if (e.buttons) kolla(e);
-            }}
-            onPointerUp={(e) => kolla(e, true)}
-            onPointerCancel={(e) => kolla(e, true)}
-          >
-            <b ref={topuz} />
-          </div>
           <a href="#hizmetler" className="ada-gec inline-flex min-h-11 items-center rounded-full bg-white px-5 text-15 font-medium text-fg">
             Hizmetlere geç
           </a>

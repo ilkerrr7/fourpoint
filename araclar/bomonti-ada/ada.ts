@@ -455,6 +455,11 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
     return { g, n, halka: h, f: 0, alindi: false };
   });
 
+  /* dokunulan yer: karakter varana kadar orada bir halka durur */
+  const varis = new Mesh(new TorusGeometry(0.42, 0.07, 8, 32).rotateX(Math.PI / 2), new MeshBasicMaterial({ color: R.mavi }));
+  varis.visible = false;
+  sahne.add(varis);
+
   /* ---- ışık ---- */
   const gok = new HemisphereLight("#FFFFFF", "#E8C9A4", 2.1), gunes = new DirectionalLight("#FFF1D8", 2.3);
   gunes.position.set(16, 30, -6).add(new Vector3(-4, 0, 22));
@@ -523,7 +528,7 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
   };
   /* Kendi yürür: 0,4'lük ızgarada en kısa yol, sonra köşeleri düzeltilir */
   const A0 = -16.4, AD = 0.4, AN = 83;
-  let rota: [number, number][] = [], takildi = 0, paneldeyiz = false, panelE = 0, acildi = false, ofiste = false, durak = -1, sonDurak = -2, etiketler: (HTMLElement | null)[] = [];
+  let rota: [number, number][] = [], takildi = 0, deneme = 0, paneldeyiz = false, panelE = 0, acildi = false, ofiste = false, durak = -1, sonDurak = -2, etiketler: (HTMLElement | null)[] = [];
   const duzMu = (a: [number, number], b: [number, number]) => {
     const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.12);
     for (let i = 0; i <= n; i++) {
@@ -541,29 +546,38 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
       return -1;
     };
     const bas = yakin(yurX, yurZ), son = yakin(x, v), once = new Map([[bas, bas]]), sira = [bas];
-    if (bas < 0 || son < 0) return;
+    if (bas < 0) return;
     for (let i = 0; i < sira.length && !once.has(son); i++)
       for (const k of [1, -1, AN, -AN]) { const c = sira[i] + k; if (!once.has(c) && gecer(...yer(c))) { once.set(c, sira[i]); sira.push(c); } }
-    if (!once.has(son)) return;
-    const hepsi: [number, number][] = [[x, v]];
-    for (let c = son; c !== bas; c = once.get(c)!) hepsi.unshift(yer(c));
+    // oraya yürünemiyorsa (bina, ağaç, deniz) gidilebilen en yakın yere
+    let bitis = son;
+    const hepsi: [number, number][] = [];
+    if (once.has(son) && gecer(x, v)) hepsi.push([x, v]);
+    else if (!once.has(son)) {
+      let m = Infinity;
+      for (const c of sira) { const [a, b] = yer(c), d = Math.hypot(a - x, b - v); if (d < m) { m = d; bitis = c; } }
+      if (bitis === bas) return;
+    }
+    for (let c = bitis; c !== bas; c = once.get(c)!) hepsi.unshift(yer(c));
     rota = [];
     let n: [number, number] = [yurX, yurZ];
     for (let i = 0; i < hepsi.length; i++) if (i === hepsi.length - 1 || !duzMu(n, hepsi[i + 1])) { rota.push(hepsi[i]); n = hepsi[i]; }
     takildi = 0;
+    const s = rota[rota.length - 1];
+    if (s) varis.position.set(s[0], zemin(s[0], s[1]) + 0.1, s[1]);
   };
   const yurut = (dt: number) => {
     if (yonX || yonY) rota = [];
     else if (rota.length) {
       const dx = rota[0][0] - yurX, dz = rota[0][1] - yurZ, u = Math.hypot(dx, dz);
-      if (u < 0.16) rota.shift();
+      if (u < 0.16) { rota.shift(); deneme = 0; }
       else {
         const k = Math.min(1, u / (4.8 * dt)) * 5.4 * dt, x0 = yurX, z0 = yurZ, mx = (dx / u) * k, mz = (dz / u) * k;
         if (gecer(yurX + mx, yurZ)) yurX += mx;
         if (gecer(yurX, yurZ + mz)) yurZ += mz;
         const g = Math.hypot(yurX - x0, yurZ - z0);
         takildi = g < k * 0.2 ? takildi + dt : 0;
-        if (takildi > 0.6) rota = [];
+        if (takildi > 0.6) { const s = rota[rota.length - 1]; rota = []; if (deneme++ < 2) rotaBul(s[0], s[1]); }
         oyunFaz += g * 2.5;
         yon += Math.atan2(Math.sin(Math.atan2(mx, mz) - yon), Math.cos(Math.atan2(mx, mz) - yon)) * (1 - Math.exp(-dt * 12));
       }
@@ -650,6 +664,8 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
       (o.halka.material as MeshBasicMaterial).opacity = 1 - o.f;
       o.halka.visible = o.f < 1;
     });
+    varis.visible = sacik && rota.length > 0;
+    varis.scale.setScalar(1 + Math.sin(t * 6) * 0.12);
     durak = -1;
     if (sacik) {
       const uc = gezi[0].alindi && gezi[1].alindi && gezi[2].alindi;
@@ -712,6 +728,7 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
     cizer.shadowMap.needsUpdate = hiz > 0.02 || Math.abs(hedef - p) > 0.0004 || sacik || sayac++ % 4 === 0;
     cizer.render(sahne, kamera);
     tuval.dataset.ucgen = `${cizer.info.render.triangles}/${cizer.info.render.calls}`;
+    if (sacik) tuval.dataset.yer = `${yurX.toFixed(1)},${yurZ.toFixed(1)},${rota.length}`;
     if (sacik) {
       // etiketler nesnenin üstünde durur; ekran dışındaki ilk hedefinki kenarda bekler
       const ilkHedef = acildi ? -1 : gezi.findIndex((o) => o.g.visible && !o.alindi);
@@ -770,10 +787,19 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
       // önce karakterin kendisi, sonra üstten alta katlar
       iz.copy(oyuncu); iz.y += 1;
       if (isin.ray.distanceToPoint(iz) < 0.9) { if (!dy) hizY = 7.5; return; }
+      // durak nesnesine parmakla basmak yeter
+      const d = gezi.findIndex((o) => {
+        if (!o.g.visible || o.alindi) return false;
+        iz.copy(o.g.position); iz.y += 1;
+        return isin.ray.distanceToPoint(iz) < 1.3;
+      });
+      if (d >= 0) return rotaBul(GEZI[d][0], GEZI[d][1]);
       for (const h of [...(ofisAc > 0.5 ? [KAT + 0.06] : []), GIR + 0.03, 0.12]) {
         duzlem.constant = -h;
         if (isin.ray.intersectPlane(duzlem, iz) && gecer(iz.x, iz.z) && Math.abs(zemin(iz.x, iz.z) - h) < 0.35) return rotaBul(iz.x, iz.z);
       }
+      duzlem.constant = ust ? -KAT - 0.06 : -0.12;
+      if (isin.ray.intersectPlane(duzlem, iz)) rotaBul(iz.x, iz.z);
     },
     panel(x) {
       paneldeyiz = x;

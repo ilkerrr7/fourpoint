@@ -39,7 +39,7 @@
 .ada-dugmeler > * { margin: 6px 8px 0 0; }
 .ada-dugmeler button { background: #fff; }
 /* Oynarken ekran oyunundur */
-[data-oyunda] #site-header { opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
+[data-oyunda] #site-header, [data-oyunda] #cookie-banner { opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
 .ada[data-nokta]:not([data-nokta="0"]) .ada-baslik,
 .ada[data-oyun] .ada-baslik { opacity: 0; visibility: hidden; transform: translateY(-12px); }
 
@@ -60,10 +60,6 @@
 .ada[data-oyun] .ada-yazi { top: 20px; }
 @media (min-width: 768px) { .ada[data-oyun] .ada-yazi { left: 40px; top: 40px; } }
 
-/* Parmakla yürütme kolu: yalnızca dokunmatikte */
-.ada-kol { display: none; position: absolute; left: 24px; bottom: 32px; width: 128px; height: 128px; border-radius: 50%; background: rgba(255, 255, 255, 0.72); border: 2px solid #1f63e6; touch-action: none; }
-.ada-kol b { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: #1fa8e8; }
-@media (pointer: coarse) { .ada[data-oyun] .ada-kol { display: block; } }
 .ada-gec { position: absolute; right: 20px; bottom: 28px; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
 .ada-gec:focus, .ada[data-nokta]:not([data-nokta="0"]) .ada-gec { opacity: 1; visibility: visible; }
 .ada[data-oyun] .ada-gec { display: none; }
@@ -104,7 +100,16 @@
   .ada-kart { max-width: 300px; padding: 12px 16px; }
   .ada-noktalar { margin-bottom: 8px; }
   .ada-yazi { top: 84px; width: 300px; right: auto; }
-  .ada-kol { bottom: 14px; }
+}
+
+/* Telefon ve tablet: kaydırmak adayı ilerletmez (BomontiAda.tsx, DOKUNMALI ile aynı koşul) */
+.ada-dok { display: none; }
+@media (pointer: coarse), (max-width: 767px) {
+  .ada-fare { display: none; }
+  .ada-dok { display: inline; }
+  .ada-yol { height: 100vh; height: 100svh; }
+  .ada-tuval { cursor: pointer; }
+  .ada .oyun-git { display: block; }
 }
 
 /* Duran hâl: eski ya da zayıf cihaz, 3B açılmadı. Ziyaretçi 3B'yi kendi açabilir (data-zorla). */
@@ -137,12 +142,13 @@
 
 /* ---- oyun: durak etiketleri, Esc, alt çubuk, panel (OyunPaneli.tsx) ---- */
 .ada[data-oyun] .ada-tuval { cursor: pointer; }
-.ada[data-oyun][data-panel] .ada-yazi, .ada[data-oyun][data-panel] .ada-kol { opacity: 0; visibility: hidden; }
+.ada[data-oyun][data-panel] .ada-yazi { opacity: 0; visibility: hidden; }
 .oyun-etiket { position: absolute; left: 0; top: 0; min-height: 40px; padding: 0 16px; border-radius: 20px; background: #1f63e6; color: #fff; font-size: 15px; font-weight: 600; white-space: nowrap; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
 .oyun-etiket[data-acik="1"] { opacity: 1; visibility: visible; }
 .oyun-etiket:hover { background: #0b1424; }
 .oyun-esc { position: absolute; z-index: 4; right: 16px; top: 20px; display: flex; align-items: center; justify-content: center; min-width: 48px; height: 48px; padding: 0 14px; border-radius: 14px; background: #fff; color: #0b1424; border: 2px solid #dcd6ca; border-bottom-width: 5px; font-size: 15px; font-weight: 600; }
 .oyun-esc:hover { border-color: #1f63e6; }
+.oyun-git { display: none; position: absolute; z-index: 2; left: 16px; right: 16px; bottom: 28px; max-width: 420px; height: 56px; margin: 0 auto; padding: 0 20px; border-radius: 28px; background: #1f63e6; color: #fff; font-size: 16px; font-weight: 600; }
 .oyun-cubuk { position: absolute; z-index: 2; left: 50%; bottom: 28px; display: flex; max-width: calc(100% - 32px); padding: 6px; border-radius: 30px; background: #fff; transform: translateX(-50%); overflow-x: auto; scrollbar-width: none; }
 .oyun-cubuk::-webkit-scrollbar { display: none; }
 .oyun-cubuk button { flex: none; height: 48px; padding: 0 20px; border-radius: 24px; color: #0b1424; font-size: 15px; font-weight: 500; white-space: nowrap; }
@@ -193,7 +199,6 @@
   .ada[data-oyun] .ada-kart { margin-right: 60px; padding: 14px 16px; }
   .ada[data-oyun] .ada-kart strong { font-size: 17px; }
   .ada[data-oyun] .ada-kart strong + span { font-size: 14px; }
-  .ada[data-acildi] .ada-kol { bottom: 104px; }
   .oyun-cubuk { left: 16px; right: 0; max-width: none; transform: none; border-radius: 30px 0 0 30px; }
 }
 @media (min-width: 768px) {
