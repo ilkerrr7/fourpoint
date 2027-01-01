@@ -6,6 +6,7 @@ import { gorunur, sozlesmeKur } from "./sozlesme.js";
 import { aylikKur } from "./aylik.js";
 import { kayitKur, kayitlar } from "./kayit.js";
 import { sekmeKur } from "./sekme.js";
+import { takvimKur } from "./takvim.js";
 
 const $ = (s, k = document) => k.querySelector(s), $$ = (s, k = document) => [...k.querySelectorAll(s)];
 const ka = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), say = (n) => Math.round(n).toLocaleString("tr-TR"), az = matchMedia("(prefers-reduced-motion:reduce)");
@@ -34,12 +35,12 @@ export async function ac({ P, Y, kod, gonder: yolla, bugun }) {
   const sakla = () => { try { localStorage.setItem(AN, JSON.stringify(D)); } catch { /* gizli sekme */ } cubuk(); };
 
   /* ---------- haftalar ---------- */
-  const buHafta = pzt(bugun), ilk = [P.baslangic, buHafta].sort().at(-1), H = [0, 1, 2, 3].map((i) => ekle(ilk, i * 7)), V = P.video;
+  const buHafta = pzt(bugun), ilk = [P.baslangic, buHafta].sort().at(-1), H = [0, 1, 2, 3].map((i) => ekle(ilk, i * 7)), V = P.video.map((v) => ({ ...v, tur: "video", ne: `${v.kal}.`, metinAd: "Videonun metni" }));
   const etiket = (t) => (t === buHafta ? "Bu hafta" : t === ekle(buHafta, 7) ? "Gelecek hafta" : "");
   let h = H[0] === buHafta && fark(buHafta, bugun) >= 4 ? H[1] : H[0], sec = Math.max(0, V.findIndex((v) => v.t >= bugun));
   const odak = (t) => P.odak[t] ?? ["Bu hafta iki kısa video", "Salı ve cuma akşamı yayınlanır. Pazartesi günü onayınızı bekleriz."];
   // Konusu henüz yazılmamış haftaya da salı ve cuma için yer açılır; sayfa yenilenmese de boş kalmaz.
-  const icerik = (t) => { const L = V.filter((v) => v.t >= t && v.t <= ekle(t, 6)); return (L.length || t < P.ritimBas ? L : [1, 4].map((i) => ({ t: ekle(t, i), saat: P.saat, ad: "Kısa video", kal: "Konusu kesinleşince burada görürsünüz" }))).map((v) => ({ ...v, gun: yaz(v.t, { weekday: "long" }) })); };
+  const icerik = (t) => { const L = V.filter((v) => v.t >= t && v.t <= ekle(t, 6)); return (L.length || t < P.ritimBas ? L : [1, 4].map((i) => ({ t: ekle(t, i), saat: P.saat, ad: "Kısa video", kal: "Konusu kesinleşince burada görürsünüz", ne: "Konusu kesinleşince burada görürsünüz.", tur: "video" }))).map((v) => ({ ...v, gun: yaz(v.t, { weekday: "long" }) })); };
   const yapildi = (id) => Y.findLast((y) => y.tur === "is" && y.id === id)?.yapildi;
   const isler = (t) => [0, 1, 2, 3, 4, 5, 6].map((i) => { const g = ekle(t, i); return { g, is: [...icerik(t).filter((v) => v.t === g).map((v) => ({ kim: "biz", ad: `${v.ad} (${v.saat})`, ne: "Shorts, Reels ve TikTok’ta yayınlanır. Onayınız yoksa beklemeye alırız." })), ...P.ozel.filter((x) => x.t === g), ...(t >= P.ritimBas ? (P.ritim[i] ?? []).map((x) => ({ ...x, id: `${x.id}-${t}` })) : [])] }; }).filter((x) => x.is.length);
 
@@ -58,6 +59,7 @@ export async function ac({ P, Y, kod, gonder: yolla, bugun }) {
   ${bolum("karar", "buz", "Sizden cevap beklediğimiz sorular", "Cevaplarınız bu cihazda birikir, alttaki düğmeyle hepsini tek WhatsApp mesajında yollarsınız.", "mesaj", `<div class="srl">${P.soru.map((s) => s.sec ? `<div class="sr"><h3 id="sr-${s.k}">${ka(s.ad)}</h3><div class="oy" role="group" aria-labelledby="sr-${s.k}">${s.sec.map((x) => `<button type="button" data-sr="${s.k}" data-c="${ka(x)}" aria-pressed="${D.soru[s.k] === x}">${ka(x)}</button>`).join("")}</div></div>` : `<div class="sr"><h3><label for="sr-${s.k}">${ka(s.ad)}</label></h3><textarea id="sr-${s.k}" data-sm="${s.k}" maxlength="${s.uzun ? 900 : 300}"${s.uzun ? ' rows="5"' : ""}>${ka(D.soru[s.k])}</textarea></div>`).join("")}<div class="sr"><h3>Kanalın tanıtım yazısı</h3><p id="hak">${ka(P.hakkinda)}</p>${oyHtml("hakkinda")}</div></div>`)}
   ${bolum("rakip", "beyaz", ka(R.baslik), ka(R.giris), "grafik", `<h3>Bir videonun ortanca izlenmesi</h3><div id="g-rakip"></div><div class="bul">${R.bulgu.map(([a, m]) => `<div><h3>${ka(a)}</h3><p>${ka(m)}</p></div>`).join("")}</div><details class="tbd"><summary>On kanalın tamamı</summary><table class="tb"><thead><tr><th>Kanal</th><th>Abone</th><th>Ortanca izlenme</th><th>En çok izlenen</th></tr></thead><tbody>${R.tablo.map(([a, k, ab, o, e]) => `<tr><td><a href="https://www.youtube.com/${encodeURI(k)}" target="_blank" rel="noopener">${ka(a)}</a></td><td data-l="Abone">${ka(ab)}</td><td data-l="Ortanca izlenme">${say(o)}</td><td data-l="En çok izlenen">${say(e)}</td></tr>`).join("")}</tbody></table></details><p class="not" style="margin-top:20px">${ka(R.not)}</p>`)}
   ${bolum("kural", "krem", "Olur mu, olmaz mı?", "Sağlıkta tanıtım kuralları sıkı. Yedi örneği deneyin, tam liste hemen altında.", "logo", `<div class="oyn"><p class="not" id="o-say"></p><h3 id="o-soru" aria-live="polite"></h3><div class="oy" id="o-sec"><button type="button" data-d="1">Olur</button><button type="button" data-d="0">Olmaz</button></div><p id="o-cevap" role="status"></p><button type="button" class="birinci" id="o-sonra" hidden></button></div><table class="tb"><thead><tr><th>Konu</th><th>Yaparız</th><th>Yapmayız</th><th>Madde</th></tr></thead><tbody>${P.kural.map(([a, b, c, d]) => `<tr><td>${ka(a)}</td><td data-l="Yaparız">${ka(b)}</td><td data-l="Yapmayız">${ka(c)}</td><td data-l="Madde">${ka(d)}</td></tr>`).join("")}</tbody></table><p class="not" style="margin-top:20px">${ka(P.kuralNot)} <a href="${ka(P.kuralKaynak[1])}" target="_blank" rel="noopener">${ka(P.kuralKaynak[0])}</a></p>`)}
+  ${bolum("takvim", "krem", "Videolar hangi gün çıkıyor?", "Birine dokununca metnini okur, uygun olup olmadığını seçersiniz. Onaylamadığınız video yayınlanmaz.", "kamera", `<div id="tkv"></div>`)}
   ${bolum("satis", "beyaz", "Hangi video izlendi?", "Her cuma yenileriz. Sonraki ayın konularını bu tabloya bakarak seçeriz.", "grafik", `<div id="izl"></div><div id="yzr"></div><p class="not" style="margin-top:28px">${ka(P.kaynak)}</p>`)}
   ${bolum("kayit", "beyaz", "Tarih tarih ne yaptık?", "Yaptığımız işler, verdiğiniz cevaplar, onaylar ve raporlar burada sırayla durur.", "mesaj", `<div id="kyt"></div>`)}
   </main><footer class="alt"><div class="w"><div class="logo" id="alt-logo"></div><p>Four Point Medya, ${ka(P.ad)} için hazırladı. Son yenileme ${yaz(P.yenilendi, { day: "numeric", month: "long", year: "numeric" })}.</p></div></footer>
@@ -160,6 +162,7 @@ export async function ac({ P, Y, kod, gonder: yolla, bugun }) {
     const kp = FP.mount($("#s-kapak"), { bicim: "logo", dizi: ["logo", "tabak", "hilal", "oynat", "grafik"], bekle: 2.4, boy: 0.78, y: 0.06, tut: true, egim: [-0.14, 0.34] }); $$(".haps a").forEach((a) => a.addEventListener("pointerenter", () => kp.git(a.dataset.b)));
     $$(".bic").forEach((e) => FP.mount(e, { bicim: e.dataset.bic, renk: e.dataset.renk || "acik", boy: 0.86, egim: [-0.12, 0.36] }));
   } else $(".ust .logo").textContent = "Four Point";
+  const takvim = takvimKur({ P: { ...P, icerik: V }, D, H, bugun, buHafta, icerik, odak, haftaAd, ekle, pzt, yaz, oyHtml, oyYollandi, az }); document.addEventListener("takvimkapandi", () => videoSec(sec));
   kayitListe = kayitKur({ bugun, veri: () => kayitlar({ P, Y, aralik, haftaAd, ekle }) });
-  sekmeKur({ sekmeler: [["Bu hafta", ["kapak", "hafta"]], ["Videolar", ["ornek", "video", "cekim"]], ["Sorular", ["karar"]], ["Rakipler", ["rakip", "kural"]], ["Aylık plan", ["aylik", "sozlesme"]], ["Rapor", ["satis"]], ["Kayıtlar", ["kayit"]]], az, acilinca: (id) => { document.body.dataset.sekme = id; $$("video").forEach((v) => v.pause()); if (id === "rakip") rakipCiz(); } });
+  sekmeKur({ sekmeler: [["Bu hafta", ["kapak", "hafta"]], ["Videolar", ["ornek", "video", "cekim"]], ["Sorular", ["karar"]], ["Rakipler", ["rakip", "kural"]], ["Aylık plan", ["takvim", "aylik", "sozlesme"]], ["Rapor", ["satis"]], ["Kayıtlar", ["kayit"]]], az, acilinca: (id) => { document.body.dataset.sekme = id; $$("video").forEach((v) => v.pause()); if (id === "rakip") rakipCiz(); if (id === "takvim") takvim.ciz(); } });
 }
