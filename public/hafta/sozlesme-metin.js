@@ -29,7 +29,10 @@ const SABLON = {
     Mad("Hizmet"); F(`Ajans, Müşteri’ye ${n} ay boyunca şu işleri yapar:`); L(v.kapsam);
     F("Her ayın iş listesi bu Sözleşme’nin Ek 1’indedir. Müşteri listeyi imzadan önce ay ay onaylamıştır.");
     if (v.aylar.some((a) => a.ek?.length)) F("Ek 1’de bir ay için “eklenen” olarak yazılan hizmetler, o aydan sözleşmenin sonuna kadar ilk ayın hizmetlerine ek olarak verilir. Bunlar için ayrıca ücret alınmaz.");
-    F("Listede olmayan işler, fiyatı önceden yazılı bildirilip Müşteri onaylarsa ayrıca yapılır. Her iş için iki düzeltme hakkı vardır.");
+    if (v.sinirsiz) {
+      F("Instagram, Facebook ve Google için gereken reklam, paylaşım, hikâye, video kurgusu ve profil işlerinde adet sınırı yoktur. Ek 1’deki haftalık sayılar en az verilecek olandır. Ne kadar fazlasının gerektiğini taraflar her hafta plan sayfasında birlikte belirler, işler bu sırayla hazırlanır.");
+      F("Adet sınırının olmaması çekimi, reklam bütçesini ve üçüncü kişilere ödenen ücretleri (oyuncu, mekân, lisans, alan adı gibi) kapsamaz. Instagram, Facebook ve Google dışındaki işler, fiyatı önceden yazılı bildirilip Müşteri onaylarsa ayrıca yapılır. Her iş için iki düzeltme hakkı vardır.");
+    } else F("Listede olmayan işler, fiyatı önceden yazılı bildirilip Müşteri onaylarsa ayrıca yapılır. Her iş için iki düzeltme hakkı vardır.");
     F("Çekimi Müşteri yapar. Ajans ne çekileceğini yazar, gelen görüntüyü kurgular ve yayına hazırlar.");
     Mad("Çalışma düzeni");
     F("Plan haftalık yürür. Ajans gelecek haftanın bütçe önerisini ve içeriklerini her cuma Müşteri’nin plan sayfasına koyar. Müşteri sayfadan ya da WhatsApp’tan onaylar.");
