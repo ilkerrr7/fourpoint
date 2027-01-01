@@ -9,7 +9,10 @@ import { coz, sifrele } from "/rapor/veri.js";
 import { ODEME, belge, hesap, imzaAlani, kur, metinOzet, yazdir } from "/hafta/sozlesme-metin.js";
 
 const LINK = /\/hafta\?k=([a-z0-9]{16,40})/, ARA = 60_000;
-const kodu = (m) => m.link.map(([, a]) => a.match(LINK)?.[1]).find(Boolean) ?? null;
+/** Müşterinin bütün sayfaları: [[bağlantının adı, kod]]. Haftalık planın yanında ayrı bir sözleşme sayfası olabilir; cevaplar hepsinden okunur. */
+const sayfalari = (m) => m.link.map(([ad, a]) => [ad, a.match(LINK)?.[1]]).filter(([, k], i, L) => k && L.findIndex(([, x]) => x === k) === i);
+/** Rapor ve kayıtların yazıldığı ilk sayfa. */
+const kodu = (m) => sayfalari(m)[0]?.[1] ?? null;
 const cevaplar = (ad) => liste("yanit", (k) => k.m === ad).sort((a, b) => (a.zaman < b.zaman ? 1 : -1));
 const yeni = (ad) => cevaplar(ad).filter((k) => !k.goruldu);
 const post = async (g) => { const r = await fetch("/api/yanit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(g), cache: "no-store" }); if (!r.ok) throw new Error(r.status); return r.json(); };
@@ -17,7 +20,7 @@ const TUR = { butce: "Bütçe ve cevaplar", sonuc: "Haftanın sonucu", is: "İş
 // Sözleşmenin ajans tarafı: imza ve ödeme, müşterinin sayfasına { tur: "ajans", no, olay } olarak yazılır, burada `y.ajans` içinde durur.
 // Sayfanın anahtarı müşteride de olduğu için sunucudan gelen `ajans` kaydına burada güvenilmez, okunmaz.
 const sozTutar = (x) => kur(hesap(x.v, x.v.ay).toplam);
-const ajansYaz = async (y, k) => { const kod = kodu(musteri(y.m)), { zaman: z } = await post({ kod, ...(await sifrele(kod, { tur: "ajans", no: y.x.v.no, ...k })) }); yaz({ ...al(y.id), goruldu: true, ajans: { ...al(y.id).ajans, [k.olay]: { ...k, zaman: z } } }); };
+const ajansYaz = async (y, k) => { const kod = y.kod ?? kodu(musteri(y.m)), { zaman: z } = await post({ kod, ...(await sifrele(kod, { tur: "ajans", no: y.x.v.no, ...k })) }); yaz({ ...al(y.id), goruldu: true, ajans: { ...al(y.id).ajans, [k.olay]: { ...k, zaman: z } } }); };
 /** Tahsilat bölümünde "alındı" denen sözleşme ödemesini müşterinin sayfasına da yazar. `an`: imza zamanı (ms). */
 export const odemeYaz = async (no, an) => { const y = liste("yanit", (k) => k.x.tur === "sozlesme" && k.x.v.no === no && Date.parse(k.zaman) === an)[0]; if (y?.ajans?.imza && !y.ajans.odeme && !y.ajans.iptal) await ajansYaz(y, { olay: "odeme" }); };
 const SONUC = [["yazan", "yazan"], ["randevu", "randevu"], ["gelen", "gelen"], ["satis", "paket"]];
@@ -33,15 +36,16 @@ async function bak() {
   if (!O.D) return;
   // Kullanıcı yazarken ekran yenilenmesin.
   if (document.activeElement?.matches("#crm input,#crm textarea")) return;
-  const K = new Map(musteriler().map((m) => [kodu(m), m.ad]).filter(([k]) => k));
+  const K = new Map(musteriler().flatMap((m) => sayfalari(m).map(([, k]) => [k, m.ad])));
   if (!K.size) return;
   try {
-    const S = await post({ kodlar: [...K.keys()] }), gelen = [];
+    // Sunucu bir istekte en çok 40 sayfa okur.
+    const H = [...K.keys()], S = {}, gelen = []; for (let i = 0; i < H.length; i += 40) Object.assign(S, await post({ kodlar: H.slice(i, i + 40) }));
     for (const [kod, ad] of K) for (const r of S[kod] ?? []) {
       const id = `y-${musteri(ad).kisa}-${r.id}`;
       if (al(id)) continue;
       const x = await coz(kod, r).then((b) => JSON.parse(new TextDecoder().decode(b))).catch(() => null);
-      if (x && TUR[x.tur]) gelen.push({ id, tur: "yanit", m: ad, zaman: r.zaman, x, goruldu: false });
+      if (x && TUR[x.tur]) gelen.push({ id, tur: "yanit", m: ad, kod, zaman: r.zaman, x, goruldu: false });
     }
     sorun = false; sonBakis = Date.now();
     for (const [i, y] of gelen.entries()) {
@@ -98,11 +102,11 @@ export default {
   ciz(m) {
     const kod = kodu(m);
     if (!kod) return `<div class="bosluk"><p>${ka(m.ad)} için dolduracağı bir haftalık plan sayfası henüz yok. Sayfa hazırlanıp bağlantılara eklenince cevapları burada görünür.</p></div>`;
-    const C = cevaplar(m.ad), A = C.filter((y) => y.x.tur !== "is"), isler = new Map(), R = raporlar(m.ad), link = `https://fourpointmedya.com/hafta?k=${kod}`, ilk = (t) => A.find((y) => y.x.tur === t);
+    const C = cevaplar(m.ad), A = C.filter((y) => y.x.tur !== "is"), isler = new Map(), R = raporlar(m.ad), sayfa = (k) => `https://fourpointmedya.com/hafta?k=${k}`, link = sayfa(kod), tek = (x) => (x.tur === "sozlesme" ? `s${x.v.no}` : x.tur), ilk = (x) => A.find((y) => tek(y.x) === tek(x));
     for (const y of C) if (y.x.tur === "is" && !isler.has(y.x.id)) isler.set(y.x.id, y);
     const yapilan = [...isler.values()].filter((y) => y.x.yapildi);
-    return `<div class="dugmeler yust"><button type="button" class="ana" data-is="kopya" data-metin="${ka(link)}">Müşteri linkini kopyala</button><a class="dug" href="${link}" target="_blank" rel="noopener">Sayfayı aç</a>${yeni(m.ad).length ? `<button type="button" data-is="yanit-gor" data-m="${ka(m.ad)}">Hepsini gördüm</button>` : ""}${"Notification" in window && Notification.permission === "default" ? `<button type="button" data-is="yanit-izin">Bilgisayara bildirim gelsin</button>` : ""}<span class="sol">${sorun ? `<span class="kirmizi">Cevaplara ulaşılamadı, bir dakikaya yeniden bakılacak.</span>` : sonBakis ? "Panel açıkken dakikada bir bakılır." : "Cevaplara bakılıyor."}</span></div>
-    <div class="ikilik"><section><h3>Gelen cevaplar</h3>${A.length ? `<ul class="ylis">${A.map((y) => kart(m, y, y === ilk(y.x.tur))).join("")}</ul>` : `<p class="bos">Müşteri henüz cevap vermedi. Linki gönderdikten sonra seçtiği bütçe ve notu burada olur.</p>`}
+    return `<div class="dugmeler yust"><button type="button" class="ana" data-is="kopya" data-metin="${ka(link)}">Müşteri linkini kopyala</button><a class="dug" href="${link}" target="_blank" rel="noopener">Sayfayı aç</a>${sayfalari(m).slice(1).map(([ad, k]) => `<button type="button" data-is="kopya" data-metin="${ka(sayfa(k))}">${ka(ad)} linkini kopyala</button>`).join("")}${yeni(m.ad).length ? `<button type="button" data-is="yanit-gor" data-m="${ka(m.ad)}">Hepsini gördüm</button>` : ""}${"Notification" in window && Notification.permission === "default" ? `<button type="button" data-is="yanit-izin">Bilgisayara bildirim gelsin</button>` : ""}<span class="sol">${sorun ? `<span class="kirmizi">Cevaplara ulaşılamadı, bir dakikaya yeniden bakılacak.</span>` : sonBakis ? "Panel açıkken dakikada bir bakılır." : "Cevaplara bakılıyor."}</span></div>
+    <div class="ikilik"><section><h3>Gelen cevaplar</h3>${A.length ? `<ul class="ylis">${A.map((y) => kart(m, y, y === ilk(y.x))).join("")}</ul>` : `<p class="bos">Müşteri henüz cevap vermedi. Linki gönderdikten sonra seçtiği bütçe ve notu burada olur.</p>`}
     ${yapilan.length ? `<h3>Tamamladığı işler</h3><ul class="duz2">${yapilan.map((y) => `<li><span>${ka(y.x.ad)}</span><small>${goreli(y.zaman)}</small></li>`).join("")}</ul>` : ""}</section>
     <section><div class="bas"><h3>Müşteriye rapor</h3><button type="button" data-is="rapor-yeni" data-m="${ka(m.ad)}">Rapor yaz</button></div>${R.length ? `<ul class="ylis">${R.map((r) => `<li><div class="bas"><h3>${ka(r.baslik)}</h3><small>${r.gitti ? `Sayfasında, ${zaman(r.gitti)}` : r.onceki ? "Değişti, müşteride önceki hali var" : "Taslak, müşteri görmüyor"}</small></div><p>${ka(raporSayi(r).map(([a, d]) => `${a} ${d}`).join(", "))}</p><div class="dugmeler">${r.gitti ? "" : `<button type="button" class="ana" data-is="rapor-koy" data-id="${r.id}">Müşterinin sayfasına koy</button>`}<button type="button" data-is="kopya" data-metin="${ka(raporYazi(m, r))}">Metni kopyala</button><button type="button" data-is="rapor-duzenle" data-id="${r.id}">Düzenle</button></div></li>`).join("")}</ul>` : `<p class="bos">Reklam sayıları hazır gelir, sen ne yapıldığını yazarsın. Sayfasına koymadan müşteri görmez.</p>`}
     <div class="bas"><h3>Müşterinin kayıtları</h3><button type="button" data-is="kayit-yeni" data-m="${ka(m.ad)}">Yaptığımız işi yaz</button></div>${kayitlari(m.ad).length ? `<ul class="duz2">${kayitlari(m.ad).slice(0, 12).map((k) => `<li><span>${ka(k.ad)}</span><small>${zaman(k.zaman)}</small></li>`).join("")}</ul>` : `<p class="bos">Yazdığın iş, müşterinin sayfasındaki Kayıtlar sekmesine tarih ve saatiyle düşer. Cevaplar, imza ve ödeme kendiliğinden yazılır.</p>`}</section></div>`;

@@ -6,7 +6,7 @@ import { degisince, liste } from "./depo.js";
 import { alan, formOku } from "./form.js";
 import { O, bugun, musteriler } from "./ortam.js";
 import { odemeYaz } from "./yanit.js";
-import { GUNLER, acikMi, gecen, kalan, metin, sira } from "./hatirlat.js";
+import { GUNLER, acikMi, bugunTr, gecen, kalan, metin, sira } from "./hatirlat.js";
 import { hesap } from "/hafta/sozlesme-metin.js";
 import { TAVSIYE, gunler } from "/hafta/odeme-gunu.js";
 
@@ -22,33 +22,38 @@ const mus = (f) => S.musteri.find((x) => x.firma === f) ?? { firma: f, tel: null
 const odemeler = (f) => S.odeme.filter((o) => o.firma === f && !o.iptal);
 const bagli = (no) => S.odeme.filter((o) => o.sozlesme === no && !o.iptal);
 const gonderilen = (o) => S.gonderim.filter((g) => g.odeme === o.id && g.vade === o.vade).sort((a, b) => b.gun - a.gun);
+/** Aynı gün, n ay sonra; ayda o gün yoksa ayın son günü. */
+const ayEkle = (t, n) => { const [y, a, g] = t.split("-").map(Number), son = new Date(Date.UTC(y, a - 1 + n + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, a - 1 + n, Math.min(g, son))).toISOString().slice(0, 10); };
 const isGunu = (t, n) => { let d = new Date(`${t}T12:00Z`); while (n) { d = new Date(+d + 864e5); if (d.getUTCDay() % 6) n--; } return d.toISOString().slice(0, 10); };
 
 /** Müşterinin sayfasındaki imza ve ödeme gününü sunucudaki kayıtlarla eşitler. Yalnız farkı döner. */
 function farklar() {
   const Y = [];
   for (const { ad } of musteriler()) {
-    const C = liste("yanit", (k) => k.m === ad).sort((a, b) => (a.zaman < b.zaman ? 1 : -1)), g = C.find((y) => y.x.tur === "odemegunu"), s = C.find((y) => y.x.tur === "sozlesme"), m = mus(ad), y = {};
+    const C = liste("yanit", (k) => k.m === ad).sort((a, b) => (a.zaman < b.zaman ? 1 : -1)), g = C.find((y) => y.x.tur === "odemegunu"), m = mus(ad), y = {};
     // Panelde sonradan elle değiştirilen gün ya da durum, müşterinin eski cevabıyla ezilmez.
-    const yeniGun = g && g.x.gun !== m.gun && (m.gun == null || g.zaman > m.zaman) ? g.x.gun : null, gun = yeniGun ?? m.gun;
+    const yeniGun = g && g.x.gun !== m.gun && (m.gun == null || g.zaman > m.zaman) ? g.x.gun : null;
     if (yeniGun) y.gun = yeniGun;
-    if (s) {
-      const v = s.x.v, imzali = !s.ajans?.iptal, no = v.no, B = bagli(no), gunu = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date(s.zaman));
-      if (imzali) {
-        if (m.sozlesme === "imzalanmadi") y.sozlesme = "imzalandi";
-        const h = hesap(v, v.ay), L = h.odemeler ?? [{ ay: 1, tutar: h.toplam }], T = gun ? gunler(gun, gunu, L.length) : null;
-        L.forEach((o, i) => {
-          // Kimlikte imza zamanı da var: iptal edilip yeniden imzalanan sözleşme yeni ödeme açar.
-          const id = `s-${no}-${Date.parse(s.zaman)}-${i + 1}`, e = S.odeme.find((x) => x.id === id), vade = T?.[i] ?? isGunu(gunu, 3 + i * 21);
-          if (!e) Y.push({ is: "odeme", yeni: true, id, firma: ad, ad: L.length > 1 ? `Sözleşme ${no}, ${i + 1}. ödeme` : `Sözleşme ${no}, ${v.ay} ay`, tutar: o.tutar, alinan: 0, vade, hatirlat: 1, sozlesme: no });
-          else if (yeniGun && acikMi(e) && e.vade !== vade) Y.push({ is: "odeme", id, vade });
-          if (!i && e && !e.iptal && s.ajans?.odeme && acikMi(e)) Y.push({ is: "odeme", id, alinan: e.tutar, odendi: s.ajans.odeme.zaman });
-        });
-      } else {
-        if (m.sozlesme === "imzalandi" && m.zaman < (s.ajans.iptal.zaman ?? "")) y.sozlesme = "imzalanmadi";
-        for (const o of B) if (acikMi(o) && o.id.includes(`-${Date.parse(s.zaman)}-`)) Y.push({ is: "odeme", id: o.id, iptal: true });
-      }
+    // Her sözleşme numarasının son imzası, eskiden yeniye. Devam sözleşmesinin numarası -D2 ya da -D3 ile biter, ikisi birden geçerli olabilir.
+    const Z = C.filter((k, i) => k.x.tur === "sozlesme" && C.findIndex((x) => x.x.tur === "sozlesme" && x.x.v.no === k.x.v.no) === i).reverse(), gecerli = Z.filter((s) => !s.ajans?.iptal);
+    let bitis = null;
+    for (const s of Z) {
+      const v = s.x.v, no = v.no, imza = Date.parse(s.zaman), gunu = bugunTr(imza), gun = yeniGun ?? m.gun ?? v.odemeGunu;
+      if (s.ajans?.iptal) { for (const o of bagli(no)) if (acikMi(o) && o.id.startsWith(`s-${no}-${imza}-`)) Y.push({ is: "odeme", id: o.id, iptal: true }); continue; }
+      // Devam sözleşmesinin hizmeti öncekinin bittiği gün başlar; seçilen ödeme günü de o günden sonra aranır.
+      const bas = v.paket && bitis > gunu ? bitis : gunu, h = hesap(v, v.ay), L = h.odemeler ?? [{ ay: 1, tutar: h.toplam }], T = gun ? gunler(gun, bas, L.length) : null;
+      const gunleri = L.map((_, i) => T?.[i] ?? isGunu(gunu, 3 + i * 21));
+      L.forEach((o, i) => {
+        // Kimlikte imza zamanı da var: iptal edilip yeniden imzalanan sözleşme yeni ödeme açar.
+        const id = `s-${no}-${imza}-${i + 1}`, e = S.odeme.find((x) => x.id === id), vade = gunleri[i];
+        if (!e) Y.push({ is: "odeme", yeni: true, id, firma: ad, ad: L.length > 1 ? `Sözleşme ${no}, ${i + 1}. ödeme` : `Sözleşme ${no}, ${v.ay} ay`, tutar: o.tutar, alinan: 0, vade, hatirlat: 1, sozlesme: no });
+        else if (yeniGun && acikMi(e) && e.vade !== vade) Y.push({ is: "odeme", id, vade });
+        if (!i && e && !e.iptal && s.ajans?.odeme && acikMi(e)) Y.push({ is: "odeme", id, alinan: e.tutar, odendi: s.ajans.odeme.zaman });
+      });
+      bitis = ayEkle(gunleri[0], v.ay);
     }
+    if (gecerli.length && m.sozlesme === "imzalanmadi") y.sozlesme = "imzalandi";
+    else if (Z.length && !gecerli.length && m.sozlesme === "imzalandi" && Z.some((s) => m.zaman < (s.ajans.iptal.zaman ?? ""))) y.sozlesme = "imzalanmadi";
     if (Object.keys(y).length) Y.unshift({ is: "musteri", firma: ad, ...y });
   }
   return Y;
