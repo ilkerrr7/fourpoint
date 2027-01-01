@@ -48,7 +48,7 @@ async function basla(g, env) {
     if (k.odendi || (await env.DB.prepare("SELECT 1 FROM odeme WHERE kod = ? AND no = ? AND durum = 'odendi' AND deneme = 0").bind(h, k.v.no).first())) return json({ hata: "odendi" }, 409);
     x = k.v; zaman = k.zaman;
   }
-  if (!taksit(x.odeme) || !odemeler(S).includes(x.odeme) || !S.sure.some(([a]) => a === x.ay) || x.no !== S.no) return json({ hata: "degisti" }, 409);
+  if (!S.sure.some(([a]) => a === x.ay) || !taksit(x.odeme) || !odemeler(S, x.ay).includes(x.odeme) || x.no !== S.no) return json({ hata: "degisti" }, 409);
   const tl = hesap({ ...S, gun: gun(zaman) }, x.ay).toplam;
   if (!(tl > 0)) return json({ hata: "kapali" }, 503);
   // Plan imzadan sonra değiştiyse müşteri imzaladığından başka bir tutar görmesin.
