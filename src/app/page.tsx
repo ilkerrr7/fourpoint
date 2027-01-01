@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { pageMetadata } from "@/lib/metadata";
 import { siteConfig } from "@/lib/site-config";
-import { Hero } from "@/components/home/Hero";
+import { BomontiAda } from "@/components/home/BomontiAda";
 import { PainPoints } from "@/components/home/PainPoints";
 import { Services } from "@/components/home/Services";
 import { Alanlar } from "@/components/home/Alanlar";
@@ -40,11 +40,11 @@ export default function HomePage() {
           dirsek geometrisine bağlıdır: üst = düğüm (terminal) + 6, alt = bir
           sonraki dirseğin başlangıcı (up). 1360 altında yalnızca eski dört
           kablo çizilir. */}
-      <LineSection rail={{ side: "left", top: "38%", bottom: 120, fadeTop: true }}>
-        <Hero />
+      <BomontiAda />
+      <LineSection rail={{ side: "left", top: 121, bottom: 0, fadeTop: true }}>
+        <Services />
       </LineSection>
-      <CableJoint id="hero-pain" />
-      <LineSection rail={{ side: "left", top: 121, bottom: 0 }}>
+      <LineSection rail={{ side: "left", top: 0, bottom: 0 }}>
         <PainPoints />
       </LineSection>
       <LineSection rail={{ side: "left", top: 0, bottom: 0 }}>
@@ -52,9 +52,6 @@ export default function HomePage() {
       </LineSection>
       <LineSection rail={{ side: "left", top: 0, bottom: 0 }}>
         <Bomonti />
-      </LineSection>
-      <LineSection rail={{ side: "left", top: 0, bottom: 0 }}>
-        <Services />
       </LineSection>
       <LineSection rail={{ side: "left", top: 0, bottom: 0 }}>
         <Alanlar />

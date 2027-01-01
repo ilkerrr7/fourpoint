@@ -18,7 +18,7 @@ export const ESKI_TARAYICI_BETIGI = `(function(w,d){
 var h=d.documentElement,n=navigator,c=n.connection||{},s=w.CSS&&CSS.supports;
 var dunyasiz=typeof globalThis==='undefined';
 var eski=!(s&&CSS.supports('color','color-mix(in lab,red,red)'));
-if(eski||c.saveData||/2g|3g/.test(c.effectiveType||'')||(n.deviceMemory||8)<=2||(n.hardwareConcurrency||8)<=2){h.setAttribute('data-hafif','');h.setAttribute('data-fx','off')}
+if(eski||c.saveData||/2g/.test(c.effectiveType||'')||(c.effectiveType==='3g'&&!(w.matchMedia&&matchMedia('(pointer:fine)').matches))||(n.deviceMemory||8)<=2||(n.hardwareConcurrency||8)<=2){h.setAttribute('data-hafif','');h.setAttribute('data-fx','off')}
 if(eski){
 if(!(s&&CSS.supports('aspect-ratio','1')))h.className+=' oran-yok';
 d.write('<link rel="stylesheet" href="/eski/eski.css">'+(dunyasiz?'':'<script src="/eski/eski.js"><\\/script>'));

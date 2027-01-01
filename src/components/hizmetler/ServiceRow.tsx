@@ -1,5 +1,5 @@
 import { Spotlight } from "@/components/effects/Spotlight";
-import { ServiceDiagram } from "@/components/hizmetler/ServiceDiagram";
+import { HizmetAdasi } from "@/components/hizmetler/HizmetAdasi";
 import type { Hizmet } from "@/lib/hizmetler";
 
 /**
@@ -20,6 +20,7 @@ export function ServiceRow({ hizmet, sira }: { hizmet: Hizmet; sira: number }) {
   return (
     <article
       id={hizmet.id}
+      data-kart=""
       aria-labelledby={baslikId}
       className="relative isolate overflow-hidden py-14 border-b border-deep target:bg-primary/5"
     >
@@ -30,14 +31,9 @@ export function ServiceRow({ hizmet, sira }: { hizmet: Hizmet; sira: number }) {
         </span>
 
         <div className="md:col-span-11">
-          {hizmet.diagram && (
-            <div
-              className="xl:hidden float-right ml-4 mb-2 w-[5.5rem] md:ml-6 md:w-[11rem]"
-              aria-hidden="true"
-            >
-              <ServiceDiagram id={hizmet.diagram} size="small" margin="-45% 0px -45% 0px" />
-            </div>
-          )}
+          <div className="xl:hidden float-right ml-4 mb-2 w-[8.5rem] md:ml-6 md:w-[15rem]" aria-hidden="true">
+            <HizmetAdasi id={hizmet.id} sizes="(min-width: 768px) 240px, 136px" />
+          </div>
 
           <h3 id={baslikId} className="text-fg mb-5">
             {hizmet.title}
@@ -132,14 +128,9 @@ export function ServiceRow({ hizmet, sira }: { hizmet: Hizmet; sira: number }) {
         </div>
       </div>
 
-      {hizmet.diagram && (
-        <div
-          className="hidden xl:block absolute right-0 top-1/2 w-[300px] -translate-y-1/2"
-          aria-hidden="true"
-        >
-          <ServiceDiagram id={hizmet.diagram} size="stage" margin="-45% 0px -45% 0px" />
-        </div>
-      )}
+      <div className="hidden xl:block absolute right-0 top-10 w-[340px]" aria-hidden="true">
+        <HizmetAdasi id={hizmet.id} sizes="340px" />
+      </div>
     </article>
   );
 }

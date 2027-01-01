@@ -1,63 +1,13 @@
-/* =============================================
-   Hero — tipografik başlık kartı
-   =============================================
-   Sola yaslı üç satır. Boyut kurumsal kimlikten gelir: H1 için
-   clamp(40px, 7vw, 96px) (globals.css başlık kuralı), Poppins 600.
-   Önceki sürüm satırları kapsayıcı genişliğine ölçerek 185px'e çıkıyordu;
-   Poppins daha geniş bir yazı tipi olduğu için o ölçüm kaldırıldı. */
-
-.hero-title {
-  /* globals.css'teki h1 kuralı boyut, satır aralığı ve harf aralığını verir */
-  max-width: 12em;
-}
-
-.hero-line {
-  display: block;
-  white-space: nowrap;
-}
-
-/* Giriş: yalnızca CSS ve yalnızca hareket. Metin ilk boyamada tamamen
-   görünür (opaklık/kırpma başlangıcı yok, JS yok, hidrasyon beklenmez).
-   Satırlar kısa bir kaymayla yerine oturur; etiket ve alt metin takip eder. */
+/* Giriş başlığı: BomontiAda.tsx içinde, adanın üstünde durur. Hareket yalnızca
+   CSS'tir ve metni gizlemez: ilk boyamada okunur, kısa bir kaymayla oturur. */
+.ada-baslik h1 { margin-top: 14px; font-size: clamp(40px, 5.6vw, 84px); max-width: none; }
+.hero-line { display: block; white-space: nowrap; }
 @keyframes hero-rise {
-  from { transform: translateY(var(--rise)); }
+  from { transform: translateY(0.14em); }
   to   { transform: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-line {
-    --rise: 0.14em;
-    animation: hero-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
+  .hero-line { animation: hero-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
   .hero-l2 { animation-delay: 60ms; }
   .hero-l3 { animation-delay: 120ms; }
-  .hero-rise {
-    --rise: 10px;
-    animation: hero-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 160ms both;
-  }
-  .hero-rise--eyebrow { animation-delay: 0ms; }
-}
-
-/* ---- 4point işareti: sağda, tam renk; telefonda metnin altında ---- */
-.hero-mark {
-  position: absolute;
-  pointer-events: none;
-  z-index: 0;
-  width: min(38vw, 66svh);
-  right: max(4vw, calc((100vw - 80rem) / 2 + 2rem));
-  top: 50%;
-  transform: translateY(-50%);
-}
-/* 3B çizim kutudan taşar ki dönen biçimler kesilmesin */
-.hero-canli {
-  position: absolute;
-  inset: -18%;
-}
-@media (max-width: 1023px) {
-  .hero-mark {
-    width: min(46vw, 15rem);
-    right: 1.5rem;
-    top: auto;
-    bottom: 2rem;
-    transform: none;
-  }
 }

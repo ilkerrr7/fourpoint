@@ -1,6 +1,7 @@
-/* Bomonti adası: kaydırdıkça yürüyen izometrik sahne (BomontiAda.tsx). */
-.ada { --aksam: 0; position: relative; z-index: 20; } /* ışık hattının üstünde */
-.ada-yol { height: 560vh; }
+/* Giriş: Bomonti adası. Kaydırdıkça ya da oynayınca yürünen sahne (BomontiAda.tsx). */
+.ada { --aksam: 0; position: relative; z-index: 20; margin-top: -4rem; } /* saydam üst menünün altına girer */
+@media (min-width: 768px) { .ada { margin-top: -5rem; } }
+.ada-yol { height: 430vh; }
 .ada-sahne {
   position: sticky;
   top: 0;
@@ -8,7 +9,11 @@
   height: 100svh;
   overflow: hidden;
   background: linear-gradient(#f7f4ee, #ddf1fc 45%, #ddf1fc);
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: pan-y;
 }
+.ada[data-oyun] .ada-sahne { touch-action: none; }
 .ada-gece { position: absolute; inset: 0; background: linear-gradient(#0b1424, #1b2a44); opacity: var(--aksam); }
 .ada-tuval { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s; }
 .ada[data-hazir] .ada-tuval { opacity: 1; }
@@ -23,60 +28,107 @@
   height: var(--en);
   max-width: none;
   margin-left: calc(var(--en) / -2);
-  margin-top: calc(var(--en) / -2 - 6vw + 6svh);
+  margin-top: calc(var(--en) / -2 + 15svh);
   transition: opacity 0.5s;
 }
+.ada-baslik { position: absolute; left: 20px; right: 20px; top: 84px; color: #0b1424; transition: opacity 0.35s, transform 0.35s, visibility 0.35s; }
+.ada-soz { margin-top: 12px; font-size: 16px; line-height: 1.5; color: #45505f; }
+.ada-dugmeler { display: flex; flex-wrap: wrap; margin: 12px 0 0; }
+.ada-dugmeler > * { margin: 6px 8px 0 0; }
+.ada-dugmeler button { background: #fff; }
+/* Oynarken ekran oyunundur */
+[data-oyunda] #site-header { opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
+.ada[data-nokta]:not([data-nokta="0"]) .ada-baslik,
+.ada[data-oyun] .ada-baslik { opacity: 0; visibility: hidden; transform: translateY(-12px); }
+
 /* Kart başlığın yerine gelir; altta çerez kutusu durabildiği için yukarıda. */
 .ada-yazi { position: absolute; left: 16px; right: 16px; top: 80px; opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0.35s; }
-.ada[data-nokta]:not([data-nokta="0"]) .ada-yazi { opacity: 1; visibility: visible; }
-.ada-baslik { position: absolute; left: 20px; right: 20px; top: 88px; color: #0b1424; transition: opacity 0.35s, transform 0.35s; }
-.ada-baslik h2 { margin-top: 12px; }
-.ada-baslik p { margin-top: 12px; font-size: 16px; line-height: 1.5; }
-.ada[data-nokta]:not([data-nokta="0"]) .ada-baslik { opacity: 0; transform: translateY(-12px); }
-.ada-kart { position: relative; max-width: 400px; border-radius: 24px; background: #fff; color: #0b1424; padding: 20px 22px; }
-.ada-noktalar { display: flex; margin-bottom: 14px; }
+.ada[data-nokta]:not([data-nokta="0"]) .ada-yazi,
+.ada[data-oyun] .ada-yazi { opacity: 1; visibility: visible; }
+.ada-kart { position: relative; max-width: 400px; border-radius: 24px; background: #fff; color: #0b1424; padding: 18px 20px; }
+.ada-noktalar { display: flex; margin-bottom: 12px; }
 .ada-noktalar i { display: block; width: 14px; height: 14px; margin-right: 8px; border-radius: 50%; background: #dcd6ca; transition: background-color 0.3s, transform 0.3s; }
 .ada-noktalar i[data-dolu] { background: #1fa8e8; transform: scale(1.15); }
 .ada-duraklar { display: grid; }
 .ada-durak { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity 0.3s, transform 0.3s, visibility 0.3s; }
 .ada-durak[data-acik] { opacity: 1; visibility: visible; transform: none; }
-.ada-durak strong { display: block; font-size: 20px; line-height: 1.25; font-weight: 600; }
-.ada-durak span { display: block; margin-top: 6px; font-size: 15px; line-height: 1.5; color: #45505f; }
-.ada-gec { position: absolute; right: 20px; top: 88px; }
-.ada-gec:not(:focus) { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.ada-kart strong { display: block; font-size: 20px; line-height: 1.25; font-weight: 600; }
+.ada-kart strong + span { display: block; margin-top: 6px; font-size: 15px; line-height: 1.5; color: #45505f; }
+
+.ada[data-oyun] .ada-yazi { top: 20px; }
+@media (min-width: 768px) { .ada[data-oyun] .ada-yazi { left: 40px; top: 40px; } }
+
+/* Parmakla yürütme kolu: yalnızca dokunmatikte */
+.ada-kol { display: none; position: absolute; left: 24px; bottom: 32px; width: 128px; height: 128px; border-radius: 50%; background: rgba(255, 255, 255, 0.72); border: 2px solid #1f63e6; touch-action: none; }
+.ada-kol b { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: #1fa8e8; }
+@media (pointer: coarse) { .ada[data-oyun] .ada-kol { display: block; } }
+.ada-gec { position: absolute; right: 20px; bottom: 28px; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
+.ada-gec:focus, .ada[data-nokta]:not([data-nokta="0"]) .ada-gec { opacity: 1; visibility: visible; }
+.ada[data-oyun] .ada-gec { display: none; }
+.ada-ac { display: none; }
+
 @media (min-width: 768px) {
-  .ada-yazi { left: 40px; right: auto; width: 360px; top: 128px; }
-  .ada-baslik { left: 40px; right: auto; max-width: 440px; top: 112px; }
-  .ada-baslik p { max-width: 260px; }
+  .ada-baslik { left: 40px; right: auto; max-width: 560px; top: 120px; }
+  .ada-soz { max-width: 360px; font-size: 18px; }
+  .ada-dugmeler > * { height: 48px; padding-left: 26px; padding-right: 26px; }
+  .ada-yazi { left: 40px; right: auto; width: 360px; top: 112px; }
 }
 @media (min-width: 1280px) {
-  .ada-yazi { left: 64px; top: 20vh; }
-  .ada-baslik { left: 64px; top: 20vh; }
+  .ada-baslik { left: max(64px, calc(50vw - 608px)); top: 22vh; }
+  .ada-yazi { left: max(64px, calc(50vw - 608px)); top: 20vh; }
 }
 @media (min-aspect-ratio: 115/100) {
-  .ada-resim { left: 63%; margin-top: calc(var(--en) * -0.56 + 3svh); }
+  .ada-resim { left: 63%; margin-top: calc(var(--en) / -2 + 3svh); }
 }
-/* Alçak ekran (yatay telefon): başlık ve kart yan yana sığsın. */
+/* Kısa telefon: başlık adanın üstüne binmesin */
+@media (max-width: 767px) and (max-height: 740px) {
+  .ada-soz { display: none; }
+  .ada-baslik { top: 76px; }
+  .ada-baslik h1 { font-size: 36px; margin-top: 8px; }
+}
+@media (max-width: 339px) {
+  .ada-baslik h1 { font-size: 32px; }
+  .ada-baslik .ada-dugmeler > * { font-size: 13px; padding-left: 11px; padding-right: 11px; margin-right: 6px; }
+}
+@media (max-width: 379px) {
+  .ada-dugmeler > * { padding-left: 13px; padding-right: 13px; font-size: 14px; }
+  .ada-baslik > span, .ada-baslik > div:first-child { font-size: 13px; }
+}
+/* Alçak ekran (yatay telefon) */
 @media (max-height: 520px) {
-  .ada-baslik { top: 96px; max-width: 40vw; }
-  .ada-baslik p { display: none; }
-  .ada-kart { max-width: 320px; padding: 12px 16px; }
+  .ada-baslik { top: 84px; max-width: 46vw; }
+  .ada-baslik h1 { font-size: 34px; margin-top: 6px; }
+  .ada-soz { display: none; }
+  .ada-kart { max-width: 300px; padding: 12px 16px; }
   .ada-noktalar { margin-bottom: 8px; }
-  .ada-yazi { top: 92px; width: 300px; right: auto; }
+  .ada-yazi { top: 84px; width: 300px; right: auto; }
+  .ada-kol { bottom: 14px; }
 }
 
-/* Duran hâl: eski ya da zayıf cihaz, azaltılmış hareket, 3B açılmadı. */
-.ada[data-duz] .ada-yol, [data-hafif] .ada-yol { height: auto; }
-.ada[data-duz] .ada-sahne, [data-hafif] .ada-sahne { position: relative; height: auto; padding-bottom: 24px; }
-.ada[data-duz] .ada-baslik, [data-hafif] .ada-baslik { position: relative; left: 0; right: 0; top: 0; max-width: none; padding: 72px 20px 0; }
-.ada[data-duz] .ada-resim, [data-hafif] .ada-resim { position: relative; display: block; left: 0; top: 0; width: 100%; max-width: 860px; height: auto; margin: 0 auto; }
-.ada[data-duz] .ada-yazi, [data-hafif] .ada-yazi,
-.ada[data-duz] .ada-baslik p, [data-hafif] .ada-baslik p,
-.ada[data-duz] .ada-tuval, [data-hafif] .ada-tuval { display: none; }
+/* Duran hâl: eski ya da zayıf cihaz, 3B açılmadı. Ziyaretçi 3B'yi kendi açabilir (data-zorla). */
+.ada[data-duz] .ada-yol, [data-hafif] .ada:not([data-zorla]) .ada-yol { height: auto; }
+.ada[data-duz] .ada-sahne, [data-hafif] .ada:not([data-zorla]) .ada-sahne { position: relative; display: flex; flex-direction: column; height: auto; padding-bottom: 24px; }
+.ada[data-duz] .ada-baslik, [data-hafif] .ada:not([data-zorla]) .ada-baslik { position: relative; order: -1; z-index: 1; left: 0; right: 0; top: 0; width: 100%; max-width: 860px; margin: 0 auto; padding: 96px 20px 0; }
+.ada[data-duz] .ada-resim, [data-hafif] .ada:not([data-zorla]) .ada-resim { position: relative; display: block; left: 0; top: 0; width: 100%; max-width: 860px; height: auto; margin: 0 auto; }
+.ada[data-duz] .ada-yazi, [data-hafif] .ada:not([data-zorla]) .ada-yazi,
+.ada[data-duz] .ada-oyna, [data-hafif] .ada:not([data-zorla]) .ada-oyna,
+.ada[data-duz] .ada-gec, [data-hafif] .ada:not([data-zorla]) .ada-gec,
+.ada[data-duz] .ada-tuval, [data-hafif] .ada:not([data-zorla]) .ada-tuval { display: none; }
+[data-hafif] .ada[data-acilir]:not([data-zorla]) .ada-ac { display: block; }
 @media (prefers-reduced-motion: reduce) {
-  .ada .ada-yol { height: auto; }
-  .ada .ada-sahne { position: relative; height: auto; padding-bottom: 24px; }
-  .ada .ada-baslik { position: relative; left: 0; right: 0; top: 0; max-width: none; padding: 72px 20px 0; }
-  .ada .ada-resim { position: relative; display: block; left: 0; top: 0; width: 100%; max-width: 860px; height: auto; margin: 0 auto; }
-  .ada .ada-yazi, .ada .ada-baslik p, .ada .ada-tuval { display: none; }
+  .ada:not([data-zorla]) .ada-yol { height: auto; }
+  .ada:not([data-zorla]) .ada-sahne { position: relative; display: flex; flex-direction: column; height: auto; padding-bottom: 24px; }
+  .ada:not([data-zorla]) .ada-baslik { position: relative; order: -1; z-index: 1; left: 0; right: 0; top: 0; width: 100%; max-width: 860px; margin: 0 auto; padding: 120px 20px 0; }
+  .ada:not([data-zorla]) .ada-resim { position: relative; display: block; left: 0; top: 0; width: 100%; max-width: 860px; height: auto; margin: 0 auto; }
+  .ada:not([data-zorla]) .ada-yazi, .ada:not([data-zorla]) .ada-oyna, .ada:not([data-zorla]) .ada-gec, .ada:not([data-zorla]) .ada-tuval { display: none; }
+  .ada[data-acilir]:not([data-zorla]) .ada-ac { display: block; }
+}
+/* Duran hâl, geniş ekran: başlık solda, ada sağda */
+@media (min-width: 1024px) {
+  .ada[data-duz] .ada-baslik, [data-hafif] .ada:not([data-zorla]) .ada-baslik { position: absolute; left: 64px; right: auto; top: 22%; width: auto; margin: 0; padding: 0; }
+  .ada[data-duz] .ada-resim, [data-hafif] .ada:not([data-zorla]) .ada-resim { max-width: 58vw; margin: 0 4vw 0 auto; }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .ada:not([data-zorla]) .ada-baslik { position: absolute; left: 64px; right: auto; top: 22%; width: auto; margin: 0; padding: 0; }
+  .ada:not([data-zorla]) .ada-resim { max-width: 58vw; margin: 0 4vw 0 auto; }
 }
