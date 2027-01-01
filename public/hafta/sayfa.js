@@ -103,6 +103,7 @@ $("#ic").addEventListener("click", async (e) => {
   setTimeout(() => { b.textContent = "Mesajı kopyala"; }, 2500);
 });
 
+if (arama.has("odeme") && !location.hash) history.replaceState(null, "", "#sozlesme");
 try {
   if (!/^[a-z0-9]{16,40}$/.test(kod)) throw new Error("kod");
   const [p, y] = await Promise.all([fetch(`/hafta/v/${await ozet(kod)}.json`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then(oku), post({ kodlar: [kod] }).catch(() => ({}))]);

@@ -33,17 +33,21 @@ export default function CookieBanner() {
   useEffect(() => {
     if (!isVisible) {
       document.body.style.paddingBottom = "";
+      document.documentElement.style.removeProperty("--cerez");
       return;
     }
     const reserve = () => {
       const h = bannerRef.current?.offsetHeight ?? 0;
       document.body.style.paddingBottom = h ? `${h}px` : "";
+      // girişteki sunum çubuğu kutunun üstünde dursun (ada.css)
+      document.documentElement.style.setProperty("--cerez", `${h}px`);
     };
     reserve();
     window.addEventListener("resize", reserve);
     return () => {
       window.removeEventListener("resize", reserve);
       document.body.style.paddingBottom = "";
+      document.documentElement.style.removeProperty("--cerez");
     };
   }, [isVisible]);
 

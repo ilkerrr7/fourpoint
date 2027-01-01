@@ -23,7 +23,7 @@ export const SERGI: [string, number, number][] = [
   ["web-sitesi", 5, -7.6], ["icerik-reels", 8.4, -7.6], ["sosyal-medya", 11.8, -7.6], ["tiktok", 15.1, -7.6], ["youtube", 6.7, -3.1], ["e-ticaret", 10.1, -3.1], ["yapay-zeka-asistani", 13.5, -3.1],
 ];
 /** Ofisteki öteki duraklar: sitenin sayfaları */
-export const SAYFA: [string, number, number][] = [["siz", 1, 5.3], ["surec", -6.6, 4.1], ["arge", 11.2, 4.2], ["hakkimizda", -5.3, -10.9], ["iletisim", 5.6, 3.2]];
+export const SAYFA: [string, number, number][] = [["surec", -6.6, 4.1], ["arge", 11.2, 4.2], ["hakkimizda", -5.3, -10.9], ["iletisim", 5.6, 3.2]];
 /** Kaydırınca yürünen yol; kapıdan uzun masaya */
 export const IC_YOL: [number, number][] = [[4, 10.3], [3, 9.2], [-4.5, 8.8], [-7, 8.65], [-13, 8.65], [-14.9, 8.4], [-14.9, 6], [-14.6, 1.2], [-12.9, -0.5], [-11.5, -0.7], [-6, -0.6], [-1.5, -0.7], [4, -0.6], [10, -0.7], [8.4, 0.6], [6.9, 2.4], [6.2, 4.8], [1, 5.3]];
 
@@ -158,7 +158,7 @@ export function ofisKur(sahne: Scene) {
   const pc = yazi("PLAZA CUBES", 0.34, "#FFE2A8"); pc.position.set(11.4, 2, Z1 + 0.03); g.add(pc);
 
   /* ---- hizmetler: her biri kaidesinde, sırayla kurulur ---- */
-  const kareler: { x: number; z: number; f: (t: number, h: number) => void }[] = [];
+  const kareler: { id: string; s: Group; x: number; z: number; f: (t: number, h: number) => void }[] = [];
   let kurulan = 0;
   const kur = (): boolean => {
     if (kurulan >= SERGI.length) return false;
@@ -168,12 +168,19 @@ export function ofisKur(sahne: Scene) {
     s.traverse((o) => { o.castShadow = false; });
     g.add(s);
     f(1 + kurulan, 0);
-    kareler.push({ x, z: v, f });
+    kareler.push({ id, s, x, z: v, f });
     return true;
   };
   return {
     g, oturak, kur,
-    /** Yalnızca karakterin yakınındakiler kıpırdar */
-    kare(t: number, q: Vector3, uzak: number) { for (const o of kareler) if (Math.hypot(o.x - q.x, o.z - q.z) < uzak) o.f(t + o.x, 0); },
+    /** Yalnızca karakterin yakınındakiler kıpırdar; açılan hizmet (secili) öne çıkar, parmakla döner, dokununca zıplar */
+    kare(t: number, q: Vector3, uzak: number, secili: { id: string; f: number; don: number; hop: number }) {
+      for (const o of kareler) {
+        const sec = o.id === secili.id, f = sec ? secili.f : 0;
+        if (sec || Math.hypot(o.x - q.x, o.z - q.z) < uzak) o.f(t + o.x, f);
+        o.s.rotation.y = sec ? secili.don : 0;
+        o.s.position.y = HY + 0.56 + (sec ? Math.abs(Math.sin(secili.hop * Math.PI * 2)) * secili.hop * 0.5 : 0);
+      }
+    },
   };
 }

@@ -4,7 +4,7 @@
 // Tutar tarayıcıdan alınmaz: şifreli plan ve imza kaydı buradan açılır, sayfadaki hesabın aynısı yapılır.
 // Kart bilgisi buraya hiç gelmez, PayTR'nin çerçevesine girilir. Belge: https://dev.paytr.com/iframe-api
 import { coz, ozet, sifrele } from "./veri.js";
-import { hesap } from "./sozlesme-metin.js";
+import { hesap, sunulanHal } from "./sozlesme-metin.js";
 
 const KOD = /^[a-z0-9]{16,40}$/, OID = /^FP[A-Z0-9]{10,60}$/, SITE = "https://fourpointmedya.com", SAATLIK = 10;
 const json = (x, status = 200) => Response.json(x, { status, headers: { "Cache-Control": "no-store" } });
@@ -39,7 +39,8 @@ async function basla(g, env) {
   if (n >= SAATLIK) return json({ hata: "cok" }, 429);
 
   const p = await fetch(`${SITE}/hafta/v/${h}.json`); if (!p.ok) return json({ hata: "plan" }, 502);
-  const S = (await ac(kod, await p.json())).sozlesme; if (!S || (!deneme && !S.acik)) return json({ hata: "kapali" }, 503);
+  const ham = (await ac(kod, await p.json())).sozlesme; if (!ham || (!deneme && !ham.acik)) return json({ hata: "kapali" }, 503);
+  const S = sunulanHal(ham, deneme);
   let x, zaman = new Date().toISOString();
   if (deneme) x = { no: S.no, ay: g.ay, odeme: g.odeme, musteri: { yetkili: "Deneme", unvan: "Deneme", adres: "Deneme" } };
   else {
@@ -49,6 +50,7 @@ async function basla(g, env) {
   }
   if (!["kart1", "kart3"].includes(x.odeme) || !S.sure.some(([a]) => a === x.ay) || x.no !== S.no) return json({ hata: "degisti" }, 409);
   const tl = hesap({ ...S, gun: gun(zaman) }, x.ay).toplam;
+  if (!(tl > 0)) return json({ hata: "kapali" }, 503);
   // Plan imzadan sonra değiştiyse müşteri imzaladığından başka bir tutar görmesin.
   if (!deneme && hesap(x, x.ay).toplam !== tl) return json({ hata: "degisti" }, 409);
 

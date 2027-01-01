@@ -1,13 +1,14 @@
 // Aylık plan: temel hizmetler ilk ayda başlar, uzun sözleşmede her ay üstüne yenisi eklenir. Sözleşme bölümüyle birlikte açılır, aynı veriyi kullanır.
 const ka = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+import { sunulan } from "./sozlesme.js";
 export function aylikKur({ P, H, haftaAd, icerik, sahne, parlak, isik, T, az, bolum }) {
-  const S = P.sozlesme, N = S.aylar.length, $ = (s) => document.querySelector(s); let ay = 0;
+  const S = sunulan(P), N = S.aylar.length, $ = (s) => document.querySelector(s); let ay = 0;
   /** O aya kadar eklenenler: [hizmet, hangi ayda başladı] */
   const hizmet = (i) => [...S.temel.map((x) => [x, 0]), ...S.aylar.slice(0, i + 1).flatMap((a, n) => (a.ek ?? []).map((x) => [x, n]))];
   const yer = document.createElement("template");
-  yer.innerHTML = bolum("aylik", "beyaz", "Aylık plan", "İlk ay paketin tamamı çalışır. Birlikte devam ettikçe hizmet artar: eklenen iş sonraki aylarda da sürer.", "logo", `<div class="ayl"><div><div class="ayk" id="ayk"></div><div class="ayd" role="group" aria-label="Ay seçin">${S.aylar.map((_, i) => `<button type="button" data-aylik="${i}"><b>${i + 1}. ay</b><small>${hizmet(i).length} hizmet</small></button>`).join("")}</div></div><div id="ayp" aria-live="polite"></div></div>
+  yer.innerHTML = bolum("aylik", "beyaz", "Aylık plan", N > 1 ? "İlk ay paketin tamamı çalışır. Birlikte devam ettikçe hizmet artar: eklenen iş sonraki aylarda da sürer." : "İlk ay paketin tamamı çalışır. Ne yapacağımız burada, sözleşmesi hemen altında.", "logo", `<div class="ayl"><div><div class="ayk" id="ayk"></div><div class="ayd" role="group"${N > 1 ? "" : " hidden"} aria-label="Ay seçin">${S.aylar.map((_, i) => `<button type="button" data-aylik="${i}"><b>${i + 1}. ay</b><small>${hizmet(i).length} hizmet</small></button>`).join("")}</div></div><div><div id="ayp" aria-live="polite"></div><a class="btn" href="#sozlesme" style="margin-top:22px">Sözleşmeye geçin</a></div></div>
   <h3 class="szb">Önümüzdeki dört hafta</h3><ol class="ayh">${H.map((t) => { const L = icerik(t), v = L.find((c) => c.tur === "video"), p = L.find((c) => c.tur !== "video" && c.gorsel?.length) ?? L.find((c) => c.tur !== "video"); return `<li><b>${haftaAd(t)}</b><dl><dt>Sabit paylaşım</dt><dd>${ka(p.ad)}</dd><dt>Video</dt><dd>${ka(v.ad)}</dd></dl></li>`; }).join("")}</ol><p class="not">Bütçeyi bu plana yazmıyoruz, her hafta ayrıca onayınıza sunuyoruz.</p>`);
-  $("#hafta").after(yer.content); if (!T) $("#ayk").hidden = true;
+  $("#satis").before(yer.content); if (!T) $("#ayk").hidden = true;
 
   // Her hizmet bir parça. Sütunlar aylar; o ay eklenenler mavi, önceki aylardan sürenler lacivert.
   const sut = sahne($("#ayk"), (s) => {
