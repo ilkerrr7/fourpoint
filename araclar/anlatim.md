@@ -7,4 +7,4 @@ Bütün müşteri sayfalarında aynı motor: `public/marka/anlatim.js` ve `anlat
 - Kaydırma tek zaman çizgisidir: ses çalarken sayfayı ses ilerletir, ses kapalıyken ziyaretçi.
 - Tarayıcı izinsiz ses çalmaz: sayfa sessiz ilerler, ilk dokunuşta ses açılır.
 - `blob:` ses kullanan şifreli sayfalarda CSP'de `media-src 'self' blob:` gerekir.
-- Son adım seçenek sunar, satmaz: sözleşme uzamıyorsa bunu açıkça yazın, hiçbir seçeneği önceden işaretlemeyin.
+- Son adım seçenek sunar, satmaz: sözleşme uzamıyorsa bunu açıkça yazın, seçim en küçük paketle başlasın.
