@@ -4,3 +4,9 @@
 - Bu depo herkese açık. Planın açık hali ve kod buraya konmaz; içerik dosyası (`plan.mjs`) proje dosyalarında, müşterinin klasöründe durur.
 - Yeni müşteri: `plan.mjs` kopyalanıp doldurulur, `node plan.mjs <bu depo> <kod dosyası>` çalıştırılır, çıkan özet `fourpoint-yanit` D1 veritabanındaki `plan` tablosuna adıyla eklenir, link panelin müşteri bağlantılarına konur.
 - Cevaplar `/api/yanit` üzerinden saklanır (`araclar/yanit`), panelde `public/panel/crm/yanit.js` gösterir.
+
+## Sürekli plan (surum 2)
+
+- Plan dosyasında `surum: 2` varsa `sayfa.js` çizimi `takip.js`'e bırakır (stil `takip.css`, 3B motor `web/`). Haftalar takvimden hesaplanır, hep dört hafta görünür.
+- Cevap `tur: "butce", donem: "hafta", hafta: <pazartesi>, kalem: { reklam: TL }` olarak gelir; CRM bunu haftalık sınır yapar.
+- Üretici `musteri-takip/uret.mjs` proje dosyalarındadır, kodu ve açık planı buraya yazmaz.

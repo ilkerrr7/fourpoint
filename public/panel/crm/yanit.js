@@ -14,7 +14,10 @@ const yeni = (ad) => cevaplar(ad).filter((k) => !k.goruldu);
 const post = async (g) => { const r = await fetch("/api/yanit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(g), cache: "no-store" }); if (!r.ok) throw new Error(r.status); return r.json(); };
 const TUR = { butce: "Bütçe ve cevaplar", sonuc: "Haftanın sonucu", is: "İş işaretledi" };
 const SONUC = [["yazan", "yazan"], ["randevu", "randevu"], ["gelen", "gelen"], ["satis", "paket"]];
-const kisaca = (y) => y.x.tur === "butce" ? [y.x.tutar ? `Ocak bütçesi ${tl(y.x.tutar)}` : "Tutar seçmedi", y.x.not && `“${y.x.not.slice(0, 90)}”`].filter(Boolean).join(", ")
+// Yeni plan sayfası haftalık bütçe gönderir (donem: "hafta", hafta: pazartesi), eskisi aylık.
+const haftalik = (x) => x.donem === "hafta";
+const donemAd = (x) => haftalik(x) ? `${new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(x.hafta))} haftası` : "Ocak";
+const kisaca = (y) => y.x.tur === "butce" ? [y.x.tutar ? `${donemAd(y.x)} bütçesi ${tl(y.x.tutar)}` : (y.x.soru?.length ? y.x.soru.map(([a, c]) => `${a}: ${c}`).join(", ").slice(0, 120) : "Tutar seçmedi"), y.x.not && `“${y.x.not.slice(0, 90)}”`].filter(Boolean).join(", ")
   : y.x.tur === "sonuc" ? SONUC.filter(([k]) => y.x[k] != null).map(([k, ad]) => `${say(y.x[k])} ${ad}`).join(", ") : `${y.x.yapildi ? "Yaptı" : "İşareti kaldırdı"}: ${y.x.ad}`;
 
 /* ---------- sunucudan alma ---------- */
@@ -58,9 +61,9 @@ function ayTopla(ad, ay) {
 function kart(m, y, son) {
   const x = y.x, h = al(`hedef-${m.kisa}`);
   return `<li><div class="bas"><h3>${TUR[x.tur]}${y.goruldu ? "" : ` <span class="rz baslangic">Yeni</span>`}</h3><small>${zaman(y.zaman)}</small></div>
-  ${x.tur === "butce" ? `<p class="ytut">${x.tutar ? tl(x.tutar) : "Tutar seçmedi"}</p>${x.soru.length ? `<dl class="satirlar">${x.soru.map(([s, c]) => `<div><dt>${ka(s)}</dt><dd>${ka(c)}</dd></div>`).join("")}</dl>` : ""}${x.not ? `<p class="ynot">${ka(x.not)}</p>` : ""}`
+  ${x.tur === "butce" ? `<p class="ytut">${x.tutar ? tl(x.tutar) : "Tutar seçmedi"}</p>${x.tutar && haftalik(x) ? `<p class="ynot">${donemAd(x)}</p>` : ""}${x.soru.length ? `<dl class="satirlar">${x.soru.map(([s, c]) => `<div><dt>${ka(s)}</dt><dd>${ka(c)}</dd></div>`).join("")}</dl>` : ""}${x.not ? `<p class="ynot">${ka(x.not)}</p>` : ""}`
     : `<p class="ytut">${ka(SONUC.filter(([k]) => x[k] != null).map(([k, ad]) => `${say(x[k])} ${ad}`).join(", "))}</p>${x.ciro != null ? `<p>Toplam ${tl(x.ciro)}</p>` : ""}`}
-  ${son ? `<div class="dugmeler">${x.tur === "butce" && x.tutar ? (h?.sinir === x.tutar && h.donem === "ay" ? `<span class="sol">Aylık harcama sınırı olarak kayıtlı.</span>` : `<button type="button" class="ana" data-is="yanit-sinir" data-id="${y.id}">Aylık harcama sınırı yap</button>`) : ""}${x.tur === "sonuc" ? (y.islendi ? `<span class="sol">Analize işlendi.</span>` : `<button type="button" class="ana" data-is="yanit-sonuc" data-id="${y.id}">Analize işle</button>`) : ""}</div>` : ""}</li>`;
+  ${son ? `<div class="dugmeler">${x.tur === "butce" && x.tutar ? (h?.sinir === x.tutar && h.donem === (haftalik(x) ? "hafta" : "ay") ? `<span class="sol">${haftalik(x) ? "Haftalık" : "Aylık"} harcama sınırı olarak kayıtlı.</span>` : `<button type="button" class="ana" data-is="yanit-sinir" data-id="${y.id}">${haftalik(x) ? "Haftalık" : "Aylık"} harcama sınırı yap</button>`) : ""}${x.tur === "sonuc" ? (y.islendi ? `<span class="sol">Analize işlendi.</span>` : `<button type="button" class="ana" data-is="yanit-sonuc" data-id="${y.id}">Analize işle</button>`) : ""}</div>` : ""}</li>`;
 }
 const raporlar = (ad) => liste("haftarapor", (k) => k.m === ad).sort((a, b) => b.g - a.g);
 const raporSayi = (r) => [["Harcanan", r.harcanan != null && tl(r.harcanan)], ["Yazan kişi", r.yazan], ["Randevu", r.randevu], ["Paket satışı", r.satis]].filter(([, d]) => d != null && d !== false).map(([a, d]) => [a, typeof d === "number" ? say(d) : d]);
@@ -89,7 +92,7 @@ export default {
   eylem: {
     "yanit-gor": (b) => { const L = yeni(b.dataset.m); L.forEach((y, i) => yaz({ ...y, goruldu: true }, i < L.length - 1)); },
     "yanit-izin": async (_, { yenile }) => { await Notification.requestPermission(); yenile(); },
-    "yanit-sinir": (b) => { const y = al(b.dataset.id), m = musteri(y.m), id = `hedef-${m.kisa}`; yaz({ ...y, goruldu: true }, true); yaz({ kisi: null, ...al(id), id, tur: "hedef", m: m.ad, donem: "ay", sinir: y.x.tutar, not: `Müşteri ${zaman(y.zaman)} haftalık plan sayfasından seçti. Onaysız artırılmaz.` }); },
+    "yanit-sinir": (b) => { const y = al(b.dataset.id), m = musteri(y.m), id = `hedef-${m.kisa}`; yaz({ ...y, goruldu: true }, true); yaz({ kisi: null, ...al(id), id, tur: "hedef", m: m.ad, donem: haftalik(y.x) ? "hafta" : "ay", sinir: y.x.tutar, not: `Müşteri ${zaman(y.zaman)} haftalık plan sayfasından seçti. Onaysız artırılmaz.` }); },
     "yanit-sonuc": (b) => { const y = al(b.dataset.id), m = musteri(y.m), ay = ayi(y.x), id = `sonuc-${m.kisa}-${ay}`; yaz({ ...y, goruldu: true, islendi: true }, true); yaz({ ...al(id), id, tur: "sonuc", m: m.ad, ay, ...ayTopla(m.ad, ay) }); },
     "rapor-yeni": (b) => {
       const m = musteri(b.dataset.m), s = cevaplar(m.ad).find((y) => y.x.tur === "sonuc")?.x ?? {}, gun = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${bugun()}T12:00Z`));
