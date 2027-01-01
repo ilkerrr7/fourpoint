@@ -152,7 +152,16 @@ const nextConfig: NextConfig = {
           { key: "X-DNS-Prefetch-Control", value: "on" },
         ],
       },
-      // Bu planın videoları şifrelidir, tarayıcıda çözülüp blob olarak oynar. Yalnız bu sayfada media-src'ye blob: eklenir.
+      // Bu planların videoları şifrelidir, tarayıcıda çözülüp blob olarak oynar. Yalnız bu sayfalarda media-src'ye blob: eklenir.
+      {
+        source: "/hafta",
+        headers: [
+          {
+            key: CSP_REPORT_ONLY ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy",
+            value: csp.replace("media-src 'self'", "media-src 'self' blob:"),
+          },
+        ],
+      },
       {
         source: "/teklif/piscespro-plan",
         headers: [
