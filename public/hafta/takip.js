@@ -8,6 +8,7 @@ import { kayitKur, kayitlar } from "./kayit.js";
 import { sekmeKur } from "./sekme.js";
 import { kaydirKur, medyaHtml, takvimKur } from "./takvim.js";
 import { saglikKur } from "./saglik.js";
+import { raporCiz, yapilanHtml } from "./rapor.js";
 
 const $ = (s, k = document) => k.querySelector(s), $$ = (s, k = document) => [...k.querySelectorAll(s)];
 const ka = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -61,10 +62,11 @@ export async function ac({ P, Y, kod, gonder: yolla, bugun }) {
   ${bolum("icerik", "beyaz", "Bu hafta neler değişecek?", "Her hafta bir sabit paylaşım ve en az bir video çıkar. Beğendiğinizi ya da değişmesini istediğinizi seçin, hepsi tek WhatsApp mesajında toplanır.", "kamera", `${haftaSec}<div class="ics" id="ics"></div>`)}
   ${bolum("takvim", "krem", "Ayın içerikleri tek takvimde", "Videolar, kaydırmalı paylaşımlar ve hikâyeler hafta hafta burada. Birine dokununca izler, sayfalarını çevirir, yazısını okursunuz. Onaylamadığınız içerik yayınlanmaz.", "kamera", `<div id="tkv"></div>`)}
   ${P.saglik ? bolum("saglik", "beyaz", `${ka(P.ad)} ne durumda?`, ka(P.saglik.giris), "arama", `<div id="sgl"></div>`) : ""}
+  ${P.yapilan ? bolum("yapilan", "buz", ka(P.yapilan.b), ka(P.yapilan.a), "canta", yapilanHtml(P.yapilan)) : ""}
+  ${bolum("raporlar", "beyaz", "Raporlarınız", "Hepsi burada durur, en yenisi açık gelir. Birine dokununca tamamını okursunuz.", "grafik", `<div id="yzr"></div>`)}
   ${bolum("satis", "krem", "Yazan kaç kişi müşteri oldu?", "Asıl baktığımız sayı satış. Meta yazanları gösterir, randevuyu ve satışı yalnız siz görürsünüz. İki sayı yazmanız yeter, sonraki haftanın parasını satış getirene veririz.", "canta", `<div class="iki"><div><h3>${aralik(S.t, S.bit)}</h3><div id="g-kisi"></div></div><form class="sf" id="sf" novalidate><h3>${aralik(S.t, S.bit)} haftasının satışı</h3><div class="al">${[["randevu", "Kaç kişi randevu aldı?"], ["gelen", "Kaçı geldi?"], ["satis", "Kaçı satın aldı?"], ["ciro", "Toplam tutar (TL), isterseniz"]].map(([k, a]) => `<label>${a}<input type="number" inputmode="numeric" min="0" name="${k}" value="${satisi?.[k] ?? ""}"></label>`).join("")}</div><button class="birinci" type="submit">Satışı gönderin</button><p role="status" id="sfd">${satisi ? "Bu hafta için sayılarınız bizde. Değişirse yeniden gönderebilirsiniz." : ""}</p></form></div>
   <div class="iki hk"><div${S.hizmet.length ? "" : " hidden"}><h3>Bir kişinin yazması kaça geldi?</h3><div id="g-tl"></div></div><div${S.yer.length ? "" : " hidden"}><h3>Reklam nerede göründü?</h3><div id="g-yer"></div></div></div><p class="not">Sohbet başına TL. Kısa çubuk daha ucuz demektir.</p>
   <div class="bul">${S.bulgu.map(([a, m]) => `<div><h3>${ka(a)}</h3><p>${ka(m)}</p></div>`).join("")}</div>
-  <div id="yzr"></div>
   ${P.sonuc.length > 1 ? `<h3 style="margin:56px 0 14px">Önceki haftalar</h3>${P.sonuc.slice(0, -1).reverse().map((x) => `<details><summary>${aralik(x.t, x.bit)}</summary><p>${tl(x.harcama)} harcandı, ${say(x.yazan)} kişi yazdı, kişi başı ${tl(x.harcama / x.yazan)}. ${ka(x.ozet)}</p></details>`).join("")}` : ""}<p class="not" style="margin-top:28px">${ka(P.kaynak)}</p>`)}
   ${bolum("kayit", "beyaz", "Tarih tarih ne yaptık?", "Yaptığımız işler, verdiğiniz cevaplar, onaylar ve raporlar burada sırayla durur.", "mesaj", `<div id="kyt"></div>`)}
   </main><footer class="alt"><div class="w"><div class="logo" id="alt-logo"></div><p>Four Point Medya, ${ka(P.ad)} için hazırladı. Son yenileme ${yaz(P.yenilendi, { day: "numeric", month: "long", year: "numeric" })}.</p></div></footer>
@@ -226,8 +228,7 @@ export async function ac({ P, Y, kod, gonder: yolla, bugun }) {
 
   /* ---------- satış ---------- */
   function satisCiz() {
-    // CRM'den yazılan raporlar, en yenisi açık.
-    const R = [...Y.filter((y) => y.tur === "rapor").reverse(), ...(P.rapor ?? [])]; $("#yzr").innerHTML = R.length ? `<h3 style="margin:56px 0 14px">Yazılı raporlar</h3>${R.map((x, i) => `<details${i ? "" : " open"}><summary>${ka(x.baslik)}</summary><p>${(x.sayi ?? []).map(([a, d]) => `${ka(a)}: <b>${ka(d)}</b>`).join(", ")}</p>${(x.metin ?? []).map(([a, m]) => `<h4>${ka(a)}</h4><p>${ka(m)}</p>`).join("")}</details>`).join("")}` : "";
+    raporCiz($("#yzr"), [...Y.filter((y) => y.tur === "rapor").reverse(), ...(P.rapor ?? [])], grafik);
     const s = Y.findLast((y) => y.tur === "sonuc" && y.hafta === S.t); $("#o-satis").textContent = s?.satis != null ? say(s.satis) : "?"; $("#o-satis2").textContent = s?.satis != null ? `kişi satın aldı, ${aralik(S.t, S.bit)}` : "kişi satın aldı? Bu sayıyı sizden bekliyoruz";
     const c = (k, v) => grafik($(k), v);
     c("#g-kisi", { b: "Yazandan satışa", u: "kişi", t: "kisi", bos: "Sizden bekliyoruz", s: [["Yazdı", S.yazan], ["En az 2 mesaj", S.iki], ["En az 3 mesaj", S.uc], ["Randevu aldı", s?.randevu ?? null], ["Satın aldı", s?.satis ?? null]] });
@@ -243,7 +244,7 @@ export async function ac({ P, Y, kod, gonder: yolla, bugun }) {
 
   /* ---------- açılış ---------- */
   haftaCiz();
-  const takvim = takvimKur({ P, D, H, bugun, buHafta, icerik, odak, haftaAd, ekle, pzt, yaz, oyHtml, oyYollandi, az }), saglik = P.saglik && saglikKur({ P, aralik, grafik }); document.addEventListener("takvimkapandi", icerikCiz);
+  const takvim = takvimKur({ P, D, H, bugun, buHafta, icerik, odak, haftaAd, ekle, pzt, yaz, oyHtml, oyYollandi, az }), saglik = P.saglik && saglikKur({ P, aralik, grafik }); document.addEventListener("takvimkapandi", icerikCiz); $("#yapilan")?.addEventListener("click", (e) => { const b = e.target.closest("[data-ac]"); if (b) takvim.ac(b.dataset.ac); });
   if (gorunur(P)) { aylikKur({ P, H, haftaAd, icerik, sahne, parlak, isik, T, az, bolum }); sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik, T, az, bolum }); }
   if (P.logo) { const { logoKur } = await import("./logo3b.js"), kutu = $("#s-kapak"); logoKur(kutu, P.logo, $$(".haps a")); kutu.setAttribute("role", "img"); kutu.setAttribute("aria-label", `${P.ad} logosu`); }
   if (FP) {
@@ -255,5 +256,5 @@ export async function ac({ P, Y, kod, gonder: yolla, bugun }) {
   import("/marka/4point-imza.js").then(() => window.FourPointImza.kapanis($("footer.alt"))).catch(console.error);
   kayitListe = kayitKur({ bugun, veri: () => kayitlar({ P, Y, aralik, haftaAd, ekle }) });
   // Grafikler genişliğini ölçerek çizer, bu yüzden satış bölümü sekmesi açılınca çizilir; sayılar açılışta da gerekir.
-  satisCiz(); sekmeKur({ sekmeler: [["Bu hafta", ["kapak", "hafta", "butce", "icerik"]], ["Aylık plan", ["takvim", "aylik", "sozlesme"]], ["Reklamlar", ["reklam"]], ["Sağlık durumu", ["saglik"]], ["Rapor", ["satis"]], ["Kayıtlar", ["kayit"]]], az, acilinca: (id) => { document.body.dataset.sekme = id; if (id === "satis") satisCiz(); if (id === "saglik") saglik.ciz(); if (id === "takvim") takvim.ciz(); } });
+  satisCiz(); sekmeKur({ sekmeler: [["Bu hafta", ["kapak", "hafta", "butce", "icerik"]], ["Aylık plan", ["takvim", "aylik", "sozlesme"]], ["Reklamlar", ["reklam"]], ["Sağlık durumu", ["saglik"]], ["Rapor", ["yapilan", "raporlar", "satis"]], ["Kayıtlar", ["kayit"]]], az, acilinca: (id) => { document.body.dataset.sekme = id; if (["yapilan", "raporlar", "satis"].includes(id)) satisCiz(); if (id === "saglik") saglik.ciz(); if (id === "takvim") takvim.ciz(); } });
 }
