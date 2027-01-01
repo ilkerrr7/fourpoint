@@ -53,3 +53,7 @@ html[data-testte] #cookie-banner { display: none; }
   .test-sahne::before { padding-top: 68%; }
   .test-yan p.text-22 { font-size: 20px; }
 }
+/* Sıradaki soruya geçiş: düğmenin altında dolan çizgi */
+.test-sonraki { position: relative; }
+.test-sonraki > i { position: absolute; left: 0; right: 0; bottom: 4px; height: 3px; border-radius: 2px; background: currentColor; transform-origin: 0 50%; animation: test-dol linear both; }
+@keyframes test-dol { from { transform: scaleX(0); } to { transform: none; } }

@@ -152,17 +152,17 @@ const nextConfig: NextConfig = {
           { key: "X-DNS-Prefetch-Control", value: "on" },
         ],
       },
-      // Sözleşme ödemesinde PayTR'nin kart formu çerçevede açılır. Yalnız bu sayfada izin verilir.
+      // Sözleşme ödemesinde PayTR'nin kart formu çerçevede açılır. Planların videoları şifrelidir, tarayıcıda çözülüp blob olarak oynar. İkisine de yalnız bu sayfada izin verilir.
       {
         source: "/hafta",
         headers: [
           {
             key: CSP_REPORT_ONLY ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy",
-            value: csp.replace("frame-src 'self'", "frame-src 'self' https://www.paytr.com"),
+            value: csp.replace("frame-src 'self'", "frame-src 'self' https://www.paytr.com").replace("media-src 'self'", "media-src 'self' blob:"),
           },
         ],
       },
-      // Bu planın videoları şifrelidir, tarayıcıda çözülüp blob olarak oynar. Yalnız bu sayfada media-src'ye blob: eklenir.
+      // Bu planın videoları da aynı yolla oynar.
       {
         source: "/teklif/piscespro-plan",
         headers: [

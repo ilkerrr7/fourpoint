@@ -31,7 +31,7 @@ export function aylikKur({ P, H, haftaAd, icerik, sahne, parlak, isik, T, az, bo
   function sec(i) {
     ay = i; const L = hizmet(i), yeni = L.filter(([, n]) => n === i && i > 0), eski = L.filter(([, n]) => n < i || i === 0), li = (A) => `<ul>${A.map(([x]) => `<li>${ka(x)}</li>`).join("")}</ul>`;
     document.querySelectorAll("[data-aylik]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.aylik === i));
-    $("#ayp").innerHTML = `<p class="not">${i + 1}. ay${i ? `, ${i + 1}${i + 1 < N ? " ve daha uzun" : ""} aylık sözleşmede` : ""}</p><h3>${ka(S.aylar[i].ad)}</h3>${yeni.length ? `<div class="iste"><b>Bu ay eklenen</b>${li(yeni)}</div>` : ""}<h4>${i ? "Devam eden" : "Pakete dahil"}</h4>${li(eski)}`; sut?.uyan();
+    $("#ayp").innerHTML = `<p class="not">${i + 1}. ay${i ? `, ${S.sure.some(([a]) => a === i + 1) ? `${i + 1}${i + 1 < N ? " ve daha uzun" : ""}` : S.sure.find(([a]) => a > i)?.[0]} aylık sözleşmede` : ""}</p><h3>${ka(S.aylar[i].ad)}</h3>${yeni.length ? `<div class="iste"><b>Bu ay eklenen</b>${li(yeni)}</div>` : ""}<h4>${i ? "Devam eden" : "Pakete dahil"}</h4>${li(eski)}`; sut?.uyan();
   }
   $("#aylik").addEventListener("click", (e) => { const b = e.target.closest("[data-aylik]"); if (b) sec(+b.dataset.aylik); }); sec(0);
 }

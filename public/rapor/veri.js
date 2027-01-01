@@ -69,4 +69,7 @@ const anahtar = async (kod) => crypto.subtle.importKey("raw", await crypto.subtl
 export const ozet = async (kod) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", utf.encode(kod)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 export const yeniKod = () => { const A = "abcdefghijkmnpqrstuvwxyz23456789"; return [...crypto.getRandomValues(new Uint8Array(18))].map((x) => A[x & 31]).join(""); };
 export async function sifrele(kod, v) { const iv = crypto.getRandomValues(new Uint8Array(12)); return { v: b64(iv), c: b64(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await anahtar(kod), utf.encode(JSON.stringify(v)))) }; }
+/** Şifreli dosya (görsel, video): ilk 12 bayt iv, gerisi içerik. */
+export async function sifreleHam(kod, d) { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await anahtar(kod), d)), o = new Uint8Array(12 + c.length); o.set(iv); o.set(c, 12); return o; }
+export const cozHam = async (kod, d) => crypto.subtle.decrypt({ name: "AES-GCM", iv: d.slice(0, 12) }, await anahtar(kod), d.slice(12));
 export const coz = async (kod, s) => crypto.subtle.decrypt({ name: "AES-GCM", iv: coz64(s.v) }, await anahtar(kod), coz64(s.c));
