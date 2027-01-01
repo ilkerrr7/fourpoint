@@ -6,21 +6,20 @@ import { Button } from "@/components/ui";
 import ContactForm from "@/components/forms/ContactForm";
 import { HizmetAdasi } from "@/components/hizmetler/HizmetAdasi";
 import { ARGE_PROJELERI } from "@/lib/ar-ge";
-import { DESTEK_GRUBU, HIZMET_SAYISI, REKLAM_GRUPLARI, type Hizmet, type HizmetGrubu } from "@/lib/hizmetler";
+import { DESTEK_GRUBU, HIZMET_SAYISI, REKLAM_GRUPLARI, type Hizmet } from "@/lib/hizmetler";
 import { formatPhone, officeAddressLine, officeMapsUrl, siteConfig } from "@/lib/site-config";
 import { SOZ } from "@/lib/sozler";
 import { ADIMLAR } from "@/lib/surec";
 
-export type PanelAdi = "meta" | "google" | "destek" | "siz" | "hizmetler" | "surec" | "arge" | "hakkimizda" | "iletisim";
+/** Ofisteki duraklar: hizmetin kendi id'si ya da sitenin bir sayfası */
+export type Sayfa = "siz" | "hizmetler" | "surec" | "arge" | "hakkimizda" | "iletisim";
+export type PanelAdi = Sayfa | (string & {});
 
-const GRUP: Partial<Record<PanelAdi, { sira: string; grup: HizmetGrubu }>> = {
-  meta: { sira: "Birinci nokta", grup: REKLAM_GRUPLARI[0] },
-  google: { sira: "İkinci nokta", grup: REKLAM_GRUPLARI[1] },
-  destek: { sira: "Üçüncü nokta", grup: DESTEK_GRUBU },
-};
-const ILK_UC: PanelAdi[] = ["meta", "google", "destek"];
+const GRUPLAR = [...REKLAM_GRUPLARI, DESTEK_GRUBU];
+const SIRA = ["Birinci nokta", "İkinci nokta", "Üçüncü nokta"];
 
 type Kol = {
+  /** Karakterin başına gittiği hizmetler ve açtığı sayfalar */
   toplanan: PanelAdi[];
   kapat: () => void;
   yuru: (ad: PanelAdi) => void;
@@ -30,7 +29,7 @@ type Kol = {
 /** Oyunda bir durağa varınca açılan sayfa. Metinler sitenin kendi kaynaklarından gelir. */
 export function OyunPaneli({ ad, toplanan, kapat, yuru, gec }: Kol & { ad: PanelAdi }) {
   const kutu = useRef<HTMLDivElement>(null);
-  const [hizmet, setHizmet] = useState<Hizmet | null>(null);
+  const [secilen, setHizmet] = useState<Hizmet | null>(null);
   const baslik = `oyun-${ad}`;
 
   useEffect(() => {
@@ -38,28 +37,22 @@ export function OyunPaneli({ ad, toplanan, kapat, yuru, gec }: Kol & { ad: Panel
   }, []);
   useEffect(() => {
     kutu.current?.scrollTo({ top: 0 });
-  }, [hizmet]);
+  }, [secilen]);
 
   const acildi = toplanan.includes("siz");
-  const siradaki = ILK_UC.find((p) => !toplanan.includes(p));
-  const grup = GRUP[ad];
+  const no = GRUPLAR.findIndex((g) => g.hizmetler.some((h) => h.id === ad));
+  const hizmet = secilen ?? GRUPLAR[no]?.hizmetler.find((h) => h.id === ad);
+  const siradaki = GRUPLAR.find((g) => !g.hizmetler.some((h) => toplanan.includes(h.id)));
 
   return (
     <div ref={kutu} className="oyun-panel" role="dialog" aria-labelledby={baslik} tabIndex={-1}>
       {hizmet ? (
-        <HizmetDetayi hizmet={hizmet} id={baslik} don={() => setHizmet(null)} />
-      ) : grup ? (
-        <>
-          <p className="oyun-ust">{grup.sira}</p>
-          <h2 id={baslik}>{grup.grup.title}</h2>
-          <p className="oyun-metin">{grup.grup.intro}</p>
-          <Kartlar hizmetler={grup.grup.hizmetler} sec={setHizmet} />
-        </>
+        <HizmetDetayi hizmet={hizmet} id={baslik} ust={secilen ? undefined : SIRA[no] + ": " + GRUPLAR[no].menuBaslik} don={secilen ? () => setHizmet(null) : undefined} />
       ) : ad === "hizmetler" ? (
         <>
           <p className="oyun-ust">Hizmetler</p>
           <h2 id={baslik}>{HIZMET_SAYISI} hizmet, tek ekip</h2>
-          {[...REKLAM_GRUPLARI, DESTEK_GRUBU].map((g) => (
+          {GRUPLAR.map((g) => (
             <section key={g.id}>
               <h3 className="oyun-ara">{g.menuBaslik}</h3>
               <Kartlar hizmetler={g.hizmetler} sec={setHizmet} />
@@ -147,9 +140,9 @@ export function OyunPaneli({ ad, toplanan, kapat, yuru, gec }: Kol & { ad: Panel
       )}
 
       <div className="oyun-alt">
-        {!acildi && grup && (
-          <Button variant="primary" size="md" onClick={() => yuru(siradaki ?? "siz")}>
-            {siradaki ? `Sıradaki: ${GRUP[siradaki]!.grup.menuBaslik}` : "Dördüncü noktaya yürü"}
+        {!acildi && no >= 0 && (
+          <Button variant="primary" size="md" onClick={() => yuru(siradaki ? siradaki.hizmetler[0].id : "siz")}>
+            {siradaki ? `Sıradaki: ${siradaki.menuBaslik}` : "Dördüncü noktaya yürü"}
           </Button>
         )}
         {ad === "siz" && (
@@ -169,7 +162,7 @@ export function OyunPaneli({ ad, toplanan, kapat, yuru, gec }: Kol & { ad: Panel
         )}
         {ad !== "siz" && (
           <Button variant="secondary" size="md" onClick={kapat}>
-            Adaya dön
+            Ofise dön
           </Button>
         )}
       </div>
@@ -193,12 +186,15 @@ function Kartlar({ hizmetler, sec }: { hizmetler: Hizmet[]; sec: (h: Hizmet) => 
   );
 }
 
-function HizmetDetayi({ hizmet: h, id, don }: { hizmet: Hizmet; id: string; don: () => void }) {
+function HizmetDetayi({ hizmet: h, id, ust, don }: { hizmet: Hizmet; id: string; ust?: string; don?: () => void }) {
   return (
     <>
-      <button type="button" className="oyun-don" onClick={don}>
-        Tüm kartlar
-      </button>
+      {ust && <p className="oyun-ust">{ust}</p>}
+      {don && (
+        <button type="button" className="oyun-don" onClick={don}>
+          Tüm kartlar
+        </button>
+      )}
       <div className="hizmet-kart" data-kart="">
         <HizmetAdasi oyunda id={h.id} sizes="480px" className="oyun-buyuk rounded-[24px]" />
       </div>
@@ -240,7 +236,7 @@ function Siz({ id }: { id: string }) {
       <p className="oyun-ust">Dördüncü nokta</p>
       <h2 id={id}>Dördüncü nokta sizsiniz.</h2>
       <p className="oyun-metin">
-        Adada topladığınız üç nokta bizim işimiz, dördüncüsü işletmeniz. Adımız da buradan okunur: Four Point, dört noktayı aynı masada
+        Ofiste gezdiğiniz üç bölüm bizim işimiz, dördüncü nokta işletmeniz. Adımız da buradan okunur: Four Point, dört noktayı aynı masada
         buluşturan ekiptir. Siz gelince şekil tamamlanır.
       </p>
       <ol className="oyun-dort">

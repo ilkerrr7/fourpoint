@@ -2,9 +2,9 @@
 // @ts-nocheck: three sitenin bağımlılığı değil, yalnızca paketlenirken kurulur (bkz. paketle.sh).
 /** Bomonti adası ve hizmet adalarının ortak parçaları: renkler, kil parçalar, karakter "Nokta". */
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, CapsuleGeometry, CatmullRomCurve3, Color, ConeGeometry, CylinderGeometry,
-  ExtrudeGeometry, Group, IcosahedronGeometry, Material, Mesh, MeshBasicMaterial, MeshLambertMaterial, Scene, Shape,
-  SphereGeometry, TorusGeometry, TubeGeometry, Vector3,
+  BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, Color, ConeGeometry, CylinderGeometry,
+  ExtrudeGeometry, Group, IcosahedronGeometry, Material, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, Scene, Shape,
+  SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector3,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -26,11 +26,36 @@ export function zar(s: number) {
   return () => (s = (s * 16807) % 2147483647) / 2147483647;
 }
 
+/** Oturulabilen yer: y oturma yüksekliği, yon bakılan yön */
+export type Oturak = { x: number; y: number; z: number; yon: number };
+
+/** Düz yazı levhası, +z'ye bakar. Yazı tipi sayfanınkidir; geç yüklenirse yeniden çizilir. */
+export function yazi(metin: string, h: number, renk: string, dikey = false) {
+  const t = document.createElement("canvas"), c = t.getContext("2d")!, B = 96, harf = dikey ? [...metin] : [metin];
+  const tip = `600 ${B}px ${getComputedStyle(document.body).fontFamily || "sans-serif"}`;
+  c.font = tip;
+  const w = Math.max(...harf.map((x) => c.measureText(x).width));
+  t.width = Math.ceil(w * 1.06) + 16; t.height = Math.ceil(B * (dikey ? harf.length * 0.95 + 0.3 : 1.3));
+  const doku = new CanvasTexture(t);
+  doku.colorSpace = SRGBColorSpace;
+  doku.anisotropy = 4;
+  const ciz = () => {
+    c.clearRect(0, 0, t.width, t.height);
+    c.font = tip; c.fillStyle = renk; c.textAlign = "center"; c.textBaseline = "middle";
+    harf.forEach((x, i) => c.fillText(x, t.width / 2, B * (dikey ? 0.6 + i * 0.95 : 0.68), t.width));
+    doku.needsUpdate = true;
+  };
+  ciz();
+  document.fonts?.load(tip).then(ciz, () => {});
+  const b = h / B;
+  return new Mesh(new PlaneGeometry(t.width * b, t.height * b), new MeshBasicMaterial({ map: doku, transparent: true, depthWrite: false }));
+}
+
 type Tur = "kil" | "cam" | "ampul";
 
 /** Her sahnenin kendi malzeme takımı: pencere ve ampul rengi sahneye göre değişebilsin. */
 export function takim(tohum = 77) {
-  const r = zar(tohum);
+  const r = zar(tohum), tabure: Oturak[] = [];
   /* ---- malzeme: renk köşelerde, böylece bütün bina tek çizimde çıkar ---- */
   const kil = new MeshLambertMaterial({ vertexColors: true });
   const cam = new MeshLambertMaterial({ color: "#9CCBE6" });
@@ -133,6 +158,7 @@ export function takim(tohum = 77) {
       for (let i = 0; i < 3; i++) {
         const a = a0 + (i * Math.PI * 2) / 3, u = x + Math.cos(a) * 0.95, v = z + Math.sin(a) * 0.95;
         this.silindir(u, y, v, 0.2, 0.16, 0.44, i ? R.gok : R.mavi, 12);
+        tabure.push({ x: u, y: y + 0.44, z: v, yon: Math.atan2(x - u, z - v) });
       }
       if (semsiye) {
         this.silindir(x, y + 0.8, z, 0.05, 0.05, 1.7, R.ahsapKoyu, 8);
@@ -159,7 +185,7 @@ export function takim(tohum = 77) {
       }
     }
   }
-  return { Kova, kil, cam, ampul, r };
+  return { Kova, kil, cam, ampul, r, tabure };
 }
 
 export const yay = (a0: number, a1: number, q: number, e: number, kalin: number) => {
@@ -226,6 +252,11 @@ export function noktaKur(ust: Group | Scene) {
       govde.scale.y = 1 + Math.sin(t * 2.4) * 0.012;
       bas.position.y = 1.98 + Math.sin(t * 2.4) * 0.025;
       bas.rotation.z = Math.sin(t * 1.3) * 0.05 * (1 - hiz);
+    },
+    /** poz'dan sonra: bacaklar öne, sur ise kollar gidonda */
+    otur(sur: boolean) {
+      for (const b of bacak) b.rotation.x = sur ? -1.05 : -1.5;
+      if (sur) kol.forEach((k, i) => k.rotation.set(-1.15, 0, i ? 0.1 : -0.1));
     },
   };
 }

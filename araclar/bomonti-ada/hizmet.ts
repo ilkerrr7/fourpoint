@@ -21,8 +21,8 @@ const TAU = Math.PI * 2, { sin, cos, abs, max, min, PI } = Math;
 const don = (x: number) => x - Math.floor(x);
 const tepe = (x: number) => sin(don(x) * PI);
 
-function ortam(zemin: string, kenar: string) {
-  const sahne = new Scene(), { Kova, kil, cam, ampul, r } = takim(41), k = new Kova();
+function ortam(zemin: string, kenar: string, sahne: Scene | Group = new Scene()) {
+  const { Kova, kil, cam, ampul, r } = takim(41), k = new Kova();
   const yon = grup(sahne);
   k.kutu(0, -0.5, 0, 6.6, 0.5, 6.6, zemin, 0.24).kutu(0, -0.95, 0, 6.3, 0.55, 6.3, kenar, 0.24).kutu(0, -1.3, 0, 5.6, 0.45, 5.6, R.gece, 0.2);
   /** Kendi başına hareket eden parça */
@@ -468,6 +468,12 @@ const kur = (k: Kart) => {
   o.sahne.add(new HemisphereLight("#FFFFFF", "#E8C9A4", 2.1), g);
   k.ortam = o;
 };
+/** Hizmetin sahnesini başka bir dünyaya kurar (ofis.ts); dönen işlev her karede çağrılır. */
+export function sergi(ust: Group, id: string): Kare {
+  const [zemin, kenar, f] = SAHNE[id], o = ortam(zemin, kenar, ust), k = f(o);
+  o.k.bitir(o.yon);
+  return k;
+}
 const ciz = (k: Kart & { sapma: number; sapmaHedef: number }, ms: number) => {
   const w0 = k.tuval.clientWidth, h0 = k.tuval.clientHeight;
   if (!w0 || !h0) return;
