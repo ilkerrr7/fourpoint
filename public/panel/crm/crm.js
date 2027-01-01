@@ -21,6 +21,7 @@ import takvim from "./takvim.js";
 import gunluk from "./gunluk.js";
 import { YER_ALAN } from "./yer.js";
 import yanit from "./yanit.js";
+import talep from "./talep.js";
 import yapilacak, { yapilacakCiz } from "./yapilacak.js";
 
 const MODUL = [durum, yanit, takvim, analiz, potansiyel, itibar, rakip, teklif, marka, saglik];
@@ -33,7 +34,7 @@ const KART = () => [
   { k: "yonetici", ad: "Proje yöneticisi" }, { k: "ucret", ad: "Aylık ajans ücreti (TL)", tip: "sayi" }, { k: "baslangic", ad: "Başlangıç", tip: "tarih" }, { k: "bitis", ad: "Sözleşme bitişi", tip: "tarih" }, { k: "ozet", ad: "Kısaca", tip: "uzun" },
 ];
 export const kartAdresi = (ad) => `#musteri/${ka(musteri(ad).kisa)}`;
-export const crmIsler = () => (O.D ? [...MODUL, yapilacak].flatMap((x) => x.uyari?.() ?? []) : []);
+export const crmIsler = () => (O.D ? [talep, ...MODUL, yapilacak].flatMap((x) => x.uyari?.() ?? []) : []);
 /** Genel bakıştaki yan panel için kısa liste. */
 export const crmBekleyen = (ad) => {
   const L = acik(ad).filter((k) => k.son !== "surekli");
@@ -95,13 +96,14 @@ const EYLEM = Object.assign({
   "kart-duzenle": (b) => { const m = musteri(b.dataset.m); formAc({ baslik: m.ad, alanlar: KART(), silinmez: m.paketli, kayit: { id: m.id, tur: "musteri", ad: m.ad, tel: m.tel, adres: m.adres, yonetici: m.yonetici, ...m.kart } }); },
   "musteri-yeni": () => formAc({ baslik: "Yeni müşteri", alanlar: [{ k: "ad", ad: "Müşteri adı", zorunlu: 1 }, { k: "semt", ad: "Semt" }, ...KART()], kayit: { tur: "musteri", asama: "baslangic" }, sonra: (k) => { location.hash = `musteri/${musteri(k.ad).kisa}`; } }),
   yedek: () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([depo.yedek()], { type: "application/json" })); a.download = "fourpoint-crm-yedek.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); },
-}, gunluk.eylem, yapilacak.eylem, ...MODUL.map((x) => x.eylem));
+}, gunluk.eylem, yapilacak.eylem, talep.eylem, ...MODUL.map((x) => x.eylem));
 const DEGIS = Object.assign({ "yedek-al": async (s) => { try { depo.yedektenAl(await s.files[0].text()); } catch (e) { s.closest("p").append(` ${e.message}`); } } }, yapilacak.degis, ...MODUL.map((x) => x.degis));
 const FORM = Object.assign({}, yapilacak.form, ...MODUL.map((x) => x.form));
 
 export async function crmKur({ anahtar: k, D, isler, tazele: t }) {
   anahtar = k; tazele = t; O.D = D; O.isler = isler;
   await depo.depoKur(k, D.kayit);
+  talep.kur(k);
   depo.degisince(() => { ciz(); tazele(); });
   addEventListener("hashchange", ciz);
   const crm = $("#crm");

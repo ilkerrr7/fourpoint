@@ -122,6 +122,9 @@ export function yaz(k, sessiz) {
 }
 export const sil = (id) => yaz({ ...K.get(id), sil: true });
 export const al = (id) => { const k = K.get(id); return k && !k.sil ? k : null; };
+/** Silinmiş kayıtlar dahil: sunucudan gelen bir satır daha önce alındı mı? */
+export const gorulmus = (id) => K.has(id);
+export const hepsi = (tur) => [...K.values()].filter((k) => k.tur === tur);
 export const liste = (tur, suz = () => true) => [...K.values()].filter((k) => k.tur === tur && !k.sil && suz(k));
 export const degisince = (f) => { dinle.push(f); };
 export const yedek = () => JSON.stringify([...K.values()], null, 1);

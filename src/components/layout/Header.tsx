@@ -1,5 +1,6 @@
 import { HeaderIstemci } from "./HeaderIstemci";
 import { HizmetlerPaneli } from "./HizmetlerPaneli";
+import { KanalIzi } from "./KanalIzi";
 import { UST_MENU } from "@/lib/ust-menu";
 import { SORULAR } from "@/lib/saglik-testi";
 import { siteConfig } from "@/lib/site-config";
@@ -12,11 +13,14 @@ import { siteConfig } from "@/lib/site-config";
 export default function Header() {
   const soruSayisi = SORULAR.length;
   return (
-    <HeaderIstemci
-      ogeler={UST_MENU}
-      soruSayisi={soruSayisi}
-      whatsapp={siteConfig.contact.whatsapp}
-      hizmetlerPaneli={<HizmetlerPaneli soruSayisi={soruSayisi} />}
-    />
+    <>
+      <HeaderIstemci
+        ogeler={UST_MENU}
+        soruSayisi={soruSayisi}
+        whatsapp={siteConfig.contact.whatsapp}
+        hizmetlerPaneli={<HizmetlerPaneli soruSayisi={soruSayisi} />}
+      />
+      <KanalIzi />
+    </>
   );
 }

@@ -1,11 +1,13 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { submitContactForm } from "@/actions/contact-form";
 import { Input, Select, Checkbox, Button, Arrow } from "@/components/ui";
 import { SECTOR_OPTIONS, BUDGET_OPTIONS } from "@/lib/form-options";
+import { izliAdres, kanal, kanalMetni } from "@/lib/kanal";
 import { trackLead } from "@/lib/meta-pixel-events";
+import { siteConfig } from "@/lib/site-config";
 import type { FormActionResult } from "@/types";
 
 const SERVICE_OPTIONS = [
@@ -22,6 +24,8 @@ const SERVICE_OPTIONS = [
 const STEP_LABELS = ["İşletme", "İhtiyaç", "Bütçe", "İletişim"];
 const TOTAL_STEPS = STEP_LABELS.length;
 
+const abonelikYok = () => () => {};
+
 export default function ContactForm() {
   const [state, formAction, isPending] = useActionState<FormActionResult | null, FormData>(
     submitContactForm,
@@ -31,6 +35,10 @@ export default function ContactForm() {
   const [step, setStep] = useState(1);
   const [service, setService] = useState("");
   const [note, setNote] = useState("");
+  // Ziyaretçinin geldiği kanal. Sunucu HTML'inde boştur, tarayıcıda dolar.
+  const kanalDegeri = useSyncExternalStore(abonelikYok, kanalMetni, () => "");
+  // Gönderilen bilgilerin özeti: başarı ekranındaki WhatsApp düğmesi için.
+  const [ozet, setOzet] = useState("");
 
   // Derived from server response, not synced via effect — see set-state-in-effect lint rule.
   const isSuccess = Boolean(state?.success && state.message.startsWith("__eventId:"));
@@ -71,6 +79,16 @@ export default function ContactForm() {
           En kısa sürede sizinle iletişime geçeceğiz. Genellikle 24 saat
           içinde dönüş yapıyoruz.
         </p>
+        {siteConfig.contact.whatsapp && (
+          <a
+            href={izliAdres(`${siteConfig.contact.whatsapp}?text=${encodeURIComponent(ozet)}`, kanal())}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-6 inline-flex min-h-11 items-center text-14 text-primary hover:underline"
+          >
+            Beklemeden WhatsApp&apos;tan da gönderin
+          </a>
+        )}
       </div>
     );
   }
@@ -105,7 +123,12 @@ export default function ContactForm() {
   return (
     <form
       ref={formRef}
-      action={formAction}
+      action={(veri: FormData) => {
+        setOzet(
+          `Merhaba, sitenizdeki formu doldurdum.\nİşletme: ${veri.get("businessName")}\nAd: ${veri.get("firstName")} ${veri.get("lastName")}${message ? `\n${message}` : ""}`
+        );
+        formAction(veri);
+      }}
       onKeyDown={handleKeyDown}
       className="rounded-[var(--radius-card)] bg-surface border border-deep/50 p-6 md:p-8 space-y-6"
       id="contact-form"
@@ -245,6 +268,7 @@ export default function ContactForm() {
           />
         </div>
         <input type="hidden" name="message" value={message} readOnly />
+        <input type="hidden" name="kanal" value={kanalDegeri} readOnly />
 
         <Checkbox
           id="kvkkConsent"

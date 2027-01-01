@@ -39,6 +39,10 @@ export default function GizlilikPolitikasiPage() {
                 Web sitemizi ziyaret ettiğinizde ve iletişim formunu doldurduğunuzda
                 ad, soyad, e-posta, telefon, işletme adı gibi bilgileriniz toplanabilir.
                 Ayrıca çerezler aracılığıyla kullanım verileri kaydedilebilir.
+                Formdan ya da WhatsApp hattımızdan ulaştığınızda, bize hangi
+                kanaldan geldiğiniz de (örneğin Instagram ya da Google) talebinizle
+                birlikte kaydedilir. Talebiniz bize ulaşana kadar Cloudflare
+                altyapısında şifreli olarak, en fazla 90 gün saklanır.
               </p>
 
               <h2 className="font-heading text-22 font-semibold text-fg mt-8">

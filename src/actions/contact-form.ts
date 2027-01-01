@@ -5,6 +5,7 @@ import { contactFormSchema } from "@/lib/validations";
 import { sendContactNotification } from "@/lib/resend";
 import { sendWhatsAppNotification, isWhatsAppConfigured } from "@/lib/whatsapp";
 import { sendLeadEvent } from "@/lib/meta-capi";
+import { talepYaz } from "@/lib/talep";
 import { rateLimiter } from "@/lib/rate-limit";
 import type { ContactFormData, FormActionResult } from "@/types";
 
@@ -80,7 +81,8 @@ export async function submitContactForm(
 
   // --- 7. Send notifications & CAPI event in parallel ---
   // WhatsApp yalnızca yapılandırılmışsa denenir; yoksa sessizce atlanır.
-  const [emailResult, whatsappResult, capiResult] = await Promise.allSettled([
+  const [crmResult, emailResult, whatsappResult, capiResult] = await Promise.allSettled([
+    talepYaz(validData, String(formData.get("kanal") ?? "")),
     sendContactNotification(validData),
     isWhatsAppConfigured()
       ? sendWhatsAppNotification(validData)
@@ -99,6 +101,9 @@ export async function submitContactForm(
   ]);
 
   // Log failures (don't block user response)
+  if (crmResult.status === "rejected" || !crmResult.value.success) {
+    console.error("[ContactForm] CRM failed:", crmResult);
+  }
   if (emailResult.status === "rejected" || (emailResult.status === "fulfilled" && !emailResult.value.success)) {
     console.error("[ContactForm] Email notification failed:", emailResult);
   }
@@ -107,6 +112,15 @@ export async function submitContactForm(
   }
   if (capiResult.status === "rejected" || (capiResult.status === "fulfilled" && !capiResult.value.success)) {
     console.error("[ContactForm] Meta CAPI failed:", capiResult);
+  }
+
+  // Talep ne CRM'e ne e-postaya ulaştıysa ziyaretçiye "iletildi" denmez.
+  const ulasti = [crmResult, emailResult].some((r) => r.status === "fulfilled" && r.value.success);
+  if (!ulasti) {
+    return {
+      success: false,
+      message: "Mesajınızı şu an iletemedik. Lütfen bir dakika sonra yeniden deneyin ya da WhatsApp'tan yazın.",
+    };
   }
 
   // --- 8. Return success with event_id for client-side pixel ---
