@@ -1,1 +1,1 @@
-import{a,b,c}from"./ortak-NC7JJMQ5.js";import"./ortak-BNOAW7TF.js";export{c as HIZMETLER,b as hizmetKarti,a as sergi};
+import{a,b,c}from"./ortak-2QIGTIGN.js";import"./ortak-X2STNADT.js";export{c as HIZMETLER,b as hizmetKarti,a as sergi};

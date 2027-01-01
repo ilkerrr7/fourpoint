@@ -20,7 +20,7 @@ const KOK = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const oku = (yol) => readFileSync(join(KOK, yol), "utf8");
 
 // Sıra önemlidir: sayfadaki sırayla aynı (layout.tsx, sonra bileşen dosyaları).
-const KAYNAKLAR = ["src/app/globals.css", "src/app/effects.css", "src/components/home/hero.css", "src/components/home/ada.css", "src/components/hizmetler/hizmet-adasi.css"];
+const KAYNAKLAR = ["src/app/globals.css", "src/app/effects.css", "src/components/home/hero.css", "src/components/home/ada.css", "src/components/home/maskot.css", "src/components/hizmetler/hizmet-adasi.css"];
 const kaynak = join(KOK, KAYNAKLAR[0]);
 const derlenmis = await postcss([tailwind({ optimize: false })]).process(KAYNAKLAR.map(oku).join("\n"), { from: kaynak });
 

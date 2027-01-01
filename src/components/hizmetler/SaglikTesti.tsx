@@ -59,9 +59,11 @@ interface SonucBilgisi {
  * dürüst cevap verilir: şu an bir ajans gerekmeyebilir. Kat planı çizimi
  * (KatPlani) iki katın durumunu gösterir.
  *
- * Güçlü cihazda test bir three.js oyununa döner (TestOyunu): sorular tek tek
- * gelir, her cevapta vinç temele bir taş bırakır. Radyo düğmeleri aynıdır;
- * sahne açılamazsa beş soru alt alta listelenir.
+ * Güçlü cihazda test "dükkânınızda ne eksik?" aramasına döner (TestOyunu):
+ * her soru dükkânın bir yeridir ve önce sade hâliyle sorulur. Sonda bulunan
+ * eksikler listelenir; birine basınca nasıl kapandığı yazar ve sahnede yerine
+ * konur (puanı değiştirmez). Radyo düğmeleri aynıdır; sahne açılamazsa beş
+ * soru alt alta listelenir.
  *
  * Biten testler bu tarayıcıda saklanır (lib/test-kaydi.ts): üst menü puanı
  * gösterir, ziyaretçi geri gelince sonucu burada bulur. "Testi baştan al"
@@ -106,12 +108,6 @@ export function SaglikTesti() {
   );
 }
 
-/** Oyunda cevaptan sonra görünen kısa cümle */
-const TAS: Record<"temel" | "buyume", Record<Cevap, string>> = {
-  temel: { evet: "Taş sağlam oturdu.", bilmiyorum: "Taş çatlak kaldı.", hayir: "Burası boş kaldı." },
-  buyume: { evet: "Oda hazır.", bilmiyorum: "Oda yarım kaldı.", hayir: "Burası boş kaldı." },
-};
-
 /**
  * Bir testin akışı: sorular, ilerleme, sonuç bölümü. Temel test de ikinci kat
  * da bununla çizilir; sonuç bölümünün içi `sonuc` ile verilir.
@@ -146,6 +142,8 @@ function TestAkisi({
   // Oyun: sahne hazır mı, elle açılan soru (null = sıradaki cevapsız, hepsi bittiyse sonuç)
   const [oyun, setOyun] = useState(false);
   const [adim, setAdim] = useState<number | null>(null);
+  // Sonuçta çözümüne bakılan eksikler ve en son bakılan
+  const [kapanan, setKapanan] = useState<string[]>([]);
   const isaretci = useRef(false);
   const gecis = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(gecis.current), []);
@@ -169,12 +167,15 @@ function TestAkisi({
   const puan = puanHesapla(cevaplar, tanim);
   const siradaki = tanim.sorular.findIndex((soru) => !cevaplar[soru.id]);
   const aktif = adim ?? (bitti ? soruSayisi : siradaki);
+  const eksikler = eksikleriBul(cevaplar, tanim);
   const aktifCevap = cevaplar[tanim.sorular[aktif]?.id];
 
   const adimaGit = (yeni: number | null) => {
     clearTimeout(gecis.current);
+    setKapanan([]);
     setAdim(yeni);
   };
+  const eksigeBak = (id: string) => setKapanan((l) => [...l.filter((x) => x !== id), id]);
   // Klavyeyle ilerleyince odak yeni soruya (ya da sonuç düğmesine) geçer.
   const sonrakiSoru = () => {
     adimaGit(null);
@@ -193,10 +194,10 @@ function TestAkisi({
     }
     setTaslak(sonraki);
     if (oyun) {
-      // Taşın düşüşü görülsün, sonra sıradaki soru gelsin. Klavyede ok tuşu
+      // Sisin dağılışı görülsün, eksik okunsun, sonra sıradaki soru gelsin. Klavyede ok tuşu
       // seçenekler arasında gezerken de seçer; orada "Sonraki soru" beklenir.
       adimaGit(tanim.sorular.findIndex((soru) => soru.id === soruId));
-      if (isaretci.current) gecis.current = setTimeout(() => setAdim(null), 1500);
+      if (isaretci.current) gecis.current = setTimeout(() => setAdim(null), cevap === "evet" ? 1900 : 3600);
     }
     // biten test (ve sonradan değişen her cevap) menünün göstereceği kayda yazılır
     if (tamam) kaydet(testOzeti(sonraki as Record<string, Cevap>, tanim));
@@ -221,7 +222,7 @@ function TestAkisi({
   useEffect(() => {
     if (bitti && yeniBitti.current) {
       yeniBitti.current = false;
-      // Oyunda önce dükkânın inişi izlenir; sonuca "Sonucu oku" götürür.
+      // Oyunda önce bulunan eksikler görünür; sonuca "Ayrıntılı sonuç" götürür.
       if (!oyun) sonucRef.current?.scrollIntoView({ block: "nearest" });
     }
   }, [bitti, oyun]);
@@ -229,7 +230,7 @@ function TestAkisi({
   const bilgi: SonucBilgisi = {
     puan,
     bant: sonucBandi(puan, tanim),
-    eksikler: eksikleriBul(cevaplar, tanim),
+    eksikler,
     sifirla,
     baslikId: `${kimlik}-sonuc`,
   };
@@ -240,11 +241,12 @@ function TestAkisi({
         <TestOyunu
           kat={tanim.id === "temel" ? 1 : 2}
           cevaplar={tanim.sorular.map((soru) => cevaplar[soru.id])}
-          soru={Math.min(aktif, soruSayisi - 1)}
-          sec={(cevap) => {
-            if (aktif >= soruSayisi) return;
-            isaretci.current = true;
-            sec(tanim.sorular[aktif].id, cevap);
+          soru={aktif < soruSayisi ? aktif : kapanan.length === eksikler.length ? -1 : tanim.sorular.findIndex((soru) => soru.id === kapanan.at(-1))}
+          kapanan={tanim.sorular.map((soru) => kapanan.includes(soru.id))}
+          git={(yer) => {
+            const soru = tanim.sorular[yer];
+            if (aktif < soruSayisi) adimaGit(yer);
+            else if (cevaplar[soru.id] !== "evet") eksigeBak(soru.id);
           }}
           hazir={setOyun}
           acik={oyun}
@@ -260,10 +262,9 @@ function TestAkisi({
                 <button
                   key={soru.id}
                   type="button"
-                  aria-label={`${index + 1}. soru`}
+                  aria-label={`${index + 1}. ${soru.yer}`}
                   aria-current={index === aktif ? "step" : undefined}
                   data-cevap={cevaplar[soru.id]}
-                  disabled={!cevaplar[soru.id] && index !== siradaki}
                   onClick={() => adimaGit(index)}
                 />
               ))}
@@ -285,7 +286,16 @@ function TestAkisi({
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <div>
-                        <p id={soruMetniId} className="text-fg text-16 md:text-18 leading-relaxed">
+                        {oyun && (
+                          <>
+                            <p className="text-14 font-medium text-accent">{soru.yer}</p>
+                            <p className="mb-2 mt-1 font-heading text-22 font-semibold leading-snug text-fg">{soru.sade}</p>
+                          </>
+                        )}
+                        <p
+                          id={soruMetniId}
+                          className={oyun ? "text-15 leading-relaxed text-fg-muted" : "text-fg text-16 md:text-18 leading-relaxed"}
+                        >
                           {soru.soru}
                         </p>
                         {soru.ipucu && (
@@ -341,12 +351,14 @@ function TestAkisi({
           </ol>
           {oyun && aktif < soruSayisi && (
             <div className="mt-4 flex min-h-11 items-center justify-between gap-4 text-14 text-fg-muted">
-              <span>
+              <span aria-live="polite">
                 {aktifCevap
-                  ? TAS[tanim.id][aktifCevap]
-                  : tanim.id === "temel"
-                    ? "Her cevap temele bir taş koyar. Plakalara da basabilirsiniz."
-                    : "Her cevap üst kata bir oda ekler. Plakalara da basabilirsiniz."}
+                  ? aktifCevap === "evet"
+                    ? "Yerinde, burada eksik yok."
+                    : tanim.sorular[aktif].eksik
+                  : cevaplanan === 0 && tanim.id === "temel"
+                    ? "Henüz işiniz yoksa “Hayır” deyin, kurarken neye ihtiyacınız olacağını görürsünüz."
+                    : "Eksik olan yerde müşteri geri döner."}
               </span>
               {aktifCevap && (
                 <button
@@ -361,15 +373,40 @@ function TestAkisi({
           )}
           {oyun && aktif === soruSayisi && (
             <div data-bitis="">
-              <p className="flex items-baseline gap-2">
-                <span className="font-heading text-72 font-semibold leading-none text-fg">{puan}</span>
-                <span className="text-22 text-fg-muted">/100</span>
+              <p className="font-heading text-28 font-semibold leading-tight text-fg">
+                {eksikler.length === 0
+                  ? "Eksik yok!"
+                  : kapanan.length === eksikler.length
+                    ? "Dükkân tamam!"
+                    : `${cumleBasi(sayiYazi(eksikler.length))} eksik bulduk`}
               </p>
-              <p className="mt-4 text-18 font-medium text-fg">{bilgi.bant.baslik}</p>
+              <p className="mt-1 text-15 text-fg-muted">
+                {eksikler.length > 0 && kapanan.length === eksikler.length && "Eksikler kapanınca böyle görünüyor. "}
+                Şu anki puanınız <strong className="font-semibold text-fg">{puan}/100</strong>.
+                {eksikler.length > 0 && kapanan.length === 0 && " Birine basın, nasıl kapandığını görün."}
+              </p>
+              {eksikler.length > 0 && (
+                <ul className="test-eksikler">
+                  {eksikler.map((soru) => {
+                    const acik = kapanan.at(-1) === soru.id;
+                    return (
+                      <li key={soru.id} data-tamam={kapanan.includes(soru.id) || undefined}>
+                        <button type="button" aria-expanded={acik} onClick={() => eksigeBak(soru.id)}>
+                          <i aria-hidden="true">{kapanan.includes(soru.id) ? "✓" : cevaplar[soru.id] === "hayir" ? "!" : "?"}</i>
+                          <span>
+                            <strong>{soru.yer}</strong> {soru.konu}
+                          </span>
+                        </button>
+                        {acik && <p>{soru.ilkAdim}</p>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
               <div className="mt-5 flex flex-wrap items-center gap-3">
-                <Button onClick={() => sonucRef.current?.scrollIntoView({ block: "start" })}>Sonucu oku</Button>
+                <Button onClick={() => sonucRef.current?.scrollIntoView({ block: "start" })}>Ayrıntılı sonuç</Button>
                 <Button variant="ghost" onClick={sifirla}>
-                  Yeniden oyna
+                  Baştan bak
                 </Button>
               </div>
             </div>

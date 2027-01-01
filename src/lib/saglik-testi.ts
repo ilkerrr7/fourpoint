@@ -27,6 +27,10 @@ export type Cevap = "evet" | "bilmiyorum" | "hayir";
 export interface TestSorusu {
   id: string;
   soru: string;
+  /** Oyunda dükkânın neresi (araclar/bomonti-ada/test.ts, aynı sırada) */
+  yer: string;
+  /** Aynı sorunun herkesin anlayacağı hâli: dükkân benzetmesiyle */
+  sade: string;
   /** Sorunun altında küçük açıklama */
   ipucu?: string;
   /** "Evet" denmezse sonuçta görünen eksik */
@@ -52,6 +56,8 @@ export const PUAN: Record<Cevap, number> = { evet: 20, bilmiyorum: 5, hayir: 0 }
 export const SORULAR: TestSorusu[] = [
   {
     id: "olcum",
+    yer: "Kapıdaki sayaç",
+    sade: "Dükkânınıza gireni ve alışveriş yapanı sayan bir sayaç var mı?",
     soru: "Sitenizde Meta Pikseli ve Dönüşüm API'si kurulu mu, doğru olayları gönderiyor mu?",
     ipucu: "Siteniz yoksa: reklamdan gelen mesaj ve formlar ölçülüyor mu?",
     eksik: "Ölçüm altyapınız eksik; Meta reklamı kime göstereceğini öğrenemiyor.",
@@ -61,6 +67,8 @@ export const SORULAR: TestSorusu[] = [
   },
   {
     id: "musteri-sayisi",
+    yer: "Skor tabelası",
+    sade: "Reklamın kaç müşteri getirdiğini tabelada görebiliyor musunuz?",
     soru: "Son 30 günde reklamdan kaç müşteri geldiğini sayıyla söyleyebiliyor musunuz?",
     eksik: "Reklamın getirdiği müşteriyi sayamıyorsunuz.",
     konu: "sonuç ölçümü",
@@ -69,6 +77,8 @@ export const SORULAR: TestSorusu[] = [
   },
   {
     id: "hesap-sahipligi",
+    yer: "Kasa ve anahtar",
+    sade: "Kasanın anahtarı sizde mi?",
     soru: "Reklam hesabınız sizin adınıza mı? Ajansınızla yollarınız ayrılsa hesap ve geçmiş veriler sizde kalır mı?",
     eksik: "Reklam hesabınız ve geçmiş verileriniz güvencede değil.",
     konu: "hesap sahipliği",
@@ -77,6 +87,8 @@ export const SORULAR: TestSorusu[] = [
   },
   {
     id: "kreatif",
+    yer: "Vitrin",
+    sade: "Vitrini son bir ayda yenilediniz mi?",
     soru: "Yayındaki reklam görselleriniz son 30 günde yenilendi mi?",
     eksik: "Reklam görselleriniz yorulmuş olabilir.",
     konu: "kreatif yenileme",
@@ -85,6 +97,8 @@ export const SORULAR: TestSorusu[] = [
   },
   {
     id: "haritalar",
+    yer: "Yol işareti",
+    sade: "Yakınınızda sizi arayan biri dükkânı bulabiliyor mu?",
     soru: "Biri Google Haritalar'da “yakınımdaki” diye hizmetinizi arattığında ilk sonuçlarda siz çıkıyor musunuz?",
     eksik: "Haritalarda sizi arayan müşteriyi kaçırıyor olabilirsiniz.",
     konu: "Google Haritalar",
@@ -133,6 +147,8 @@ export const SONUC_BANTLARI: SonucBandi[] = [
 export const BUYUME_SORULARI: TestSorusu[] = [
   {
     id: "mesaj-hizi",
+    yer: "Gece zili",
+    sade: "Gece zili çalana hemen cevap veren var mı?",
     soru: "Reklamdan gelen mesajlara mesai dışında da (ör. gece 23.00'te) 5 dakika içinde dönülüyor mu?",
     ipucu: "Fiyat soran kişi cevap alamayınca çoğu zaman başka bir yere yazar.",
     eksik: "Mesai dışında gelen mesajlar cevapsız kalıyor; reklamın getirdiği kişi kapıdan dönebilir.",
@@ -143,6 +159,8 @@ export const BUYUME_SORULARI: TestSorusu[] = [
   },
   {
     id: "yeniden-hedefleme",
+    yer: "Tanıdık yüzler",
+    sade: "Daha önce gelenle ilk kez geleni ayırt edebiliyor musunuz?",
     // Ayrı reklam seti dayatmaz: küçük bütçede öğrenmeyi aç bırakabilir (surec.ts, ~50 sonuç/hafta)
     soru: "Sizi daha önce görmüş kişilerden (sitenize girenler, profilinizle etkileşenler, videonuzu izleyenler) gelen sonuçları yeni kitleden ayrı görebiliyor musunuz?",
     eksik: "Sizi tanıyan kitleyle yeni kitle karışık; bütçenin hangisinden müşteri getirdiği görünmüyor.",
@@ -153,6 +171,8 @@ export const BUYUME_SORULARI: TestSorusu[] = [
   },
   {
     id: "arama",
+    yer: "Arayan müşteri",
+    sade: "Sizi tam şu an arayan kişinin karşısına çıkıyor musunuz?",
     soru: "Hizmetinizi semt adıyla arayanlara (ör. “Şişli lazer epilasyon”) Google'da arama reklamı gösteriyor musunuz?",
     // Google Ads Yardım (answer/148778): kendi aramanız gösterim biriktirir, istatistikleri etkiler
     ipucu:
@@ -164,6 +184,8 @@ export const BUYUME_SORULARI: TestSorusu[] = [
   },
   {
     id: "kreatif-testi",
+    yer: "İki afiş yarışı",
+    sade: "İki afişten hangisinin daha çok müşteri getirdiğini deniyor musunuz?",
     soru: "Yeni kreatifleri birbirine karşı test edip kazananı beğeniyle değil, mesaj ya da randevu başı maliyetle mi seçiyorsunuz?",
     eksik: "Kreatif seçimi tahminle yapılıyor; kazanan reklam görünmeden bütçe dağılıyor.",
     konu: "kreatif testi",
@@ -173,6 +195,8 @@ export const BUYUME_SORULARI: TestSorusu[] = [
   },
   {
     id: "sayfa",
+    yer: "Açılan kapı",
+    sade: "Gelen kişiye kapı hemen açılıyor mu?",
     soru: "Reklama tıklayan kişi telefonda 3 saniyede açılan, WhatsApp ya da form düğmesi kaydırmadan görünen bir sayfaya mı düşüyor?",
     ipucu:
       "Wi-Fi kapalıyken kendi reklam bağlantınızı telefonda açıp deneyin. Reklamınız doğrudan WhatsApp'a açılıyorsa “Evet” deyin.",

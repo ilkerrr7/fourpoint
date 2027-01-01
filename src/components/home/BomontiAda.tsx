@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge, Button } from "@/components/ui";
 import { hafifMi } from "@/lib/eski-tarayici";
 import { MENU_GRUPLARI } from "@/lib/hizmetler";
+import { MaskotSec } from "./MaskotSec";
 import type { PanelAdi } from "./OyunPaneli";
 import "./ada.css";
 import "./hero.css";
@@ -290,7 +291,7 @@ export function BomontiAda() {
         >
           <div className="ada-gece" aria-hidden="true" />
           <Image
-            src="/media/ofis/ada-bomonti.webp"
+            src="/media/ofis/ada-maskot.webp"
             alt="Bomontiada'nın izometrik çizimi: Plaza Cubes'ün merdivenli kemerli girişi, Babylon'un uzun gri salonu, Kilimanjaro, teraslı cam bina ve masalı avlu"
             width={1400}
             height={1400}
@@ -319,6 +320,7 @@ export function BomontiAda() {
                 3D adayı aç
               </Button>
             </div>
+            {hazir && <MaskotSec className="ada-maskot" />}
           </div>
           <div className="ada-yazi">
             <div className="ada-kart" aria-live="polite">
@@ -349,6 +351,7 @@ export function BomontiAda() {
                       </>
                     )}
                   </span>
+                  <MaskotSec className="mt-3" />
                 </div>
               ) : (
                 <div className="ada-duraklar">

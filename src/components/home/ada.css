@@ -211,3 +211,9 @@
 }
 @keyframes oyun-gel-yan { from { transform: translateX(40px); opacity: 0; } }
 @media (max-height: 520px) { .oyun-panel { top: 12px; } }
+
+.ada-maskot { display: none; }
+@media (min-width: 768px) {
+  .ada-maskot { display: flex; margin-top: 22px; }
+  .ada-maskot button { flex-basis: 54px; background: #fff; }
+}

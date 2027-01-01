@@ -80,7 +80,7 @@ export function HizmetAdasi({ id, sizes, className = "", oyunda = false }: {
 
   return (
     <span ref={kok} className={`mini-ada ${className}`} data-canli={canli || undefined} aria-hidden="true">
-      <Image src={`/media/hizmet/${id}.webp`} alt="" width={640} height={589} sizes={sizes} />
+      <Image src={`/media/hizmet-kart/${id}.webp`} alt="" width={640} height={589} sizes={sizes} />
       <canvas ref={tuval} />
     </span>
   );

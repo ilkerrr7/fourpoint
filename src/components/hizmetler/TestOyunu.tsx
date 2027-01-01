@@ -1,48 +1,51 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import { MaskotSec } from "@/components/home/MaskotSec";
 import { hafifMi } from "@/lib/eski-tarayici";
 import type { Cevap } from "@/lib/saglik-testi";
 
 type Kol = {
-  durum: (cevaplar: (Cevap | undefined)[], soru: number, hemen?: boolean) => void;
-  tikla: (x: number, y: number) => void;
+  durum: (cevaplar: (Cevap | undefined)[], soru: number, kapanan: boolean[], hemen?: boolean) => void;
+  tikla: (x: number, y: number) => number;
   cevir: (a: number) => void;
   oynat: (acik: boolean) => void;
   kapat: () => void;
 };
-type Paket = { testSahnesi: (tuval: HTMLCanvasElement, kat: 1 | 2, sec: (c: Cevap) => void) => Kol };
+type Paket = { testSahnesi: (tuval: HTMLCanvasElement, kat: 1 | 2) => Kol };
 
 /** three.js sahnesi; kaynağı araclar/bomonti-ada/test.ts. */
 const PAKET = "/3d/test.js";
 
 /**
- * Testin oyun sahnesi: vinç her cevapta bir taş bırakır, son cevapla dükkân
- * (ikinci katta çatı) iner. Hazır olunca `hazir(true)` der; o ana kadar, zayıf
+ * Testin sahnesi: sorular dükkânın sisli beş yeridir, maskot gidip bakar,
+ * cevapla sis dağılır ve eksik olan yerde müşteri geri döner. Hazır olunca `hazir(true)` der; o ana kadar, zayıf
  * cihazda ve azaltılmış harekette test düz soru listesi olarak kalır.
  * Ekran okuyucu ve klavye radyo düğmelerini kullanır, sahne onlara gizlidir.
  */
-export function TestOyunu({ kat, cevaplar, soru, sec, hazir, acik }: {
+export function TestOyunu({ kat, cevaplar, soru, kapanan, git, hazir, acik }: {
   kat: 1 | 2;
   cevaplar: (Cevap | undefined)[];
-  /** Sıradaki sorunun yeri (0-4) */
+  /** Bakılan yer (0-4); -1 bütün dükkân */
   soru: number;
-  /** Plakaya dokununca */
-  sec: (c: Cevap) => void;
+  /** Sonuçta çözümüne bakılan eksikler: sahnede yerine konur */
+  kapanan: boolean[];
+  /** Sahnede bir yere dokununca */
+  git: (yer: number) => void;
   hazir: (oldu: boolean) => void;
   acik: boolean;
 }) {
   const kok = useRef<HTMLDivElement>(null);
   const tuval = useRef<HTMLCanvasElement>(null);
   const kol: RefObject<Kol | null> = useRef(null);
-  const son = useRef({ cevaplar, soru, sec, hazir });
-  const anahtar = `${cevaplar.map((c) => c ?? "-").join()}|${soru}`;
+  const son = useRef({ cevaplar, soru, kapanan, git, hazir });
+  const anahtar = `${cevaplar.map((c) => c ?? "-").join()}|${soru}|${kapanan.join()}`;
 
   useEffect(() => {
-    son.current = { cevaplar, soru, sec, hazir };
+    son.current = { cevaplar, soru, kapanan, git, hazir };
   });
   useEffect(() => {
-    kol.current?.durum(son.current.cevaplar, son.current.soru);
+    kol.current?.durum(son.current.cevaplar, son.current.soru, son.current.kapanan);
   }, [anahtar]);
 
   useEffect(() => {
@@ -61,8 +64,8 @@ export function TestOyunu({ kat, cevaplar, soru, sec, hazir, acik }: {
         (import(/* turbopackIgnore: true */ /* webpackIgnore: true */ PAKET) as Promise<Paket>)
           .then(({ testSahnesi }) => {
             if (bitti) return;
-            const yeni = testSahnesi(c, kat, (cevap) => son.current.sec(cevap));
-            yeni.durum(son.current.cevaplar, son.current.soru, true);
+            const yeni = testSahnesi(c, kat);
+            yeni.durum(son.current.cevaplar, son.current.soru, son.current.kapanan, true);
             yeni.oynat(gorunur);
             kol.current = yeni;
             son.current.hazir(true);
@@ -86,7 +89,7 @@ export function TestOyunu({ kat, cevaplar, soru, sec, hazir, acik }: {
     };
   }, [kat]);
 
-  // Test ekranın ortasındayken telefonda çerez penceresi bekletilir (hizmet-adasi.css).
+  // Test ekranın ortasındayken çerez penceresi bekletilir (hizmet-adasi.css).
   useEffect(() => {
     const k = kok.current?.parentElement;
     if (!k || !acik) return;
@@ -106,10 +109,14 @@ export function TestOyunu({ kat, cevaplar, soru, sec, hazir, acik }: {
   }, [acik, kat]);
 
   return (
-    <div ref={kok} className="test-sahne" hidden={!acik} aria-hidden="true">
+    <div ref={kok} className="test-sahne" hidden={!acik}>
       <canvas
+        aria-hidden="true"
         ref={tuval}
-        onClick={(e) => kol.current?.tikla(e.clientX, e.clientY)}
+        onClick={(e) => {
+          const yer = kol.current?.tikla(e.clientX, e.clientY) ?? -1;
+          if (yer >= 0) git(yer);
+        }}
         onPointerMove={(e) => {
           if (e.pointerType !== "mouse") return;
           const r = e.currentTarget.getBoundingClientRect();
@@ -117,6 +124,7 @@ export function TestOyunu({ kat, cevaplar, soru, sec, hazir, acik }: {
         }}
         onPointerLeave={() => kol.current?.cevir(0)}
       />
+      {acik && <MaskotSec kucuk />}
     </div>
   );
 }

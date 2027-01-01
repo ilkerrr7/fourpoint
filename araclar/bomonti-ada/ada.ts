@@ -19,7 +19,8 @@ import {
   Mesh, MeshBasicMaterial, MeshLambertMaterial, OrthographicCamera, PCFShadowMap, Plane, PlaneGeometry, PointLight, Points, PointsMaterial, Raycaster, Scene,
   Shape, SphereGeometry, TorusGeometry, TubeGeometry, Vector2, Vector3, WebGLRenderer, AdditiveBlending,
 } from "three";
-import { R, grup, kirp, noktaKur, parca, takim, yay, yazi, yumusak, zar, type Oturak } from "./kil";
+import { R, grup, kirp, parca, takim, yay, yazi, yumusak, zar, type Oturak } from "./kil";
+import { maskotKur } from "./maskot";
 import { HY, IC_YOL, SAYFA, SERGI, cikista, icGecer, icZemin, ofisKur } from "./ofis";
 import { simge } from "./simge";
 
@@ -339,7 +340,7 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
     sahne.add(o);
   }
 
-  const { nokta, poz, otur } = noktaKur(ana);
+  const { nokta, poz, otur, birak } = maskotKur(ana);
 
   /* ---- avlunun kedisi ---- */
   const kedi = grup(sahne);
@@ -756,7 +757,7 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
         if (!e1) return;
         iz.set(x, yy, v).project(kamera);
         let sx = (iz.x * 0.5 + 0.5) * en, sy = (0.5 - iz.y * 0.5) * boy;
-        const pay = e1.offsetWidth / 2 + 14, ust1 = dar ? 235 : 60, alt1 = boy - (dar ? 180 : 110);
+        const pay = e1.offsetWidth / 2 + 14, ust1 = dar ? 275 : 60, alt1 = boy - (dar ? 180 : 110);
         const disarda = sx < pay || sx > en - pay || sy < ust1 || sy > alt1;
         // gizli etiket de sahnenin içinde kalır, yoksa telefonda sahne yana kayar
         sx = kirp(sx, pay, en - pay); sy = kirp(sy, ust1, alt1);
@@ -882,6 +883,7 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
     },
     kapat() {
       acik = false;
+      birak();
       cancelAnimationFrame(kare);
       ana.traverse((o) => {
         if (o.geometry) o.geometry.dispose();

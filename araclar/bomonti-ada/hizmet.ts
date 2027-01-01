@@ -12,7 +12,12 @@ import {
   OrthographicCamera, PCFShadowMap, Scene, Shape, SphereGeometry, TorusGeometry, TubeGeometry, Vector3, WebGLRenderer,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { R, grup, noktaKur, takim, yay, yumusak } from "./kil";
+import { R, grup, takim, yay, yumusak } from "./kil";
+import { maskotKur, type Tur } from "./maskot";
+
+/** Her kartta ekipten başka bir maskot çalışır; ziyaretçinin seçtiği yalnızca oyuncudur. */
+const EKIP: Tur[] = ["kedi", "kopek", "tilki", "panda", "marti", "tavsan"];
+let sira = 0;
 
 type Kare = (t: number, h: number) => void;
 type Kur = (o: Ortam) => Kare;
@@ -34,7 +39,7 @@ function ortam(zemin: string, kenar: string, sahne: Scene | Group = new Scene())
     return g;
   };
   const kisi = (x: number, y: number, z: number, bak = PI / 4, olcek = 0.62) => {
-    const { nokta, poz } = noktaKur(yon);
+    const { nokta, poz } = maskotKur(yon, EKIP[sira++ % EKIP.length]);
     nokta.position.set(x, y, z);
     nokta.rotation.y = bak;
     nokta.scale.setScalar(olcek);
@@ -456,6 +461,7 @@ const hazirla = () => {
 const kur = (k: Kart) => {
   const [zemin, kenar, f] = SAHNE[k.id] ?? SAHNE.raporlama;
   const o = ortam(zemin, kenar);
+  sira = Object.keys(SAHNE).indexOf(k.id);
   k.kare = f(o);
   o.k.bitir(o.yon);
   const g = new DirectionalLight("#FFF1D8", 2.3);
@@ -470,7 +476,9 @@ const kur = (k: Kart) => {
 };
 /** Hizmetin sahnesini başka bir dünyaya kurar (ofis.ts); dönen işlev her karede çağrılır. */
 export function sergi(ust: Group, id: string): Kare {
-  const [zemin, kenar, f] = SAHNE[id], o = ortam(zemin, kenar, ust), k = f(o);
+  const [zemin, kenar, f] = SAHNE[id], o = ortam(zemin, kenar, ust);
+  sira = Object.keys(SAHNE).indexOf(id);
+  const k = f(o);
   o.k.bitir(o.yon);
   return k;
 }

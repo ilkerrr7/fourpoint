@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 // @ts-nocheck: three sitenin bağımlılığı değil, yalnızca paketlenirken kurulur (bkz. paketle.sh).
-/** Bomonti adası ve hizmet adalarının ortak parçaları: renkler, kil parçalar, karakter "Nokta". */
+/** Bomonti adası ve hizmet adalarının ortak parçaları: renkler, kil parçalar. */
 import {
   BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, Color, ConeGeometry, CylinderGeometry,
   ExtrudeGeometry, Group, IcosahedronGeometry, Material, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, Scene, Shape,
@@ -206,57 +206,3 @@ export const parca = (g: BufferGeometry, renk: string, ust: Group) => {
   ust.add(o);
   return o;
 };
-
-/** Karakter: "Nokta". Gövdesi markanın yayı, başı markanın noktası. */
-export function noktaKur(ust: Group | Scene) {
-  const nokta = grup(ust), govde = grup(nokta);
-  const uzuv = (x: number, y: number, b: number, h: number, renk: string, ust: Group) => {
-    const g = grup(ust);
-    g.position.set(x, y, 0);
-    parca(new CapsuleGeometry(b, h, 4, 10).translate(0, -h / 2, 0), renk, g);
-    return g;
-  };
-  const bacak = [-0.17, 0.17].map((x) => {
-    const g = uzuv(x, 0.62, 0.12, 0.36, R.lacivert, nokta);
-    parca(new SphereGeometry(0.16, 14, 10).scale(1, 0.7, 1.45).translate(0, -0.5, 0.07), "#FFFFFF", g);
-    return g;
-  });
-  parca(new CapsuleGeometry(0.33, 0.44, 6, 20).translate(0, 1.02, 0), R.mavi, govde);
-  parca(new TorusGeometry(0.27, 0.085, 10, 24).rotateX(Math.PI / 2).translate(0, 1.5, 0), R.hardal, govde);
-  parca(new RoundedBoxGeometry(0.5, 0.58, 0.26, 2, 0.1).translate(0, 1.08, -0.38), R.krem, govde);
-  parca(new RoundedBoxGeometry(0.34, 0.2, 0.1, 2, 0.05).translate(0, 0.98, -0.53), R.tugla, govde);
-  const kol = [-0.4, 0.4].map((x) => {
-    const g = uzuv(x, 1.3, 0.1, 0.42, R.mavi, govde);
-    parca(new SphereGeometry(0.12, 12, 10).translate(0, -0.5, 0), R.gok, g);
-    return g;
-  });
-  const bas = grup(govde);
-  bas.position.y = 1.98;
-  parca(new SphereGeometry(0.46, 28, 20), R.gok, bas);
-  for (const x of [-0.16, 0.16]) {
-    parca(new SphereGeometry(0.066, 12, 10).scale(1, 1.35, 0.6).translate(x, 0.05, 0.43), R.lacivert, bas);
-    parca(new SphereGeometry(0.07, 10, 8).scale(1, 0.6, 0.4).translate(x * 1.75, -0.1, 0.37), "#8FD6F7", bas);
-  }
-  parca(new TorusGeometry(0.1, 0.024, 8, 16, Math.PI).rotateZ(Math.PI).translate(0, -0.06, 0.445), R.lacivert, bas);
-  nokta.scale.setScalar(0.92);
-
-  return {
-    nokta,
-    /** faz: yürünen yol; hiz 0..1; salla 0..1 el sallama; t saniye */
-    poz(faz: number, hiz: number, salla: number, t: number) {
-      const s = Math.sin(faz) * hiz;
-      bacak[0].rotation.x = s * 0.85; bacak[1].rotation.x = -s * 0.85;
-      kol[0].rotation.set(-s * 0.7, 0, -0.16);
-      kol[1].rotation.set(s * 0.7, 0, 0.16 + salla * (2.45 + Math.sin(t * 8) * 0.3));
-      govde.rotation.x = hiz * 0.09;
-      govde.scale.y = 1 + Math.sin(t * 2.4) * 0.012;
-      bas.position.y = 1.98 + Math.sin(t * 2.4) * 0.025;
-      bas.rotation.z = Math.sin(t * 1.3) * 0.05 * (1 - hiz);
-    },
-    /** poz'dan sonra: bacaklar öne, sur ise kollar gidonda */
-    otur(sur: boolean) {
-      for (const b of bacak) b.rotation.x = sur ? -1.05 : -1.5;
-      if (sur) kol.forEach((k, i) => k.rotation.set(-1.15, 0, i ? 0.1 : -0.1));
-    },
-  };
-}
