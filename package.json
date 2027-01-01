@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node araclar/eski-tarayici/uret.mjs && next build",
     "start": "next start",
     "lint": "eslint"
   },
@@ -22,7 +22,17 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "lightningcss": "1.32.0",
+    "postcss": "8.5.28",
     "tailwindcss": "^4",
     "typescript": "^5"
-  }
+  },
+  "browserslist": [
+    "chrome 64",
+    "edge 79",
+    "firefox 67",
+    "safari 12",
+    "ios_saf 12",
+    "samsung 9.2"
+  ]
 }

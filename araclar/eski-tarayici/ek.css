@@ -1,0 +1,23 @@
+/* Eski tarayıcıya özel düzeltmeler; uret.mjs dosyanın sonuna ekler. */
+
+/* Giriş hareketleri kapalı: içerik betik beklemeden görünür. */
+[style*="opacity:0"], [style*="opacity: 0"] { opacity: 1 !important; transform: none !important; -webkit-clip-path: none !important; clip-path: none !important; }
+.reveal { opacity: 1; transform: none; }
+
+/* Oranlı kutular: aspect-ratio yoksa yükseklik iç boşlukla gelir. */
+.oran-yok .aspect-\[16\/9\]:not(img)::before { content: ""; display: block; padding-top: 56.25%; }
+.oran-yok .aspect-\[3\/2\]:not(img)::before { content: ""; display: block; padding-top: 66.66%; }
+.oran-yok .aspect-\[4\/3\]:not(img)::before { content: ""; display: block; padding-top: 75%; }
+.oran-yok .aspect-square:not(img)::before { content: ""; display: block; padding-top: 100%; }
+
+/* İletişim formundaki seçenekler: :has() yok, seçim düğmesi görünür kalır. */
+label > input[type="radio"].appearance-none { -webkit-appearance: radio; appearance: radio; opacity: 1; width: 18px; height: 18px; left: auto; right: 14px; top: 50%; margin-top: -9px; }
+label > input[type="radio"].appearance-none + span { padding-right: 28px; display: block; }
+
+/* Betik hiç çalışmazsa menü yine açılır (src/lib/eski-tarayici.ts). */
+.menu-acik #mobil-menu { visibility: visible; opacity: 1; transform: none; }
+
+/* Düz metnin yanındaki nokta ve ok: metin öğe sayılmadığı için kardeş kuralı tutmaz. */
+.aralik-yok .inline-flex > [aria-hidden].rounded-full:first-child { margin-right: 10px; }
+.aralik-yok .inline-flex > .arrow-shift { margin-left: 8px; }
+.aralik-yok .inline-flex > svg:first-child:not(:only-child) { margin-right: 8px; }

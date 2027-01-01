@@ -263,6 +263,25 @@ body {
 .reveal-delay-4 { transition-delay: 0.4s; }
 .reveal-delay-5 { transition-delay: 0.5s; }
 
+/* Hafif sürüm (lib/eski-tarayici.ts): zayıf cihaz, yavaş bağlantı, eski
+   tarayıcı. Giriş hareketi beklenmez, içerik hemen görünür; bulanık zemin yok. */
+[data-hafif] [style*="opacity:0"],
+[data-hafif] [style*="opacity: 0"] {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+}
+[data-hafif] #site-header {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Sayfa betiği çalışmadıysa telefon menüsünü bu sınıf açar. */
+.menu-acik #mobil-menu {
+  visibility: visible;
+  opacity: 1;
+  translate: none;
+}
+
 /* Azaltılmış hareket */
 @media (prefers-reduced-motion: reduce) {
   .reveal {

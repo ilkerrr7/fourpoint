@@ -10,6 +10,7 @@ import { siteConfig } from "@/lib/site-config";
 import { OG_IMAGE } from "@/lib/metadata";
 import { siteJsonLd } from "@/lib/schema";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { ESKI_TARAYICI_BETIGI } from "@/lib/eski-tarayici";
 import "./globals.css";
 import "./effects.css";
 
@@ -67,6 +68,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="tr"
+      // Aşağıdaki betik hidrasyondan önce <html> üzerine sınıf ve data-* yazar
+      suppressHydrationWarning
       // CSS keeps smooth scrolling for in-page anchors; this tells Next to
       // jump instantly on page navigation instead of animating the scroll.
       data-scroll-behavior="smooth"
@@ -74,6 +77,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${poppins.variable} h-full antialiased`}
     >
       <head>
+        {/* Eski tarayıcı, zayıf cihaz, yavaş bağlantı (lib/eski-tarayici.ts) */}
+        <script dangerouslySetInnerHTML={{ __html: ESKI_TARAYICI_BETIGI }} />
+        <noscript>
+          <style>{`[style*="opacity:0"]{opacity:1!important;transform:none!important;clip-path:none!important}`}</style>
+        </noscript>
         {/* schema.org: LocalBusiness/ProfessionalService + WebSite (lib/schema.ts) */}
         <JsonLd data={siteJsonLd()} />
       </head>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useMotionAllowed } from "@/hooks/useMotionAllowed";
+import { hafifMi } from "@/lib/eski-tarayici";
 import { FourPointMark } from "./FourPointMark";
 
 interface Gorunum {
@@ -46,7 +47,7 @@ export function CanliIsaret() {
   const serbest = useMotionAllowed();
 
   useEffect(() => {
-    if (!genis || !serbest) return;
+    if (!genis || !serbest || hafifMi()) return;
     let iptal = false;
     let gorunum: Gorunum | undefined;
     const basla = () => {

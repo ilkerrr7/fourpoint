@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { hafifMi } from "@/lib/eski-tarayici";
 
 type BomontiSahnesi = { cevir: (dx: number) => void; oynat: (acik: boolean) => void; kapat: () => void };
 type Paket = { bomontiSahnesi: (tuval: HTMLCanvasElement, hareketsiz: boolean) => BomontiSahnesi };
@@ -22,7 +23,8 @@ export function BomontiSahne() {
   useEffect(() => {
     const el = kutu.current;
     const c = tuval.current;
-    if (!el || !c) return;
+    // Eski tarayıcı, zayıf cihaz, yavaş bağlantı: resim kalır, 600 KB inmez
+    if (!el || !c || hafifMi()) return;
     let bitti = false;
     let gorunur = false;
     const izle = new IntersectionObserver(([e]) => {
