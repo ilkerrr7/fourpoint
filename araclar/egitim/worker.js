@@ -5,7 +5,7 @@ const json = (x, status = 200) => Response.json(x, { status, headers: { "Cache-C
 const ozet = async (k) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(k)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const ID = /^[0-9a-f-]{36}$/;
 
-/** Birden çok doğrusu olan soruda yanlış işaret puan götürür. Aynı kural public/bilgi-testi içinde de var. */
+/** Birden çok doğrusu olan soruda yanlış işaret puan götürür. Boş cevap süresi dolan sorudur, yanlış sayılır. Aynı kural public/bilgi-testi içinde de var. */
 export function puanla(dogru, c) {
   let t = 0; const yanlis = [];
   dogru.forEach((k, i) => {
@@ -28,7 +28,7 @@ export default {
     }
     if (kod === env.YAZ_OZET && g?.is === "yaz") {
       const b = JSON.parse((await env.DB.prepare("SELECT v FROM anahtar WHERE id = 1").first()).v).b.find((x) => x.id === g.bolum);
-      if (!b || !ID.test(g.id ?? "") || !ID.test(g.cihaz ?? "") || !Array.isArray(g.c) || g.c.length !== b.c.length || !g.c.every((x) => /^[A-H]{1,8}$/.test(x) && new Set(x).size === x.length)) return json({ hata: "veri" }, 400);
+      if (!b || !ID.test(g.id ?? "") || !ID.test(g.cihaz ?? "") || !Array.isArray(g.c) || g.c.length !== b.c.length || !g.c.every((x) => /^[A-H]{0,8}$/.test(x) && new Set(x).size === x.length)) return json({ hata: "veri" }, 400);
       const zaman = Number.isFinite(g.zaman) && g.zaman < simdi && g.zaman > simdi - 30 * 864e5 ? g.zaman : simdi;
       const say = await env.DB.prepare("SELECT COUNT(*) AS n FROM sonuc WHERE zaman > ?").bind(simdi - 864e5).first();
       if (say.n > 3000) return json({ hata: "cok" }, 429);

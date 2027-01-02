@@ -37,7 +37,7 @@ details{border-top:1px solid var(--cizgi);padding-block:6px}summary{font-weight:
 <script>{const $=i=>document.getElementById(i),H='ABCDEFGH',E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KOD=location.hash.slice(1);
 let V=[],T=[],P=[],k='';
 const saat=z=>new Date(z).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-const secim=(b,i,c)=>c?[...c].map(x=>b.q[i].o[H.indexOf(x)]||x).join(' · '):'Boş';
+const secim=(b,i,c)=>c?[...c].map(x=>b.q[i].o[H.indexOf(x)]||x).join(' · '):'Süre doldu, seçim yok';
 function topla(L){const M=new Map();for(const s of L){s.y=s.yanlis?s.yanlis.split(',').map(Number):[];const p=M.get(s.cihaz)||{id:s.cihaz,no:s.takma,ad:(T[s.takma]||[0,'?'])[1],b:{}};p.son=s.zaman;const b=p.b[s.bolum]||(p.b[s.bolum]={ilk:s,n:0});b.son=s;b.n++;M.set(s.cihaz,p)}
   return[...M.values()].sort((a,b)=>b.son-a.son)}
 const ort=(p,a)=>{const L=Object.values(p.b);return Math.round(L.reduce((t,x)=>t+x[a].puan,0)/L.length)};
