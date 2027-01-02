@@ -8,7 +8,7 @@ export const haftaYaz = ({ bas, bit }) => `${bas.slice(0, 7) === bit.slice(0, 7)
 export function ucretsizBolumu(P, bolum) {
   const U = P.ucretsiz, h = haftaYaz(U);
   return {
-    kapak: `<h1>${h} haftası ücretsiz</h1><p class="l">Bu hafta hizmet ücreti ödemezsiniz, sözleşme de imzalamazsınız. Sizden yalnız reklam bütçesinin onayını istiyoruz.</p><div class="gec"><a class="btn" href="#butce">Reklam bütçesini onaylayın</a><a class="btn beyz" href="#sozlesme">Devam paketlerine bakın</a></div>`,
+    kapak: `<h1>${h} haftası ücretsiz</h1><p class="l">Bu hafta hizmet ücreti ödemezsiniz, sözleşme de imzalamazsınız. Ödeme olarak yalnız reklam bütçesini onaylarsınız.${P.ay ? " Aylık planınız, sağlık durumunuz ve raporunuz da bu sayfada." : ""}</p><div class="gec"><a class="btn" href="#butce">Reklam bütçesini onaylayın</a><a class="btn beyz" href="#sozlesme">Devam paketlerine bakın</a></div>`,
     bolum: bolum("butce", "krem", "Haftanın reklam bütçesi", `${h} için toplam tutar. Doğrudan Meta’ya ödersiniz. Onayladığınız tutarı aşmayız.`, "grafik", `<div class="ucr"><dl class="acl"><div><dt>Hizmet ücretimiz, ${h}</dt><dd>0 TL</dd></div><div><dt>Reklam bütçesi</dt><dd id="u-t"></dd></div></dl><div class="szs" role="group" aria-label="Reklam bütçesi" id="u-s"></div><label>Başka bir tutar yazın (TL)<input id="u-b" type="number" inputmode="numeric" min="${EN_AZ}" max="${EN_COK}" step="1"></label><button type="button" class="birinci" id="u-ok"></button><p role="status" id="u-d"></p>${U.not ? `<p class="not">${ka(U.not)}</p>` : ""}</div>`),
   };
 }
