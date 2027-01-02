@@ -58,7 +58,8 @@ function adim(id) {
   ciz(`<section class="dar adim"><button type="button" class="yazi" data-git="yol">Bütün adımlar</button><p class="kac">Adım ${i + 1} / ${S.length}</p><h1>${a.ad}</h1>
     ${id === "ek" ? `<p>Hazır olanları işaretleyin. Cevabınızı yanına yazabilirsiniz, en sonda tek mesajla bize gelir.</p><ul class="ek">${L.ek.map((x, n) => `<li><label><input type="checkbox" data-ek="${n}"${D.ek[n]?.ok ? " checked" : ""}><span>${ka(x)}</span></label><textarea data-ekn="${n}" maxlength="400" rows="2" aria-label="${ka(x)} için cevabınız" placeholder="Cevabınız">${ka(D.ek[n]?.c ?? "")}</textarea></li>`).join("")}</ul>` : a.html(D.c)}
     ${a.ekran ? `<div class="sim" id="sim"></div><h2>Şimdi gerçeğini yapın</h2>` : ""}${a.son?.(D.c) ?? ""}
-    <div class="alt son"><button type="button" class="ana" data-bitti="${id}">Bunu tamamladım</button><button type="button" data-takildi="${id}">Takıldım, yardım isteyeyim</button><button type="button" class="yazi" data-sonra="${i + 1}">Sonra yaparım</button></div></section>`);
+    <div class="alt son"><button type="button" class="ana" data-bitti="${id}">Bunu tamamladım</button><a class="iki" data-takildi="${id}" href="${wa(`${kimim()} Başlangıç rehberinde “${a.ad}” adımında takıldım. Ekran görüntüsünü gönderiyorum.`)}" target="_blank" rel="noopener noreferrer">Takıldım, yardım isteyeyim</a><button type="button" class="yazi" data-sonra="${i + 1}">Sonra yaparım</button></div></section>`);
+  $$("[data-yaz]").forEach((e) => { e.href = wa(`${kimim()} ${e.dataset.yaz}`); });
   if (a.ekran) sim($("#sim"), EKRAN[a.ekran]);
   const k = $("#site-kim"), t = $("#site-tel"); if (k) { k.value = D.kim; t.value = D.tel; k.oninput = () => { D.kim = k.value; sakla(); }; t.oninput = () => { D.tel = t.value; sakla(); }; }
   const ekYaz = (n, x) => { D.ek[n] = { ...D.ek[n], ...x }; sakla(); };
@@ -109,7 +110,7 @@ function hazirla() {
     <form id="h"><label class="isim">Müşterinin adı<input name="ad" maxlength="60"></label><label class="isim">Son gün<input name="son" type="date"></label>
     <fieldset><legend>Hangi adımlar görünsün?</legend><p>Hiçbirini seçmezseniz müşteri dört soruya cevap verir, adımlar ona göre gelir.</p><div class="sec">${ADIM.map((a) => `<label><input type="checkbox" name="adim" value="${a.id}"><span>${a.kisa}</span></label>`).join("")}</div></fieldset>
     <label class="isim">Bu müşteriden istedikleriniz (her satıra bir istek)<textarea name="ek" rows="4" maxlength="1400" placeholder="Deneme açanların listesi"></textarea></label></form>
-    <h2>Link</h2><pre id="l"></pre><div class="alt"><button type="button" class="ana" data-kopya-id="l">Linki kopyala</button><a id="o" target="_blank" rel="noopener">Müşteri gibi aç</a></div></section>`);
+    <h2>Link</h2><pre id="l"></pre><div class="alt"><button type="button" class="ana" data-kopya-id="l">Linki kopyala</button><a class="iki" id="o" target="_blank" rel="noopener">Müşteri gibi aç</a></div></section>`);
   const f = $("#h"), yap = () => {
     const v = new FormData(f), p = new URLSearchParams(), ek = v.get("ek").split("\n").map((x) => temiz(x.replaceAll("|", "/"), 160)).filter(Boolean);
     for (const [k, x] of [["ad", temiz(v.get("ad"), 60)], ["son", v.get("son")], ["adim", v.getAll("adim").join(",")], ["ek", ek.join("|")]]) if (x) p.set(k, x);
@@ -120,16 +121,15 @@ function hazirla() {
 
 const SAYFA = { giris, yol, ozet };
 document.addEventListener("click", (e) => {
-  const b = e.target.closest("button,#logo"); if (!b) return; const d = b.dataset;
+  const b = e.target.closest("button,#logo,[data-takildi]"); if (!b) return; const d = b.dataset;
   if (b.id === "logo") { e.preventDefault(); D.basladi && !L.hazirla ? yol() : basla(); }
   else if (d.git) SAYFA[d.git]();
   else if (d.adim) adim(d.adim);
   else if (d.kopya) kopyala(d.kopya, "Kopyalandı");
   else if (d.kopyaId) kopyala($(`#${d.kopyaId}`).textContent, "Kopyalandı");
-  else if (d.yaz) open(wa(`${kimim()} ${d.yaz}`), "_blank", "noopener");
   else if ("paylas" in d) { const u = location.href; navigator.share ? navigator.share({ title: "Başlangıç rehberi", url: u }).catch(() => {}) : kopyala(u, "Link kopyalandı"); }
   else if (d.bitti) { D.d[d.bitti] = "ok"; sakla(); ileri(d.bitti); }
-  else if (d.takildi) { D.d[d.takildi] = "yardim"; sakla(); ust(); open(wa(`${kimim()} Başlangıç rehberinde “${liste().find((a) => a.id === d.takildi).ad}” adımında takıldım. Ekran görüntüsünü gönderiyorum.`), "_blank", "noopener"); }
+  else if (d.takildi) { D.d[d.takildi] = "yardim"; sakla(); ust(); }
   else if (d.sonra) { const S = liste(); S[d.sonra] ? adim(S[d.sonra].id) : ozet(); }
 });
 function ileri(id) { const S = liste(), i = S.findIndex((a) => a.id === id), s = [...S.slice(i + 1), ...S.slice(0, i)].find((a) => !D.d[a.id]); duyur("Adım tamamlandı"); s ? adim(s.id) : ozet(); }
