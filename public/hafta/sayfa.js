@@ -4,6 +4,7 @@
 //   { tur: "butce", tutar, soru: [[ad, cevap]], not }   { tur: "is", id, ad, yapildi }
 //   { tur: "sonuc", hafta, yazan, randevu, gelen, satis, ciro }   { tur: "rapor", ... } CRM'den müşteriye
 import { coz, ozet, sifrele, WA } from "/rapor/veri.js";
+import { acilisKapat, ekleKur, manifestKur } from "./uygulama.js";
 import { KISA, UZUN, duzelt, kodAc, kodBul } from "./baglanti.js";
 
 const $ = (s) => document.querySelector(s);
@@ -11,7 +12,7 @@ const ka = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0
 const say = (n) => Number(n).toLocaleString("tr-TR"), tl = (n) => `${say(n)} TL`;
 // Linkte müşteri kodu (FP-…, 7 gün açık) ya da CRM'in kullandığı uzun kod olur. `kod` her iki durumda da planın uzun kodudur.
 const gelen = new URLSearchParams(location.search).get("k") ?? "";
-let kod = gelen, baglanti = null;
+let kod = gelen, baglanti = null; manifestKur(gelen);
 const ajansMi = () => { try { return !!localStorage.getItem("fp-ajans"); } catch { return false; } };
 const oku = async (s) => JSON.parse(new TextDecoder().decode(await coz(kod, s)));
 const TZ = "Europe/Istanbul", bugun = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(Date.now());
@@ -113,11 +114,12 @@ try {
   if (!baglanti) { const k = await kodBul(kod, await ozet(kod)); if (k) { if (!ajansMi()) throw Object.assign(new Error("eski link"), { sure: true }); baglanti = { kod: k }; } }
   const [p, y, G] = await Promise.all([fetch(`/hafta/v/${await ozet(kod)}.json`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then(oku), post({ kodlar: [kod] }).catch(() => ({})), ozet(kod).then((o) => fetch(`/hafta/v/${o}.g.json`)).then((r) => (r.ok ? r.json().then(oku) : null)).catch(() => null)]);
   P = p; if (baglanti) P.musteriKodu = baglanti.kod; Y = (await Promise.all((y[kod] ?? []).map(async (x) => ({ ...(await oku(x)), zaman: x.zaman })).map((x) => x.catch(() => null)))).filter(Boolean);
-  if (P.surum === 2) await (await import({ kanal: "/hafta/kanal.js", sozlesme: "/hafta/musteri.js" }[P.tur] ?? "/hafta/takip.js")).ac({ P, Y, G, kod, gonder, bugun });
+  if (P.surum === 2) { await (await import({ kanal: "/hafta/kanal.js", sozlesme: "/hafta/musteri.js" }[P.tur] ?? "/hafta/takip.js")).ac({ P, Y, G, kod, gonder, bugun }); ekleKur(); }
   else {
   document.title = `${P.ad}, haftalık plan`;
   ciz(); document.body.className = "";
   }
   if (baglanti?.biter) { const f = document.querySelector("footer.alt .w") ?? $("#ic"), n = document.createElement("p"); n.textContent = `Bu bağlantı ${gunYaz(baglanti.biter, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })} saatine kadar açık.`; f?.append(n); }
   if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
-} catch (e) { console.error(e); document.body.className = "yok"; const h = $(".hata"); if (h) { if (e.sure) { h.querySelector("h1").textContent = "Bağlantının süresi doldu"; h.querySelector("p").textContent = "Bize yazın, sayfanızı yeniden açalım."; } h.hidden = false; } }
+  acilisKapat();
+} catch (e) { console.error(e); acilisKapat(true); document.body.className = "yok"; const h = $(".hata"); if (h) { if (e.sure) { h.querySelector("h1").textContent = "Bağlantının süresi doldu"; h.querySelector("p").textContent = "Bize yazın, sayfanızı yeniden açalım."; } h.hidden = false; } }

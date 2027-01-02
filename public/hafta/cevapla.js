@@ -1,10 +1,10 @@
 // "Sizden isteğimiz" maddelerinin cevap kutusu: müşteri yazar, görsel ya da video ekler, hepsi alttaki çubuktan tek WhatsApp mesajıyla gider.
-// wa.me dosya taşımaz. Dosya şifrelenip yüklenir (dosya-sakla.js), mesaja açılır bağlantısı yazılır. 25 MB'tan büyük dosyayı müşteri WhatsApp sohbetine kendisi ekler (elden: true).
+// wa.me dosya taşımaz. Dosya şifrelenip yüklenir (dosya-sakla.js), mesaja açılır bağlantısı yazılır. 100 MB'tan büyük dosyayı müşteri WhatsApp sohbetine kendisi ekler (elden: true).
 // Taslak: D.cevap = { <id>: { ad, n, dosya: [{ ad, tur, boyut, bag } | { ad, tur, elden }] } }. Kayıt: { tur: "cevap", L: [{ id, ad, not, dosya }] }.
 import { WA } from "/rapor/veri.js";
 import { EN_BUYUK, yukle } from "./dosya-sakla.js";
 const ka = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), $$ = (s, k = document) => [...k.querySelectorAll(s)];
-export const dosyaTur = (t) => (t?.startsWith("image/") ? "Görsel" : t?.startsWith("video/") ? "Video" : "Dosya"), dosyaBag = (d) => `${location.origin}/hafta/dosya.html#${d.bag}`;
+export const dosyaTur = (t) => (t?.startsWith("image/") ? "Görsel" : t?.startsWith("video/") ? "Video" : t?.startsWith("audio/") ? "Ses kaydı" : "Dosya"), dosyaBag = (d) => `${location.origin}/hafta/dosya.html#${d.bag}`;
 const EN_COK = 8;
 
 /** degisti(): taslak değişince çağrılır (sayfanın sakla'sı; çubuğu o yeniler). */
