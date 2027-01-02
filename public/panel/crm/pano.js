@@ -27,7 +27,7 @@ function butce(m) {
 function reklam(m) {
   const v = m.v; if (!v?.h || (!O.D.canli && gunK(an(O.D.veri.zaman)) !== bugun())) return "";
   const g = v.h.gun.find((x) => x.t === bugun()) ?? v.h.bugun;
-  return v.durum === "borc" ? `<span class="kirmizi">Reklam durdu, ${tl(v.h.bakiye, 2)} ödeme bekliyor</span>` : v.durum === "kapali" ? "Reklam kapalı" : `Reklam açık, bugün ${O.D.canli ? "" : `saat ${saatB(an(O.D.veri.zaman))} itibarıyla `}${tl(Math.round(g?.h ?? 0))} harcandı, ${say(g?.c ?? 0)} kişi yazdı`;
+  return v.durum === "borc" ? `<span class="kirmizi">Reklam durdu, ${tl(v.h.bakiye, 2)} ödeme bekliyor</span>` : v.durum === "kapali" ? "Reklam kapalı" : `Reklam açık, bugün ${O.D.canli ? "" : `saat ${saatB.format(an(O.D.veri.zaman))} itibarıyla `}${tl(Math.round(g?.h ?? 0))} harcandı, ${say(g?.c ?? 0)} kişi yazdı`;
 }
 function topla(gunler) {
   const E = olaylar().filter((x) => x.suz === "mevcut"), b = bugun(), ilk = gunler[0] === b;
