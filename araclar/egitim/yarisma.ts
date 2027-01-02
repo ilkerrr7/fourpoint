@@ -160,7 +160,7 @@ export function kur(tuval: HTMLCanvasElement, sakin: boolean) {
   /* seyirciler: iki sıra, kulaklı baş */
   const N = 46, sb = new InstancedMesh(new SphereGeometry(0.34, 14, 10), new MeshStandardMaterial({ color: "#24365c", roughness: 0.9 }), N), sk = new InstancedMesh(new ConeGeometry(0.13, 0.3, 8), sb.material, N * 2), M = new Matrix4();
   for (let i = 0; i < N; i++) { const sira = i % 2, a = ((i / (N - 1)) * 2 - 1) * 1.25, q = 7.2 + sira * 1.1, x = Math.sin(a) * q, z = -Math.cos(a) * q + 1, h = 0.5 + sira * 0.7; sb.setMatrixAt(i, M.makeTranslation(x, h, z)); for (const k of [0, 1]) sk.setMatrixAt(i * 2 + k, M.makeTranslation(x + (k ? 0.19 : -0.19), h + 0.36, z)); }
-  s.add(sb, sk);
+  const seyirci = new Group(); seyirci.add(sb, sk); s.add(seyirci);
   /* huzmeler */
   const hz = new MeshBasicMaterial({ color: "#7fb2ff", transparent: true, opacity: 0.07, blending: AdditiveBlending, depthWrite: false, side: DoubleSide, fog: false });
   const huzme = [-4.6, -2.2, 2.2, 4.6].map((x, i) => { const g = new Group(); g.position.set(x, 8.2, -2.6); const o = new Mesh(new ConeGeometry(1.15, 10, 28, 1, true).translate(0, -5, 0), hz); g.add(o); s.add(g); return { g, i }; });
@@ -193,7 +193,8 @@ export function kur(tuval: HTMLCanvasElement, sakin: boolean) {
     const ist = hal === "karar" ? 0.3 : 1; isk += (ist - isk) * (sakin ? 1 : Math.min(1, dt * 4)); dolgu.intensity = 0.35 + 0.9 * isk; hz.opacity = 0.03 + 0.05 * isk;
     hr.lerp(hedef.set(RENK[hal]), sakin ? 1 : Math.min(1, dt * 6)); halkaM.color.copy(hr); fonM[0].color.copy(hr); if (hal === "karar" && !sakin) halkaM.color.multiplyScalar(0.55 + 0.45 * Math.abs(Math.sin(h * 3.4)));
     spot[0].intensity = 60 + 90 * isk; spot[1].intensity = 150;
-    if (!sakin) { huzme.forEach(({ g, i }) => { g.rotation.z = Math.sin(t * (hal === "kazandi" ? 2 : 0.5) + i * 1.7) * 0.3; g.rotation.x = 0.1 + Math.sin(t * 0.37 + i) * 0.12; }); fon.rotation.z = Math.sin(t * 0.12) * 0.25; }
+    if (!sakin) { huzme.forEach(({ g, i }) => { const in1 = hal === "soru" ? Math.max(0, 1 - h / 1.8) : hal === "karar" ? 0.8 : 0; g.rotation.z = Math.sin(t * (hal === "kazandi" ? 2 : 0.5) + i * 1.7) * 0.3 * (1 - in1) + (i - 1.5) * -0.34 * in1; g.rotation.x = 0.1 + Math.sin(t * 0.37 + i) * 0.12; }); fon.rotation.z = Math.sin(t * 0.12) * 0.25; }
+    seyirci.position.y = !sakin && (hal === "kazandi" || (hal === "dogru" && h < 2.4)) ? Math.abs(Math.sin(t * 9)) * 0.16 : 0;
     const tt = sakin ? 0.4 : t;
     S.ifade(hal === "dogru" || hal === "kazandi" ? "mutlu" : hal === "secti" || hal === "karar" ? "merak" : ""); S.poz(0, 0, hal === "salon" ? Math.max(0, 1 - h / 2.5) : 0, tt); S.otur(false);
     if (Y) { const z = hal === "kazandi" || (hal === "dogru" && h < 1.6); Y.ifade(hal === "dogru" || hal === "kazandi" ? "mutlu" : hal === "yanlis" ? "saskin" : hal === "secti" || hal === "karar" ? "merak" : ""); Y.poz(0, 0, z ? 1 : 0, tt + 2); Y.otur(false); yar.position.y = 0.5 + (z && !sakin ? Math.abs(Math.sin(t * 7)) * 0.14 : 0); }

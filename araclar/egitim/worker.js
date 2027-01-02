@@ -29,13 +29,14 @@ export default {
     if (kod === env.YAZ_OZET && g?.is === "yaz") {
       const b = JSON.parse((await env.DB.prepare("SELECT v FROM anahtar WHERE id = 1").first()).v).b.find((x) => x.id === g.bolum);
       if (!b || !ID.test(g.id ?? "") || !ID.test(g.cihaz ?? "") || !Array.isArray(g.c) || g.c.length !== b.c.length || !g.c.every((x) => /^[A-H]{0,8}$/.test(x) && new Set(x).size === x.length)) return json({ hata: "veri" }, 400);
+      const joker = /^(\d(,\d){0,2})?$/.test(g.joker ?? "") ? g.joker ?? "" : ""; // joker kullanılan soruların sırası
       const zaman = Number.isFinite(g.zaman) && g.zaman < simdi && g.zaman > simdi - 30 * 864e5 ? g.zaman : simdi;
       const say = await env.DB.prepare("SELECT COUNT(*) AS n FROM sonuc WHERE zaman > ?").bind(simdi - 864e5).first();
       if (say.n > 3000) return json({ hata: "cok" }, 429);
       const p = puanla(b.c, g.c);
       await env.DB.batch([
         env.DB.prepare("DELETE FROM sonuc WHERE zaman < ?").bind(simdi - 180 * 864e5),
-        env.DB.prepare("INSERT OR IGNORE INTO sonuc (id, cihaz, bolum, c, puan, yanlis, zaman) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(g.id, g.cihaz, g.bolum, g.c.join(","), p.puan, p.yanlis.join(","), zaman),
+        env.DB.prepare("INSERT OR IGNORE INTO sonuc (id, cihaz, bolum, c, puan, yanlis, zaman, joker) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(g.id, g.cihaz, g.bolum, g.c.join(","), p.puan, p.yanlis.join(","), zaman, joker),
       ]);
       return json({ tamam: true });
     }
@@ -47,7 +48,7 @@ export default {
     if (kod === env.YON_OZET && (g?.is === "oku" || g?.is === "sil")) {
       if (g.is === "sil" && !ID.test(g.cihaz ?? "")) return json({ hata: "veri" }, 400);
       if (g.is === "sil") await env.DB.batch(["sonuc", "kisi"].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE cihaz = ?`).bind(g.cihaz)));
-      const [a, s] = await env.DB.batch([env.DB.prepare("SELECT v FROM anahtar WHERE id = 1"), env.DB.prepare("SELECT k.takma, s.cihaz, s.bolum, s.c, s.puan, s.yanlis, s.zaman FROM sonuc s LEFT JOIN kisi k ON k.cihaz = s.cihaz ORDER BY s.zaman")]);
+      const [a, s] = await env.DB.batch([env.DB.prepare("SELECT v FROM anahtar WHERE id = 1"), env.DB.prepare("SELECT k.takma, s.cihaz, s.bolum, s.c, s.puan, s.yanlis, s.zaman, s.joker FROM sonuc s LEFT JOIN kisi k ON k.cihaz = s.cihaz ORDER BY s.zaman")]);
       return json({ anahtar: JSON.parse(a.results[0].v), sonuc: s.results });
     }
     return json({ hata: "kod" }, 401);

@@ -92,6 +92,20 @@ p.koy(.42, davul(.9)); p.koy(.42, tik(.5, 2500, .3)); p.koy(.42, bas(38, .9, .4)
 p = Parca(2, .8)
 for t, n in ((0, 57), (.3, 56), (.6, 53)): [p.koy(t, yayli(n + q, .34 if t < .6 else 1.4, .3, 3600, .02, .15 if t < .6 else .9), (q % 5 - 2) * .25) for q in (0, -6, -12)]
 p.koy(.6, zimba(.9)); p.koy(0, davul(.6)); p.koy(.3, davul(.6)); p.yaz('yanlis', .25, rms=.17)
+# --- Seyirci: alkış, hayıflanma; joker düdüğü
+p = Parca(3.2, .4)
+for _ in range(1500):
+    t = rng.random() * 3.1; g = min(1, t / .25) * (1 if t < 1.7 else max(0, 1 - (t - 1.7) / 1.45)); n = int(.02 * S); f = 900 + rng.random() * 1500; q = np.arange(n) / S
+    p.koy(t, rng.standard_normal(n) * np.exp(-q * (160 + rng.random() * 120)) * (.5 + .5 * np.sin(2 * np.pi * f * q)) * .35 * g * rng.random(), rng.random() * 1.8 - .9)
+p.yaz('alkis', .3, rms=.11)
+p = Parca(1.7, .5)
+for _ in range(26):
+    f = 130 * 2 ** (rng.random() * 1.3); s = 1.1 + rng.random() * .4; t = T(s); w = 2 * np.pi * np.cumsum(f * (1 - .22 * (t / s) ** 1.4 + .006 * np.sin(2 * np.pi * 5 * t + rng.random() * 6))) / S
+    p.koy(rng.random() * .18, alcak(sum(np.sin(k * w) * a for k, a in ((1, .7), (2, 1), (3, .6), (4, .35), (5, .15))), 950) * zarf(len(t), .12, .6) * .12, rng.random() * 1.6 - .8)
+p.yaz('eyvah', .35, rms=.12)
+p = Parca(1.3, .6)
+for i, n in enumerate((62, 69, 74, 81)): p.koy(i * .11, zil(n, 1, .35), (i - 1.5) * .4); p.koy(i * .11, tel(n - 12, .4, .3))
+p.koy(.44, ruzgar(.8, .4, True)); p.yaz('joker', .3, rms=.14)
 # --- Milyoner: kısa bando
 p = Parca(6.4, 1.2); t = 0
 for a, s in (((62, 66, 69), .22), ((62, 66, 69), .22), ((62, 66, 69), .22), ((67, 71, 74), .66), ((66, 69, 74), .22), ((67, 71, 76), .66), ((69, 73, 76), .66), ((66, 69, 74, 78, 81), 3.2)):
