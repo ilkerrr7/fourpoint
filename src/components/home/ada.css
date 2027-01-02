@@ -293,4 +293,4 @@
   .cizgi { bottom: 24px; }
   .oyun-dugmeler { bottom: 130px; }
 }
-@media (max-height: 520px) { .cizgi { left: 50%; right: auto; width: 360px; margin-left: -180px; bottom: 8px; padding: 4px; } .cizgi button > span { width: 42px; height: 42px; } .cizgi button > span > svg { width: 32px; height: 32px; } .oyun-dugmeler { left: auto; bottom: 16px; align-items: flex-end; } .oyun-ipucu { display: none; } }
+@media (max-height: 520px) { .cizgi { left: 16px; right: auto; width: 344px; margin: 0; bottom: 8px; padding: 4px; } .cizgi button > span { width: 42px; height: 42px; } .cizgi button > span > svg { width: 32px; height: 32px; } .oyun-dugmeler { left: auto; bottom: 16px; align-items: flex-end; } .oyun-ipucu { display: none; } }
