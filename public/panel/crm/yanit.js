@@ -38,12 +38,15 @@ let sonBakis = 0, sorun = false, yenile = () => {}, plan0 = 0;
 // Aciller: müşterinin ayrıca istediği işler. Plan dosyasındakiler ve buradan yazılanlar birleşir (hafta/aciller.js); deftere yazılmaz, her bakışta sayfalardan okunur.
 const PLAN = new Map(), ACIL = new Map(), acilAd = { ...ACIL_DURUM, onayda: "Müşterinin onayında" }, acikL = (ad) => acikAcil(ACIL.get(ad) ?? []);
 async function acilBak(K, AY) {
-  if (Date.now() - plan0 > 600_000) { plan0 = Date.now(); await Promise.all([...K.keys()].map(async (k) => { try { const r = await fetch(`/hafta/v/${await ozet(k)}.json`, { cache: "no-store" }); if (r.ok) PLAN.set(k, JSON.parse(new TextDecoder().decode(await coz(k, await r.json()))).acil ?? []); } catch { /* sonraki bakışta */ } })); }
+  let yeniPlan = false; if (Date.now() - plan0 > 600_000) { yeniPlan = true; plan0 = Date.now(); await Promise.all([...K.keys()].map(async (k) => { try { const r = await fetch(`/hafta/v/${await ozet(k)}.json`, { cache: "no-store" }); if (r.ok) PLAN.set(k, JSON.parse(new TextDecoder().decode(await coz(k, await r.json())))); } catch { /* sonraki bakışta */ } })); }
   const once = JSON.stringify([...ACIL]), M = new Map();
-  for (const [k, ad] of K) M.set(ad, [...(M.get(ad) ?? []), ...acilOku({ acil: PLAN.get(k) }, AY.get(k) ?? []).map((x) => ({ ...x, kod: k }))]);
+  for (const [k, ad] of K) M.set(ad, [...(M.get(ad) ?? []), ...acilOku(PLAN.get(k), AY.get(k) ?? []).map((x) => ({ ...x, kod: k }))]);
   ACIL.clear(); for (const [ad, L] of M) ACIL.set(ad, L);
-  if (once !== JSON.stringify([...ACIL])) yenile();
+  if (yeniPlan || once !== JSON.stringify([...ACIL])) yenile();
 }
+/** Müşterinin sayfalarındaki plan dosyaları (ana sayfa önce). Panel açıkken on dakikada bir yenilenir. */
+export const sayfaPlan = (ad) => sayfalari(musteri(ad)).map(([, k]) => PLAN.get(k)).filter(Boolean);
+export const acikIstek = acikL;
 const acilYaz = async (kod, k) => { await post({ kod, ...(await sifrele(kod, { tur: "acil", ...k })) }); await bak(true); };
 async function bak(zorla) {
   if (!O.D) return;

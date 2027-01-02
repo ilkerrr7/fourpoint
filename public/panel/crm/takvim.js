@@ -1,9 +1,10 @@
 // Takvim (`etkinlik` alanları: kime, cesit, t, saat, ad, kim: biz|musteri, kampanya, durum: plan|yapildi, not): mevcut müşterilerin içerik planı ile görüşülen işletmelerin görüşme, arama ve içerik günleri tek yerde.
 // Elle eklenen günler `etkinlik` kaydıdır: kime "m:<müşteri adı>" ya da "l:<aday id>". Kalanlar plan, iş, aday ve teklif kayıtlarından gelir.
-import { ka, an, saatB, goreli } from "../ortak.js";
+import { ka, an, gunK, saatB, goreli } from "../ortak.js";
 import { al, liste, yaz } from "./depo.js";
 import { formAc } from "./form.js";
-import { bugun, musteriler } from "./ortam.js";
+import { O, bugun, musteriler } from "./ortam.js";
+import { sayfaPlan } from "./yanit.js";
 
 const CESIT = [["gorusme", "Görüşme"], ["arama", "Arama"], ["is", "İş"], ["reklam", "Reklam yayını"], ["cekim", "Çekim"], ["Reels", "Reels"], ["Post", "Post"], ["Story", "Story"], ["diger", "Diğer"]];
 const CAD = { ...Object.fromEntries(CESIT), son: "Son gün", teklif: "Teklif" };
@@ -33,12 +34,22 @@ function reklamDurumu(e, m) {
   if (k) return m.v.durum === "borc" ? ["kaydi", "Açık ama ödeme bekliyor"] : k.h + k.h7 > 0 ? ["cikti", "Yayında"] : ["planli", "Açıldı, henüz harcamadı"];
   return e.t < bugun() ? ["kaydi", "Yayında görünmüyor"] : null;
 }
+/** Müşterinin haftalık sayfasında içerik varsa plan oradan okunur, paketteki eski liste kullanılmaz. Çıkıp çıkmadığı Meta'daki aynı gün ve türdeki paylaşımdan anlaşılır. */
+function icerikler(m) {
+  const C = sayfaPlan(m.ad).flatMap((P) => P.icerik ?? []); if (!C.length) return m.v?.plan ?? [];
+  const Y = liste("yanit", (y) => y.m === m.ad && y.x.oy).sort((a, b) => (a.zaman < b.zaman ? 1 : -1)), ig = m.v?.ig, simdi = Date.now(), okuma = O.D.canli ? simdi : +an(O.D.veri.zaman);
+  return C.filter((c) => c.t).map((c) => {
+    const tur = c.tur === "video" ? "Reels" : c.tur === "story" || c.tur === "hikaye" ? "Story" : "Post", t = c.saat ? `${c.t}T${c.saat.replace(".", ":")}` : c.t, oy = Y.find((y) => y.x.oy[c.id])?.x.oy[c.id], hal = c.hazir ? "planli" : !c.taslak && oy?.startsWith("Beğendim") ? "onayli" : "onay", z = +an(t);
+    const cikti = c.yayin || (ig && z - 36e5 < simdi && hal !== "onay" && (tur === "Story" ? ig.story.map((s) => ({ t: s })) : ig.medya.filter((x) => x.tur === tur)).some((x) => gunK(an(x.t)) === c.t && (!c.saat || an(x.t) - z > -36e5)));
+    return { t, tur, ad: c.ad, son: cikti ? "cikti" : z + 15 * 6e4 > simdi ? hal : ig && tur !== "Story" && okuma > z + 15 * 6e4 ? "kaydi" : hal === "onay" ? "onay" : "bilinmez" };
+  });
+}
 /** Bütün günler: { t, saat, ad, kim, suz (mevcut|aday), yer, tur, son, is, id, href } */
 export function olaylar() {
   const L = [], aday = new Map(liste("lead").map((k) => [k.id, k]));
   for (const m of musteriler()) {
     const ek = { kim: m.ad, suz: "mevcut", yer: `m-${m.kisa}`, href: `#musteri/${m.kisa}` };
-    for (const p of m.v?.plan ?? []) L.push({ ...ek, t: p.t.slice(0, 10), saat: p.t.length > 10 ? saatB.format(an(p.t)) : "", ad: p.ad, tur: p.tur, son: p.son });
+    for (const p of icerikler(m)) L.push({ ...ek, t: p.t.slice(0, 10), saat: p.t.length > 10 ? saatB.format(an(p.t)) : "", ad: p.ad, tur: p.tur, son: p.son });
     for (const k of liste("is", (x) => x.m === m.ad && x.durum !== "bitti" && x.son && x.son !== "surekli")) L.push({ ...ek, t: k.son, saat: "", ad: k.ne, tur: "son", son: "isg", ek: k.kim === "biz" ? "bizden bekleniyor" : k.kim === "meta" ? "Meta'dan bekleniyor" : "müşteriden bekleniyor", is: "is-ac", id: k.id });
   }
   const adayEk = (k) => ({ kim: k.ad, suz: "aday", yer: `l-${k.id}`, href: `#takvim/l-${k.id}` });
