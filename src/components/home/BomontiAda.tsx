@@ -7,10 +7,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge, Button } from "@/components/ui";
 import { hafifMi } from "@/lib/eski-tarayici";
 import { efekt, ortam, soyle, sus } from "@/lib/ada-ses";
-import { ISTASYONLAR, SERVICES, type StationId } from "@/lib/fpServices";
+import { ISTASYONLAR, SERVICES, istasyonOgeleri, type StationId } from "@/lib/fpServices";
 import { Ikon, type IkonAdi } from "./Ikon";
 import { MaskotSec } from "./MaskotSec";
-import { Simge } from "./Simge";
+import { ZamanCizgisi, type Bolum } from "./ZamanCizgisi";
 import { useSunum, type SunumSahnesi } from "./useSunum";
 import "./ada.css";
 import "./hero.css";
@@ -20,12 +20,12 @@ const tombul = Fredoka({ subsets: ["latin", "latin-ext"], weight: ["600", "700"]
 
 const ServiceFlowHUD = dynamic(() => import("./ServiceFlowHUD").then((m) => m.ServiceFlowHUD), { ssr: false });
 
-type Durum = { aksam: number; oyun: boolean; durak: string; iceride: boolean; sahne: number; etki: string; isikli: boolean; cikti: boolean; suruyor: boolean };
+type Durum = { aksam: number; oyun: boolean; durak: string; iceride: boolean; sahne: number; etki: string; isikli: boolean; cikti: boolean; suruyor: boolean; yakin: string };
 type Ada = {
   ilerle: (p: number) => void;
   oyna: (acik: boolean) => void;
   git: (ad: string) => void;
-  tikla: (x: number, y: number) => void;
+  tikla: (x: number, y: number) => string;
   panel: (acik: boolean) => void;
   bak: (id: string) => void;
   cevirHizmet: (a: number) => void;
@@ -120,6 +120,10 @@ export function BomontiAda() {
   const [etki, setEtki] = useState("");
   const [isikli, setIsikli] = useState(false);
   const [suruyor, setSuruyor] = useState(false);
+  const [yakin, setYakin] = useState("");
+  /** Sahneden çıkınca sayfanın ineceği yer */
+  const inis = useRef("hizmetler");
+  const surukle = useRef(0);
   const [sahneler, setSahneler] = useState<number[]>([]);
   const sunumdu = useRef(false);
   const sesKapali = useRef(false);
@@ -169,6 +173,7 @@ export function BomontiAda() {
           setEtki(d.etki);
           setIsikli(d.isikli);
           setSuruyor(d.suruyor);
+          setYakin(d.yakin);
           if (d.cikti) asagiRef.current();
           if (d.durak === sonDurak) return;
           sonDurak = d.durak;
@@ -230,10 +235,16 @@ export function BomontiAda() {
   useEffect(() => {
     asagiRef.current = () => {
       const s = kok.current?.querySelector<HTMLElement>(".ada-sahne");
-      const hedef = document.getElementById("hizmetler");
+      const hedef = document.getElementById(inis.current) ?? document.getElementById("hizmetler");
       if (geciyor.current || !s || !hedef) return;
       geciyor.current = true;
-      window.scrollTo({ top: hedef.getBoundingClientRect().top + window.scrollY, behavior: "instant" });
+      const kart = inis.current.startsWith("hizmet-");
+      inis.current = "hizmetler";
+      window.scrollTo({ top: hedef.getBoundingClientRect().top + window.scrollY - (kart ? 120 : 0), behavior: "instant" });
+      if (kart) {
+        hedef.setAttribute("data-geldi", "");
+        window.setTimeout(() => hedef.removeAttribute("data-geldi"), 3200);
+      }
       s.setAttribute("data-kalkiyor", "");
       window.setTimeout(() => {
         cik();
@@ -337,7 +348,24 @@ export function BomontiAda() {
     if (sesli) ortam({ iceride: sesIceride, parti });
   }, [sesli, sesIceride, parti]);
 
+  /** Sahnede basılan yer; istasyonsa paneli beklemeden açar */
+  const bas = (x: number, y: number) => {
+    const d = ada.current?.tikla(x, y);
+    if (d === "kapat") setPanel(null);
+    else if (d === "sonraki") window.dispatchEvent(new Event("hud-sonraki"));
+    else if (d && istasyonMu(d)) setPanel(d);
+  };
+  const yer = iceride ? (panel ?? (istasyonMu(yakin) ? yakin : "meta")) : (panel ?? "avlu");
+  const tamam = ISTASYONLAR.filter((i) => istasyonOgeleri(i.id).every((id) => gorulen.includes(id))).map((i) => i.id);
+  /** Zaman çizgisinden siteye: hizmetlerde, bulunulan istasyonun son açılan kartına iner */
+  const bolum = (ad: Bolum) => {
+    const l = yer === "avlu" || yer === "quick_action" ? [] : istasyonOgeleri(yer);
+    const id = [...gorulen].reverse().find((g) => l.includes(g)) ?? l[0];
+    inis.current = ad === "hizmetler" && id ? `hizmet-${id}` : ad;
+    asagiRef.current();
+  };
   const basla = () => {
+    void import("./ServiceFlowHUD"); // ilk panel de beklemesin
     sunum.dur();
     sus();
     // oyuna bilerek girilir: ses, ziyaretçi kapatmadıysa açık başlar
@@ -348,6 +376,7 @@ export function BomontiAda() {
     sesKapali.current = sesli;
     sunum.sesAyarla(!sesli);
   };
+  const isAdi = !burada ? "Ofise gir" : etki === burada.id || (burada.id === "m-giris" && isikli) ? burada.tekrar : burada.yap;
   const sesDugmesi = (
     <button type="button" className="ses-dugme" aria-pressed={sesli} aria-label={sesli ? "Sesi kapat" : "Sesi aç"} onClick={sesCevir}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -376,26 +405,30 @@ export function BomontiAda() {
           className="ada-sahne"
           onPointerMove={(e) => {
             // açık hizmet parmakla ya da basılı fareyle döner
-            if (oyun && panel && e.buttons && e.target === tuval.current) return ada.current?.cevirHizmet(e.movementX * 0.012);
+            if (oyun && panel && e.buttons && e.target === tuval.current) {
+              surukle.current += Math.abs(e.movementX) + Math.abs(e.movementY);
+              return ada.current?.cevirHizmet(e.movementX * 0.012);
+            }
             if (e.pointerType !== "mouse") return;
             ada.current?.cevir((0.5 - e.clientX / window.innerWidth) * 0.7);
             if (oyun && e.target === tuval.current) ada.current?.uzerinde(e.clientX, e.clientY);
           }}
           onPointerDown={(e) => {
             sunumdu.current = sunum.oynuyor;
-            if (!oyun || e.pointerType === "mouse" || e.target !== tuval.current) return;
+            surukle.current = 0;
+            if (!oyun || panel || e.pointerType === "mouse" || e.target !== tuval.current) return;
             dokunma.current = e.timeStamp;
-            ada.current?.tikla(e.clientX, e.clientY);
+            bas(e.clientX, e.clientY);
           }}
           onClick={(e) => {
             const dugme = (e.target as HTMLElement).closest("a,button");
             if (dugme) efekt("dugme");
             // fareyle basılan düğmede odak kalmasın, Enter sıradakine bassın
             if (dugme instanceof HTMLButtonElement && e.detail > 0) dugme.blur();
-            if (dugme || (e.target as HTMLElement).closest(".ada-kart,.hud,.oyun-cubuk,.sunum")) return;
+            if (dugme || (e.target as HTMLElement).closest(".ada-kart,.hud,.cizgi,.sunum")) return;
             if (oyun) {
               // parmak basar basmaz yürüdü, ardından gelen tıklama sayılmaz
-              if (e.timeStamp - dokunma.current > 800) ada.current?.tikla(e.clientX, e.clientY);
+              if (e.timeStamp - dokunma.current > 800 && surukle.current < 8) bas(e.clientX, e.clientY);
             } else if (sunumdu.current) return; // kendi oynuyordu, dokunuş durdurdu
             else if (hazir && matchMedia(DOKUNMALI).matches) basla();
             else ada.current?.zipla();
@@ -508,7 +541,7 @@ export function BomontiAda() {
                   className="oyun-etiket"
                   data-ana={e.ana}
                   aria-label={e.ad}
-                  onClick={() => e.id !== "asagi" && ada.current?.git(e.id)}
+                  onClick={() => (e.id === "asagi" ? asagiRef.current() : ada.current?.git(e.id))}
                 >
                   <Ikon ad={e.simge} b={24} />
                   <b className="tombul" aria-hidden="true">{e.kisa ?? e.ad}</b>
@@ -523,26 +556,24 @@ export function BomontiAda() {
               </button>
               {!panel && !iceride && !suruyor && (
                 <div className="oyun-dugmeler">
-                  <button type="button" className="oyun-git" onClick={() => (burada ? ada.current?.yap(burada.id) : ada.current?.git("ofis"))}>
-                    <Ikon ad={burada?.simge ?? "kapi"} b={22} />
-                    {!burada ? "Ofise gir" : etki === burada.id || (burada.id === "m-giris" && isikli) ? burada.tekrar : burada.yap}
+                  <button type="button" className="oyun-git" aria-label={isAdi} onClick={() => (burada ? ada.current?.yap(burada.id) : ada.current?.git("ofis"))}>
+                    <Ikon ad={burada?.simge ?? "kapi"} b={32} />
+                    <b className="tombul" aria-hidden="true">{isAdi}</b>
                   </button>
                 </div>
               )}
-              {iceride && (
-                <nav className="oyun-cubuk" aria-label="Ofisteki istasyonlar">
-                  {ISTASYONLAR.map((i) => (
-                    <button key={i.id} type="button" aria-label={i.title} aria-pressed={panel === i.id} data-acik={panel === i.id || undefined} onClick={() => gec(i.id)}>
-                      {i.id === "quick_action" ? <Ikon ad="test" b={24} /> : i.id === "studio_ai" ? <Ikon ad="klaket" b={24} /> : <Simge ad={i.simge[0]} b={30} />}
-                      <b className="tombul" aria-hidden="true">{i.title}</b>
-                    </button>
-                  ))}
-                  <button type="button" aria-label="Avluya çık" onClick={() => { setPanel(null); ada.current?.git("avlu"); }}>
-                    <Ikon ad="cik" b={22} />
-                    <b className="tombul" aria-hidden="true">Avlu</b>
-                  </button>
-                </nav>
-              )}
+              <ZamanCizgisi
+                yer={yer}
+                panel={panel}
+                tamam={tamam}
+                sirada={ISTASYONLAR.find((i) => !tamam.includes(i.id) && i.id !== yer)?.id}
+                git={(ad) => {
+                  if (ad !== "avlu") return gec(ad);
+                  setPanel(null);
+                  ada.current?.git("avlu");
+                }}
+                bolum={bolum}
+              />
               {panel && <ServiceFlowHUD key={panel} istasyon={panel} gorulen={gorulen} gor={gor} bak={bak} kapat={panelKapat} />}
             </>
           )}

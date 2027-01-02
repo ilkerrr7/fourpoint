@@ -66,3 +66,6 @@ export const HIZLI_ISLER: HizliIs[] = [
     ],
   },
 ];
+
+/** İstasyonun panelindeki simgelerin id'leri */
+export const istasyonOgeleri = (id: StationId): string[] => (id === "quick_action" ? HIZLI_ISLER : SERVICES.filter((s) => s.station === id)).map((o) => o.id);

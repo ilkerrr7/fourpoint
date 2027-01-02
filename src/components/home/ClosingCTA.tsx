@@ -8,7 +8,7 @@ import { SOZ } from "@/lib/sozler";
 
 export function ClosingCTA() {
   return (
-    <section className="relative py-32 md:py-40 overflow-hidden zemin-mavi">
+    <section id="gorusme" className="relative py-32 md:py-40 overflow-hidden zemin-mavi">
 
       <Container className="relative z-10">
         <motion.div

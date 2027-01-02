@@ -24,7 +24,7 @@ export function Services() {
           {GRUPLAR.flatMap((grup) =>
             grup.hizmetler.map((h, i) => (
               <li key={h.id} id={i === 0 && grup.id !== "hizmetler-meta" ? grup.id : undefined} className="hizmet-kart scroll-mt-28" data-kart="">
-                <Link href={`/hizmetler#${h.id}`} className="group block">
+                <Link id={`hizmet-${h.id}`} href={`/hizmetler#${h.id}`} className="group block">
                   <HizmetAdasi
                     id={h.id}
                     sizes="(min-width: 1024px) 290px, (min-width: 768px) 30vw, 46vw"

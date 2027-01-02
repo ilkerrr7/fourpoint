@@ -145,8 +145,14 @@ export function ServiceFlowHUD({ istasyon, gorulen, gor, bak, kapat }: {
       const y = l[i < 0 ? (yon > 0 ? 0 : l.length - 1) : (i + yon + l.length) % l.length];
       sec.current(y.id);
     };
+    // kürsüye yeniden basmak sıradakini açar
+    const sonraki = () => tus(new KeyboardEvent("keydown", { key: "ArrowRight" }));
     window.addEventListener("keydown", tus);
-    return () => window.removeEventListener("keydown", tus);
+    window.addEventListener("hud-sonraki", sonraki);
+    return () => {
+      window.removeEventListener("keydown", tus);
+      window.removeEventListener("hud-sonraki", sonraki);
+    };
   }, [istasyon]);
 
   const baslik = `hud-${istasyon}`;
