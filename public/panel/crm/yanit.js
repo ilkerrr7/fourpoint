@@ -191,6 +191,6 @@ export default {
   },
   uyari: () => musteriler().flatMap((m) => {
     const Y = yeni(m.ad), A = Y.filter((y) => y.x.tur !== "is"), I = Y.filter((y) => y.x.tur === "is" && y.x.yapildi);
-    return [...acikL(m.ad).map((k) => ({ o: 0.5, ad: m.ad, b: `Acil istek: ${k.ad}`, a: acilAd[k.durum], crm: 1 })), ...A.map((y) => ({ o: 1.9, ad: m.ad, b: y.x.tur === "sozlesme" ? "Müşteri sözleşmeyi imzaladı" : y.x.tur === "odemegunu" ? "Müşteri ödeme gününü seçti" : y.x.tur === "cevap" ? "Müşteri isteklerimize cevap verdi" : y.x.tur === "aynot" ? "Müşteri aylık plana not yazdı" : y.x.tur === "butce" ? "Müşteri bütçe cevabı verdi" : "Müşteri haftanın sonucunu yazdı", a: kisaca(y), crm: 1 })), ...(I.length ? [{ o: 3, ad: m.ad, b: `Müşteri ${I.length} işi tamamladı`, a: I.map((y) => y.x.ad).join(", "), crm: 1 }] : [])];
+    return [...acikL(m.ad).map((k) => ({ o: 0.5, ad: m.ad, b: `Acil istek: ${k.ad}`, a: acilAd[k.durum], crm: 1 })), ...A.map((y) => ({ o: 1.9, ad: m.ad, b: y.x.tur === "sozlesme" ? "Müşteri sözleşmeyi imzaladı" : y.x.tur === "odemegunu" ? "Müşteri ödeme gününü seçti" : y.x.tur === "cevap" ? "Müşteri isteklerimize cevap verdi" : y.x.tur === "medya" ? "Müşteri medya havuzuna ekledi" : y.x.tur === "aynot" ? "Müşteri aylık plana not yazdı" : y.x.tur === "butce" ? "Müşteri bütçe cevabı verdi" : "Müşteri haftanın sonucunu yazdı", a: kisaca(y), crm: 1 })), ...(I.length ? [{ o: 3, ad: m.ad, b: `Müşteri ${I.length} işi tamamladı`, a: I.map((y) => y.x.ad).join(", "), crm: 1 }] : [])];
   }),
 };
