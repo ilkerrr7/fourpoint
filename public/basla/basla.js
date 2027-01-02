@@ -116,7 +116,7 @@ function hazirla() {
   const f = $("#h"), yap = () => {
     const v = new FormData(f), p = new URLSearchParams(), ek = v.get("ek").split("\n").map((x) => temiz(x.replaceAll("|", "/"), 160)).filter(Boolean);
     for (const [k, x] of [["ad", temiz(v.get("ad"), 60)], ["son", v.get("son")], ["adim", v.getAll("adim").join(",")], ["ek", ek.join("|")]]) if (x) p.set(k, x);
-    const u = `https://fourpointmedya.com/basla${[...p].length ? `#${p}` : ""}`; $("#l").textContent = u; $("#o").href = `${location.pathname}#${p}`;
+    const u = `https://fourpointmedya.com/basla?v=2${[...p].length ? `#${p}` : ""}`; $("#l").textContent = u; $("#o").href = `${location.pathname}#${p}`;
   };
   f.oninput = yap; f.onsubmit = (e) => e.preventDefault(); yap();
 }

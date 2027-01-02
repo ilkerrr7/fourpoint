@@ -5,7 +5,10 @@ import { coz, sifrele } from "/rapor/veri.js";
 export const UZUN = /^[a-z0-9]{16,40}$/, KISA = /^FP-[A-Z0-9-]{4,50}$/, GUN = 7;
 const utf = new TextEncoder(), hex = (b) => [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
 export const duzelt = (k) => k.trim().toUpperCase();
-export const adres = (k) => `https://fourpointmedya.com/hafta?k=${k}`;
+/** WhatsApp bir linkin önizlemesini ilk gördüğü hâliyle saklar. Başlık ya da kapak değişince sayı artırılır, kopyalanan linkler yeni önizlemeyle gider. Eki olmayan eski linkler de açılır. */
+const ONIZLEME = 2;
+export const surumlu = (u) => { const a = new URL(u); a.searchParams.set("v", ONIZLEME); return a.href; };
+export const adres = (k) => surumlu(`https://fourpointmedya.com/hafta?k=${k}`);
 /** Koddan kimlik (sunucudaki satır) ve anahtar (uzun kodu açar). */
 async function turet(kod) {
   const a = await crypto.subtle.importKey("raw", utf.encode(duzelt(kod)), "PBKDF2", false, ["deriveBits"]);
