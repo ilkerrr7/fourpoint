@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { pageMetadata } from "@/lib/metadata";
 import { siteConfig } from "@/lib/site-config";
@@ -29,6 +29,9 @@ export const metadata: Metadata = pageMetadata({
   path: "/",
   absolute: true,
 });
+
+/** Oyun çentikli telefonda da ekranı kenardan kenara doldurur (güvenli pay: ada.css) */
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function HomePage() {
   return (

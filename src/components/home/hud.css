@@ -116,3 +116,13 @@
 }
 @media (max-height: 520px) { .detay { top: 8px; } .detay-sahne > svg { max-height: 40vh; } }
 @media (prefers-reduced-motion: reduce) { .detay { animation: none; } }
+
+/* Telefonda popup ayrı bir uygulama ekranı gibi açılır: kenardan kenara, çentik ve alt çizgi payıyla */
+@media (max-width: 767px) {
+  .detay { top: 0; border-radius: 0; padding-top: var(--ust, 0px); }
+  .detay-bas { padding-top: 14px; }
+  .detay-sahne > svg { max-height: 36vh; }
+  .detay-alt { padding-bottom: calc(16px + var(--alt, 0px)); }
+  .hud { padding-bottom: calc(88px + var(--alt, 0px)); }
+  .hud-engine { top: calc(20px + var(--ust, 0px)); }
+}

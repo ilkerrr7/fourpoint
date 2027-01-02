@@ -269,3 +269,24 @@
 [data-geldi] { border-radius: var(--radius-card); animation: geldi 1s 3; }
 @keyframes geldi { 0%, 100% { outline: 4px solid rgba(31, 99, 230, 0); outline-offset: 2px; } 50% { outline: 4px solid #1f63e6; outline-offset: 8px; } }
 @media (prefers-reduced-motion: reduce) { .oyun-git, .cizgi button > span, [data-geldi] { animation: none !important; } [data-geldi] { outline: 4px solid #1f63e6; outline-offset: 8px; } }
+
+/* ---- Telefonda uygulama gibi: oyun ekranı kenardan kenara doldurur, sayfa arkada durur ---- */
+.ada { --ust: env(safe-area-inset-top, 0px); --alt: env(safe-area-inset-bottom, 0px); }
+.kol { display: none; }
+@media (pointer: coarse), (max-width: 767px) {
+  /* Çubuk yer kaplamaz: popup açılıp sayfa kilitlenince genişlik değişmez, sağ kenar kesilmez */
+  html:has(.ada) { scrollbar-width: none; }
+  html:has(.ada)::-webkit-scrollbar { display: none; }
+  .ada[data-oyun]:not([data-basta]) .ada-sahne { position: fixed; left: 0; right: 0; top: 0; touch-action: none; }
+  .kol { position: absolute; z-index: 4; left: 16px; bottom: calc(96px + var(--alt)); display: flex; align-items: center; justify-content: center; width: 116px; height: 116px; border-radius: 50%; background: rgba(255, 255, 255, 0.42); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.85); touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
+  .kol i { width: 54px; height: 54px; border-radius: 50%; background: #1f63e6; box-shadow: 0 5px 0 #123f9c, 0 9px 16px rgba(11, 20, 36, 0.24); pointer-events: none; }
+  .oyun-dugmeler { left: 148px; right: 20px; bottom: calc(118px + var(--alt)); justify-content: flex-end; }
+  .oyun-dugmeler .tombul { left: auto; right: 0; }
+  .oyun-esc { top: calc(20px + var(--ust)); }
+  .oyun-ses { top: calc(84px + var(--ust)); }
+  .ada[data-oyun] .ada-yazi { top: calc(20px + var(--ust)); }
+  .cizgi { bottom: calc(20px + var(--alt)); }
+  .ada-sahne[data-kalkiyor] .kol { display: none; }
+  .ada-yazi .ada-tuslar { display: none; }
+}
+@media (pointer: coarse) and (max-height: 520px) { .kol { bottom: calc(84px + var(--alt)); width: 100px; height: 100px; } }

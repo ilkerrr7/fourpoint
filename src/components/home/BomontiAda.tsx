@@ -16,6 +16,8 @@ import { ZamanCizgisi, type Bolum } from "./ZamanCizgisi";
 import { useSunum, type SunumSahnesi } from "./useSunum";
 import "./ada.css";
 import "./hero.css";
+import { Kol } from "./Kol";
+import { dokunmatikMi, tamEkranAc, tamEkranKapat } from "@/lib/tam-ekran";
 
 // oyundaki tombul yazılar; sayfanın geri kalanı Poppins. Fredoka olmaz: içinde ğ, ş, Ğ, İ, Ş yok
 const tombul = Baloo_2({ subsets: ["latin", "latin-ext"], weight: ["700", "800"], variable: "--font-tombul", display: "swap", preload: false });
@@ -226,10 +228,11 @@ export function BomontiAda() {
   useEffect(() => {
     panelRef.current = panel !== null || karsila;
     ada.current?.panel(panelRef.current, detay || karsila);
-    // popup açıkken sayfa durur; kapalıyken kaydırmak sunuma geçirir
-    document.documentElement.style.overflow = oyun && panelRef.current ? "hidden" : "";
+    // popup açıkken sayfa durur; kapalıyken bilgisayarda kaydırmak sunuma geçirir
+    // telefonda oyun da uygulama gibidir: parmak sayfayı değil oyunu oynatır, çıkış çarpıdan
+    document.documentElement.style.overflow = oyun && (panelRef.current || (!basta && dokunmatikMi())) ? "hidden" : "";
     return () => { document.documentElement.style.overflow = ""; };
-  }, [panel, karsila, detay, oyun]);
+  }, [panel, karsila, detay, oyun, basta]);
   useEffect(() => {
     ada.current?.basta(basta);
   }, [basta]);
@@ -282,7 +285,14 @@ export function BomontiAda() {
       geciyor.current = true;
       const kart = inis.current.startsWith("hizmet-");
       inis.current = "hizmetler";
-      window.scrollTo({ top: hedef.getBoundingClientRect().top + window.scrollY - (kart ? 120 : 0), behavior: "instant" });
+      const in1 = () => window.scrollTo({ top: hedef.getBoundingClientRect().top + window.scrollY - (kart ? 120 : 0), behavior: "instant" });
+      // tam ekrandan çıkınca bölümlerin boyu değişir, sahne kalkmadan yeniden hizalanır
+      if (document.fullscreenElement) {
+        window.addEventListener("resize", in1);
+        window.setTimeout(() => window.removeEventListener("resize", in1), 850);
+        void tamEkranKapat();
+      }
+      in1();
       if (kart) {
         hedef.setAttribute("data-geldi", "");
         window.setTimeout(() => hedef.removeAttribute("data-geldi"), 3200);
@@ -302,7 +312,7 @@ export function BomontiAda() {
     const basili = new Set<string>();
     const y0 = window.scrollY;
     const kaydi = () => {
-      if (!geciyor.current && !panelRef.current && Math.abs(window.scrollY - y0) > KAYDI) cik();
+      if (!geciyor.current && !panelRef.current && document.documentElement.style.overflow !== "hidden" && Math.abs(window.scrollY - y0) > KAYDI) cik();
     };
     window.addEventListener("scroll", kaydi, { passive: true });
     ada.current?.oyna(true);
@@ -362,6 +372,7 @@ export function BomontiAda() {
   // ekran oyunun: üst menü ve çerez kutusu çekilir, başlığa dönünce gelir
   useEffect(() => {
     document.documentElement.toggleAttribute("data-oyunda", oyun && !basta);
+    if (!oyun || basta) void tamEkranKapat();
     return () => document.documentElement.removeAttribute("data-oyunda");
   }, [oyun, basta]);
 
@@ -417,6 +428,7 @@ export function BomontiAda() {
   /** İlk dokunuş ya da tuş: başlık çekilir, ses açılır. Sunumdaysa oyun kalınan yerden başlar */
   const basla = () => {
     if (oyun && !basta) return;
+    tamEkranAc();
     void import("./ServiceFlowHUD"); // ilk panel de beklemesin
     void import("./Karsilama");
     sunum.dur();
@@ -504,7 +516,7 @@ export function BomontiAda() {
             if (dugme) efekt("dugme");
             // fareyle basılan düğmede odak kalmasın, Enter sıradakine bassın
             if (dugme instanceof HTMLButtonElement && e.detail > 0) dugme.blur();
-            if (dugme || (e.target as HTMLElement).closest(".hud,.cizgi,.sunum,.detay,.ada-baslik,.ada-kart")) {
+            if (dugme || (e.target as HTMLElement).closest(".hud,.cizgi,.kol,.sunum,.detay,.ada-baslik,.ada-kart")) {
               if (dugme && basta && !dugme.closest(".ada-baslik,.ada-gec")) basla();
               return;
             }
@@ -651,6 +663,7 @@ export function BomontiAda() {
                   </button>
                 </div>
               )}
+              {!basta && !panel && !karsila && <Kol yon={(x, y) => ada.current?.yonver(x, y)} />}
               <ZamanCizgisi
                 yer={yer}
                 panel={panel}
