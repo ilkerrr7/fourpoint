@@ -9,7 +9,7 @@ const Y = {
     b: "Aklındaki dövmeyi göster.", p: "Görseli yükle, yerini ve boyunu söyle. Yaklaşık fiyatı hemen çıkarayım.", yukle: "Görsel yükle", hazir: ["Görselim yok, anlatayım", "Ön koluma 15 cm siyah gri portre", "Tüm kol ne kadar sürer?"],
     ph: "Mesajını yaz", ekle: "Görsel ekle", gonder: "Gönder", not: "Yapay zekâ yanıtlar. Görseller 30 gün sonra, yazışma 6 ay sonra silinir. 18 yaşından büyükler içindir.", bek: "Bakıyorum",
     yak: "Yaklaşık fiyat", gun: (n) => (n === 1 ? "1 günde biter" : `yaklaşık ${n} gün`), saat: (n) => (n < 1 ? "1 saatten kısa" : `yaklaşık ${String(n).replace(".", ",")} saat`), olcu: "Uzun kenar", uyari: "Kesin fiyat, tasarım görüşmesinde Cem Şafak Ercan tarafından verilir.", randevu: "WhatsApp’tan devam et", form: "Randevu formu",
-    bolge: { on_kol: "Ön kol", ust_kol: "Üst kol", yarim_kol: "Yarım kol", tam_kol: "Tüm kol", omuz: "Omuz", gogus: "Göğüs", tam_gogus: "Tüm göğüs", sirt: "Sırt", tam_sirt: "Tüm sırt", kaburga: "Kaburga", karin: "Karın", bacak: "Bacak", ayak: "Ayak", boyun: "Boyun", el: "El", parmak: "Parmak", diger: "Diğer bölge" },
+    bolge: { on_kol: "Ön kol", ust_kol: "Üst kol", yarim_kol: "Yarım kol", tam_kol: "Tüm kol", omuz: "Omuz", gogus: "Göğüs", tam_gogus: "Tüm göğüs", sirt: "Sırt", tam_sirt: "Tüm sırt", kaburga: "Kaburga", karin: "Karın", bacak: "Bacak", bilek: "Bilek", ayak: "Ayak", boyun: "Boyun", el: "El", parmak: "Parmak", diger: "Diğer bölge" },
     stil: { realizm: "Realizm", modern_siyah_gri: "Modern siyah gri", cizgi: "Çizgi", minimal: "Minimal", yazi: "Yazı", geometrik: "Geometrik", gravur: "Gravür", japon: "Japon", diger: "Özel tasarım" },
     hata: { yogun: "Bugün çok konuştuk. Yarın yeniden yazabilir ya da WhatsApp’tan sorabilirsin.", sinir: "Bu konuşma uzadı. Devamını WhatsApp’tan konuşalım.", gorsel: "Bu görseli açamadım. JPG ya da PNG olarak dene.", genel: "Cevap gelmedi.", tekrar: "Yeniden dene" },
     kapali: ["Bu sayfa henüz açılmadı.", "BLAC Tattoo’ya WhatsApp’tan yazabilirsin: +90 535 055 32 26"], ozet: "Merhaba, fiyat asistanıyla konuştum." },
@@ -17,7 +17,7 @@ const Y = {
     b: "Show me the tattoo you have in mind.", p: "Upload a picture, tell me where and how big. I’ll work out an approximate price.", yukle: "Upload a picture", hazir: ["No picture, let me describe it", "15 cm black and grey portrait on my forearm", "How long does a full sleeve take?"],
     ph: "Write a message", ekle: "Add picture", gonder: "Send", not: "Answers come from an AI. Pictures are deleted after 30 days, messages after 6 months. For adults over 18.", bek: "Taking a look",
     yak: "Approximate price", gun: (n) => (n === 1 ? "done in 1 day" : `about ${n} days`), saat: (n) => (n < 1 ? "under 1 hour" : `about ${n} hours`), olcu: "Longest side", uyari: "Cem Şafak Ercan gives the final price at the design consultation.", randevu: "Continue on WhatsApp", form: "Booking form",
-    bolge: { on_kol: "Forearm", ust_kol: "Upper arm", yarim_kol: "Half sleeve", tam_kol: "Full sleeve", omuz: "Shoulder", gogus: "Chest", tam_gogus: "Full chest", sirt: "Back", tam_sirt: "Full back", kaburga: "Ribs", karin: "Stomach", bacak: "Leg", ayak: "Foot", boyun: "Neck", el: "Hand", parmak: "Finger", diger: "Other area" },
+    bolge: { on_kol: "Forearm", ust_kol: "Upper arm", yarim_kol: "Half sleeve", tam_kol: "Full sleeve", omuz: "Shoulder", gogus: "Chest", tam_gogus: "Full chest", sirt: "Back", tam_sirt: "Full back", kaburga: "Ribs", karin: "Stomach", bacak: "Leg", bilek: "Wrist", ayak: "Foot", boyun: "Neck", el: "Hand", parmak: "Finger", diger: "Other area" },
     stil: { realizm: "Realism", modern_siyah_gri: "Modern black and grey", cizgi: "Linework", minimal: "Minimal", yazi: "Lettering", geometrik: "Geometric", gravur: "Engraving", japon: "Japanese", diger: "Custom design" },
     hata: { yogun: "I’ve reached today’s limit. Write again tomorrow or ask on WhatsApp.", sinir: "This chat got long. Let’s continue on WhatsApp.", gorsel: "I couldn’t open that picture. Try a JPG or PNG.", genel: "No answer came back.", tekrar: "Try again" },
     kapali: ["This page isn’t open yet.", "You can message BLAC Tattoo on WhatsApp: +90 535 055 32 26"], ozet: "Hi, I talked to the price assistant." },
@@ -91,7 +91,7 @@ async function yolla(metin, G = ekli, yeniden) {
   mesgul = true; sakla(); basladi(); document.querySelectorAll(".secler").forEach((s) => s.remove());
   if (!yeniden) { musteri(metin, G); $("#metin").value = ""; boy(); ekli = []; ekliCiz(); } if (G.length) son = G[G.length - 1]; if (metin) kucuk = metin.slice(0, 200);
   const b = el("li", "a bek", T().bek + "…"); $("#akis").append(b); dugme(); asagi();
-  try { const v = await api("mesaj", { metin, gorsel: G }); b.remove(); asistan(v.cevap, v); }
+  try { const v = await api("mesaj", { dil, metin, gorsel: G }); b.remove(); asistan(v.cevap, v); }
   catch (e) { b.remove(); const t = T().hata, kesin = t[e.ad] && e.ad !== "genel", l = el("li", "a hata", kesin ? t[e.ad] : t.genel); if (!kesin) { const r = el("button", "", t.tekrar); r.type = "button"; r.onclick = () => { l.remove(); yolla(metin, G, true); }; l.append(r); } else l.append(el("br"), wa()); $("#akis").append(l); }
   mesgul = false; dugme(); asagi();
 }
