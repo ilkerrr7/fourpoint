@@ -46,7 +46,7 @@ function kur(o){
  for(const y of['wheel','touchmove'])addEventListener(y,e=>{birak();ilk=false;if(oto&&e.isTrusted)dur(false)},{passive:true});
  addEventListener('keydown',e=>{if(/^(Arrow|Page|Home|End|Space|Escape|Tab)/.test(e.code)&&!benim(e)){birak();ilk=false;if(oto)dur(false)}});
  addEventListener('mousedown',e=>{if(e.clientX>document.documentElement.clientWidth&&oto)dur(false)});
- document.addEventListener('click',e=>{if(!e.isTrusted||benim(e))return;birak();const ic=e.target instanceof Element&&e.target.closest('button,a,input,label,select,textarea,summary,canvas,dialog');
+ document.addEventListener('click',e=>{if(!e.isTrusted||benim(e))return;birak();const ic=e.target instanceof Element&&e.target.closest('button,a,input,label,select,textarea,summary,canvas:not([data-bos]),dialog');
   if(ic){if(oto)dur(!!e.target.closest('[data-v]'))}else if(oto&&davet&&!sesli){sesAc();oku(ot,t)}},true);
  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(oto)dur();else sus()}});
  document.addEventListener('play',e=>{if(e.target.tagName=='VIDEO')dur()},true);

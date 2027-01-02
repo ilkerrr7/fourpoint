@@ -16,7 +16,7 @@ async function baglanti(g, env) {
     const s = await env.DB.prepare("SELECT v, c, biter FROM baglanti WHERE kimlik = ?").bind(g.kimlik).first();
     if (!s) return json({ hata: "yok" }, 404);
     if (s.biter <= simdi) return json({ hata: "sure" }, 410);
-    await env.DB.prepare("UPDATE baglanti SET acildi = ? WHERE kimlik = ?").bind(simdi, g.kimlik).run();
+    if (g.onizleme !== true) await env.DB.prepare("UPDATE baglanti SET acildi = ? WHERE kimlik = ?").bind(simdi, g.kimlik).run();
     return json(s);
   }
   if (!HEX.test(g?.plan ?? "")) return json({ hata: "veri" }, 400);

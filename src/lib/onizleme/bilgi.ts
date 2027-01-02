@@ -25,7 +25,7 @@ async function coz<T>(kod: string, s: Sifreli): Promise<T> {
 async function uzunKod(k: string): Promise<string> {
   if (KOD.test(k)) return k;
   const b = (await turet(k.trim().toUpperCase(), "fp-baglanti", 300_000, 64, "sha256")).toString("hex");
-  const y = await fetch(`${DEPO}/baglanti`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kimlik: b.slice(0, 64) }), cache: "no-store", signal: AbortSignal.timeout(4000) });
+  const y = await fetch(`${DEPO}/baglanti`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kimlik: b.slice(0, 64), onizleme: true }), cache: "no-store", signal: AbortSignal.timeout(4000) });
   if (!y.ok) throw new Error("kod");
   return coz<string>(b.slice(64), (await y.json()) as Sifreli);
 }
