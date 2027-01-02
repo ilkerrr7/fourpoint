@@ -2,6 +2,7 @@
 import { WA } from "/rapor/veri.js";
 import { onizle, sozlesmeKur } from "./sozlesme.js";
 import { odemeGunuBolumu } from "./odeme-gunu.js";
+import { acilKur } from "./aciller.js";
 import { kayitKur, kayitlar } from "./kayit.js";
 import { sekmeKur } from "./sekme.js";
 import { haftaYaz, ucretsizBolumu, ucretsizKur } from "./ucretsiz.js";
@@ -31,6 +32,6 @@ export async function ac({ P, Y, kod, gonder: yolla, bugun }) {
   if (P.logo) { const { logoKur } = await import("./logo3b.js"), k = $("#s-kapak"); logoKur(k, P.logo, []); k.setAttribute("role", "img"); k.setAttribute("aria-label", `${P.ad} logosu`); }
   if (FP) { FP.mount($(".ust .logo"), { yazi: "yan", renk: "acik", golge: false }); FP.mount($("#alt-logo"), { yazi: "yan", renk: "koyu", golge: false, kendi: false }); if (!P.logo) FP.mount($("#s-kapak"), { bicim: "logo", boy: 0.78, y: 0.06, egim: [-0.14, 0.34] }); document.querySelectorAll(".bic").forEach((e) => FP.mount(e, { bicim: e.dataset.bic, renk: "acik", boy: 0.86, egim: [-0.12, 0.36] })); }
   const say = (t, n) => new Date(Date.parse(`${t}T12:00Z`) + n * 864e5).toISOString().slice(0, 10);
-  kayitListe = kayitKur({ bugun, veri: () => kayitlar({ P, Y, aralik: (a, b) => `${a} ${b}`, haftaAd: (t) => (P.ucretsiz?.bas === t ? haftaYaz(P.ucretsiz) : t), ekle: say }) });
+  acilKur({ P, Y }); kayitListe = kayitKur({ bugun, veri: () => kayitlar({ P, Y, aralik: (a, b) => `${a} ${b}`, haftaAd: (t) => (P.ucretsiz?.bas === t ? haftaYaz(P.ucretsiz) : t), ekle: say }) });
   sekmeKur({ acilinca: ay?.acilinca, sekmeler: U ? [["Bu hafta", ["kapak", "butce", "sizden"]], ...(AY?.AY_SEKME ?? []), ["Devam paketleri", ["sozlesme", "odemegunu"]], ["Kayıtlar", ["kayit"]]] : [["Sözleşme", ["kapak", "sozlesme", "odemegunu"]], ...(AY ? [["Sizden", ["sizden"]], ...AY.AY_SEKME] : []), ["Kayıtlar", ["kayit"]]], az });
 }

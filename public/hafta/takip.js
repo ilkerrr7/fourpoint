@@ -5,6 +5,7 @@ import { WA } from "/rapor/veri.js";
 import { gorunur, onizle, sozlesmeKur } from "./sozlesme.js";
 import { aylikKur } from "./aylik.js";
 import { odemeGunuBolumu } from "./odeme-gunu.js";
+import { acilKur } from "./aciller.js";
 import { kayitKur, kayitlar } from "./kayit.js";
 import { sekmeKur } from "./sekme.js";
 import { kaydirKur, medyaHtml, takvimKur } from "./takvim.js";
@@ -60,7 +61,7 @@ export async function ac({ P, Y, kod, gonder: yolla, bugun }) {
   ${bolum("hafta", "beyaz", "Gün gün ne oluyor?", "Plan her cuma yenilenir ve hep önünüzdeki dört haftayı gösterir. Bitirdiğiniz işi işaretleyince bize de ulaşır.", "konum", `${haftaSec}<div class="acik"><span><i></i>Four Point yapar</span><span><i class="k"></i>Siz yaparsınız</span></div><ol id="gunler"></ol><p id="isd" class="hatali" role="status"></p>`)}
   ${bolum("reklam", "buz", "Beş reklam hiç durmadan döner", ka(P.surekliGiris), "yorunge", `<div class="halka" id="halka"><button type="button" class="yon sol" aria-label="Önceki reklam">${OK("M15 5l-7 7 7 7")}</button><button type="button" class="yon sag" aria-label="Sonraki reklam">${OK("M9 5l7 7-7 7")}</button></div><div class="adl" id="adl">${K.map((k) => `<button type="button">${ka(k.kisa)}</button>`).join("")}</div><div id="kd" aria-live="polite"></div>`)}
   ${bolum("butce", "krem", "Bütçe haftalık konur", "Aylık harcama hedefi yok. Her hafta sonuca bakar, sonraki haftanın parasını ona göre böleriz. Sürekli reklamların bütçesi siz onaylamadan artmaz.", "grafik", `${haftaSec}<div class="bt"><div class="sut" id="sut"></div><div class="sa" id="sa" aria-hidden="true"></div><div id="br"></div><div class="tp"><div><span>Bu haftanın toplamı</span><b id="t-tl"></b></div><div><span>Yazması beklenen kişi</span><b id="t-k"></b></div><div class="s"><button type="button" id="b-don" hidden>Önerimize dönün</button><button type="button" class="birinci" id="b-ok"></button></div></div><p class="not" style="margin-top:16px">${ka(P.maliyetNot)}</p></div>`)}
-  ${bolum("icerik", "beyaz", "Bu hafta neler değişecek?", "Her hafta bir sabit paylaşım ve en az bir video çıkar. Beğendiğinizi ya da değişmesini istediğinizi seçin, hepsi tek WhatsApp mesajında toplanır.", "kamera", `${haftaSec}<div class="ics" id="ics"></div>`)}
+  ${bolum("icerik", "beyaz", "Bu hafta neler değişecek?", "Paylaşımlar ve videolar havuzdaki yeni görüntülerle taze kalır. Beğendiğinizi ya da değişmesini istediğinizi seçin, hepsi tek WhatsApp mesajında toplanır.", "kamera", `${haftaSec}<div class="ics" id="ics"></div>`)}
   ${bolum("takvim", "krem", "Ayın içerikleri tek takvimde", "Videolar, kaydırmalı paylaşımlar ve hikâyeler hafta hafta burada. Birine dokununca izler, sayfalarını çevirir, yazısını okursunuz. Onaylamadığınız içerik yayınlanmaz.", "kamera", `<div id="tkv"></div>`)}
   ${P.saglik ? bolum("saglik", "beyaz", `${ka(P.ad)} ne durumda?`, ka(P.saglik.giris), "arama", `<div id="sgl"></div>`) : ""}
   ${P.yapilan ? bolum("yapilan", "buz", ka(P.yapilan.b), ka(P.yapilan.a), "canta", yapilanHtml(P.yapilan)) : ""}
@@ -256,7 +257,7 @@ export async function ac({ P, Y, kod, gonder: yolla, bugun }) {
   } else $(".ust .logo").textContent = "Four Point";
   // Sayfanın kapanışı: dokununca açılan büyük 4point logosu, her müşteride aynı
   import("/marka/4point-imza.js").then(() => window.FourPointImza.kapanis($("footer.alt"))).catch(console.error);
-  kayitListe = kayitKur({ bugun, veri: () => kayitlar({ P, Y, aralik, haftaAd, ekle }) });
+  acilKur({ P, Y }); kayitListe = kayitKur({ bugun, veri: () => kayitlar({ P, Y, aralik, haftaAd, ekle }) });
   // Grafikler genişliğini ölçerek çizer, bu yüzden satış bölümü sekmesi açılınca çizilir; sayılar açılışta da gerekir.
   satisCiz(); sekmeKur({ sekmeler: [["Bu hafta", ["kapak", "hafta", "butce", "icerik"]], ["Aylık plan", ["takvim", "aylik", "sozlesme", "odemegunu"]], ["Reklamlar", ["reklam"]], ["Sağlık durumu", ["saglik"]], ["Rapor", ["yapilan", "raporlar", "satis"]], ["Kayıtlar", ["kayit"]]], az, acilinca: (id) => { document.body.dataset.sekme = id; if (["yapilan", "raporlar", "satis"].includes(id)) satisCiz(); if (id === "saglik") saglik.ciz(); if (id === "takvim") takvim.ciz(); } });
 }
