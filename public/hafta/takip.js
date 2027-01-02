@@ -7,7 +7,8 @@ import { aylikKur } from "./aylik.js";
 import { odemeGunuBolumu } from "./odeme-gunu.js";
 import { acilKur } from "./aciller.js";
 import { kayitKur, kayitlar } from "./kayit.js";
-import { sekmeKur } from "./sekme.js";
+import { altLogo, sekmeKur } from "./sekme.js";
+import { bugunKur, bugunYeri } from "./bugun.js";
 import { kaydirKur, medyaHtml, takvimKur } from "./takvim.js";
 import { saglikKur } from "./saglik.js";
 import { raporCiz, yapilanHtml } from "./rapor.js";
@@ -22,8 +23,8 @@ const yukle = (src) => new Promise((ok, no) => { const s = document.createElemen
 const stil = (href) => new Promise((ok) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; l.onload = l.onerror = ok; document.head.append(l); });
 const OK = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 
-export async function ac({ P, Y, kod, gonder: yolla, bugun }) {
-  let kayitListe; const gonder = async (x) => { await yolla(x); kayitListe?.ciz(); };
+export async function ac({ P, Y, G, kod, gonder: yolla, bugun }) {
+  let kayitListe, bg; const gonder = async (x) => { await yolla(x); kayitListe?.ciz(); bg?.ciz(); };
   const eskiStil = $$('link[rel=stylesheet]'); // yenisi yüklenince kaldırılır, yoksa sayfa bir an stilsiz kalır
   await Promise.all(["web/degiskenler.css", "takip.css", "web/rapor.css", "web/grafik3b.css"].map((f) => stil(`/hafta/${f}`))); eskiStil.forEach((l) => l.remove());
   try { await yukle("/hafta/web/three.min.js"); await yukle("/hafta/web/fourpoint.js"); await yukle("/hafta/web/grafik3b.js"); } catch { /* 3B yüklenmezse yazı, düğme ve formlar çalışır */ }
@@ -73,7 +74,7 @@ export async function ac({ P, Y, kod, gonder: yolla, bugun }) {
   ${bolum("kayit", "beyaz", "Tarih tarih ne yaptık?", "Yaptığımız işler, verdiğiniz cevaplar, onaylar ve raporlar burada sırayla durur.", "mesaj", `<div id="kyt"></div>`)}
   </main><footer class="alt"><div class="w"><div class="logo" id="alt-logo"></div><p>Four Point Medya, ${ka(P.ad)} için hazırladı. Son yenileme ${yaz(P.yenilendi, { day: "numeric", month: "long", year: "numeric" })}.</p></div></footer>
   <div class="top" role="region" aria-label="Toplu cevap"><div class="w"><p id="c-y" role="status"></p><a class="btn" id="c-g" target="_blank" rel="noopener">WhatsApp’tan gönderin</a></div></div>`;
-  document.body.className = "rapor takip"; document.title = `${P.ad}, haftalık plan | Four Point`;
+  bugunYeri(); document.body.className = "rapor takip"; document.title = `${P.ad}, haftalık plan | Four Point`;
 
   /* ---------- oy: içerik ve reklamlar ---------- */
   const oyHtml = (id) => { const o = D.oy[id] ?? {}; return `<div class="oy" data-oy="${id}"><button type="button" data-o="Beğendim" aria-pressed="${o.o === "Beğendim"}">Beğendim</button><button type="button" data-o="Değişsin" aria-pressed="${o.o === "Değişsin"}">Değişsin</button></div><textarea data-not="${id}" maxlength="400" aria-label="Ne değişsin?" placeholder="Ne değişsin?"${o.o === "Değişsin" ? "" : " hidden"}>${ka(o.n)}</textarea>`; };
@@ -247,17 +248,19 @@ export async function ac({ P, Y, kod, gonder: yolla, bugun }) {
   /* ---------- açılış ---------- */
   haftaCiz();
   const takvim = takvimKur({ P, D, H, bugun, buHafta, icerik, odak, haftaAd, ekle, pzt, yaz, oyHtml, oyYollandi, az }), saglik = P.saglik && saglikKur({ P, aralik, grafik }); document.addEventListener("takvimkapandi", icerikCiz); $("#yapilan")?.addEventListener("click", (e) => { const b = e.target.closest("[data-ac]"); if (b) takvim.ac(b.dataset.ac); });
+  // Günün özeti 3B sahnelerden önce yazılır, yavaş cihazda da hemen görünür
+  const bh = h, butceVar = () => Y.some((y) => y.tur === "butce" && y.hafta === bh && y.tutar);
+  bg = bugunKur({ P, Y, G, bugun, gonder, icerik: P.icerik, oy: oyYollandi, kayit: () => kayitlar({ P, Y, aralik, haftaAd, ekle }), butce: { hafta: haftaAd(bh), get onayli() { return butceVar(); } },
+    isler: (t) => (isler(pzt(t)).find((x) => x.g === t)?.is ?? []).filter((x) => t >= P.baslangic || !/-\d{4}-\d\d-\d\d$/.test(x.id ?? "") || P.ozel.some((o) => o.t === t && o.ad === x.ad)) });
   if (gorunur(P)) { aylikKur({ P, H, haftaAd, icerik, sahne, parlak, isik, T, az, bolum }); sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik, T, az, bolum }); }
   if (gorunur(P)) odemeGunuBolumu({ P, Y, gonder, bugun, bolum, deneme: onizle() || !P.sozlesme.acik });
   if (P.logo) { const { logoKur } = await import("./logo3b.js"), kutu = $("#s-kapak"); logoKur(kutu, P.logo, $$(".haps a")); kutu.setAttribute("role", "img"); kutu.setAttribute("aria-label", `${P.ad} logosu`); }
   if (FP) {
-    FP.mount($(".ust .logo"), { yazi: "yan", renk: "acik", golge: false }); FP.mount($("#alt-logo"), { yazi: "yan", renk: "koyu", golge: false, kendi: false });
+    FP.mount($(".ust .logo"), { yazi: "yan", renk: "acik", golge: false }); altLogo(FP);
     if (!P.logo) { const kp = FP.mount($("#s-kapak"), { bicim: "logo", dizi: ["logo", "oynat", "grafik", "mesaj", "canta"], bekle: 2.4, boy: 0.78, y: 0.06, tut: true, egim: [-0.14, 0.34] }); $$(".haps a").forEach((a) => a.addEventListener("pointerenter", () => kp.git(a.dataset.b))); }
     $$(".bic").forEach((e) => FP.mount(e, { bicim: e.dataset.bic, renk: e.dataset.renk || "acik", boy: 0.86, egim: [-0.12, 0.36] }));
   } else $(".ust .logo").textContent = "Four Point";
-  // Sayfanın kapanışı: dokununca açılan büyük 4point logosu, her müşteride aynı
-  import("/marka/4point-imza.js").then(() => window.FourPointImza.kapanis($("footer.alt"))).catch(console.error);
   acilKur({ P, Y }); kayitListe = kayitKur({ bugun, veri: () => kayitlar({ P, Y, aralik, haftaAd, ekle }) });
   // Grafikler genişliğini ölçerek çizer, bu yüzden satış bölümü sekmesi açılınca çizilir; sayılar açılışta da gerekir.
-  satisCiz(); sekmeKur({ sekmeler: [["Bu hafta", ["kapak", "hafta", "butce", "icerik"]], ["Aylık plan", ["takvim", "aylik", "sozlesme", "odemegunu"]], ["Reklamlar", ["reklam"]], ["Sağlık durumu", ["saglik"]], ["Rapor", ["yapilan", "raporlar", "satis"]], ["Kayıtlar", ["kayit"]]], az, acilinca: (id) => { document.body.dataset.sekme = id; if (["yapilan", "raporlar", "satis"].includes(id)) satisCiz(); if (id === "saglik") saglik.ciz(); if (id === "takvim") takvim.ciz(); } });
+  satisCiz(); sekmeKur({ sekmeler: [["Bugün", ["bugun"]], ["Bu hafta", ["kapak", "hafta", "butce", "icerik"]], ["Aylık plan", ["takvim", "aylik", "sozlesme", "odemegunu"]], ["Reklamlar", ["reklam"]], ["Sağlık durumu", ["saglik"]], ["Rapor", ["yapilan", "raporlar", "satis"]], ["Kayıtlar", ["kayit"]]], az, acilinca: (id) => { document.body.dataset.sekme = id; if (["yapilan", "raporlar", "satis"].includes(id)) satisCiz(); if (id === "saglik") saglik.ciz(); if (id === "takvim") takvim.ciz(); } });
 }

@@ -7,7 +7,8 @@ import { aylikKur } from "./aylik.js";
 import { odemeGunuBolumu } from "./odeme-gunu.js";
 import { acilKur } from "./aciller.js";
 import { kayitKur, kayitlar } from "./kayit.js";
-import { sekmeKur } from "./sekme.js";
+import { altLogo, sekmeKur } from "./sekme.js";
+import { bugunKur, bugunYeri } from "./bugun.js";
 import { kaydirKur, medyaHtml, takvimKur } from "./takvim.js";
 import { saglikKur } from "./saglik.js";
 
@@ -35,9 +36,9 @@ async function gorselCoz(P, kod) {
   for (const o of [...P.video, ...P.ornek]) { al(o, "kapak"); if (ozelMi(o.video)) { o.oz = o.video; delete o.video; } } for (const p of P.post ?? []) p.gorsel.forEach((_, i) => al(p.gorsel, i)); await Promise.all(is);
 }
 
-export async function ac({ P, Y, kod, gonder: yolla, bugun }) {
+export async function ac({ P, Y, G, kod, gonder: yolla, bugun }) {
   const coz = gorselCoz(P, kod);
-  let kayitListe; const gonder = async (x) => { await yolla(x); kayitListe?.ciz(); };
+  let kayitListe, bg; const gonder = async (x) => { await yolla(x); kayitListe?.ciz(); bg?.ciz(); };
   const eskiStil = $$("link[rel=stylesheet]"); // yenisi yüklenince kaldırılır, yoksa sayfa bir an stilsiz kalır
   await Promise.all(["web/degiskenler.css", "takip.css", "web/rapor.css", "web/grafik3b.css", "kanal.css"].map((f) => stil(`/hafta/${f}`))); eskiStil.forEach((l) => l.remove()); await coz;
   try { await yukle("/hafta/web/three.min.js"); await yukle("/hafta/web/fourpoint.js"); await yukle("/hafta/web/grafik3b.js"); } catch { /* 3B yüklenmezse yazı, düğme ve formlar çalışır */ }
@@ -80,7 +81,7 @@ export async function ac({ P, Y, kod, gonder: yolla, bugun }) {
   </main><footer class="alt"><div class="w"><div class="logo" id="alt-logo"></div><p>Four Point Medya, ${ka(P.ad)} için hazırladı. Son yenileme ${yaz(P.yenilendi, { day: "numeric", month: "long", year: "numeric" })}.</p></div></footer>
   <div class="top" role="region" aria-label="Toplu cevap"><div class="w"><p id="c-y" role="status"></p><a class="btn" id="c-g" target="_blank" rel="noopener">WhatsApp’tan gönderin</a></div></div>
   <dialog id="prova" aria-labelledby="p-ad"><div class="pu"><b id="p-ad"></b><button type="button" id="p-kapat">Kapatın</button></div><div class="pm" id="p-m" tabindex="0"></div><div class="pa"><button type="button" class="birinci" id="p-bas"></button><span id="p-sn" role="timer"></span><label>Hız<input type="range" id="p-hiz" min="0.6" max="1.5" step="0.1" value="1"></label></div></dialog>`;
-  document.body.className = "rapor takip kanal"; document.title = `${P.ad}, video planı | Four Point`;
+  bugunYeri(); document.body.className = "rapor takip kanal"; document.title = `${P.ad}, video planı | Four Point`;
 
   /* ---------- kararlar ve sorular ---------- */
   document.addEventListener("click", (e) => {
@@ -175,20 +176,19 @@ export async function ac({ P, Y, kod, gonder: yolla, bugun }) {
 
   /* ---------- açılış ---------- */
   haftaCiz(); videoSec(sec); postCiz(); cubuk(); raporCiz();
+  bg = bugunKur({ P, Y, G, bugun, gonder, icerik: [...V, ...PL], oy: oyYollandi, kayit: () => kayitlar({ P, Y, aralik, haftaAd, ekle }), isler: (t) => (t < P.baslangic ? [] : (isler(pzt(t)).find((x) => x.g === t)?.is ?? [])) });
   if (gorunur(P)) { aylikKur({ P, H, haftaAd, icerik, sahne, parlak, isik, T, az, bolum }); sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik, T, az, bolum }); }
   if (gorunur(P)) odemeGunuBolumu({ P, Y, gonder, bugun, bolum, deneme: onizle() || !P.sozlesme.acik });
   if (P.logo) { const kutu = $("#s-kapak"); logoKur(kutu, P.logo, $$(".haps a")); kutu.setAttribute("role", "img"); kutu.setAttribute("aria-label", `${P.ad} logosu`); }
   if (FP) {
-    FP.mount($(".ust .logo"), { yazi: "yan", renk: "acik", golge: false }); FP.mount($("#alt-logo"), { yazi: "yan", renk: "koyu", golge: false, kendi: false });
+    FP.mount($(".ust .logo"), { yazi: "yan", renk: "acik", golge: false }); altLogo(FP);
     if (!P.logo) { const kp = FP.mount($("#s-kapak"), { bicim: "logo", dizi: ["logo", "tabak", "hilal", "oynat", "grafik"], bekle: 2.4, boy: 0.78, y: 0.06, tut: true, egim: [-0.14, 0.34] }); $$(".haps a").forEach((a) => a.addEventListener("pointerenter", () => kp.git(a.dataset.b))); }
     $$(".bic").forEach((e) => FP.mount(e, { bicim: e.dataset.bic, renk: e.dataset.renk || "acik", boy: 0.86, egim: [-0.12, 0.36] }));
   } else $(".ust .logo").textContent = "Four Point";
   const takvim = takvimKur({ P: { ...P, icerik: [...V, ...PL] }, D, H, bugun, buHafta, icerik, odak, haftaAd, ekle, pzt, yaz, oyHtml, oyYollandi, az }); document.addEventListener("takvimkapandi", () => { videoSec(sec); postCiz(); });
-  // Sayfanın kapanışı: dokununca açılan büyük 4point logosu, her müşteride aynı
-  import("/marka/4point-imza.js").then(() => window.FourPointImza.kapanis($("footer.alt"))).catch(console.error);
   const saglik = P.saglik && saglikKur({ P, aralik, grafik: (e, g) => { let o; try { o = window.Grafik3B?.ciz(e, g); } catch (x) { console.error(x); } if (!o) e.innerHTML = `<ul>${g.s.map(([a, n]) => `<li>${ka(a)}: <b>${say(n)} ${ka(g.u)}</b></li>`).join("")}</ul>`; } });
   // Şifreli videolar sırayla çözülür, hazır olan hemen yerine girer.
   (async () => { for (const o of P.ornek.filter((x) => x.oz)) { const y = $(`[data-vn="${o.id}"]`); try { const b = await ozelAc(kod, o.oz); $(`[data-v="${o.id}"]`).src = b; y.textContent = `${o.sn} saniye, örnek`; V.forEach((v, i) => { if (v.oz === o.oz) { v.video = b; if (i === sec) videoSec(i); } }); } catch { y.textContent = "Video açılamadı, sayfayı yenileyin."; } } takvim.ciz(); })();
   acilKur({ P, Y }); kayitListe = kayitKur({ bugun, veri: () => kayitlar({ P, Y, aralik, haftaAd, ekle }) });
-  sekmeKur({ sekmeler: [["Bu hafta", ["kapak", "hafta"]], ["Videolar", ["ornek", "post", "video", "cekim"]], ["Sorular", ["logo", "karar"]], ["Sağlık durumu", ["saglik"]], ["Rakipler", ["rakip", "kural"]], ["Aylık plan", ["takvim", "aylik", "sozlesme", "odemegunu"]], ["Rapor", ["satis"]], ["Kayıtlar", ["kayit"]]], az, acilinca: (id) => { document.body.dataset.sekme = id; $$("video").forEach((v) => v.pause()); if (id === "rakip") rakipCiz(); if (id === "saglik") saglik.ciz(); if (id === "logo") logoCiz(); if (id === "takvim") takvim.ciz(); } });
+  sekmeKur({ sekmeler: [["Bugün", ["bugun"]], ["Bu hafta", ["kapak", "hafta"]], ["Videolar", ["ornek", "post", "video", "cekim"]], ["Sorular", ["logo", "karar"]], ["Sağlık durumu", ["saglik"]], ["Rakipler", ["rakip", "kural"]], ["Aylık plan", ["takvim", "aylik", "sozlesme", "odemegunu"]], ["Rapor", ["satis"]], ["Kayıtlar", ["kayit"]]], az, acilinca: (id) => { document.body.dataset.sekme = id; $$("video").forEach((v) => v.pause()); if (id === "rakip") rakipCiz(); if (id === "saglik") saglik.ciz(); if (id === "logo") logoCiz(); if (id === "takvim") takvim.ciz(); } });
 }

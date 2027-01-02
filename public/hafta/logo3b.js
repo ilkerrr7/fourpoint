@@ -61,7 +61,7 @@ export function logoKur(kutu, L, dugme = []) {
     let t0 = null, don = 0, hedef = 0, kalk = 0, nr = 0.15; const yolda = new T.Vector3();
     return {
       // Alttaki düğmeler sahnenin üstünde durur, bu yüzden logo ortanın biraz yukarısında kalır.
-      boy(w, h, c) { const z = Math.max((B + 1.5) * 1.2, (2 * R + 0.5) / (w / h)) / 2 / Math.tan(Math.PI / 12); c.aspect = w / h; c.position.set(0, z * 0.16, z); c.lookAt(0, -0.62, 0); },
+      boy(w, h, c) { const z = Math.max((B + 1.5) * 1.2, /* bölüm biçiminin üstünde duran logo da kadraja sığar */ sirali.length > 1 ? 2 * (yer + 2.55 + 0.6 * B) : 0, (2 * R + 0.5) / (w / h)) / 2 / Math.tan(Math.PI / 12); c.aspect = w / h; c.position.set(0, z * 0.16, z); c.lookAt(0, -0.62, 0); },
       kare(t, dt) {
         const ilk = t0 == null; t0 ??= t;
         for (const p of parca) { const u = az.matches ? 1 : Math.max(0, Math.min(1, (t - t0 - 0.15 - p.i * 0.14) / 0.9)), e = 1 - (1 - u) ** 4; p.g.position.set(0, (1 - e) * 1.7, (1 - e) * 2.2); p.g.rotation.x = (1 - e) * -1.1; p.g.scale.setScalar(Math.max(0.001, e)); }

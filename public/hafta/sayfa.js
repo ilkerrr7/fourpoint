@@ -111,9 +111,9 @@ try {
   if (!UZUN.test(kod)) throw new Error("kod");
   // Müşteri kodu verilmişse uzun link artık yalnız CRM'in açıldığı tarayıcıda açılır.
   if (!baglanti) { const k = await kodBul(kod, await ozet(kod)); if (k) { if (!ajansMi()) throw Object.assign(new Error("eski link"), { sure: true }); baglanti = { kod: k }; } }
-  const [p, y] = await Promise.all([fetch(`/hafta/v/${await ozet(kod)}.json`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then(oku), post({ kodlar: [kod] }).catch(() => ({}))]);
+  const [p, y, G] = await Promise.all([fetch(`/hafta/v/${await ozet(kod)}.json`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then(oku), post({ kodlar: [kod] }).catch(() => ({})), ozet(kod).then((o) => fetch(`/hafta/v/${o}.g.json`)).then((r) => (r.ok ? r.json().then(oku) : null)).catch(() => null)]);
   P = p; if (baglanti) P.musteriKodu = baglanti.kod; Y = (await Promise.all((y[kod] ?? []).map(async (x) => ({ ...(await oku(x)), zaman: x.zaman })).map((x) => x.catch(() => null)))).filter(Boolean);
-  if (P.surum === 2) await (await import({ kanal: "/hafta/kanal.js", sozlesme: "/hafta/musteri.js" }[P.tur] ?? "/hafta/takip.js")).ac({ P, Y, kod, gonder, bugun });
+  if (P.surum === 2) await (await import({ kanal: "/hafta/kanal.js", sozlesme: "/hafta/musteri.js" }[P.tur] ?? "/hafta/takip.js")).ac({ P, Y, G, kod, gonder, bugun });
   else {
   document.title = `${P.ad}, haftalık plan`;
   ciz(); document.body.className = "";
