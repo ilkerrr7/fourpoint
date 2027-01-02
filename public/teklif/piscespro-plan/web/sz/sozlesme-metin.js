@@ -19,9 +19,9 @@ export function hesap(s, ay) {
   return { ay, ind, pes, giris: g, kdvli, aylik, aylar, ara, kdv: yuv(toplam - ara), toplam, paket, ekstra: yuv(tek + her * ay), odemeler, gercek: yuv(s.liste * ay * (1 + s.kdv / 100)), /** Peşin indiriminden önceki toplam */ brut: yuv(toplam / (1 - pes / 100)), /** k. aydan sonra kalan ayların KDV dahil bedeli */ kalan: (k) => yuv(aylar.slice(k).reduce((a, b) => a + b, 0) * (1 + s.kdv / 100) + her * (ay - k)) };
 }
 
-/* ---------- şablonların ortak maddeleri. Yeni alanlar (paket, pesin, ekstra, odemeGunu, hizli, garanti, olcu) yoksa metin eskisiyle harfi harfine aynıdır. ---------- */
-const bedelT = (v, h, K) => { const t = taksit(v.odeme), A = v.odeme === "aylik"; return [["Paketin gerçek aylık ücreti", K(h.kdvli(v.liste || 0))],
-  ...(v.paket ? [[`${h.ay} aylık devam paketi`, `${K(v.paket.tutar)}${h.gercek > v.paket.tutar ? `, sadakat indirimi ${K(yuv(h.gercek - v.paket.tutar))}` : ""}`]] : h.aylar.map((x, i) => [`${i + 1}. ay`, `${K(h.kdvli(x))}${i === 0 && h.giris != null ? ", Müşteri’ye özel giriş fiyatı" : h.ind ? `, %${h.ind} sadakat indirimli` : ""}`])),
+/* ---------- şablonların ortak maddeleri. Yeni alanlar (paket, pesin, ekstra, odemeGunu, hizli, garanti, olcu, tekAy) yoksa metin eskisiyle harfi harfine aynıdır. ---------- */
+const bedelT = (v, h, K) => { const t = taksit(v.odeme), A = v.odeme === "aylik"; return [...(v.tekAy ? [] : [["Paketin gerçek aylık ücreti", K(h.kdvli(v.liste || 0))]]),
+  ...(v.paket ? [[`${h.ay} aylık devam paketi`, `${K(v.paket.tutar)}${h.gercek > v.paket.tutar ? `, sadakat indirimi ${K(yuv(h.gercek - v.paket.tutar))}` : ""}`]] : h.aylar.map((x, i) => [`${i + 1}. ay`, `${K(h.kdvli(x))}${i === 0 && h.giris != null ? ", Müşteri’ye özel giriş fiyatı" : v.tekAy ? ", Müşteri’ye özel bir aylık fiyat" : h.ind ? `, %${h.ind} sadakat indirimli` : ""}`])),
   ...(v.ekstra ?? []).map((x) => [`Ekstra: ${x.ad}`, x.tur === "ay" ? `${K(x.tutar)} x ${h.ay} ay` : `${K(x.tutar)}, tek seferlik`]), ...(h.pes ? [[`Peşin ödeme indirimi (%${h.pes})`, K(yuv(h.brut - h.toplam))]] : []),
   ["Ödenecek toplam", K(h.toplam)], [`Toplamın içindeki KDV (%${v.kdv})`, K(h.kdv)], ["Ödeme", A ? `${ODEME.aylik}: ${h.odemeler.map((o) => `${o.ay}. ay ${K(o.tutar)}`).join(", ")}` : t > 1 ? `${ODEME[v.odeme]}, taksit başına ${K(yuv(h.toplam / t))}` : ODEME[v.odeme]]]; };
 const gunMad = (v) => (v.odemeGunu ? `Bedel, Müşteri’nin seçtiği ödeme gününde${v.odeme === "aylik" ? ", her ay" : ""} ödenir (ayın ${v.odemeGunu}. günü).${v.paket ? " İlk ödeme, önceki sözleşmenin süresi dolduktan sonraki ilk ödeme günündedir." : ""}` : v.odeme === "aylik" ? `İlk ayın bedeli ${v.hizli ? "imza günü" : "imzadan sonra 3 iş günü içinde"}, sonraki ayların bedeli o ayın ilk 3 iş günü içinde ödenir.` : v.hizli ? "Bedel, imza günü ödenir." : "Bedel, imzadan sonra 3 iş günü içinde ödenir.");
@@ -62,9 +62,11 @@ const SABLON = {
     Mad("Süre ve başlangıç");
     F(yurur(v));
     F(baslar(v, n));
+    if (v.tekAy) { F("Bu Sözleşme yalnızca bir aylıktır. Müşteri isterse aynı bedelle en çok bir ay daha devam edilebilir. Bunun için ayrı bir sözleşme imzalanır. Ondan sonraki aylar için taraflar arasında bir anlaşma yoktur."); F("Uzatılan ayda Ajans, bu Sözleşme süresinde yayınlanan içeriklerin yarısı kadar yeni içerik hazırlar ve çalışmanın ağırlığını reklam kampanyalarına verir."); }
     Mad("Bedel ve ödeme");
     T(bedelT(v, h, kur));
     F(`Bu Sözleşme’deki bütün tutarlara %${v.kdv} KDV dahildir.`);
+    if (v.tekAy) F("Bedel Türk lirasıdır, döviz kuru değişse de aynı kalır.");
     if (h.giris != null) F(`Giriş fiyatı yalnızca ilk hizmet ayı içindir ve bir kez uygulanır.${v.hediye?.length ? " İlk ay şu işler için ayrıca ücret alınmaz; sonraki aylarda bunlar paket ücretine dahildir:" : ""}`);
     if (h.giris != null && v.hediye?.length) L(v.hediye);
     if (h.ind) F("Sadakat indirimi, paketin gerçek aylık ücreti üzerinden hesaplanır.");
@@ -91,7 +93,7 @@ const SABLON = {
     F("Reklam hesabı, sayfa, alan adı ve müşteri listesi Müşteri’ye aittir. Ajans şifre istemez, platformun iş ortağı erişimini kullanır.");
     Mad("Sonuç ve sorumluluk");
     F(`Sonuç; bütçe, rekabet, fiyat ve platform kararlarına da bağlıdır. Ajans özenle çalışmayı üstlenir, ${v.garanti ? "“Satış garantisi” maddesindeki sayı dışında " : ""}belirli bir satış, müşteri veya sıralama garantisi vermez.`);
-    F("Her taraf kendi kusuruyla verdiği doğrudan zararı karşılar. Ajans’ın hafif kusurundan doğan sorumluluğu paketin gerçek aylık ücretiyle sınırlıdır. Kast ve ağır kusurda, ayrıca kanunun sınırlamaya izin vermediği hâllerde bu sınır uygulanmaz.");
+    F(`Her taraf kendi kusuruyla verdiği doğrudan zararı karşılar. Ajans’ın hafif kusurundan doğan sorumluluğu ${v.tekAy ? "bu Sözleşme’nin bedeliyle" : "paketin gerçek aylık ücretiyle"} sınırlıdır. Kast ve ağır kusurda, ayrıca kanunun sınırlamaya izin vermediği hâllerde bu sınır uygulanmaz.`);
     Mad("Gizlilik ve kişisel veriler");
     F("Taraflar birbirlerinin ticari bilgilerini gizli tutar. Bu yükümlülük Sözleşme bittikten sonra da sürer.");
     F("Müşteri’nin müşterilerine ait verilerde Müşteri veri sorumlusu, Ajans veri işleyendir. Ajans bu verileri yalnızca Müşteri’nin talimatıyla ve bu hizmet için işler, güvenliğini sağlar, bir ihlali öğrendiğinde gecikmeden bildirir.");
