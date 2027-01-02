@@ -1,5 +1,5 @@
 // Ayın içerik takvimi: videolar, kaydırmalı paylaşımlar ve hikâyeler hafta hafta. Dokununca pencerede oynar, sayfa sayfa çevrilir, metni okunur.
-// İçerik satırı (plan.mjs icerik): { id, t, saat, ad, ne, tur?: "video", video?, kapak?, gorsel?: [], hikaye?, metin?, yayin?: true (çıktı), hazir?: true (onaylı, sırada), taslak?: true (yeniden düzenleniyor) }
+// İçerik satırı (plan.mjs icerik): { id, t, saat, ad, ne, tur?: "video", video?, kapak?, gorsel?: [], hikaye?, metin?, yayin?: true (çıktı), hazir?: true (onaylı, sırada), taslak?: true (yeniden düzenleniyor), soru?: true (onaylı, `iste` sorusuna cevap gelince yayınlanır) }
 const ka = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), $ = (s, k = document) => k.querySelector(s), $$ = (s, k = document) => [...k.querySelectorAll(s)];
 const OK = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 
@@ -20,7 +20,7 @@ export function kaydirKur(kok, az) {
 export function takvimKur({ P, D, H, bugun, buHafta, icerik, odak, haftaAd, ekle, pzt, yaz, oyHtml, oyYollandi, az }) {
   const kutu = $("#tkv"), pen = document.createElement("dialog"); pen.className = "pen"; document.body.append(pen);
   const oy = (c) => (c.id && (D.oy[c.id]?.o || oyYollandi(c.id))) || "";
-  const hal = (c) => c.yayin ? ["y", "Yayınlandı"] : oy(c).startsWith("Değişsin") ? ["d", "Değişiklik istediniz"] : c.taslak ? ["d", "Yeniden düzenliyoruz"] : c.hazir ? ["h", "Sırada"] : !c.video && !c.gorsel?.length ? ["b", "Hazırlanıyor"] : oy(c) ? ["h", "Onayladınız"] : ["o", "Onayınızı bekliyor"];
+  const hal = (c) => c.yayin ? ["y", "Yayınlandı"] : oy(c).startsWith("Değişsin") ? ["d", "Değişiklik istediniz"] : c.taslak ? ["d", "Yeniden düzenliyoruz"] : c.hazir ? ["h", "Sırada"] : !c.video && !c.gorsel?.length ? ["b", "Hazırlanıyor"] : oy(c) ? ["h", "Onayladınız"] : c.soru ? ["o", "Cevabınızı bekliyor"] : ["o", "Onayınızı bekliyor"];
   const tur = (c) => c.tur === "video" ? "Video" : c.gorsel?.length > 1 ? `Kaydırmalı, ${c.gorsel.length} sayfa` : c.gorsel?.length ? "Tek kare" : "Paylaşım";
   const SUZ = [["Hepsi", () => true], ["Videolar", (c) => c.tur === "video"], ["Kaydırmalı", (c) => c.gorsel?.length > 1], ["Hikâyeler", (c) => c.hikaye]];
   const DUR = [["", "Hepsi"], ["y", "Yayınlanan"], ["h", "Sırada"], ["o", "Onayınızı bekleyen"], ["d", "Düzenlenen"], ["b", "Hazırlanan"]];

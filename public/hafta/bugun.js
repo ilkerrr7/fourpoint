@@ -9,7 +9,7 @@ const say = (n) => Math.round(n).toLocaleString("tr-TR"), tl = (n) => `${say(n)}
 const ekle = (t, n) => new Date(Date.parse(`${t}T12:00Z`) + n * 864e5).toISOString().slice(0, 10), yaz = (t, o) => new Intl.DateTimeFormat("tr-TR", { timeZone: "UTC", ...o }).format(new Date(`${t}T12:00Z`));
 const gunTr = (t) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(t)), saatTr = (t) => new Date(t).toLocaleTimeString("tr-TR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).replace(":", "."), gunAy = { day: "numeric", month: "long" };
 const TUR = { video: ["video", "videosu", "Reels"], story: ["hikâye", "hikâyesi", "Story"], post: ["paylaşım", "paylaşımı", "Post"] }, turu = (c) => TUR[c.tur] ?? TUR.post;
-const HAL = { y: "Yayında", h: "Yayına hazır", k: "Onayladınız", o: "Onayınızı bekliyor", d: "Yeniden düzenliyoruz", b: "Hazırlanıyor" };
+const HAL = { y: "Yayında", h: "Yayına hazır", k: "Onayladınız", o: "Onayınızı bekliyor", s: "Cevabınızı bekliyor", d: "Yeniden düzenliyoruz", b: "Hazırlanıyor" };
 
 /** Girişi açar: logo sahnesi kapaktan buraya taşınır. Sayfa HTML'i yazılır yazılmaz, sahne kurulmadan önce çağrılır. */
 export function bugunYeri() {
@@ -22,7 +22,7 @@ export function bugunYeri() {
 export function bugunKur({ P, Y, G, bugun, gonder, deneme, icerik = [], isler = () => [], butce = null, kayit = () => [], oy = () => "" }) {
   const yarin = ekle(bugun, 1), yapildi = (id) => Y.findLast((y) => y.tur === "is" && y.id === id)?.yapildi, C = icerik.length ? icerik : (G?.icerik ?? []), bizim = C === icerik;
   const bulunan = (c) => G?.paylasim?.find((x) => x.tur === turu(c)[2] && gunTr(x.t) === c.t && x.tur !== "Story");
-  const hal = (c) => { if (c.yayin || bulunan(c)) return "y"; if (!bizim) return c.durum === "planli" ? "h" : c.durum === "onayli" ? "k" : "o"; const o = oy(c.id) ?? ""; return o.startsWith("Değişsin") || c.taslak ? "d" : c.hazir ? "h" : !c.video && !c.gorsel?.length && !c.kapak ? "b" : o ? "k" : "o"; };
+  const hal = (c) => { if (c.yayin || bulunan(c)) return "y"; if (!bizim) return c.durum === "planli" ? "h" : c.durum === "onayli" ? "k" : "o"; const o = oy(c.id) ?? ""; return o.startsWith("Değişsin") || c.taslak ? "d" : c.hazir ? "h" : !c.video && !c.gorsel?.length && !c.kapak ? "b" : o ? "k" : c.soru ? "s" : "o"; };
   const gunu = (t) => (t === bugun ? "Bugün" : t === yarin ? "Yarın" : yaz(t, { day: "numeric", month: "long", weekday: "long" }));
   const icSatir = (c, gunlu) => { const h = hal(c), b = bulunan(c), r = c.kapak ?? c.gorsel?.[0]; return `<li>${r ? `<img src="${ka(r)}" alt="" loading="lazy">` : ""}<div><small>${[gunlu ? gunu(c.t) : "", c.saat].filter(Boolean).join(", ") || "Gün içinde"}</small><b>${ka(c.ad)}</b><em class="h-${h}">${HAL[h]}</em>${b?.link ? ` <a href="${ka(b.link)}" target="_blank" rel="noopener">Instagram’da açın</a>` : ""}</div></li>`; };
 
@@ -39,13 +39,13 @@ export function bugunKur({ P, Y, G, bugun, gonder, deneme, icerik = [], isler = 
   function ciz() {
     const B = C.filter((c) => c.t === bugun).sort((a, b) => (a.saat ?? "99").localeCompare(b.saat ?? "99")), S = C.filter((c) => c.t > bugun).sort((a, b) => `${a.t}${a.saat ?? ""}`.localeCompare(`${b.t}${b.saat ?? ""}`)), ilk = S[0], H = isler(bugun).filter((x) => x.id);
     const L = Y.filter((y) => y.tur === "sozlesme" || y.tur === "ajans"), imza = L.findLast((k, i) => k.tur === "sozlesme" && !L.slice(i + 1).some((y) => y.olay === "iptal" && y.no === k.v.no)), acik = gorunur(P) && !P.ucretsiz;
-    const bekler = bizim ? C.filter((c) => c.t >= bugun && c.t <= ekle(bugun, 14) && hal(c) === "o").length : 0, acil = acikAcil(acilOku(P, Y)).filter((x) => x.durum === "onayda").length;
+    const bekler = bizim ? C.filter((c) => c.t >= bugun && c.t <= ekle(bugun, 14) && "os".includes(hal(c))).length : 0, acil = acikAcil(acilOku(P, Y)).filter((x) => x.durum === "onayda").length;
     const git = [acil && [`${acil} acil isteğinize bakıp karar verin`, "#aciller"], butce && !butce.onayli && [`${butce.hafta} reklam bütçesini onaylayın`, "#butce"], bekler && [`${bekler} içerik için karar verin`, "#takvim"], acik && !imza && ["Sözleşmenizi okuyup imzalayın", "#sozlesme"], acik && imza && !seciliGun(Y) && ["Ödeme gününüzü seçin", "#odemegunu"]].filter(Boolean);
     const is = [...H.filter((x) => x.kim !== "biz"), ...(G?.istek ?? []).map((x) => ({ ...x, ne: x.son ? `İstediğimiz gün: ${yaz(x.son, gunAy)}` : "" })).map((x) => (x.son >= bugun ? { ...x, ne: `Son gün ${yaz(x.son, gunAy)}.` } : x))], isAcik = is.filter((x) => !yapildi(x.id)).length, toplam = git.length + isAcik;
     const biz = H.filter((x) => x.kim === "biz"), K = kayit().filter((k) => k.kim === "biz" && k.g <= bugun).slice(0, 3), R = G?.reklam;
     // Günün tek cümlesi
-    const cikan = B.find((c) => hal(c) === "y"), hazir = B.find((c) => "hk".includes(hal(c))), onay = B.find((c) => hal(c) === "o");
-    const baslik = cikan ? `Bugünün ${turu(cikan)[1]} yayında` : hazir ? `Bugün yeni ${turu(hazir)[0]} çıkıyor` : onay ? `Bugünün ${turu(onay)[1]} onayınızı bekliyor` : B.length ? `Bugünün ${turu(B[0])[1]} hazırlanıyor` : C.length ? "Bugün yeni paylaşım yok" : acik && !imza ? "Sözleşmeniz imzanızı bekliyor" : toplam ? "Bugün sizden bir cevap bekliyoruz" : "Bugün sizi bekleyen bir iş yok";
+    const cikan = B.find((c) => hal(c) === "y"), hazir = B.find((c) => "hk".includes(hal(c))), onay = B.find((c) => "os".includes(hal(c)));
+    const baslik = cikan ? `Bugünün ${turu(cikan)[1]} yayında` : hazir ? `Bugün yeni ${turu(hazir)[0]} çıkıyor` : onay ? `Bugünün ${turu(onay)[1]} ${hal(onay) === "s" ? "cevabınızı" : "onayınızı"} bekliyor` : B.length ? `Bugünün ${turu(B[0])[1]} hazırlanıyor` : C.length ? "Bugün yeni paylaşım yok" : acik && !imza ? "Sözleşmeniz imzanızı bekliyor" : toplam ? "Bugün sizden bir cevap bekliyoruz" : "Bugün sizi bekleyen bir iş yok";
     const konu = cikan ?? hazir ?? onay;
     $("#b-k").textContent = `${P.ad}, ${yaz(bugun, { day: "numeric", month: "long", weekday: "long" })}`; $("#b-b").textContent = baslik;
     $("#b-a").textContent = [konu ? `${konu.ad}${/[.?!…]$/.test(konu.ad) ? "" : "."}${konu.saat && !cikan ? ` Saat ${konu.saat}.` : ""}` : ilk ? `Sıradaki ${turu(ilk)[0]}: ${gunu(ilk.t).replace("Yarın", "yarın")}${ilk.saat ? `, saat ${ilk.saat}` : ""}.` : "", R ? { acik: "Reklamlarınız açık.", kapali: "Şu an açık reklamınız yok.", borc: "Reklamlarınız ödeme beklediği için durdu." }[R.durum] : "", toplam ? `Sizden ${toplam} cevap bekliyoruz.` : ""].filter(Boolean).join(" ");
