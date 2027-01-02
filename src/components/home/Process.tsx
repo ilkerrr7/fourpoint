@@ -33,7 +33,7 @@ const stepItem = {
 
 export function Process() {
   return (
-    <section className="py-section bg-surface border-t border-deep">
+    <section id="surec" className="py-section bg-surface border-t border-deep">
       <Container>
         <SectionHeading badge="Süreç" title="Nasıl çalışıyoruz?" description="Üç aşamada net bir süreç. Sürpriz yok, gizli adım yok." />
 

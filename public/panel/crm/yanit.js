@@ -5,8 +5,11 @@ import { ka, tl, say, goreli, zaman } from "../ortak.js";
 import { al, liste, yaz } from "./depo.js";
 import { formAc } from "./form.js";
 import { O, bugun, musteri, musteriler } from "./ortam.js";
-import { coz, sifrele } from "/rapor/veri.js";
+import { coz, ozet, sifrele } from "/rapor/veri.js";
+import { linkDurum, linkEylem, linkIste, linkKur, linkKodu } from "./baglanti.js";
 import { ODEME, belge, hesap, imzaAlani, kur, metinOzet, yazdir } from "/hafta/sozlesme-metin.js";
+
+import { ACIL_DURUM, acikAcil, acilOku } from "/hafta/aciller.js";
 
 const LINK = /\/hafta\?k=([a-z0-9]{16,40})/, ARA = 60_000;
 /** Müşterinin bütün sayfaları: [[bağlantının adı, kod]]. Haftalık planın yanında ayrı bir sözleşme sayfası olabilir; cevaplar hepsinden okunur. */
@@ -31,23 +34,38 @@ const kisaca = (y) => y.x.tur === "odemegunu" ? `Ayın ${Number(y.x.gun)}. gün�
   : y.x.tur === "sonuc" ? SONUC.filter(([k]) => y.x[k] != null).map(([k, ad]) => `${say(y.x[k])} ${ad}`).join(", ") : `${y.x.yapildi ? "Yaptı" : "İşareti kaldırdı"}: ${y.x.ad}`;
 
 /* ---------- sunucudan alma ---------- */
-let sonBakis = 0, sorun = false;
-async function bak() {
+let sonBakis = 0, sorun = false, yenile = () => {}, plan0 = 0;
+// Aciller: müşterinin ayrıca istediği işler. Plan dosyasındakiler ve buradan yazılanlar birleşir (hafta/aciller.js); deftere yazılmaz, her bakışta sayfalardan okunur.
+const PLAN = new Map(), ACIL = new Map(), acilAd = { ...ACIL_DURUM, onayda: "Müşterinin onayında" }, acikL = (ad) => acikAcil(ACIL.get(ad) ?? []);
+async function acilBak(K, AY) {
+  let yeniPlan = false; if (Date.now() - plan0 > 600_000) { yeniPlan = true; plan0 = Date.now(); await Promise.all([...K.keys()].map(async (k) => { try { const r = await fetch(`/hafta/v/${await ozet(k)}.json`, { cache: "no-store" }); if (r.ok) PLAN.set(k, JSON.parse(new TextDecoder().decode(await coz(k, await r.json())))); } catch { /* sonraki bakışta */ } })); }
+  const once = JSON.stringify([...ACIL]), M = new Map();
+  for (const [k, ad] of K) M.set(ad, [...(M.get(ad) ?? []), ...acilOku(PLAN.get(k), AY.get(k) ?? []).map((x) => ({ ...x, kod: k }))]);
+  ACIL.clear(); for (const [ad, L] of M) ACIL.set(ad, L);
+  if (yeniPlan || once !== JSON.stringify([...ACIL])) yenile();
+}
+/** Müşterinin sayfalarındaki plan dosyaları (ana sayfa önce). Panel açıkken on dakikada bir yenilenir. */
+export const sayfaPlan = (ad) => sayfalari(musteri(ad)).map(([, k]) => PLAN.get(k)).filter(Boolean);
+export const acikIstek = acikL;
+const acilYaz = async (kod, k) => { await post({ kod, ...(await sifrele(kod, { tur: "acil", ...k })) }); await bak(true); };
+async function bak(zorla) {
   if (!O.D) return;
+  linkIste(musteriler().flatMap((m) => sayfalari(m).map(([, k]) => k)));
   // Kullanıcı yazarken ekran yenilenmesin.
-  if (document.activeElement?.matches("#crm input,#crm textarea")) return;
+  if (!zorla && document.activeElement?.matches("#crm input,#crm textarea")) return;
   const K = new Map(musteriler().flatMap((m) => sayfalari(m).map(([, k]) => [k, m.ad])));
   if (!K.size) return;
   try {
     // Sunucu bir istekte en çok 40 sayfa okur.
-    const H = [...K.keys()], S = {}, gelen = []; for (let i = 0; i < H.length; i += 40) Object.assign(S, await post({ kodlar: H.slice(i, i + 40) }));
+    const H = [...K.keys()], S = {}, gelen = [], AY = new Map(); for (let i = 0; i < H.length; i += 40) Object.assign(S, await post({ kodlar: H.slice(i, i + 40) }));
     for (const [kod, ad] of K) for (const r of S[kod] ?? []) {
       const id = `y-${musteri(ad).kisa}-${r.id}`;
       if (al(id)) continue;
       const x = await coz(kod, r).then((b) => JSON.parse(new TextDecoder().decode(b))).catch(() => null);
+      if (x?.tur === "acil") AY.set(kod, [...(AY.get(kod) ?? []), { ...x, zaman: r.zaman }]);
       if (x && TUR[x.tur]) gelen.push({ id, tur: "yanit", m: ad, kod, zaman: r.zaman, x, goruldu: false });
     }
-    sorun = false; sonBakis = Date.now();
+    sorun = false; sonBakis = Date.now(); await acilBak(K, AY);
     for (const [i, y] of gelen.entries()) {
       if (y.x.tur === "is") for (const e of liste("etkinlik", (k) => k.kime === `m:${y.m}` && k.isid === y.x.id)) yaz({ ...e, durum: y.x.yapildi ? "yapildi" : "plan" }, true);
       yaz(y, i < gelen.length - 1);
@@ -96,25 +114,30 @@ const RAPOR = [
   { k: "yaptik", ad: "Ne yaptık?", tip: "uzun" }, { k: "gorduk", ad: "Ne gördük?", tip: "uzun" }, { k: "sirada", ad: "Önümüzdeki hafta", tip: "uzun" }, { k: "sizden", ad: "Müşteriden beklediğimiz", tip: "uzun" },
 ];
 
+export const yanitKur = (k, ciz) => { yenile = ciz; linkKur(k, ciz); };
+
 export default {
   k: "yanit", ad: "Müşteri cevapları",
   say: (m) => yeni(m.ad).length,
   ciz(m) {
     const kod = kodu(m);
     if (!kod) return `<div class="bosluk"><p>${ka(m.ad)} için dolduracağı bir haftalık plan sayfası henüz yok. Sayfa hazırlanıp bağlantılara eklenince cevapları burada görünür.</p></div>`;
-    const C = cevaplar(m.ad), A = C.filter((y) => y.x.tur !== "is"), isler = new Map(), R = raporlar(m.ad), sayfa = (k) => `https://fourpointmedya.com/hafta?k=${k}`, link = sayfa(kod), tek = (x) => (x.tur === "sozlesme" ? `s${x.v.no}` : x.tur), ilk = (x) => A.find((y) => tek(y.x) === tek(x));
+    const C = cevaplar(m.ad), A = C.filter((y) => y.x.tur !== "is"), isler = new Map(), R = raporlar(m.ad), sayfa = (k) => `https://fourpointmedya.com/hafta?k=${k}`, tek = (x) => (x.tur === "sozlesme" ? `s${x.v.no}` : x.tur), ilk = (x) => A.find((y) => tek(y.x) === tek(x));
     for (const y of C) if (y.x.tur === "is" && !isler.has(y.x.id)) isler.set(y.x.id, y);
     const yapilan = [...isler.values()].filter((y) => y.x.yapildi);
-    return `<div class="dugmeler yust"><button type="button" class="ana" data-is="kopya" data-metin="${ka(link)}">Müşteri linkini kopyala</button><a class="dug" href="${link}" target="_blank" rel="noopener">Sayfayı aç</a>${sayfalari(m).slice(1).map(([ad, k]) => `<button type="button" data-is="kopya" data-metin="${ka(sayfa(k))}">${ka(ad)} linkini kopyala</button>`).join("")}${yeni(m.ad).length ? `<button type="button" data-is="yanit-gor" data-m="${ka(m.ad)}">Hepsini gördüm</button>` : ""}${"Notification" in window && Notification.permission === "default" ? `<button type="button" data-is="yanit-izin">Bilgisayara bildirim gelsin</button>` : ""}<span class="sol">${sorun ? `<span class="kirmizi">Cevaplara ulaşılamadı, bir dakikaya yeniden bakılacak.</span>` : sonBakis ? "Panel açıkken dakikada bir bakılır." : "Cevaplara bakılıyor."}</span></div>
+    return `<div class="dugmeler yust">${yeni(m.ad).length ? `<button type="button" data-is="yanit-gor" data-m="${ka(m.ad)}">Hepsini gördüm</button>` : ""}${"Notification" in window && Notification.permission === "default" ? `<button type="button" data-is="yanit-izin">Bilgisayara bildirim gelsin</button>` : ""}<span class="sol">${sorun ? `<span class="kirmizi">Cevaplara ulaşılamadı, bir dakikaya yeniden bakılacak.</span>` : sonBakis ? "Panel açıkken dakikada bir bakılır." : "Cevaplara bakılıyor."}</span></div>
+    ${linkDurum(sayfalari(m), sayfa)}
+    <section><div class="bas"><h3>Aciller</h3><button type="button" data-is="acil-yeni" data-m="${ka(m.ad)}">İstek ekle</button></div>${acikL(m.ad).length ? `<ul class="ylis">${acikL(m.ad).map((k) => `<li><div class="bas"><h3>${ka(k.ad)}</h3><small>${k.geldi.length > 10 ? zaman(k.geldi) : goreli(k.geldi)}</small></div>${k.ne ? `<p>${ka(k.ne)}</p>` : ""}<p class="ynot">${acilAd[k.durum]}${k.not ? `. ${ka(k.not)}` : ""}</p><div class="dugmeler">${Object.keys(acilAd).slice(1).filter((d) => d !== k.durum).map((d) => `<button type="button"${d === "bitti" ? ` class="ana"` : ""} data-is="acil-durum" data-m="${ka(m.ad)}" data-id="${ka(k.id)}" data-durum="${d}">${{ yapiliyor: "Yapılıyor", onayda: "Onaya sunuldu", bitti: "Bitti" }[d]}</button>`).join("")}</div></li>`).join("")}</ul>` : `<p class="bos">Açık acil istek yok. Eklediğin istek müşterinin sayfasında en üstte görünür, bitince Kayıtlar’a geçer.</p>`}</section>
     <div class="ikilik"><section><h3>Gelen cevaplar</h3>${A.length ? `<ul class="ylis">${A.map((y) => kart(m, y, y === ilk(y.x))).join("")}</ul>` : `<p class="bos">Müşteri henüz cevap vermedi. Linki gönderdikten sonra seçtiği bütçe ve notu burada olur.</p>`}
     ${yapilan.length ? `<h3>Tamamladığı işler</h3><ul class="duz2">${yapilan.map((y) => `<li><span>${ka(y.x.ad)}</span><small>${goreli(y.zaman)}</small></li>`).join("")}</ul>` : ""}</section>
     <section><div class="bas"><h3>Müşteriye rapor</h3><button type="button" data-is="rapor-yeni" data-m="${ka(m.ad)}">Rapor yaz</button></div>${R.length ? `<ul class="ylis">${R.map((r) => `<li><div class="bas"><h3>${ka(r.baslik)}</h3><small>${r.gitti ? `Sayfasında, ${zaman(r.gitti)}` : r.onceki ? "Değişti, müşteride önceki hali var" : "Taslak, müşteri görmüyor"}</small></div><p>${ka(raporSayi(r).map(([a, d]) => `${a} ${d}`).join(", "))}</p><div class="dugmeler">${r.gitti ? "" : `<button type="button" class="ana" data-is="rapor-koy" data-id="${r.id}">Müşterinin sayfasına koy</button>`}<button type="button" data-is="kopya" data-metin="${ka(raporYazi(m, r))}">Metni kopyala</button><button type="button" data-is="rapor-duzenle" data-id="${r.id}">Düzenle</button></div></li>`).join("")}</ul>` : `<p class="bos">Reklam sayıları hazır gelir, sen ne yapıldığını yazarsın. Sayfasına koymadan müşteri görmez.</p>`}
     <div class="bas"><h3>Müşterinin kayıtları</h3><button type="button" data-is="kayit-yeni" data-m="${ka(m.ad)}">Yaptığımız işi yaz</button></div>${kayitlari(m.ad).length ? `<ul class="duz2">${kayitlari(m.ad).slice(0, 12).map((k) => `<li><span>${ka(k.ad)}</span><small>${zaman(k.zaman)}</small></li>`).join("")}</ul>` : `<p class="bos">Yazdığın iş, müşterinin sayfasındaki Kayıtlar sekmesine tarih ve saatiyle düşer. Cevaplar, imza ve ödeme kendiliğinden yazılır.</p>`}</section></div>`;
   },
   eylem: {
+    ...linkEylem,
     "yanit-gor": (b) => { const L = yeni(b.dataset.m); L.forEach((y, i) => yaz({ ...y, goruldu: true }, i < L.length - 1)); },
     "soz-oku": async (b) => {
-      const y = al(b.dataset.id), d = document.querySelector("#kutu"), saglam = (await metinOzet(y.x.v)) === y.x.ozet, B = belge(y.x.v, { musteri: { imza: y.x.imza, zaman: y.zaman }, ajans: y.ajans?.imza }, y.x.ozet);
+      const y = al(b.dataset.id), d = document.querySelector("#kutu"), saglam = (await metinOzet(y.x.v)) === y.x.ozet, B = belge(y.x.v, { musteri: { imza: y.x.imza, zaman: y.zaman }, ajans: y.ajans?.imza, kod: linkKodu(y.kod) }, y.x.ozet);
       d.innerHTML = `<div style="background:#fff;padding:20px">${saglam ? "" : `<p class="kirmizi">Metin, müşterinin imzaladığı özetle uyuşmuyor. Kullanmadan önce kontrol edin.</p>`}<div class="dugmeler"><button type="button" class="ana" data-y>Yazdır ya da PDF kaydet</button><button type="button" data-k>Kapat</button></div>${B}</div>`;
       d.querySelector("[data-y]").onclick = () => { d.close(); yazdir(B); }; d.querySelector("[data-k]").onclick = () => d.close(); d.showModal();
     },
@@ -131,6 +154,17 @@ export default {
     "yanit-izin": async (_, { yenile }) => { await Notification.requestPermission(); yenile(); },
     "yanit-sinir": (b) => { const y = al(b.dataset.id), m = musteri(y.m), id = `hedef-${m.kisa}`; yaz({ ...y, goruldu: true }, true); yaz({ kisi: null, ...al(id), id, tur: "hedef", m: m.ad, donem: haftalik(y.x) ? "hafta" : "ay", sinir: y.x.tutar, not: `Müşteri ${zaman(y.zaman)} haftalık plan sayfasından seçti. Onaysız artırılmaz.` }); },
     "yanit-sonuc": (b) => { const y = al(b.dataset.id), m = musteri(y.m), ay = ayi(y.x), id = `sonuc-${m.kisa}-${ay}`; yaz({ ...y, goruldu: true, islendi: true }, true); yaz({ ...al(id), id, tur: "sonuc", m: m.ad, ay, ...ayTopla(m.ad, ay) }); },
+    "acil-durum": async (b) => {
+      if (b.dataset.durum === "bitti" && !b.dataset.emin) { b.dataset.emin = 1; b.textContent = "Bitti, müşteri de görsün"; return; }
+      const k = acikL(b.dataset.m).find((x) => x.id === b.dataset.id); b.disabled = true; try { await acilYaz(k.kod, { id: k.id, ad: k.ad, ne: k.ne, durum: b.dataset.durum }); } catch { b.disabled = false; b.textContent = "Yazılamadı, yeniden dene"; }
+    },
+    "acil-yeni": (b) => {
+      const m = musteri(b.dataset.m), d = document.querySelector("#kutu"), kod = kodu(m);
+      d.innerHTML = `<form method="dialog"><h2>${ka(m.ad)}, acil istek</h2><p>Müşteri bunu sayfasının en üstünde görür.</p><label>Ne istedi?<input name="ad" maxlength="120" required></label><label>Kısa açıklama<textarea name="ne" maxlength="400" rows="3"></textarea></label><p role="status"></p><div class="dugmeler"><button type="button" class="vazgec">Vazgeç</button><button class="ana" type="submit">Panoya ekle</button></div></form>`;
+      const f = d.firstElementChild, s = d.querySelector("[role=status]"); d.querySelector(".vazgec").onclick = () => d.close();
+      f.onsubmit = async (e) => { e.preventDefault(); const ad = f.elements.ad.value.trim(), ne = f.elements.ne.value.trim(), g = f.querySelector("[type=submit]"); if (!ad) { s.textContent = "Ne istediğini yazın."; return; } g.disabled = true; try { await acilYaz(kod, { id: `c-${Date.now().toString(36)}`, ad, ne, durum: "geldi" }); d.close(); } catch { g.disabled = false; s.textContent = "Yazılamadı, yeniden deneyin."; } };
+      d.showModal();
+    },
     "kayit-yeni": (b) => {
       const m = musteri(b.dataset.m), d = document.querySelector("#kutu"), kod = kodu(m);
       d.innerHTML = `<form method="dialog"><h2>${ka(m.ad)}, kayıt</h2><p>Müşteri bunu sayfasında görür ve sonradan silinmez.</p><label>Ne yaptık?<input name="ad" maxlength="120" required></label><label>Kısa açıklama<textarea name="ne" maxlength="400" rows="3"></textarea></label><p role="status"></p><div class="dugmeler"><button type="button" class="vazgec">Vazgeç</button><button class="ana" type="submit">Müşterinin sayfasına yaz</button></div></form>`;
@@ -152,6 +186,6 @@ export default {
   },
   uyari: () => musteriler().flatMap((m) => {
     const Y = yeni(m.ad), A = Y.filter((y) => y.x.tur !== "is"), I = Y.filter((y) => y.x.tur === "is" && y.x.yapildi);
-    return [...A.map((y) => ({ o: 1.9, ad: m.ad, b: y.x.tur === "sozlesme" ? "Müşteri sözleşmeyi imzaladı" : y.x.tur === "odemegunu" ? "Müşteri ödeme gününü seçti" : y.x.tur === "butce" ? "Müşteri bütçe cevabı verdi" : "Müşteri haftanın sonucunu yazdı", a: kisaca(y), crm: 1 })), ...(I.length ? [{ o: 3, ad: m.ad, b: `Müşteri ${I.length} işi tamamladı`, a: I.map((y) => y.x.ad).join(", "), crm: 1 }] : [])];
+    return [...acikL(m.ad).map((k) => ({ o: 0.5, ad: m.ad, b: `Acil istek: ${k.ad}`, a: acilAd[k.durum], crm: 1 })), ...A.map((y) => ({ o: 1.9, ad: m.ad, b: y.x.tur === "sozlesme" ? "Müşteri sözleşmeyi imzaladı" : y.x.tur === "odemegunu" ? "Müşteri ödeme gününü seçti" : y.x.tur === "butce" ? "Müşteri bütçe cevabı verdi" : "Müşteri haftanın sonucunu yazdı", a: kisaca(y), crm: 1 })), ...(I.length ? [{ o: 3, ad: m.ad, b: `Müşteri ${I.length} işi tamamladı`, a: I.map((y) => y.x.ad).join(", "), crm: 1 }] : [])];
   }),
 };

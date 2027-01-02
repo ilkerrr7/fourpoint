@@ -1,8 +1,8 @@
 // Rapor sekmesi: bugüne kadar yapılan işler (P.yapilan) ve yazılı raporlar (P.rapor + CRM'den yazılanlar). Pakete dahil işlerin tam listesi de burada çizilir.
-// yapilan: { b, not, sayi: [[sayı, ad]], serit: [[resim, ad, içerik id]], L: [{ ad, is: [iş] }] }   dahil: [[konu, [iş]]]
+// yapilan: { b, not, sayi: [[sayı, ad]], serit: [[resim, ad, içerik id]], L: [{ ad, is: [iş] }] }   dahil: [[konu, [iş], amaç?]]
 // rapor: { t, baslik, sayi: [[ad, değer]], metin: [[başlık, yazı, { g?: Grafik3B verisi, tablo?: { bas: [], sat: [[]] }, L?: [madde] }]] }
 const ka = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), li = (L) => `<ul>${L.map((x) => `<li>${ka(x)}</li>`).join("")}</ul>`;
-const konu = (L) => `<div class="dhl">${L.map(([ad, is]) => `<article><h4>${ka(ad)}</h4>${li(is)}</article>`).join("")}</div>`;
+const konu = (L) => `<div class="dhl">${L.map(([ad, is, amac]) => `<article><h4>${ka(ad)}</h4>${amac ? `<p class="amc">${ka(amac)}</p>` : ""}${li(is)}</article>`).join("")}</div>`;
 /** Sözleşme bölümündeki "Pakette neler var?" listesi. */
 export const dahilHtml = (L) => konu(L);
 /** "Ne yaptık?" bölümünün içi. */

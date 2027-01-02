@@ -8,8 +8,8 @@ const yuv = (n) => Math.round(n * 100) / 100;
 export const ODEME = { kart6: "Kredi kartı, 6 taksit", kart3: "Kredi kartı, 3 taksit", kart1: "Kredi kartı, tek çekim", havale: "Havale veya EFT", aylik: "Her ay ayrı ödeme, havale veya EFT" };
 /** kart6 -> 6, kart1 -> 1, havale -> 0 */
 export const taksit = (o) => Number(/^kart(\d+)$/.exec(o)?.[1] ?? 0);
-/** Müşteriye açılan ödeme seçenekleri. Taksitte vade farkı yoktur, taksit yalnız 2 ve 3 ayda vardır. Ödeme sunucusu da yalnız bunları kabul eder. */
-export const odemeler = (S, ay) => (S.odemeler ?? ["kart6", "kart3", "kart1", "havale", ...(S.paket ? ["aylik"] : [])]).filter((k) => ODEME[k] && (ay > 1 || (taksit(k) < 2 && k !== "aylik")));
+/** Müşteriye açılan ödeme seçenekleri. Fiyat hepsinde aynıdır, taksit yalnız 2 ve 3 ayda vardır. Ödeme sunucusu da yalnız bunları kabul eder. */
+export const odemeler = (S, ay) => (S.odemeler ?? ["havale", "kart1", "kart3", "kart6", ...(S.paket ? ["aylik"] : [])]).filter((k) => ODEME[k] && (ay > 1 || (taksit(k) < 2 && k !== "aylik")));
 /** Süre seçiminin hesabı. `liste` paketin gerçek aylık ücretidir, sadakat indirimi (`sure`) yalnız onun üzerinden hesaplanır.
  *  `giris`: { fiyat, son, uzun } müşteriye özel ilk ay fiyatı, `son` gününe kadar geçerli. uzun: true ise 2 ve 3 ayda da ilk ay bu fiyattandır. KDV en son eklenir. */
 export function hesap(s, ay) {
@@ -19,12 +19,12 @@ export function hesap(s, ay) {
   return { ay, ind, pes, giris: g, kdvli, aylik, aylar, ara, kdv: yuv(toplam - ara), toplam, paket, ekstra: yuv(tek + her * ay), odemeler, gercek: yuv(s.liste * ay * (1 + s.kdv / 100)), /** Peşin indiriminden önceki toplam */ brut: yuv(toplam / (1 - pes / 100)), /** k. aydan sonra kalan ayların KDV dahil bedeli */ kalan: (k) => yuv(aylar.slice(k).reduce((a, b) => a + b, 0) * (1 + s.kdv / 100) + her * (ay - k)) };
 }
 
-/* ---------- şablonların ortak maddeleri. Yeni alanlar (paket, pesin, ekstra, odemeGunu) yoksa metin eskisiyle harfi harfine aynıdır. ---------- */
+/* ---------- şablonların ortak maddeleri. Yeni alanlar (paket, pesin, ekstra, odemeGunu, hizli) yoksa metin eskisiyle harfi harfine aynıdır. ---------- */
 const bedelT = (v, h, K) => { const t = taksit(v.odeme), A = v.odeme === "aylik"; return [["Paketin gerçek aylık ücreti", K(h.kdvli(v.liste || 0))],
   ...(v.paket ? [[`${h.ay} aylık devam paketi`, `${K(v.paket.tutar)}${h.gercek > v.paket.tutar ? `, sadakat indirimi ${K(yuv(h.gercek - v.paket.tutar))}` : ""}`]] : h.aylar.map((x, i) => [`${i + 1}. ay`, `${K(h.kdvli(x))}${i === 0 && h.giris != null ? ", Müşteri’ye özel giriş fiyatı" : h.ind ? `, %${h.ind} sadakat indirimli` : ""}`])),
   ...(v.ekstra ?? []).map((x) => [`Ekstra: ${x.ad}`, x.tur === "ay" ? `${K(x.tutar)} x ${h.ay} ay` : `${K(x.tutar)}, tek seferlik`]), ...(h.pes ? [[`Peşin ödeme indirimi (%${h.pes})`, K(yuv(h.brut - h.toplam))]] : []),
   ["Ödenecek toplam", K(h.toplam)], [`Toplamın içindeki KDV (%${v.kdv})`, K(h.kdv)], ["Ödeme", A ? `${ODEME.aylik}: ${h.odemeler.map((o) => `${o.ay}. ay ${K(o.tutar)}`).join(", ")}` : t > 1 ? `${ODEME[v.odeme]}, taksit başına ${K(yuv(h.toplam / t))}` : ODEME[v.odeme]]]; };
-const gunMad = (v) => (v.odemeGunu ? `Bedel, Müşteri’nin seçtiği ödeme gününde${v.odeme === "aylik" ? ", her ay" : ""} ödenir (ayın ${v.odemeGunu}. günü).${v.paket ? " İlk ödeme, önceki sözleşmenin süresi dolduktan sonraki ilk ödeme günündedir." : ""}` : v.odeme === "aylik" ? "İlk ayın bedeli imzadan sonra 3 iş günü içinde, sonraki ayların bedeli o ayın ilk 3 iş günü içinde ödenir." : "Bedel, imzadan sonra 3 iş günü içinde ödenir.");
+const gunMad = (v) => (v.odemeGunu ? `Bedel, Müşteri’nin seçtiği ödeme gününde${v.odeme === "aylik" ? ", her ay" : ""} ödenir (ayın ${v.odemeGunu}. günü).${v.paket ? " İlk ödeme, önceki sözleşmenin süresi dolduktan sonraki ilk ödeme günündedir." : ""}` : v.odeme === "aylik" ? `İlk ayın bedeli ${v.hizli ? "imza günü" : "imzadan sonra 3 iş günü içinde"}, sonraki ayların bedeli o ayın ilk 3 iş günü içinde ödenir.` : v.hizli ? "Bedel, imza günü ödenir." : "Bedel, imzadan sonra 3 iş günü içinde ödenir.");
 const yurur = (v) => `Sözleşme, iki tarafın imzası ve ${v.odeme === "aylik" ? "ilk ayın bedelinin" : "bedelin"} ödenmesiyle yürürlüğe girer. Kartla taksitli ödemede bedel, kart işleminin yapıldığı gün ödenmiş sayılır.`;
 const baslar = (v, n) => `Hizmet ${v.paket ? "önceki sözleşmenin bittiği gün, arada boşluk varsa ödeme günü" : "ödeme günü"} başlar ve ${n} ay sürer. Kendiliğinden yenilenmez; devam etmek için yeni sözleşme yapılır.`;
 function ekstraMad(v, F, L) {
@@ -60,11 +60,11 @@ const SABLON = {
     F("Her ayın iş listesi bu Sözleşme’nin Ek 1’indedir. Müşteri listeyi imzadan önce ay ay onaylamıştır.");
     if (v.aylar.some((a) => a.ek?.length)) F("Ek 1’de bir ay için “eklenen” olarak yazılan hizmetler, o aydan sözleşmenin sonuna kadar ilk ayın hizmetlerine ek olarak verilir. Bunlar için ayrıca ücret alınmaz.");
     if (v.sinirsiz) {
-      F("Instagram, Facebook ve Google için gereken reklam, paylaşım, hikâye, video kurgusu ve profil işlerinde adet sınırı yoktur. Ek 1’deki haftalık sayılar en az verilecek olandır. Ne kadar fazlasının gerektiğini taraflar her hafta plan sayfasında birlikte belirler, işler bu sırayla hazırlanır.");
-      F("Adet sınırının olmaması çekimi, reklam bütçesini ve üçüncü kişilere ödenen ücretleri (oyuncu, mekân, lisans, alan adı gibi) kapsamaz. Instagram, Facebook ve Google dışındaki işler, fiyatı önceden yazılı bildirilip Müşteri onaylarsa ayrıca yapılır. Her iş için iki düzeltme hakkı vardır.");
+      F(`Instagram, Facebook ve Google için gereken reklam, paylaşım, hikâye, video kurgusu ve profil işlerinde adet sınırı yoktur. ${v.havuz ? "Her iş kendi amacına göre yürür. Ne kadarının gerektiğini taraflar her hafta plan sayfasında birlikte belirler. Ajans Sözleşme süresi boyunca bu amaç için çalışır, sonuç vermeyen işi yeniler." : "Ek 1’deki haftalık sayılar en az verilecek olandır. Ne kadar fazlasının gerektiğini taraflar her hafta plan sayfasında birlikte belirler, işler bu sırayla hazırlanır."}`);
+      F(`Adet sınırının olmaması ${v.havuz ? "" : "çekimi, "}reklam bütçesini ve üçüncü kişilere ödenen ücretleri (oyuncu, mekân, lisans, alan adı gibi) kapsamaz. Instagram, Facebook ve Google dışındaki işler, fiyatı önceden yazılı bildirilip Müşteri onaylarsa ayrıca yapılır. Her iş için iki düzeltme hakkı vardır.`);
     } else F("Listede olmayan işler, fiyatı önceden yazılı bildirilip Müşteri onaylarsa ayrıca yapılır. Her iş için iki düzeltme hakkı vardır.");
     ekstraMad(v, F, L);
-    F("Çekimi Müşteri yapar. Ajans ne çekileceğini yazar, gelen görüntüyü kurgular ve yayına hazırlar.");
+    F(v.havuz ? "Görüntüler taraflara açık ortak bir havuzda toplanır. Ajans neyin çekilmesi gerektiğini yazar. Çekimi kimin yapacağı plan sayfasında birlikte kararlaştırılır, Müşteri’den ya da Ajans’tan gelen görüntü için ayrıca ücret alınmaz. Ajans havuzdaki görüntüleri kurgular ve yayına hazırlar." : "Çekimi Müşteri yapar. Ajans ne çekileceğini yazar, gelen görüntüyü kurgular ve yayına hazırlar.");
     Mad("Çalışma düzeni");
     F("Plan haftalık yürür. Ajans gelecek haftanın bütçe önerisini ve içeriklerini her cuma Müşteri’nin plan sayfasına koyar. Müşteri sayfadan ya da WhatsApp’tan onaylar.");
     F("Ajans, Müşteri’nin onayı olmadan Müşteri adına içerik, reklam veya yorum yanıtı yayınlamaz.");
@@ -251,11 +251,11 @@ export function imzaAlani(kutu, degisti = () => {}) {
 const STIL = `<style>.blg{background:#fff;color:#0B1424;font-size:15px;line-height:1.55}.blg h3{font-size:22px;line-height:1.25;margin:0 0 4px}.blg h4{font-size:16px;font-weight:600;margin:22px 0 6px}.blg .f{display:grid;grid-template-columns:44px minmax(0,1fr);margin:5px 0}.blg .f span{color:#1F63E6;font-weight:500}.blg p{margin:6px 0}.blg ul{list-style:disc;padding:0 0 0 62px;margin:4px 0}.blg table{color:#0B1424;display:table;table-layout:fixed;width:100%;border-collapse:collapse;margin:10px 0}.blg td,.blg th{border:1px solid #C5CCD6;padding:7px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere;font-weight:400}.blg th{font-weight:600}.blg .iki td:first-child{width:36%}.blg .im{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:28px;break-inside:avoid}.blg .im>div{border-top:2px solid #0B1424;padding-top:8px}.blg .im svg{display:block;width:100%;max-width:280px;height:auto}.blg .oz{font-size:14px;color:#4A5568;overflow-wrap:anywhere}@media(max-width:560px){.blg ul{padding-left:22px}.blg .f{grid-template-columns:38px minmax(0,1fr)}.blg .im{gap:16px}}
 #baski{display:none}@media print{body.baski>*:not(#baski){display:none!important}body.baski{padding:0!important;background:#fff!important}body.baski #baski{display:block}.blg{font-size:10.5pt}.blg h4{break-after:avoid}.blg tr{break-inside:avoid}@page{margin:16mm}}</style>`;
 const zamanYaz = (z) => new Date(z).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
-/** `im.musteri` ve `im.ajans`: { imza, zaman, ad } */
+/** `im.musteri` ve `im.ajans`: { imza, zaman, ad }. `im.kod`: müşterinin link kodu, imzalanan metne ve özetine girmez. */
 export function belge(v, im = {}, ozet = "") {
   const sat = (x, t) => `<tr>${x.map((y) => `<${t}>${ka(y)}</${t}>`).join("")}</tr>`;
   const ic = bloklar(v).map(([t, a, b]) => t === "h" ? `<h4>${ka(a)}</h4>` : t === "ek" ? `<h3 style="margin-top:32px">${ka(a)}</h3>` : t === "f" ? `<div class="f"><span>${a}</span><div>${ka(b)}</div></div>` : t === "l" ? `<ul>${a.map((x) => `<li>${ka(x)}</li>`).join("")}</ul>` : t === "p" ? `<p>${ka(a)}</p>` : `<table${b ? "" : ' class="iki"'}>${a.map((x, i) => sat(x, b && !i ? "th" : "td")).join("")}</table>`).join("");
   const kim = (ad, kisi, i) => `<div><b>${ad}</b><p>${ka(kisi)}</p>${i ? `${imzaSvg(i.imza)}<p class="oz">${zamanYaz(i.zaman)}</p>` : `<p class="oz">Henüz imzalanmadı</p>`}</div>`;
-  return `${STIL}<article class="blg"><h3>Hizmet sözleşmesi</h3><p class="oz">Sözleşme no ${ka(v.no)}, ${gunYaz(v.gun)}</p>${ic}<div class="im">${kim("Ajans", v.ajans.yetkili, im.ajans)}${kim("Müşteri", v.musteri.yetkili, im.musteri)}</div>${ozet ? `<p class="oz" style="margin-top:20px">Belge özeti (SHA-256): ${ozet}</p>` : ""}</article>`;
+  return `${STIL}<article class="blg"><h3>Hizmet sözleşmesi</h3><p class="oz">Sözleşme no ${ka(v.no)}, ${gunYaz(v.gun)}${im.kod ? `. Müşteri kodu ${ka(im.kod)}` : ""}</p>${ic}<div class="im">${kim("Ajans", v.ajans.yetkili, im.ajans)}${kim("Müşteri", v.musteri.yetkili, im.musteri)}</div>${ozet ? `<p class="oz" style="margin-top:20px">Belge özeti (SHA-256): ${ozet}</p>` : ""}</article>`;
 }
 export function yazdir(ic) { let b = document.getElementById("baski"); if (!b) { b = document.createElement("div"); b.id = "baski"; document.body.append(b); } b.innerHTML = ic; document.body.classList.add("baski"); print(); document.body.classList.remove("baski"); }

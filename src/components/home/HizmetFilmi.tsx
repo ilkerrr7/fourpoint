@@ -1,25 +1,26 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { HIZMET_RENGI, type SimgeAdi } from "../../../araclar/bomonti-ada/platform";
+import type { CSSProperties, ReactNode } from "react";
+import type { SimgeAdi } from "../../../araclar/bomonti-ada/platform";
 import { Simge } from "./Simge";
 import "./hizmet-filmi.css";
 
 /**
- * "Nasıl işliyor?": hizmeti dört kısa sahnede gösteren çizgi film. Sahneler
- * kendi ilerler, dokununca sıradakine geçer. Cümleler src/lib/hizmetler.ts'deki
- * işin özetidir; ekrandaki kişi ve mesajlar temsilidir, rakam yazılmaz.
- * Hareketler hizmet-filmi.css'te: f-gel belirir, f-pat zıplayarak açılır,
- * f-bas parmak dokunur, f-dol çubuk büyür, f-yol yoldan akar.
+ * Hizmet anlatımının sahneleri (HizmetDetayi.tsx). Her hizmette sıra aynıdır:
+ * önce "bu yoksa", sonra lib/hizmetler.ts'deki `yapiyoruz` maddelerinin her
+ * birine bir sahne, en sonda teslim. Madde eklenince buraya sahnesi de eklenir.
+ * `yazi` hem başlıktır hem seslendirilir. Zamanı kaydırma ilerletir; hareketler
+ * hizmet-filmi.css'tedir: f-gel belirir, f-pat zıplayarak açılır, f-bas parmak
+ * dokunur, f-dol çubuk büyür, f-yol yoldan akar. Ekrandaki kişi ve mesajlar
+ * temsilidir, rakam yazılmaz.
  */
 
-const SURE = 4600;
 const LACIVERT = "#0B1424";
 const GRI = "#DCD6CA";
 const SOLUK = "#EDE9E0";
 
-type Renk = { renk: string; acik: string };
-type Sahne = { yazi: string; ciz: (r: Renk) => ReactNode };
+export type Renk = { renk: string; acik: string };
+export type Sahne = { yazi: string; ciz: (r: Renk) => ReactNode };
 
 const ge = (s: number, ek?: CSSProperties): CSSProperties => ({ animationDelay: `${s}s`, ...ek });
 /** Kendi ortasından büyüyen parça */
@@ -127,8 +128,8 @@ const gonderi = (yazi: string, pl: SimgeAdi, dugme: string, cevap: string, oynat
     <>
       <Telefon x={56} y={12} w={104}>
         <Simge ad={pl} b={18} x={66} y={23} />
-        <Cizgi x={89} y={25} w={42} />
-        <Yazi x={89} y={41} b={8} kalin={500} renk="#45505F">Reklam</Yazi>
+        <Yazi x={89} y={31} b={9}>isletmeniz</Yazi>
+        <Yazi x={89} y={41} b={8} kalin={500} renk="#45505F">Sponsorlu</Yazi>
         <g className="f-gel" style={ge(0.3)}>
           <Resim x={66} y={48} w={84} h={78} {...r} oynat={oynat} />
         </g>
@@ -143,7 +144,7 @@ const gonderi = (yazi: string, pl: SimgeAdi, dugme: string, cevap: string, oynat
         <Kart x={190} y={70} w={118} h={54} />
         <Simge ad={pl} b={22} x={199} y={79} />
         <Yazi x={227} y={94} b={11}>{cevap}</Yazi>
-        <Cizgi x={200} y={109} w={84} />
+        <Yazi x={200} y={115} b={9} kalin={500} renk="#45505F">isletmeniz · şimdi</Yazi>
       </g>
       <Tik x={304} y={72} s={3} renk="#1E8040" />
     </>
@@ -195,8 +196,8 @@ const arama = (yazi: string, pl: SimgeAdi, soru: string, siz: boolean): Sahne =>
               <Yazi x={80} y={80.5 + i * 44} renk={biz ? "#fff" : LACIVERT}>{biz ? "Sizin işletmeniz" : "Rakibiniz"}</Yazi>
             ) : (
               <>
-                <Cizgi x={80} y={68 + i * 44} w={110} h={7} />
-                <Cizgi x={80} y={81 + i * 44} w={160} h={5} renk={SOLUK} />
+                <Yazi x={80} y={75 + i * 44} b={10.5}>{i === 1 ? "Semtinizdeki kuaförler" : "Saç bakımı rehberi"}</Yazi>
+                <Yazi x={80} y={88 + i * 44} b={9} kalin={500} renk="#45505F">{i === 1 ? "rehber · liste" : "blog · yazı"}</Yazi>
               </>
             )}
           </g>
@@ -411,13 +412,13 @@ const site = (yazi: string): Sahne => ({
       <path d="M22 34a12 12 0 0 1 12-12h164a12 12 0 0 1 12 12v8H22z" fill={LACIVERT} />
       {["#C4674A", "#E3AE4B", "#5FAE8B"].map((c, i) => <circle key={c} cx={36 + i * 10} cy="32" r="3" fill={c} />)}
       <g className="f-pat" style={orta(116, 78, 0.4)}><Resim x={32} y={52} w={168} h={54} {...r} /></g>
-      <g className="f-pat" style={orta(70, 128, 0.9)}><Cizgi x={32} y={116} w={92} h={9} /><Cizgi x={32} y={132} w={70} /></g>
+      <g className="f-pat" style={orta(70, 128, 0.9)}><Yazi x={32} y={126}>Cilt bakımı</Yazi><Yazi x={32} y={139} b={9} kalin={500} renk="#45505F">Bugün randevu var</Yazi></g>
       <g className="f-pat" style={orta(166, 128, 1.3)}><rect x="134" y="114" width="66" height="24" rx="8" fill={r.renk} /><Yazi x={167} y={130} b={10.5} orta renk="#fff">Yazın</Yazi></g>
       <g className="f-pat" style={orta(112, 152, 1.7)}>{[0, 1, 2].map((i) => <rect key={i} x={32 + i * 58} y="146" width="52" height="14" rx="5" fill={r.acik} />)}</g>
       <g className="f-kay" style={ge(2.2)}>
         <Telefon x={226} y={26} w={74} h={140}>
           <Resim x={235} y={38} w={56} h={42} {...r} />
-          <Cizgi x={235} y={88} w={50} /><Cizgi x={235} y={99} w={36} />
+          <Yazi x={235} y={94} b={9}>Cilt bakımı</Yazi><Yazi x={235} y={105} b={7.5} kalin={500} renk="#45505F">Bugün randevu</Yazi>
           <rect x="235" y="113" width="56" height="18" rx="6" fill={r.renk} />
           <rect x="235" y="136" width="56" height="18" rx="6" fill="#25D366" />
         </Telefon>
@@ -495,7 +496,7 @@ const magaza = (yazi: string): Sahne => ({
       {[0, 1, 2, 3].map((i) => (
         <g key={i} className="f-gel" style={ge(0.2 + i * 0.2)}>
           <Resim x={26 + (i % 2) * 55} y={32 + Math.floor(i / 2) * 66} w={49} h={40} {...r} />
-          <Cizgi x={26 + (i % 2) * 55} y={78 + Math.floor(i / 2) * 66} w={38} />
+          <Yazi x={26 + (i % 2) * 55} y={84 + Math.floor(i / 2) * 66} b={8.5} kalin={500}>{["Gömlek", "Çanta", "Kazak", "Şapka"][i]}</Yazi>
         </g>
       ))}
       <Parmak x={106} y={54} s={1} />
@@ -518,7 +519,7 @@ const uzak = (yazi: string): Sahne => ({
       <Kart x={30} y={28} w={128} h={130} />
       <path d="M30 40a12 12 0 0 1 12-12h104a12 12 0 0 1 12 12v6H30z" fill={LACIVERT} />
       <Resim x={42} y={56} w={104} h={58} {...r} />
-      <Cizgi x={42} y={122} w={70} /><rect x="42" y="134" width="54" height="15" rx="6" fill={r.renk} />
+      <Yazi x={42} y={128} b={10.5}>Keten gömlek</Yazi><rect x="42" y="134" width="66" height="17" rx="6" fill={r.renk} /><Yazi x={75} y={146} b={9} orta renk="#fff">Sepete ekle</Yazi>
       <g className="f-git" style={ge(0.9)}>
         <Kisi x={190} y={104} b={2} renk="#E3AE4B" />
         <g className="f-gel" style={ge(0.3)}><Kart x={186} y={62} w={92} h={28} r={14} /><Yazi x={232} y={80} b={11} orta>Sonra bakarım</Yazi></g>
@@ -527,153 +528,349 @@ const uzak = (yazi: string): Sahne => ({
   ),
 });
 
-const TABLO = ["Ad ve telefon", "Ad ve telefon ", "Ad ve telefon  "];
-const FILM: Record<string, Sahne[]> = {
+/** Kalp yağar, takvim boş kalır */
+const begeni = (yazi: string, pl: SimgeAdi): Sahne => ({
+  yazi,
+  ciz: (r) => (
+    <>
+      <Telefon x={40} y={12} w={104}>
+        <Simge ad={pl} b={18} x={50} y={23} />
+        <Yazi x={73} y={36} b={9}>isletmeniz</Yazi>
+        <Yazi x={50} y={156} b={8.5} kalin={500} renk="#45505F">Beğeni · Yorum · Kaydet</Yazi>
+        <Resim x={50} y={48} w={84} h={92} {...r} />
+      </Telefon>
+      {[[66, 120], [96, 96], [122, 124], [82, 70], [118, 64]].map(([x, y], i) => (
+        <path key={x} className="f-pat" style={orta(x, y, 0.3 + i * 0.3)} d={`M${x} ${y + 9}c-15-9-13-22-4-21 2 0 4 2 4 4 0-2 2-4 4-4 9-1 11 12-4 21z`} fill="#fff" stroke={r.renk} strokeWidth="2.5" />
+      ))}
+      <g className="f-gel" style={ge(1.9)}>
+        <Kart x={178} y={34} w={120} h={124} />
+        <path d="M178 46a12 12 0 0 1 12-12h96a12 12 0 0 1 12 12v12H178z" fill="#8A8E98" />
+        {Array.from({ length: 9 }, (_, i) => <rect key={i} x={188 + (i % 3) * 35} y={66 + Math.floor(i / 3) * 22} width="30" height="17" rx="5" fill={SOLUK} />)}
+      </g>
+      <g className="f-pat" style={orta(238, 145, 2.6)}><Yazi x={238} y={149} orta renk="#A34F37">Randevu yok</Yazi></g>
+    </>
+  ),
+});
+/** Ölçüm yok: hareketler soru işaretine gider */
+const bilinmez = (yazi: string, olaylar: string[]): Sahne => ({
+  yazi,
+  ciz: ({ acik }) => {
+    const ar = 132 / olaylar.length;
+    return (
+      <>
+        <Kart x={18} y={20} w={116} h={156} />
+        <path d="M18 32a12 12 0 0 1 12-12h92a12 12 0 0 1 12 12v4H18z" fill="#8A8E98" />
+        {olaylar.map((t, i) => {
+          const y = 42 + i * ar, oy = y + (ar - 7) / 2;
+          return (
+            <g key={t}>
+              <rect x="28" y={y} width="96" height={ar - 7} rx="8" fill={acik} />
+              <Yazi x={76} y={oy + 4} b={11} orta>{t}</Yazi>
+              <circle className="f-yol" r="5.5" fill="#8A8E98" style={ge(0.3 + i * 0.5, { offsetPath: `path("M134 ${oy}C180 ${oy} 170 98 216 98")` })} />
+            </g>
+          );
+        })}
+        <circle cx="254" cy="98" r="40" fill="#fff" stroke="#8A8E98" strokeWidth="4" strokeDasharray="7 8" />
+        <g className="f-pat" style={orta(254, 98, 1.9)}><Yazi x={254} y={115} b={48} orta renk="#A34F37">?</Yazi></g>
+      </>
+    );
+  },
+});
+/** Yorulan reklam kalkar, yenisi gelir */
+const degis = (yazi: string, eski: string, yeniAd: string): Sahne => ({
+  yazi,
+  ciz: (r) => (
+    <>
+      <g className="f-son" style={orta(100, 100, 1.1)}>
+        <Kart x={46} y={28} w={108} h={140} />
+        <Resim x={56} y={38} w={88} h={84} renk="#8A8E98" acik={SOLUK} />
+        <Yazi x={100} y={146} orta renk="#A34F37">{eski}</Yazi>
+      </g>
+      <path className="f-ciz" style={ge(1.5)} pathLength="1" d="M146 40C168 14 190 14 206 32" fill="none" stroke={r.renk} strokeWidth="4" strokeLinecap="round" />
+      <g className="f-pat" style={orta(226, 100, 2)}>
+        <Kart x={172} y={28} w={108} h={140} />
+        <Resim x={182} y={38} w={88} h={84} {...r} oynat />
+        <Yazi x={226} y={146} orta>{yeniAd}</Yazi>
+      </g>
+      <Tik x={280} y={30} s={2.8} renk="#1E8040" />
+    </>
+  ),
+});
+/** Listenizdeki kişilerden benzerleri bulunur */
+const benzer = (yazi: string): Sahne => ({
+  yazi,
+  ciz: ({ renk }) => (
+    <>
+      <Kart x={16} y={24} w={92} h={150} />
+      <Yazi x={62} y={44} b={11} orta>Listeniz</Yazi>
+      {[0, 1, 2].map((i) => <g key={i} className="f-gel" style={ge(0.2 + i * 0.25)}><Kisi x={38} y={54 + i * 38} renk={renk} /><Yazi x={54} y={74 + i * 38} b={9.5} kalin={500}>{["Ayşe", "Mehmet", "Elif"][i]}</Yazi></g>)}
+      <path className="f-ciz" style={ge(1.1)} pathLength="1" d="M114 98h34M140 89l9 9-9 9" fill="none" stroke={renk} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      {Array.from({ length: 12 }, (_, i) => {
+        const x = 180 + (i % 4) * 37, y = 30 + Math.floor(i / 3.99) * 50;
+        return <g key={i} className="f-pat" style={orta(x, y + 14, 1.6 + i * 0.14)}><Kisi x={x} y={y} b={1.15} renk={renk} /></g>;
+      })}
+    </>
+  ),
+});
+/** Mesai saatinde bütçe açık, gece kısık */
+const saatler = (yazi: string): Sahne => ({
+  yazi,
+  ciz: ({ renk }) => (
+    <>
+      <Kart x={20} y={16} w={280} h={164} />
+      {Array.from({ length: 12 }, (_, i) => {
+        const gun = i > 2 && i < 9, h = gun ? 62 + (i % 3) * 12 : 16, x = 32 + i * 21.6;
+        return <rect key={i} className="f-dol2" style={ge(0.3 + i * 0.14, { transformOrigin: `${x}px 146px` })} x={x} y={146 - h} width="15" height={h} rx="5" fill={gun ? renk : "#C9CED8"} />;
+      })}
+      <g className="f-pat" style={orta(160, 42, 1.9)}><circle cx="160" cy="40" r="11" fill="#E3AE4B" /></g>
+      <g className="f-pat" style={orta(54, 106, 2.3)}><path d="M58 96a11 11 0 1 0 9 16 9.500 9.500 0 0 1-9-16z" fill={LACIVERT} /></g>
+      <Yazi x={54} y={166} b={11} orta>Gece</Yazi><Yazi x={160} y={166} b={11} orta>Mesai</Yazi><Yazi x={266} y={166} b={11} orta>Gece</Yazi>
+    </>
+  ),
+});
+/** Profil vitrini: dolu iken düzenli, değilken aylar önce bırakılmış */
+const vitrin = (yazi: string, pl: SimgeAdi, dolu: boolean): Sahne => ({
+  yazi,
+  ciz: (r) => (
+    <>
+      <Kart x={56} y={10} w={208} h={176} r={16} />
+      <Simge ad={pl} b={34} x={68} y={19} renk={dolu ? undefined : "#8A8E98"} />
+      <Yazi x={112} y={34}>isletmeniz</Yazi><Yazi x={112} y={49} b={9.5} kalin={500} renk="#45505F">{dolu ? "Randevu için yazın · Şişli" : "Biyografi yok"}</Yazi>
+      {[0, 1, 2, 3].map((i) => <circle key={i} className={dolu ? "f-pat" : undefined} style={orta(84 + i * 32, 73, 0.3 + i * 0.2)} cx={84 + i * 32} cy="73" r="11" fill={dolu ? r.acik : SOLUK} stroke={dolu ? r.renk : GRI} strokeWidth="2.5" />)}
+      {Array.from({ length: 6 }, (_, i) => {
+        const x = 68 + (i % 3) * 62, y = 92 + Math.floor(i / 3) * 46;
+        return <g key={i} className={dolu ? "f-pat" : "f-ele"} style={orta(x + 29, y + 20, 1 + i * 0.25)}><Resim x={x} y={y} w={58} h={42} renk={dolu ? r.renk : "#8A8E98"} acik={dolu ? r.acik : SOLUK} oynat={i === 1} /></g>;
+      })}
+      {dolu ? <Tik x={262} y={16} s={2.8} renk="#1E8040" /> : (
+        <g className="f-pat" style={orta(160, 120, 2)}><rect x="84" y="102" width="152" height="34" rx="12" fill={LACIVERT} /><Yazi x={160} y={123} b={11.5} orta renk="#fff">Son paylaşım aylar önce</Yazi></g>
+      )}
+    </>
+  ),
+});
+/** QR okutulur, yorum gelir, yanıt yazılır */
+const yorum = (yazi: string): Sahne => ({
+  yazi,
+  ciz: ({ renk }) => (
+    <>
+      <Kart x={20} y={40} w={92} h={112} />
+      {Array.from({ length: 25 }, (_, i) => (i * 7 + Math.floor(i / 5) * 3) % 4 === 0 || [0, 4, 20].includes(i) ? <rect key={i} x={32 + (i % 5) * 14} y={52 + Math.floor(i / 5) * 14} width="12" height="12" rx="2" fill={LACIVERT} /> : null)}
+      <Yazi x={66} y={141} b={10.5} orta>Bizi yorumla</Yazi>
+      <path className="f-ciz" style={ge(0.7)} pathLength="1" d="M116 96h20" stroke={renk} strokeWidth="4" strokeLinecap="round" />
+      <g className="f-gel" style={ge(1)}>
+        <Kart x={144} y={28} w={158} h={80} />
+        <Kisi x={164} y={38} renk={renk} /><Yazi x={184} y={56} b={11}>Müşteriniz</Yazi>
+        <Yazi x={156} y={98} b={10} kalin={500}>İlgili ve temizdi.</Yazi>
+      </g>
+      {[0, 1, 2, 3, 4].map((i) => <path key={i} className="f-pat" style={orta(164 + i * 23, 74, 1.4 + i * 0.22)} transform={`translate(${153 + i * 23} 63)`} d="M11 0l3.300 7.200 7.700.9-5.700 5.300 1.500 7.700L11 17.300l-6.800 3.800 1.500-7.700L0 8.100l7.700-.9z" fill="#E3AE4B" />)}
+      <g className="f-pat" style={orta(290, 130, 3)}><rect x="172" y="120" width="130" height="34" rx="12" fill={renk} /><Yazi x={237} y={141} b={11} orta renk="#fff">Teşekkür ederiz!</Yazi></g>
+    </>
+  ),
+});
+/** Sayfa açılmaz, kişi gider */
+const yavas = (yazi: string): Sahne => ({
+  yazi,
+  ciz: () => (
+    <>
+      <path d="M0 166h320v30H0z" fill={LACIVERT} opacity="0.08" />
+      <Telefon x={54} y={12} w={96} h={156}>
+        <rect x="66" y="28" width="72" height="44" rx="6" fill={SOLUK} /><Cizgi x={66} y={82} w={60} renk={SOLUK} /><Cizgi x={66} y={94} w={44} renk={SOLUK} />
+        <Yazi x={102} y={120} b={10.5} orta renk="#45505F">Açılıyor…</Yazi>
+        <rect x="68" y="130" width="68" height="7" rx="3.5" fill={SOLUK} />
+        <rect className="f-dol" style={ge(0.2, { transformOrigin: "68px 133px", animationDuration: "2.4s" })} x="68" y="130" width="22" height="7" rx="3.5" fill="#C4674A" />
+      </Telefon>
+      <g className="f-git" style={ge(1)}>
+        <Kisi x={192} y={110} b={2.1} renk="#E3AE4B" />
+        <g className="f-pat" style={orta(226, 84, 0.6)}><Kart x={184} y={64} w={82} h={30} r={14} /><Yazi x={225} y={83} b={11.5} orta>Vazgeçtim</Yazi></g>
+      </g>
+    </>
+  ),
+});
+/** Siz bir yerdesiniz, müşteri başka yerde */
+const bosta = (yazi: string, siz: SimgeAdi, orada: SimgeAdi): Sahne => ({
+  yazi,
+  ciz: ({ renk }) => (
+    <>
+      <g className="f-gel" style={ge(0.1)}>
+        <Kart x={16} y={34} w={100} h={128} />
+        <Simge ad={siz} b={46} x={43} y={50} />
+        <Yazi x={66} y={122} orta>Reklamınız</Yazi><Yazi x={66} y={138} b={9.5} kalin={500} renk="#45505F" orta>yalnız burada</Yazi>
+      </g>
+      <path className="f-ciz" style={ge(0.7)} pathLength="1" d="M122 98h46" stroke="#C4674A" strokeWidth="4" strokeLinecap="round" />
+      <g className="f-pat" style={orta(150, 98, 1.3)}><circle cx="150" cy="98" r="15" fill="#C4674A" /><path d="M144 92l12 12M156 92l-12 12" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" /></g>
+      <circle cx="244" cy="98" r="70" fill={renk} opacity="0.12" />
+      <g className="f-pat" style={orta(244, 56, 1.7)}><Simge ad={orada} b={46} x={221} y={33} /></g>
+      {Array.from({ length: 6 }, (_, i) => <g key={i} className="f-pat" style={orta(208 + (i % 3) * 36, 104, 2 + i * 0.2)}><Kisi x={208 + (i % 3) * 36} y={88 + Math.floor(i / 3) * 36} b={1.1} renk="#E3AE4B" /></g>)}
+    </>
+  ),
+});
+/** Video açılır, parmak geçip gider */
+const gecilir = (yazi: string): Sahne => ({
+  yazi,
+  ciz: (r) => (
+    <>
+      <svg x="106" y="10" width="108" height="176" viewBox="0 0 108 176">
+        <rect width="108" height="176" rx="17" fill={LACIVERT} /><rect x="6" y="6" width="96" height="164" rx="12" fill="#fff" />
+        <g className="f-cik" style={ge(1.3)}>
+          <Resim x={10} y={10} w={88} h={156} renk="#8A8E98" acik={SOLUK} oynat />
+          <Yazi x={54} y={150} b={11} orta>Videonuz</Yazi>
+          <g transform="translate(0 164)"><Resim x={10} y={10} w={88} h={156} {...r} oynat /><Yazi x={54} y={150} b={11} orta>Başka video</Yazi></g>
+        </g>
+      </svg>
+      <Parmak x={196} y={120} s={0.9} />
+      <g className="f-gel" style={ge(0.3)}><Kart x={22} y={70} w={70} h={34} /><Yazi x={57} y={91} b={12} orta>1. saniye</Yazi></g>
+      <g className="f-pat" style={orta(262, 87, 2.3)}><Kart x={228} y={70} w={70} h={34} renk="#C4674A" /><Yazi x={263} y={91} b={12} orta renk="#fff">Geçti</Yazi></g>
+    </>
+  ),
+});
+/** Video kapağı kurulur */
+const kapak = (yazi: string, baslik: string): Sahne => ({
+  yazi,
+  ciz: (r) => (
+    <>
+      <Kart x={52} y={12} w={216} h={172} r={14} />
+      <g className="f-pat" style={orta(160, 72, 0.2)}><Resim x={62} y={22} w={196} h={104} {...r} /></g>
+      <g className="f-kay" style={ge(0.9)}><rect x="72" y="84" width="120" height="30" rx="8" fill={LACIVERT} /><Yazi x={132} y={104} b={13} orta renk="#fff">{baslik}</Yazi></g>
+      <g className="f-pat" style={orta(226, 60, 1.5)}><circle cx="226" cy="60" r="17" fill="#fff" /><path d="M221 51l14 9-14 9z" fill={r.renk} /></g>
+      <g className="f-gel" style={ge(2)}><Yazi x={64} y={148}>Lazer acıtır mı? Uzmanı anlatıyor</Yazi></g>
+      <g className="f-gel" style={ge(2.3)}><Yazi x={64} y={166} b={10} kalin={500} renk="#45505F">isletmeniz · Bölümler · Randevu bağlantısı</Yazi></g>
+      <Tik x={264} y={18} s={2.9} renk="#1E8040" />
+    </>
+  ),
+});
+
+/** Sıra: bu yoksa, `yapiyoruz` maddeleri, teslim */
+export const FILM: Record<string, Sahne[]> = {
   "instagram-reklam": [
-    kitle("Önce reklamı kimin göreceğini seçeriz.", ["Konum", "Yaş", "İlgi alanı"]),
-    yaris("İki reklamı yarıştırır, iyi gideni büyütürüz."),
-    gonderi("Doğru kişi reklamı görür, size yazar.", "instagram", "Mesaj gönder", "Yeni mesaj"),
-    sohbet("Amaç beğeni değil, randevu.", "instagram", [[1, "Yarın için yer var mı?"], [0, "Var, 14.00 uygun mu?"], [1, "Uygun, geliyorum."]]),
+    begeni("Beğeni gelir, randevu gelmez.", "instagram"),
+    kanallar("Önce istediğiniz sonucu seçeriz.", "instagram", ["whatsapp", "form", "site", "sepet"], ["Mesaj", "Randevu", "Ziyaret", "Satış"]),
+    kitle("Reklamı kimin göreceğini seçeriz.", ["Konum", "Yaş", "İlgi alanı"]),
+    boylar("Her alana kendi ölçüsünde hazırlarız.", [["9:16", 46, 82], ["4:5", 50, 62], ["1:1", 46, 46]]),
+    yaris("Reklamları yarıştırır, kazananı büyütürüz."),
+    degis("Yorulan reklamı yenisiyle değiştiririz.", "Yoruldu", "Yeni"),
+    liste("Onayınız olmadan yayına girmez.", "Elinize geçen", ["Kampanya planı", "Yeni kreatifler", "Haftalık özet", "Aylık rapor"], "instagram"),
   ],
   "facebook-reklam": [
-    kitle("Instagram'da olmayan müşteriyi Facebook'ta ararız.", ["Yaş", "Konum", "İlgi alanı"]),
-    gonderi("Reklama dokunan, siteye gitmeden formu doldurur.", "facebook", "Form doldur", "Yeni form"),
-    liste("Adı ve telefonu, ortak tablonuza düşer.", "Gelen formlar", TABLO, "facebook"),
-    grafik("Facebook ve Instagram'ın sonucunu ayrı ayrı görürsünüz.", ["Instagram", "Facebook"]),
+    bosta("Instagram'da olmayan müşteri sizi görmez.", "instagram", "facebook"),
+    gonderi("Siteye gitmeden formu doldurur.", "facebook", "Form doldur", "Yeni form"),
+    kitle("Yaşa, konuma ve ilgiye göre seçeriz.", ["Yaş", "Konum", "İlgi alanı"]),
+    benzer("Müşterilerinize benzeyenleri buluruz."),
+    kanallar("Ürün kataloğunuz reklama dönüşür.", "sepet", ["facebook", "instagram"], ["Facebook", "Instagram"]),
+    kanallar("Bütçe, sonucun uygun geldiği yere gider.", "meta", ["facebook", "instagram"], ["Facebook", "Instagram"]),
+    grafik("İki platformu ayrı ayrı görürsünüz.", ["Instagram", "Facebook"]),
   ],
   retargeting: [
-    uzak("Müşteri sitenize bakar, almadan çıkar."),
-    kitle("Bakıp çıkanları ayrı bir kitlede toplarız.", ["Siteye giren", "Profile bakan"]),
-    gonderi("Baktığı ürün, telefonunda yeniden karşısına çıkar.", "instagram", "Tekrar bak", "Geri geldi"),
-    magaza("Yarım bıraktığı sepete kolayca döner."),
+    uzak("Müşteri bakar, almadan çıkar."),
+    kitle("Bakıp çıkanları ayrı kitlelere ayırırız.", ["Siteye giren", "Videoyu izleyen"]),
+    magaza("Yarım kalan sepeti hatırlatırız."),
+    gonderi("Baktığı ürün yeniden karşısına çıkar.", "instagram", "Ürüne dön", "Geri geldi"),
+    degis("Çok gösterilen reklamı değiştiririz.", "Çok görüldü", "Yeni"),
+    grafik("Tanıyanı ve yeni geleni ayrı görürsünüz.", ["Yeni", "Sizi tanıyan"]),
   ],
   "olcum-altyapisi": [
-    olay("Sizin için önemli her hareketi işaretleriz.", "meta", ["Form", "WhatsApp", "Arama", "Satış"]),
-    olay("Aynı olay iki yoldan gider, bir kez sayılır.", "meta", ["Form", "WhatsApp", "Satış"], true),
-    liste("Deneme yapar, hepsinin ulaştığını doğrularız.", "Kurulum denemesi", ["Form ulaştı", "WhatsApp ulaştı", "Satış ulaştı"], "meta"),
-    grafik("Hangi reklamın müşteri getirdiğini görürsünüz.", ["Reklam A", "Reklam B", "Reklam C"]),
+    bilinmez("Hangi reklam müşteri getirdi, bilinmez.", ["Form", "WhatsApp", "Satış"]),
+    olay("Piksel ve Dönüşüm API'si birlikte çalışır.", "meta", ["Form", "WhatsApp", "Satış"], true),
+    kelime("Aynı olay iki kez sayılmaz.", ["Form", "WhatsApp", "Satış"], ["Form, ikinci", "Tekrar", "Çift satış"]),
+    olay("Sizin için önemli olanı ölçeriz.", "meta", ["Form", "WhatsApp", "Arama", "Randevu", "Satış"]),
+    liste("Dener, hepsinin ulaştığını doğrularız.", "Kurulum denemesi", ["Form ulaştı", "WhatsApp ulaştı", "Satış ulaştı"], "meta"),
+    kanallar("Siteniz yoksa mesajlardan ölçeriz.", "meta", ["instagram", "form"], ["Mesaj", "Form"]),
+    liste("Neyin ölçüldüğünü yazılı alırsınız.", "Kurulum özeti", ["Ölçülen olaylar", "Nerede ölçülüyor", "Deneme sonucu"], "meta"),
   ],
   raporlama: [
-    liste("Her şeyi tek sayfada toplarız.", "Rapor", ["Ne harcandı", "Ne geldi", "Biri kaça geldi"]),
-    yaris("En iyi ve en zayıf reklamı, nedeniyle gösteririz."),
-    grafik("Her ayı bir önceki ayla karşılaştırırız.", ["Geçen ay", "Bu ay"]),
-    sohbet("Kısa özet, WhatsApp grubunuza gelir.", "whatsapp", [[0, "Haftanın özeti hazır."], [0, "Harcama ve sonuçlar içinde."], [1, "Gördüm, sağ olun."]]),
+    bilinmez("Rakam yoksa karar körlemesine verilir.", ["Ne harcandı", "Ne geldi", "Kaça geldi"]),
+    liste("Hepsini tek sayfada toplarız.", "Rapor", ["Harcama", "Gelen sonuç", "Sonuç başı maliyet"]),
+    yaris("En iyi ve en zayıfı nedeniyle gösteririz.", ["En zayıf", "En iyi"]),
+    grafik("Her ayı öncekiyle karşılaştırırız.", ["Geçen ay", "Bu ay"]),
+    liste("Gelecek ayın planını yazarız.", "Gelecek ay", ["Ne sürecek", "Ne değişecek", "Ne denenecek"]),
+    sohbet("Haftalık özet WhatsApp grubunuza gelir.", "whatsapp", [[0, "Haftanın özeti hazır."], [0, "Harcama ve sonuçlar içinde."], [1, "Gördüm, sağ olun."]]),
   ],
   "google-arama": [
-    arama("Müşteri sizi arıyor, karşısına rakibiniz çıkıyor.", "google", "en yakın kuaför", false),
-    kelime("Alacak kişinin kelimelerini tutar, boşa harcatanı eleriz.", ["fiyatı", "randevu", "en yakın"], ["ücretsiz", "iş ilanı", "nasıl yapılır"]),
-    arama("Aynı aramada bu kez reklamınızla siz varsınız.", "google", "en yakın kuaför", true),
-    grafik("Hangi kelimenin ne getirdiğini görürsünüz.", ["fiyatı", "randevu", "en yakın"]),
+    arama("Müşteri arıyor, rakibiniz çıkıyor.", "google", "en yakın kuaför", false),
+    arama("Alacak kişinin aradığı kelimeleri seçeriz.", "google", "en yakın kuaför", true),
+    kelime("Boşa harcatan kelimeleri eleriz.", ["fiyatı", "randevu", "en yakın"], ["ücretsiz", "iş ilanı", "nasıl yapılır"]),
+    yaris("Başlıkları yarıştırır, iyisini tutarız.", ["Başlık A", "Başlık B"]),
+    saatler("Mesai dışında bütçeyi kısarız."),
+    grafik("Hangi kelime ne getirdi, görürsünüz.", ["fiyatı", "randevu", "en yakın"]),
   ],
   "google-haritalar": [
-    harita("Yakınınızdaki kişi haritada arar, sizi bulamaz.", false),
-    liste("Profilinizi eksiksiz doldurur, doğrulatırız.", "İşletme Profili", ["Kategori ve hizmetler", "Çalışma saatleri", "Fotoğraf ve video", "Doğrulama"], "haritalar"),
-    sohbet("Müşteriden yorum istemeyi kolaylaştırırız.", "whatsapp", [[0, "Bizi Google'da yorumlar mısınız?"], [1, "Tabii, yazdım bile."], [0, "Çok teşekkür ederiz."]]),
-    harita("Sizi gören, arar ya da yol tarifi alır.", true),
+    harita("Yakınınızda arar, sizi bulamaz.", false),
+    liste("Profilinizi kurar, doğrulatırız.", "İşletme Profili", ["Kurulum", "Sahiplik", "Doğrulama"], "haritalar"),
+    liste("Bilgileri eksiksiz doldururuz.", "İşletme Profili", ["Kategori", "Hizmetler", "Çalışma saatleri", "Açıklama"], "haritalar"),
+    vitrin("Gerçek fotoğraf ve video yükleriz.", "haritalar", true),
+    yorum("Yorum istemeyi kolaylaştırır, yanıtlarız."),
+    harita("Kaç kişi aradı, kaçı yol tarifi aldı, görürsünüz.", true),
   ],
   "performance-max": [
-    liste("Kampanyanın malzemesini hazırlarız.", "Hazırlık", ["Görseller", "Videolar", "Başlıklar", "Açıklamalar"]),
-    kanallar("Tek kampanya, Google'ın kanallarında birden yayına girer.", "google", ["youtube", "haritalar", "gmail"], ["YouTube", "Haritalar", "Gmail"]),
-    gonderi("Arama yapmayan, video izleyen kişi de sizi görür.", "youtube", "Siteye git", "Yeni ziyaret", true),
-    grafik("Hangi kanalın çalıştığını görürsünüz.", ["Arama", "YouTube", "Harita", "Gmail"]),
+    bosta("Arama yapmayan müşteri sizi duymaz.", "google", "youtube"),
+    kanallar("Tek kampanya, bütün Google kanalları.", "ads", ["google", "youtube", "haritalar", "gmail"], ["Arama", "YouTube", "Haritalar", "Gmail"]),
+    liste("Kampanyanın malzemesini hazırlarız.", "Öğe grubu", ["Görseller", "Videolar", "Başlıklar", "Açıklamalar"], "ads"),
+    benzer("Google'a kimi arayacağını gösteririz."),
+    kelime("İstemediğiniz yerleri dışlarız.", ["Yeni müşteri", "Uygun video", "Yakın bölge"], ["Marka adınız", "Alakasız video", "İstenmeyen yer"]),
+    grafik("Hangi kanal çalıştı, görürsünüz.", ["Arama", "YouTube", "Harita", "Gmail"]),
   ],
   "donusum-takibi": [
-    olay("Arayanı, yazanı ve form dolduranı ayrı ayrı sayarız.", "analytics", ["Form", "Telefon", "WhatsApp", "Randevu"]),
-    liste("Kurulumu biz yapar, deneriz.", "Kurulum", ["Google Etiketi", "GA4", "Çerez onayı", "Deneme"], "analytics"),
-    kelime("Tıklama ile müşteriyi birbirinden ayırırız.", ["Aradı", "Yazdı", "Form geldi"], ["Yanlış tıklama", "Hemen çıktı", "Baktı geçti"]),
-    grafik("Hangi kelime kaç müşteri getirdi, raporda yazar.", ["fiyatı", "randevu", "en yakın"]),
+    bilinmez("Tıklama çok, müşteri belirsiz.", ["Aradı", "Yazdı", "Form doldurdu"]),
+    liste("Google Etiketi'ni ve GA4'ü kurarız.", "Kurulum", ["Google Etiketi", "GA4", "Deneme"], "analytics"),
+    olay("Arayanı, yazanı, form dolduranı ayrı sayarız.", "analytics", ["Form", "Telefon", "WhatsApp", "Randevu"]),
+    liste("Çerez onayına uygun ölçeriz.", "Çerez tercihi", ["Gerekli çerezler", "Ölçüm izni", "Reklam izni"], "analytics"),
+    grafik("Her kelimenin maliyetini çıkarırız.", ["fiyatı", "randevu", "en yakın"]),
+    kelime("Tıklamayı değil, müşteriyi görürsünüz.", ["Aradı", "Yazdı", "Form geldi"], ["Yanlış tıklama", "Hemen çıktı", "Baktı geçti"]),
   ],
   "web-sitesi": [
-    site("Telefonda hızlı açılan sayfayı parça parça kurarız."),
-    kanallar("Ziyaretçi size tek dokunuşla ulaşır.", "site", ["whatsapp", "telefon", "haritalar", "form"], ["WhatsApp", "Arama", "Konum", "Form"]),
-    olay("Ölçümü kurulu gelir, reklamın sonucu görünür.", "analytics", ["Form", "WhatsApp", "Arama"]),
-    liste("Gerisini de biz hallederiz.", "Teslim", ["Alan adı ve SSL", "KVKK onayı", "Telefonda deneme", "Yayında"], "site"),
+    yavas("Sayfa geç açılır, müşteri çıkar."),
+    site("Telefonda hızlı açılan sayfa kurarız."),
+    kanallar("Ziyaretçi tek dokunuşla ulaşır.", "site", ["whatsapp", "telefon", "haritalar", "form"], ["WhatsApp", "Arama", "Konum", "Form"]),
+    liste("KVKK ve çerez onayı hazır gelir.", "Form", ["KVKK onay kutusu", "Çerez tercihi", "Gönder"], "form"),
+    olay("Ölçümü kurulu teslim ederiz.", "analytics", ["Form", "WhatsApp", "Arama"]),
+    liste("Alan adını ve SSL'i biz hallederiz.", "Kurulum", ["Alan adı", "Barındırma", "SSL"], "site"),
+    liste("Yayında ve denenmiş bir site alırsınız.", "Teslim", ["Yayında", "Ölçümü kurulu", "Telefonda denendi"], "site"),
   ],
   "icerik-reels": [
-    liste("Ne çekeceğinizi yazarız, telefonunuzla çekersiniz.", "Çekim listesi", ["Ne çekilecek", "Nereden çekilecek", "Kaç saniye sürecek"], "video"),
-    kurgu("Keser, sıralar, yazı ve ses ekleriz."),
-    boylar("Aynı video her yere kendi ölçüsünde gider.", [["Reels", 50, 90], ["Akış", 50, 62], ["Kare", 46, 46]]),
-    kanallar("Onayınızdan sonra paylaşıma hazır.", "video", ["instagram", "tiktok", "youtube", "facebook"], ["Instagram", "TikTok", "YouTube", "Facebook"]),
+    gecilir("İlk saniyede tutmayan video geçilir."),
+    liste("Ne çekeceğinizi yazarız.", "Çekim listesi", ["Ne çekilecek", "Nereden çekilecek", "Kaç saniye sürecek"], "video"),
+    degis("Eski videolarınızı yeniden kurgularız.", "Eski video", "Yeni kurgu"),
+    yaris("Farklı açılışları deneriz.", ["Açılış A", "Açılış B"]),
+    boylar("Aynı video her ölçüye hazırlanır.", [["Reels", 50, 90], ["Akış", 50, 62], ["Kare", 46, 46]]),
+    kurgu("Kurguyu ve sesi yapay zekâyla hızlandırırız."),
+    takvim("Videolar paylaşıma hazır gelir.", ["instagram", "tiktok", "youtube"]),
   ],
   "sosyal-medya": [
-    liste("Önce profilinizin vitrinini kurarız.", "Profil", ["Biyografi", "Öne çıkan hikâyeler", "En üstteki üç gönderi"], "instagram"),
-    takvim("Aylık takvimi hazırlar, onayınıza sunarız.", ["instagram", "facebook", "tiktok"]),
-    sohbet("Yorum ve mesajları takip ederiz.", "instagram", [[1, "Cumartesi açık mısınız?"], [0, "Açığız, bekleriz."], [1, "Teşekkürler!"]]),
+    vitrin("Boş profil, reklamın güvenini bitirir.", "instagram", false),
+    takvim("Aylık takvimi onayınıza sunarız.", ["instagram", "facebook", "tiktok"]),
+    vitrin("Profilinizin vitrinini kurarız.", "instagram", true),
+    kanallar("Paylaşımları düzenli yayınlarız.", "video", ["instagram", "facebook", "tiktok"], ["Instagram", "Facebook", "TikTok"]),
+    sohbet("Yorumları ve mesajları takip ederiz.", "instagram", [[1, "Cumartesi açık mısınız?"], [0, "Açığız, bekleriz."], [1, "Teşekkürler!"]]),
     grafik("Ay sonunda özetini görürsünüz.", ["Takipçi", "Erişim", "Etkileşim"]),
   ],
   tiktok: [
-    liste("Hesabı işletme hesabı olarak düzenleriz.", "TikTok hesabı", ["İşletme hesabı", "Profil", "Bağlantılar"], "tiktok"),
-    kurgu("Görüntünüzü TikTok'un temposuna göre kurgularız."),
-    takvim("Yayın takvimini hazırlar, onayınızla paylaşırız.", ["tiktok"]),
+    vitrin("Hesap yoksa oradaki müşteri sizi görmez.", "tiktok", false),
+    liste("İşletme hesabınızı kurarız.", "TikTok hesabı", ["İşletme hesabı", "Profil", "Bağlantılar"], "tiktok"),
+    kurgu("Görüntünüzü TikTok temposuna göre kurgularız."),
+    takvim("Takvimi hazırlar, onayınızla paylaşırız.", ["tiktok"]),
     gonderi("İsterseniz reklamını da yönetiriz.", "tiktok", "Profili gör", "Yeni ziyaret", true),
+    grafik("İzlenmeyi ve etkileşimi görürsünüz.", ["İzlenme", "Beğeni", "Yorum"]),
   ],
   youtube: [
-    liste("Önce kanalı düzene sokarız.", "Kanal", ["Kapak", "Açıklama", "Oynatma listeleri"], "youtube"),
-    boylar("Uzun videonuzu kurgular, içinden Shorts çıkarırız.", [["Shorts", 42, 78], ["Shorts ", 42, 78]]),
-    arama("Başlığı ve kapağı, aranınca bulunsun diye yazarız.", "youtube", "nasıl yapılır", true),
+    vitrin("Kapağı düşünülmeyen video izlenmez.", "youtube", false),
+    liste("Kanalı düzene sokarız.", "Kanal", ["Kapak", "Açıklama", "Oynatma listeleri"], "youtube"),
+    liste("Konuları ve çekim notlarını yazarız.", "Çekim notu", ["Konu", "Anlatılacaklar", "Açılış cümlesi"], "youtube"),
+    boylar("Uzun videodan Shorts çıkarırız.", [["Shorts", 42, 78], ["Shorts ", 42, 78]]),
+    kapak("Başlığı ve kapağı hazırlarız.", "Nasıl yapılır?"),
     grafik("Her ay kanalın özetini alırsınız.", ["İzlenme", "Abone", "Yorum"]),
   ],
   "e-ticaret": [
-    magaza("Ürün sayfası, ödeme ve kargoyu birbirine bağlarız."),
-    kanallar("Ürünleriniz Instagram, Facebook ve Google'da reklam olur.", "sepet", ["instagram", "facebook", "google"], ["Instagram", "Facebook", "Google"]),
+    yavas("Bütçe sepete kadar gelir, orada kalır."),
+    magaza("Ürün, ödeme ve kargoyu bağlarız."),
+    kanallar("Kataloğu Meta ve Google'a bağlarız.", "sepet", ["meta", "google"], ["Meta", "Google"]),
     gonderi("Sepeti yarım bırakana hatırlatırız.", "instagram", "Sepete dön", "Yeni sipariş"),
-    olay("Nerede vazgeçildiğini görürsünüz.", "analytics", ["Ürüne baktı", "Sepete ekledi", "Satın aldı"]),
+    olay("Her adımı ayrı ayrı ölçeriz.", "analytics", ["Ürüne baktı", "Sepete ekledi", "Satın aldı"]),
+    liste("Satış başına maliyeti görürsünüz.", "Aylık rapor", ["Satış sayısı", "Reklam harcaması", "Satış başı maliyet"]),
   ],
   "yapay-zeka-asistani": [
-    sohbet("Gece yazan müşteri, sabahı beklemez.", "whatsapp", [[1, "Fiyat ne kadar?"], [0, "Hemen yazıyorum, hangi hizmet?"], [1, "Cilt bakımı."]], "23.00"),
-    kanallar("Asistan, WhatsApp'a ve Instagram mesajlarına bakar.", "robot", ["whatsapp", "instagram"], ["WhatsApp", "Instagram"]),
-    sohbet("Randevuyu alır, hatırlatmasını gönderir.", "whatsapp", [[1, "Yarın 15.00 olur mu?"], [0, "Oldu, kaydettim."], [0, "Yarın sizi bekliyoruz."]]),
-    liste("Yazan herkes müşteri listenizde durur.", "Müşteri listesi", ["Kim yazdı", "Ne sordu", "Randevusu var mı"], "whatsapp"),
+    sohbet("Gece yazan müşteri cevap bekler.", "whatsapp", [[1, "Fiyat ne kadar?"], [1, "Orada mısınız?"]], "23.00"),
+    sohbet("Asistan sık soruları hemen yanıtlar.", "whatsapp", [[1, "Fiyat ne kadar?"], [0, "Hemen yazıyorum, hangi hizmet?"], [1, "Cilt bakımı."]], "23.00"),
+    sohbet("Randevuyu alır, hatırlatır.", "whatsapp", [[1, "Yarın 15.00 olur mu?"], [0, "Oldu, kaydettim."], [0, "Yarın sizi bekliyoruz."]]),
+    liste("Yazan herkesi listenize kaydeder.", "Müşteri listesi", ["Kim yazdı", "Ne sordu", "Randevusu var mı"], "whatsapp"),
+    sohbet("Randevuyu kaporaya bağlayabiliriz.", "whatsapp", [[0, "Kapora için bağlantınız."], [1, "Ödedim."], [0, "Randevunuz kesinleşti."]]),
+    kanallar("İşletmenize göre bir asistan alırsınız.", "robot", ["whatsapp", "instagram", "form"], ["WhatsApp", "Instagram", "Liste"]),
   ],
 };
-
-export function HizmetFilmi({ id, sahnede }: { id: string; sahnede?: () => void }) {
-  const film = FILM[id] ?? [];
-  const r = HIZMET_RENGI[id];
-  const [no, setNo] = useState(0);
-  const [dur, setDur] = useState(false);
-
-  useEffect(() => {
-    if (dur) return;
-    const z = setTimeout(() => {
-      setNo((n) => (n + 1) % film.length);
-      sahnede?.();
-    }, SURE);
-    return () => clearTimeout(z);
-  }, [no, dur, film.length, sahnede]);
-
-  if (!film.length || !r) return null;
-  const gec = (n: number) => {
-    setNo(n);
-    sahnede?.();
-  };
-  return (
-    <div className="film" data-dur={dur || undefined}>
-      <p key={no} className="film-yazi" aria-live="polite">
-        {film[no].yazi}
-      </p>
-      <button type="button" className="film-sahne" style={{ background: r.acik }} onClick={() => gec((no + 1) % film.length)} aria-label="Sıradaki sahne">
-        <svg key={no} viewBox="0 0 320 196" aria-hidden="true">
-          {film[no].ciz(r)}
-        </svg>
-      </button>
-      <div className="film-alt">
-        <div className="film-yer">
-          {film.map((s, i) => (
-            <button key={s.yazi} type="button" aria-label={`${i + 1}. sahne`} aria-current={i === no || undefined} onClick={() => gec(i)}>
-              <i>
-                <b key={i === no ? `a${no}` : "b"} data-hal={i < no ? "dolu" : i === no ? "akan" : undefined} style={{ animationDuration: `${SURE}ms` }} />
-              </i>
-            </button>
-          ))}
-        </div>
-        <button type="button" className="film-dur" aria-label={dur ? "Oynat" : "Durdur"} onClick={() => setDur(!dur)}>
-          <svg width="14" height="14" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
-            {dur ? <path d="M4.5 2.6v12.8L15 9z" /> : <path d="M4 3h3.4v12H4zM10.6 3H14v12h-3.4z" />}
-          </svg>
-        </button>
-      </div>
-      <p className="film-not">Ekranlar temsilidir.</p>
-    </div>
-  );
-}

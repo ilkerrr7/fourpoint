@@ -1,6 +1,7 @@
 // Kayıtlar sekmesi: yapılan her iş, verilen her cevap tarih sırasıyla. Müşterinin cevapları sunucudan (Y), bizim işlerimiz plandan (P.kayit),
 // haftalık sonuçlardan (P.sonuc) ve CRM'den yazılan { tur: "kayit" | "rapor" | "ajans" } kayıtlarından gelir. Hiçbiri elle çoğaltılmaz.
 // Satır: { t: "2027-01-01" ya da ISO zaman, kim: "biz" | "siz", grup: "is" | "onay" | "rapor", ad, ne, uzun: [[başlık, metin]] }
+import { acilKayit } from "./aciller.js";
 const ka = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const say = (n) => Math.round(n).toLocaleString("tr-TR"), tl = (n) => `${say(n)} TL`, TZ = "Europe/Istanbul";
 const gun = (t) => (t.length === 10 ? t : new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(t))), saat = (t) => (t.length === 10 ? "" : new Date(t).toLocaleTimeString("tr-TR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }));
@@ -8,7 +9,7 @@ const yaz = (t, o) => new Intl.DateTimeFormat("tr-TR", { timeZone: "UTC", ...o }
 const SUZ = [["", "Hepsi"], ["biz", "Four Point"], ["siz", "Siz"], ["onay", "Onay ve sözleşme"], ["rapor", "Raporlar"]], ILK = 25;
 
 export function kayitlar({ P, Y, aralik, haftaAd, ekle }) {
-  const L = (P.kayit ?? []).map((k) => ({ kim: "biz", grup: "is", ...k }));
+  const L = [...(P.kayit ?? []).map((k) => ({ kim: "biz", grup: "is", ...k })), ...acilKayit(P, Y)];
   for (const x of P.rapor ?? []) L.push({ t: x.t, kim: "biz", grup: "rapor", ad: x.baslik, ne: x.sayi.map(([a, d]) => `${a}: ${d}`).join(", "), uzun: x.metin });
   for (const x of P.sonuc ?? []) L.push({ t: ekle(x.bit, 1), kim: "biz", grup: "rapor", ad: `${aralik(x.t, x.bit)} sonuçları`, ne: `${tl(x.harcama)} harcandı, ${say(x.yazan)} kişi yazdı, kişi başı ${tl(x.harcama / x.yazan)}.` });
   // Aynı gün aynı iş birkaç kez işaretlenip kaldırıldıysa yalnız son hâli yazılır.

@@ -121,6 +121,8 @@ const nextConfig: NextConfig = {
       { source: "/teklif/san-yoga", destination: "/teklif/san-yoga/index.html" },
       { source: "/teklif/kurtkoy-vip", destination: "/teklif/kurtkoy-vip/index.html" },
       { source: "/teklif/cupon-nails", destination: "/teklif/cupon-nails/index.html" },
+      // Şifreli plan; linkteki ?k= anahtarıyla tarayıcıda açılır.
+      { source: "/teklif/piguet", destination: "/teklif/piguet/index.html" },
       // Her adayın üç boyutlu raporu. Veri şifrelidir, linkteki kodla tarayıcıda açılır. Kaynak: araclar/rapor3b.
       { source: "/rapor", destination: "/rapor/index.html" },
       // Müşterinin haftalık planı ve bize cevap formu. Veri şifrelidir, linkteki kodla tarayıcıda açılır. Kaynak: araclar/hafta.
@@ -165,6 +167,16 @@ const nextConfig: NextConfig = {
       // Bu planın videoları da aynı yolla oynar.
       {
         source: "/teklif/piscespro-plan",
+        headers: [
+          {
+            key: CSP_REPORT_ONLY ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy",
+            value: csp.replace("media-src 'self'", "media-src 'self' blob:"),
+          },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
+      {
+        source: "/teklif/piguet",
         headers: [
           {
             key: CSP_REPORT_ONLY ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy",

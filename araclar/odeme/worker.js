@@ -63,7 +63,8 @@ async function basla(g, env) {
   if (!deneme && hesap(x, x.ay).toplam !== tl) return json({ hata: "degisti" }, 409);
 
   const tutar = Math.round(tl * 100), oid = `FP${Date.now().toString(36)}${[...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join("")}`.toUpperCase();
-  const sepet = b64(utf.encode(JSON.stringify([[`Dijital ajans hizmeti${S.is ? "" : `, ${x.ay} ay`} (${x.no})`, tl.toFixed(2), 1]])));
+  // Sözleşme numarası sepete yazılmaz: müşterinin sayfasını açan kod odur.
+  const sepet = b64(utf.encode(JSON.stringify([[`Dijital ajans hizmeti${S.is ? "" : `, ${x.ay} ay`}`, tl.toFixed(2), 1]])));
   const t = taksit(x.odeme), tek = t === 1 ? "1" : "0", enCok = t > 1 ? String(t) : "0", dm = deneme ? "1" : "0", adres = String(ip || "").slice(0, 39);
   const token = await imza(env.PAYTR_NO + adres + oid + eposta + tutar + sepet + tek + enCok + "TL" + dm + env.PAYTR_TUZ, env.PAYTR_ANAHTAR);
   // Kayıt token'dan önce yazılır: bildirim geldiğinde satır her zaman vardır.

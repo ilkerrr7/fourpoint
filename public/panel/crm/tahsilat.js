@@ -42,7 +42,7 @@ function farklar() {
       if (s.ajans?.iptal) { for (const o of bagli(no)) if (acikMi(o) && o.id.startsWith(`s-${no}-${imza}-`)) Y.push({ is: "odeme", id: o.id, iptal: true }); continue; }
       // Devam sözleşmesinin hizmeti öncekinin bittiği gün başlar; seçilen ödeme günü de o günden sonra aranır.
       const bas = v.paket && bitis > gunu ? bitis : gunu, h = hesap(v, v.ay), L = h.odemeler ?? [{ ay: 1, tutar: h.toplam }], T = gun ? gunler(gun, bas, L.length) : null;
-      const gunleri = L.map((_, i) => T?.[i] ?? isGunu(gunu, 3 + i * 21));
+      const gunleri = L.map((_, i) => T?.[i] ?? (v.hizli && !i ? gunu : isGunu(gunu, 3 + i * 21)));
       L.forEach((o, i) => {
         // Kimlikte imza zamanı da var: iptal edilip yeniden imzalanan sözleşme yeni ödeme açar.
         const id = `s-${no}-${imza}-${i + 1}`, e = S.odeme.find((x) => x.id === id), vade = gunleri[i];

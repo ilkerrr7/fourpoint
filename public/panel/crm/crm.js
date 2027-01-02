@@ -20,13 +20,14 @@ import analiz from "./analiz.js";
 import takvim from "./takvim.js";
 import gunluk from "./gunluk.js";
 import { YER_ALAN } from "./yer.js";
-import yanit from "./yanit.js";
+import yanit, { yanitKur } from "./yanit.js";
 import talep from "./talep.js";
 import tahsilat from "./tahsilat.js";
+import pano from "./pano.js";
 import yapilacak, { yapilacakCiz } from "./yapilacak.js";
 
 const MODUL = [durum, yanit, tahsilat, takvim, analiz, potansiyel, itibar, rakip, teklif, marka, saglik];
-const MENU = [["", "Genel bakış"], ["bugun", "Bugünün raporu"], ["takvim", "Takvim"], ["analiz", "Analiz"], ["musteriler", "Müşteriler"], ["potansiyel", "Potansiyel"], ["teklifler", "Teklifler"], ["tahsilat", "Tahsilat"]];
+const MENU = [["", "Genel bakış"], ["takip", "Müşteri takibi"], ["bugun", "Bugünün raporu"], ["takvim", "Takvim"], ["analiz", "Analiz"], ["musteriler", "Müşteriler"], ["potansiyel", "Potansiyel"], ["teklifler", "Teklifler"], ["tahsilat", "Tahsilat"]];
 const REKLAM = { acik: "Reklam açık", kapali: "Reklam kapalı", borc: "Ödeme bekliyor", yok: "Reklam hesabı görünmüyor" };
 let anahtar = "", tazele = () => {};
 
@@ -70,7 +71,7 @@ function ciz() {
   const [bolum, id, sekme] = decodeURIComponent(location.hash.slice(1)).split("/"), crm = $("#crm");
   $("#menu").innerHTML = MENU.map(([k, ad]) => `<a href="#${k}"${k === bolum || (k === "musteriler" && bolum === "musteri") || (k === "teklifler" && bolum === "teklif") ? ' aria-current="page"' : ""}>${ad}</a>`).join("");
   const m = bolum === "musteri" && musteriler().find((x) => x.kisa === id);
-  const ic = bolum === "musteriler" ? musterilerSayfasi() : m ? kart(m, sekme) : bolum === "bugun" ? gunluk.sayfa({ anahtar, yenile: ciz }) : bolum === "takvim" ? takvim.sayfa(id) : bolum === "tahsilat" ? tahsilat.sayfa() : bolum === "analiz" ? analiz.sayfa() : bolum === "potansiyel" ? potansiyel.sayfa({ anahtar, yenile: ciz }) : bolum === "teklifler" ? teklif.sayfa() : bolum === "teklif" ? teklif.duzen(id) : "";
+  const ic = bolum === "musteriler" ? musterilerSayfasi() : m ? kart(m, sekme) : bolum === "takip" ? pano.sayfa(id) : bolum === "bugun" ? gunluk.sayfa({ anahtar, yenile: ciz }) : bolum === "takvim" ? takvim.sayfa(id) : bolum === "tahsilat" ? tahsilat.sayfa() : bolum === "analiz" ? analiz.sayfa() : bolum === "potansiyel" ? potansiyel.sayfa({ anahtar, yenile: ciz }) : bolum === "teklifler" ? teklif.sayfa() : bolum === "teklif" ? teklif.duzen(id) : "";
   $("#genel").hidden = Boolean(ic); crm.hidden = !ic;
   if (!ic) yapilacakCiz();
   const kaymis = crm.querySelector(".tahta,.kay")?.scrollLeft ?? 0, acikD = new Set([...crm.querySelectorAll("details[open] > summary")].map((x) => x.textContent)), odak = crm.contains(document.activeElement) ? document.activeElement : null;
@@ -105,6 +106,7 @@ export async function crmKur({ anahtar: k, D, isler, tazele: t }) {
   anahtar = k; tazele = t; O.D = D; O.isler = isler;
   await depo.depoKur(k, D.kayit);
   talep.kur(k);
+  yanitKur(k, () => { if (!document.activeElement?.matches("#crm input,#crm textarea,#crm select")) ciz(); });
   tahsilat.kur(k, () => { if (!document.activeElement?.matches("#crm input,#crm textarea,#crm select")) ciz(); tazele(); });
   depo.degisince(() => { ciz(); tazele(); });
   addEventListener("hashchange", ciz);

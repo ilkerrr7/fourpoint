@@ -13,6 +13,6 @@ const k=new URLSearchParams(location.search).get('k');if(!k)throw 0;
 const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(k),'PBKDF2',false,['deriveKey']);
 const a=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(S),iterations:100000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['decrypt']);
 const h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u(V)},a,u(C)));
-document.open();document.write(h+'<script src="/marka/4point-imza.js" data-kapanis defer><\/script>');document.close();
+document.open();document.write(h);document.close();
 }catch{document.getElementById('d').innerHTML='Bağlantı eksik ya da süresi dolmuş. Yeni bağlantı için <a href="mailto:info@fourpointmedya.com">info@fourpointmedya.com</a> adresine yazın.'}})();
 </script></body></html>

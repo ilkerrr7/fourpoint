@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useInView } from "motion/react";
 import { Container } from "@/components/ui";
 import { usePointerField } from "@/hooks/usePointerField";
+import { EVENTS, clock } from "@/lib/engine-akis";
 import { pointerPos } from "@/lib/pointer-field";
 import { createRadarState, drawRadar, stepRadar, type RadarCursor } from "./engine-radar";
 
@@ -23,30 +24,9 @@ import { createRadarState, drawRadar, stepRadar, type RadarCursor } from "./engi
  * added on top, and only while the section is on screen.
  */
 
-const EVENTS: readonly { tag: string; text: string }[] = [
-  { tag: "Bütçe akışı", text: "Harcama plan dahilinde ilerliyor" },
-  { tag: "Kreatif yorgunluğu", text: "Görsel 3 için yenileme sinyali" },
-  { tag: "Maliyet", text: "Kitle C: maliyet yükseliyor" },
-  { tag: "Çakışma", text: "İki kampanya aynı kitleye yarışıyor" },
-  { tag: "Ölçüm", text: "Pixel ve CAPI eşleşmesi doğrulandı" },
-  { tag: "Bütçe akışı", text: "Öneri: A setinden B setine kaydır" },
-  { tag: "Zamanlama", text: "Akşam saatlerinde dönüşüm artıyor" },
-];
-
 /** rows on screen; one extra is rendered below the fold so it can slide out */
 const ROWS = 5;
 const TICK_MS = 2800;
-/** the feed's clock starts at 03:00 — "gece üçte bütçeyi izleyecek olan sistem" */
-const START_MINUTES = 3 * 60;
-const STEP_MINUTES = 7;
-
-function clock(seq: number): string {
-  const total = (START_MINUTES + seq * STEP_MINUTES) % (24 * 60);
-  const h = String(Math.floor(total / 60)).padStart(2, "0");
-  const m = String(total % 60).padStart(2, "0");
-  return `${h}:${m}`;
-}
-
 function Radar({ live, pointer }: { live: boolean; pointer: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // kept across effect runs so the sweep resumes where it stopped

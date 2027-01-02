@@ -12,3 +12,5 @@
 - Üretici `musteri-takip/uret.mjs` proje dosyalarındadır, kodu ve açık planı buraya yazmaz.
 
 Ödeme günü ve tahsilat (2 Ocak 2027): müşteri ödeme gününü sözleşmenin altındaki bölümde seçer (public/hafta/odeme-gunu.js, cevap `{ tur: "odemegunu", gun }`). CRM > Tahsilat imzayı ve günü ödemeye çevirir (public/panel/crm/tahsilat.js). Kayıtlar Worker + D1 fourpoint-tahsilat'ta (araclar/tahsilat), çünkü hatırlatma panel kapalıyken gider. Günler ve mesaj metni tek yerde: public/panel/crm/hatirlat.js. Worker'da GONDER "1" ve WA_ANAHTAR gizlisi yoksa mesaj çıkmaz.
+
+Müşteri kodu ve 7 günlük link (2 Ocak 2027): müşteriye giden link `/hafta?k=<sözleşme no>`. Kod CRM > Müşteri cevapları > "Müşterinin linki" bölümünde ilk kopyalamada açılır, 7 gün sonra müşteride kapanır, aynı yerden uzatılır. CRM sayfayı panel kartındaki uzun kodla açar, süresi yoktur; uzun kod müşteriye gönderilmez. Kod verilince uzun link yalnız panele girilmiş tarayıcıda açılır; bu sayfadaki bir denetimdir, uzun kodu bilen kişi şifreli dosyayı yine çözebilir. Ortak kod `public/hafta/baglanti.js`, CRM `public/panel/crm/baglanti.js`, tablo `baglanti` (araclar/yanit).

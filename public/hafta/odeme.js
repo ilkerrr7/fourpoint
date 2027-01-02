@@ -1,11 +1,10 @@
 // Sözleşme ödemesi: PayTR'nin kart formu sayfanın içinde açılır. Kart bilgisini biz görmeyiz. Sunucu tarafı: araclar/odeme.
 const ka = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const kod = () => new URLSearchParams(location.search).get("k") ?? sessionStorage.getItem("fp-kod") ?? "";
 const sor = async (g) => { const r = await fetch("/api/odeme", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(g), cache: "no-store" }), y = await r.json().catch(() => ({})); if (!r.ok) throw new Error(y.hata ?? r.status); return y; };
 const HATA = { eposta: "E-posta adresini kontrol edin. Türkçe harf olmamalı.", telefon: "Telefon numarasını başında 0 ile yazın.", odendi: "Bu sözleşmenin ödemesi alınmış. Sayfayı yenileyin.", degisti: "Sözleşmedeki tutar değişmiş. Ödemeden önce bize yazın.", cok: "Çok fazla deneme yapıldı. Bir saat sonra yeniden deneyin." };
 
 /** Kartla ödeme açıksa kutuya formu kurar ve true döner; kapalıysa kutuya dokunmaz, sayfa WhatsApp yolunu gösterir. */
-export async function odemeKur(kutu, { x, deneme, bitti }) {
+export async function odemeKur(kutu, { kod, x, deneme, bitti }) {
   const H = await sor({ is: "hazir" }).catch(() => null);
   if (!H?.hazir || H.deneme !== deneme || !kutu.isConnected) return false;
   const i = x.musteri.iletisim ?? "", eposta = /[\w.+-]+@[\w-]+(\.[\w-]+)+/.exec(i)?.[0] ?? "", tel = /\+?\d[\d ()-]{8,}\d/.exec(i)?.[0] ?? "";
@@ -16,8 +15,8 @@ export async function odemeKur(kutu, { x, deneme, bitti }) {
   f.onsubmit = async (e) => {
     e.preventDefault(); b.disabled = true; de("Güvenli ödeme sayfası açılıyor");
     try {
-      const k = kod(), y = await sor({ is: "basla", kod: k, no: x.no, eposta: f.elements.eposta.value.trim(), telefon: f.elements.telefon.value, ...(deneme ? { deneme: true, ay: x.ay, odeme: x.odeme, devam: !!x.paket, ekstra: (x.ekstra ?? []).map((e) => e.ad) } : {}) });
-      sessionStorage.setItem("fp-kod", k); sessionStorage.setItem("fp-no", x.no); f.hidden = true; de("");
+      const k = kod, y = await sor({ is: "basla", kod: k, no: x.no, eposta: f.elements.eposta.value.trim(), telefon: f.elements.telefon.value, ...(deneme ? { deneme: true, ay: x.ay, odeme: x.odeme, devam: !!x.paket, ekstra: (x.ekstra ?? []).map((e) => e.ad) } : {}) });
+      const l = new URLSearchParams(location.search).get("k"); if (l) sessionStorage.setItem("fp-kod", l); /* dönüşte sayfa aynı linkle açılır */ sessionStorage.setItem("fp-no", x.no); f.hidden = true; de("");
       const c = document.createElement("iframe"); c.className = "kart"; c.title = "PayTR güvenli ödeme formu"; c.src = `https://www.paytr.com/odeme/guvenli/${encodeURIComponent(y.token)}`; f.after(c);
       // Sonuç yönlendirmeden değil, PayTR'nin sunucumuza yaptığı bildirimden okunur.
       const bas = Date.now(), bak = async () => {
