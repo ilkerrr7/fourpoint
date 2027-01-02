@@ -110,45 +110,49 @@ const nextConfig: NextConfig = {
   // kayıtları yoktur. Birini kaldırmak için satırı ve public/teklif altındaki
   // klasörü silinir.
   async rewrites() {
-    return [
-      ...["/hafta", "/rapor", "/basla", "/teklif/:ad"].map((source) => ({ source, destination: `/api/onizleme${source}`, has: ONIZLEME })),
-      // Ajansın iç paneli. Sayfada veri yoktur, /api/panel şifreyle verir.
-      { source: "/panel", destination: "/panel/index.html" },
-      { source: "/teklif/pisces-pro", destination: "/teklif/pisces-pro/index.html" },
-      { source: "/teklif/piscespro-ocak", destination: "/teklif/piscespro-ocak/index.html" },
-      { source: "/teklif/piscespro-plan", destination: "/teklif/piscespro-plan/index.html" },
-      { source: "/teklif/elita-life", destination: "/teklif/elita-life/index.html" },
-      { source: "/teklif/elita-ekstra", destination: "/teklif/elita-ekstra/index.html" },
-      { source: "/teklif/elita-hafta", destination: "/teklif/elita-hafta/index.html" },
-      { source: "/teklif/seda-tan", destination: "/teklif/seda-tan/index.html" },
-      { source: "/teklif/n-she", destination: "/teklif/n-she/index.html" },
-      { source: "/teklif/n-she-hafta", destination: "/teklif/n-she-hafta/index.html" },
-      { source: "/teklif/cans-pilates", destination: "/teklif/cans-pilates/index.html" },
-      { source: "/teklif/gop-diyet", destination: "/teklif/gop-diyet/index.html" },
-      { source: "/teklif/yogakioo", destination: "/teklif/yogakioo/index.html" },
-      { source: "/teklif/san-yoga", destination: "/teklif/san-yoga/index.html" },
-      { source: "/teklif/kurtkoy-vip", destination: "/teklif/kurtkoy-vip/index.html" },
-      { source: "/teklif/cupon-nails", destination: "/teklif/cupon-nails/index.html" },
-      // Şifreli plan; linkteki ?k= anahtarıyla tarayıcıda açılır.
-      { source: "/teklif/piguet", destination: "/teklif/piguet/index.html" },
-      // Her adayın üç boyutlu raporu. Veri şifrelidir, linkteki kodla tarayıcıda açılır. Kaynak: araclar/rapor3b.
-      { source: "/rapor", destination: "/rapor/index.html" },
-      // Müşterinin haftalık planı ve bize cevap formu. Veri şifrelidir, linkteki kodla tarayıcıda açılır. Kaynak: araclar/hafta.
-      { source: "/hafta", destination: "/hafta/index.html" },
-      // Yeni müşterinin başlangıç rehberi (hesap ortaklığı vb.). Müşteri verisi yoktur. Müşteriye özel link: /basla#hazirla
-      { source: "/basla", destination: "/basla/index.html" },
-      // Çalışanların iç bilgi testi. Sorular şifrelidir, linkteki # kodla tarayıcıda açılır.
-      { source: "/bilgi-testi", destination: "/bilgi-testi/index.html" },
-      // Testte eksik çıkan konuların çalışıldığı eğitim sayfası. Aynı kodla açılır, içerik şifrelidir.
-      { source: "/egitim", destination: "/egitim/index.html" },
-      // Bilgi testi sonuçları, yalnız yönetici. Sayfada veri yoktur, linkteki # kodla Worker'dan okunur (araclar/egitim).
-      { source: "/bilgi-testi-sonuc", destination: "/bilgi-testi-sonuc/index.html" },
-      // BLAC Tattoo fiyat asistanı ve stüdyo paneli. Veri ve fiyatlar Worker'dadır. Kaynak: araclar/blac.
-      { source: "/black-tattoo", destination: "/black-tattoo/index.html" },
-      { source: "/black-tattoo/studyo", destination: "/black-tattoo/studyo.html" },
-      { source: "/teklif/the-nail-bar", destination: "/rapor/index.html" },
-      { source: "/teklif/halime-youtube", destination: "/teklif/halime-youtube/index.html" },
-    ];
+    return {
+      // Vercel /hafta gibi adresleri klasördeki index.html'den kendisi açar; bu yüzden önizleme kuralı dosyalardan önce bakılır.
+      beforeFiles: ["/hafta", "/rapor", "/basla", "/teklif/:ad"].map((source) => ({ source, destination: `/api/onizleme${source}`, has: ONIZLEME })),
+      fallback: [],
+      afterFiles: [
+        // Ajansın iç paneli. Sayfada veri yoktur, /api/panel şifreyle verir.
+        { source: "/panel", destination: "/panel/index.html" },
+        { source: "/teklif/pisces-pro", destination: "/teklif/pisces-pro/index.html" },
+        { source: "/teklif/piscespro-ocak", destination: "/teklif/piscespro-ocak/index.html" },
+        { source: "/teklif/piscespro-plan", destination: "/teklif/piscespro-plan/index.html" },
+        { source: "/teklif/elita-life", destination: "/teklif/elita-life/index.html" },
+        { source: "/teklif/elita-ekstra", destination: "/teklif/elita-ekstra/index.html" },
+        { source: "/teklif/elita-hafta", destination: "/teklif/elita-hafta/index.html" },
+        { source: "/teklif/seda-tan", destination: "/teklif/seda-tan/index.html" },
+        { source: "/teklif/n-she", destination: "/teklif/n-she/index.html" },
+        { source: "/teklif/n-she-hafta", destination: "/teklif/n-she-hafta/index.html" },
+        { source: "/teklif/cans-pilates", destination: "/teklif/cans-pilates/index.html" },
+        { source: "/teklif/gop-diyet", destination: "/teklif/gop-diyet/index.html" },
+        { source: "/teklif/yogakioo", destination: "/teklif/yogakioo/index.html" },
+        { source: "/teklif/san-yoga", destination: "/teklif/san-yoga/index.html" },
+        { source: "/teklif/kurtkoy-vip", destination: "/teklif/kurtkoy-vip/index.html" },
+        { source: "/teklif/cupon-nails", destination: "/teklif/cupon-nails/index.html" },
+        // Şifreli plan; linkteki ?k= anahtarıyla tarayıcıda açılır.
+        { source: "/teklif/piguet", destination: "/teklif/piguet/index.html" },
+        // Her adayın üç boyutlu raporu. Veri şifrelidir, linkteki kodla tarayıcıda açılır. Kaynak: araclar/rapor3b.
+        { source: "/rapor", destination: "/rapor/index.html" },
+        // Müşterinin haftalık planı ve bize cevap formu. Veri şifrelidir, linkteki kodla tarayıcıda açılır. Kaynak: araclar/hafta.
+        { source: "/hafta", destination: "/hafta/index.html" },
+        // Yeni müşterinin başlangıç rehberi (hesap ortaklığı vb.). Müşteri verisi yoktur. Müşteriye özel link: /basla#hazirla
+        { source: "/basla", destination: "/basla/index.html" },
+        // Çalışanların iç bilgi testi. Sorular şifrelidir, linkteki # kodla tarayıcıda açılır.
+        { source: "/bilgi-testi", destination: "/bilgi-testi/index.html" },
+        // Testte eksik çıkan konuların çalışıldığı eğitim sayfası. Aynı kodla açılır, içerik şifrelidir.
+        { source: "/egitim", destination: "/egitim/index.html" },
+        // Bilgi testi sonuçları, yalnız yönetici. Sayfada veri yoktur, linkteki # kodla Worker'dan okunur (araclar/egitim).
+        { source: "/bilgi-testi-sonuc", destination: "/bilgi-testi-sonuc/index.html" },
+        // BLAC Tattoo fiyat asistanı ve stüdyo paneli. Veri ve fiyatlar Worker'dadır. Kaynak: araclar/blac.
+        { source: "/black-tattoo", destination: "/black-tattoo/index.html" },
+        { source: "/black-tattoo/studyo", destination: "/black-tattoo/studyo.html" },
+        { source: "/teklif/the-nail-bar", destination: "/rapor/index.html" },
+        { source: "/teklif/halime-youtube", destination: "/teklif/halime-youtube/index.html" },
+      ],
+    };
   },
 
   async headers() {
