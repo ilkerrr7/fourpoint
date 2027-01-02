@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { efekt } from "@/lib/ada-ses";
 import { EVENTS, clock } from "@/lib/engine-akis";
 import { HIZLI_ISLER, ISTASYONLAR, SERVICES, type StationId } from "@/lib/fpServices";
-import { HIZMET_RENGI, ustRenk } from "../../../araclar/bomonti-ada/platform";
+import { HIZMET_RENGI, ustRenk, type SimgeAdi } from "../../../araclar/bomonti-ada/platform";
 import { Ikon, type IkonAdi } from "./Ikon";
 import { Simge } from "./Simge";
 import "./hud.css";
@@ -13,7 +13,7 @@ import "./hud.css";
 type Oge = {
   id: string;
   label: string;
-  icon?: IkonAdi;
+  simge: SimgeAdi;
   renk: string;
   badges: { metin: string; icon?: IkonAdi }[];
   cta?: { metin: string; href: string; dis?: boolean };
@@ -23,7 +23,7 @@ const ogeleri = (ist: StationId): Oge[] =>
   ist === "quick_action"
     ? HIZLI_ISLER
     : SERVICES.filter((s) => s.station === ist).map((s) => ({
-        id: s.id, label: s.label, icon: s.icon, renk: HIZMET_RENGI[s.id].renk,
+        id: s.id, label: s.label, simge: HIZMET_RENGI[s.id].simge[0], renk: HIZMET_RENGI[s.id].renk,
         badges: s.badges.map((metin) => ({ metin })),
         cta: { metin: "Detay", href: `/hizmetler#${s.id}` },
       }));
@@ -186,7 +186,7 @@ export function ServiceFlowHUD({ istasyon, gorulen, gor, bak, kapat }: {
                 onClick={() => sec.current(o.id)}
               >
                 <span className="hud-ikon" style={{ "--renk": o.renk, "--ust": ustRenk(o.renk) } as CSSProperties}>
-                  {o.icon ? <Ikon ad={o.icon} b={30} /> : <Simge ad={HIZMET_RENGI[o.id].simge[0]} b={60} />}
+                  <Simge ad={o.simge} b={60} renk={o.renk} />
                   {gorulen.includes(o.id) && <em><Ikon ad="tamam" b={12} /></em>}
                 </span>
                 <b className="tombul">{o.label}</b>

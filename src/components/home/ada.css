@@ -145,14 +145,14 @@
 /* ---- oyun: semboller, Esc, alt çubuk. Panel: hud.css ---- */
 .ada[data-oyun] .ada-tuval { cursor: pointer; }
 .ada[data-oyun][data-panel] .ada-yazi { opacity: 0; visibility: hidden; }
-.oyun-etiket { position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 16px; background: #fff; color: #0b1424; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
+.oyun-etiket { position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: #fff; color: #0b1424; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
 .oyun-etiket[data-acik="1"] { opacity: 1; visibility: visible; }
 .oyun-etiket[data-ana], .oyun-etiket[data-enter="1"] { background: #1f63e6; color: #fff; }
 .oyun-esc { position: absolute; z-index: 4; right: 16px; top: 20px; display: flex; align-items: center; justify-content: center; min-width: 48px; height: 48px; padding: 0 14px; border-radius: 14px; background: #fff; color: #0b1424; font-size: 15px; font-weight: 600; }
 .oyun-dugmeler { position: absolute; z-index: 2; left: 16px; right: 16px; bottom: 106px; display: flex; flex-wrap: wrap; justify-content: center; max-width: 620px; margin: 0 auto; }
-.oyun-git { position: relative; display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 24px; background: #1f63e6; color: #fff; }
+.oyun-git { position: relative; display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 50%; background: #1f63e6; color: #fff; }
 .oyun-ses { position: absolute; z-index: 2; right: 16px; top: 84px; }
-.ses-dugme { display: flex; flex: none; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 16px; background: #fff; color: #0b1424; }
+.ses-dugme { display: flex; flex: none; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: #fff; color: #0b1424; }
 .ses-dugme[aria-pressed="true"] { background: #0b1424; color: #fff; }
 /* Sunum çubuğu: oynat, ses, devam. Çerez kutusu açıkken onun üstünde durur (CookieBanner, --cerez). */
 .sunum { position: absolute; z-index: 2; left: 16px; right: 16px; bottom: 20px; max-width: 440px; margin: 0 auto; transform: translateY(calc(-1 * var(--cerez, 0px) - var(--bar, 0px))); transition: transform 0.3s; }
@@ -217,7 +217,7 @@
 
 /* Basılabilen her şey aynı dilde: kalın tabanlı tuş. Üstüne gelince kalkar, basınca tabanına oturur. */
 .oyun-etiket, .oyun-git, .oyun-esc, .ses-dugme, .hud-cta, .hud-kapat, .sunum-oynat, .sunum-devam, .cizgi button > span { --taban: #b9c6d8; box-shadow: 0 5px 0 var(--taban), 0 9px 16px rgba(11, 20, 36, 0.24); transition: translate 0.12s, box-shadow 0.12s, background-color 0.15s, opacity 0.25s, visibility 0.25s; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-.oyun-git, .sunum-devam, .oyun-etiket[data-ana], .oyun-etiket[data-enter="1"], .cizgi button[aria-current] > span { --taban: #123f9c; }
+.oyun-git, .sunum-devam, .oyun-etiket[data-ana], .oyun-etiket[data-enter="1"] { --taban: #123f9c; }
 .ses-dugme[aria-pressed="true"] { --taban: #3b4a63; }
 @media (hover: hover) {
   .oyun-etiket:hover, .oyun-git:hover, .oyun-esc:hover, .ses-dugme:hover, .hud-cta:hover, .hud-kapat:hover, .sunum-oynat:hover, .sunum-devam:hover, .cizgi button:hover > span { translate: 0 -2px; box-shadow: 0 7px 0 var(--taban), 0 13px 20px rgba(11, 20, 36, 0.28); }
@@ -235,10 +235,10 @@
 .cizgi button:first-child::before { display: none; }
 .cizgi button:is([data-gecildi], [aria-current])::before { background: #1f63e6; }
 .cizgi button[data-site]::before { background: repeating-linear-gradient(90deg, #fff 0 7px, transparent 7px 13px); box-shadow: none; }
-.cizgi button > span { position: relative; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 14px; background: #fff; color: #0b1424; }
-.cizgi button[data-gecildi] > span { color: #1f63e6; }
-.cizgi button[aria-current] > span { background: #1f63e6; color: #fff; scale: 1.16; }
-.cizgi button[data-site] > span { border-radius: 50%; }
+.cizgi button > span { position: relative; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; --taban: #3b4a63; }
+.cizgi button > span > svg { width: 100%; height: 100%; }
+.cizgi button[data-site] > span { --taban: #b9c6d8; }
+.cizgi button[aria-current] > span { scale: 1.2; outline: 3px solid #fff; }
 .cizgi button[data-sirada] > span { animation: sirada 1.8s infinite; }
 @keyframes sirada { 0%, 100% { outline: 0 solid rgba(31, 168, 232, 0.9); outline-offset: 0; } 60% { outline: 4px solid rgba(31, 168, 232, 0); outline-offset: 9px; } }
 .cizgi em { position: absolute; right: -5px; top: -5px; display: flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; background: #1f63e6; color: #fff; box-shadow: 0 0 0 2px #fff; }

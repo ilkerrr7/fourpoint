@@ -9,7 +9,7 @@
  *
  * Eksenler adadakiyle aynı; ofis katı HY yüksekte, koridor önde ve aşağıda.
  */
-import { BufferGeometry, CanvasTexture, CylinderGeometry, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, Scene, Shape, SRGBColorSpace, TorusGeometry, Vector3 } from "three";
+import { BufferGeometry, CanvasTexture, CircleGeometry, CylinderGeometry, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, Scene, Shape, SRGBColorSpace, TorusGeometry, Vector3 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { R, grup, takim, yay, yazi, type Oturak } from "./kil";
 import { sergi } from "./hizmet";
@@ -41,18 +41,18 @@ export const cikista = (x: number, v: number) => v > 10.35 && x > 3 && x < 5;
 const HALI = "#77717C", DUV = "#6A5F66", ALT = "#584E55", KOLTUK = "#B98D66", PUF = "#7A5A48";
 
 /* Platform simgeleri tek dokuda: masalardaki ve ekranlardaki levhalar buradan keser */
-const ADLAR = Object.keys(SIMGELER) as SimgeAdi[], SUTUN = 4, HUCRE = 256;
+const ADLAR = [...new Set(ISTASYONLAR.flatMap((i) => i.simge))], SUTUN = 4, HUCRE = 256;
 function simgeDokusu() {
   const t = document.createElement("canvas"), c = t.getContext("2d")!;
   t.width = t.height = SUTUN * HUCRE;
   ADLAR.forEach((ad, i) => {
-    const s = SIMGELER[ad], x = (i % SUTUN) * HUCRE, y = Math.floor(i / SUTUN) * HUCRE, b = (HUCRE * 0.7) / s.kutu;
+    const s = SIMGELER[ad], x = (i % SUTUN) * HUCRE, y = Math.floor(i / SUTUN) * HUCRE, b = (HUCRE * 0.54) / s.kutu;
     const gr = c.createLinearGradient(x + HUCRE * 0.15, y + HUCRE, x + HUCRE * 0.85, y);
     s.zemin.forEach((r, j) => gr.addColorStop(s.zemin.length > 1 ? j / (s.zemin.length - 1) : 0, r));
     c.fillStyle = gr;
     c.fillRect(x, y, HUCRE, HUCRE);
     for (const [d, renk, dx = 0, dy = 0] of s.yol) {
-      c.setTransform(b, 0, 0, b, x + HUCRE * 0.15 + dx * b, y + HUCRE * 0.15 + dy * b);
+      c.setTransform(b, 0, 0, b, x + HUCRE * 0.23 + dx * b, y + HUCRE * 0.23 + dy * b);
       c.fillStyle = renk;
       c.fill(new Path2D(d));
     }
@@ -65,8 +65,8 @@ function simgeDokusu() {
 }
 /** Simgenin yüzü, +z'ye bakar; w x h levhanın ortasına oturur */
 function simgeYuzu(ad: SimgeAdi, b: number) {
-  const i = ADLAR.indexOf(ad), g = new PlaneGeometry(b, b), u = g.attributes.uv;
-  for (let j = 0; j < 4; j++) u.setXY(j, ((i % SUTUN) + 0.02 + u.getX(j) * 0.96) / SUTUN, 1 - (Math.floor(i / SUTUN) + 1 - 0.02 - u.getY(j) * 0.96) / SUTUN);
+  const i = ADLAR.indexOf(ad), g = new CircleGeometry(b / 2, 40), u = g.attributes.uv;
+  for (let j = 0; j < u.count; j++) u.setXY(j, ((i % SUTUN) + 0.02 + u.getX(j) * 0.96) / SUTUN, 1 - (Math.floor(i / SUTUN) + 1 - 0.02 - u.getY(j) * 0.96) / SUTUN);
   return g;
 }
 
@@ -192,7 +192,7 @@ export function ofisKur(sahne: Scene) {
     m.bitir(g);
     simge.forEach((ad, i) => {
       const z = SIMGELER[ad].zemin, y = (n - 1 - i) * AR;
-      t.kutu(0, y - 0.05, 0, B + 0.1, B + 0.1, 0.2, z[0] === "#FFFFFF" ? "#E4E7EC" : z[z.length >> 1], 0.12);
+      t.ekle(new CylinderGeometry(B / 2 + 0.05, B / 2 + 0.05, 0.2, 40).rotateX(Math.PI / 2).translate(0, y + B / 2, 0), z[0]);
       ust.push(simgeYuzu(ad, B - 0.1).translate(0, y + B / 2, 0.103), simgeYuzu(ad, B - 0.1).rotateY(Math.PI).translate(0, y + B / 2, -0.103));
     });
     t.bitir(tabela);
