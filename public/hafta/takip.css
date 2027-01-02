@@ -109,3 +109,4 @@ body.takip:not([data-sekme=kapak]) .top:has(#c-g[hidden]){display:none}details h
 .ayn{display:grid;gap:8px;margin-top:26px;font-weight:600}.ayn textarea{font-weight:400}
 .aym{display:grid;gap:14px}.aym p{margin:0;display:flex;gap:14px;align-items:flex-start}.aym i{flex:none;width:34px;height:34px;border-radius:50%}.aym b{display:block}
 .sgp .g3-yatay button b{display:inline}
+.dhl h4:has(+.amc){margin-bottom:4px}.dhl .amc{margin:0 0 14px;font-size:17px;line-height:1.4;font-weight:500;color:var(--mavi)}
