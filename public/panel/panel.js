@@ -1,5 +1,6 @@
 // Müşteri merkezi. Veri /api/panel'den gelir, sayfa açıkken dakikada bir yenilenir.
 import { $, ka, tl, say, saatB, gunB, haftaB, gunK, an, goreli, zaman, bitisGun, waNo } from "./ortak.js";
+import { sifreCoz, sifreEkrani, sifreVarMi } from "./sifre.js";
 import { crmKur, crmCiz, crmIsler, crmBekleyen, kartAdresi } from "./crm/crm.js";
 import { esitle, al as kayit, liste, yaz as kayitYaz } from "./crm/depo.js";
 import { adi, musteri, musteriler } from "./crm/ortam.js";
@@ -274,6 +275,7 @@ async function ac(k, hatirla) {
     console.error(e);
     $("#etiket").innerHTML = `<p style="padding:90px 20px">Bu tarayıcıda 3D harita açılamadı. Diğer bölümler çalışıyor.</p>`;
   });
+  sifreVarMi().then((v) => $("#sifreb").classList.toggle("eksik", v === false));
   setInterval(() => { if (!document.hidden) { durumYaz(); if (Date.now() - sonDeneme > 60e3) { sonDeneme = Date.now(); taze(); } } }, 5e3);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - sonDeneme > 60e3) { sonDeneme = Date.now(); taze(); } });
   return true;
@@ -284,11 +286,14 @@ let sonDeneme = Date.now();
 $("#gf").onsubmit = async (e) => {
   e.preventDefault();
   $("#ghata").textContent = "Açılıyor…";
-  const s = await ac($("#sifre").value.trim(), $("#hatirla").checked);
-  if (s !== true) $("#ghata").textContent = s === "sifre" ? "Şifre yanlış. Büyük küçük harfe dikkat et." : "Bağlanılamadı, birazdan tekrar dene.";
+  // Önce kişinin belirlediği şifre denenir. Bağlantıdaki uzun anahtar da yedek olarak çalışır.
+  const g = $("#sifre").value.trim(), hatirla = $("#hatirla").checked, c = await sifreCoz(g).catch(() => ({ hata: "ag" }));
+  const s = c.k ? await ac(c.k, hatirla) : /^[\w-]{20,64}$/.test(g) && (await ac(g, hatirla)) === true ? true : c.hata;
+  if (s !== true) $("#ghata").textContent = { sifre: "Şifre yanlış. Büyük küçük harfe dikkat et.", yok: "Henüz şifre belirlenmedi. Panel bağlantını aç, üstteki Şifre düğmesinden belirle.", cok: "Çok fazla yanlış deneme oldu. 15 dakika sonra tekrar dene." }[s] ?? "Bağlanılamadı, birazdan tekrar dene.";
 };
 $("#yenile").onclick = () => { sonDeneme = Date.now(); taze(); };
 $("#kilit").onclick = cik;
+$("#sifreb").onclick = async () => sifreEkrani(anahtar, await sifreVarMi(), () => $("#sifreb").classList.remove("eksik"));
 $("#gsec").onchange = grafik;
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button");
@@ -321,9 +326,10 @@ document.addEventListener("scroll", () => { ip.hidden = true; }, true);
 const kare = new URLSearchParams(location.hash.slice(1)).get("k");
 if (kare) history.replaceState(null, "", "/panel");
 const kayitli = kare || sessionStorage.getItem("fp-panel") || localStorage.getItem("fp-panel");
-const s = kayitli ? await ac(kayitli) : null;
+const sifreIste = location.hash === "#sifre", s = kayitli ? await ac(kayitli) : null;
+if (s === true && sifreIste) { history.replaceState(null, "", "/panel"); $("#sifreb").click(); }
 if (s !== true) {
   $("#giris").hidden = false;
-  if (s) $("#ghata").textContent = s === "sifre" ? "Bu bağlantının şifresi artık geçerli değil." : "Bağlanılamadı, sayfayı yenile.";
+  if (s) $("#ghata").textContent = s === "sifre" ? "Bu bağlantı artık geçerli değil." : "Bağlanılamadı, sayfayı yenile.";
   $("#sifre").focus();
 }
