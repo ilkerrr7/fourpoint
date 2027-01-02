@@ -13,6 +13,8 @@ export const sunulan = (P) => {
   return S.teyit === false && !on ? { ...S, liste: S.giris.fiyat, giris: null, ozel: S.giris, sure: [[1, 0]], oneri: 1, aylar: S.aylar.slice(0, 1) } : S;
 };
 export const gorunur = (P) => !!P.sozlesme && (P.sozlesme.acik || onizle());
+/** Peşin fiyatına taksit kampanyası (kişi, 2 Ocak 2027): 30 gün, bütün müşterilerde. Son günden sonra hem yeşil kutu hem taksit düğmeleri kalkar; uzatmak için `son` değişir. */
+const KAMPANYA = { bas: "2027-01-02", son: "2027-01-31" };
 const ALAN = [["unvan", "Ticari unvan", "organization"], ["yetkili", "İmzalayan yetkilinin adı soyadı", "name"], ["vergi", "Vergi dairesi ve numarası", "off"], ["adres", "Fatura adresi", "street-address"], ["iletisim", "Telefon ve e-posta", "off"]];
 
 export function sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik, T, az, bolum }) {
@@ -30,7 +32,8 @@ export function sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik
   const ayS = () => d.dv || d.ay, bas = () => (d.dv && (!U || imzali()) ? 1 : 0), eksL = () => EKS.filter((x) => d.eks[x.k]), ekV = () => ({ ...(d.dv ? { paket: { ay: d.dv, tutar: DV.find((x) => x.ay === d.dv).tutar }, pesin: S.devam.pesin } : {}), ...(eksL().length ? { ekstra: eksL().map(({ ad, ne, kosul, tur, tutar }) => ({ ad, ne, ...(kosul ? { kosul } : {}), tur, tutar })) } : {}) });
   const say = (x = {}) => hesap({ ...S, pesin: 0, ekstra: [], gun: bugun, ...ekV(), odeme: odeme(), ...x }, x.paket?.ay ?? ayS());
   /** Seçilen ödeme yolu; süre değişince o sürede olmayan seçenek kendiliğinden ilk seçeneğe döner. */
-  const odeme = () => { const L = odemeler({ ...S, paket: d.dv }, ayS()); return L.includes(d.odeme) ? d.odeme : L[0]; }, bol = (n, k) => kur(Math.round((n / k) * 100) / 100);
+  const kmp = bugun <= KAMPANYA.son, yollar = (dv, ay) => odemeler({ ...S, paket: dv }, ay).filter((k) => kmp || taksit(k) < 2);
+  const odeme = () => { const L = yollar(d.dv, ayS()); return L.includes(d.odeme) ? d.odeme : L[0]; }, bol = (n, k) => kur(Math.round((n / k) * 100) / 100);
   /** Müşterinin seçtiği ödeme günü (odeme-gunu.js yazar). */
   const ogun = () => Y.findLast((y) => y.tur === "odemegunu")?.gun;
   const v = () => ({ sablon: S.sablon ?? SURUM, no: d.dv ? `${S.no}-D${d.dv}` : S.no, gun: bugun, liste: S.liste, sure: S.sure, kdv: S.kdv, cayma: S.cayma, giris: S.giris, hediye: S.hediye, ...(S.sinirsiz ? { sinirsiz: true } : {}), ...(S.havuz ? { havuz: true } : {}), ...(S.is ? { is: S.is } : {}), ...ekV(), ...(ogun() ? { odemeGunu: ogun() } : {}), ay: ayS(), odeme: odeme(), ajans: S.ajans, musteri: Object.fromEntries(ALAN.map(([k]) => [k, d.m[k]?.trim() || "…………………"])), kapsam: S.kapsam, itibar: S.itibar, aylar: S.aylar.slice(bas(), bas() + ayS()).map((a, i) => ({ ...a, ...(d.not[i + bas()]?.trim() ? { not: d.not[i + bas()].trim() } : {}) })) });
@@ -60,6 +63,12 @@ export function sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik
   /** Her müşteride yazan tam liste: ne yapıyorsak konu konu. `dahil` yoksa kısa liste (`temel`) kalır. */
   const dahil = () => (S.is ? "" : `<section id="dahil"><h3 class="szb">Pakette neler var?</h3><p>${U ? "Hepsi devam paketine dahil ve birlikte yürür. Adet saymayız, amacınıza göre çalışırız." : S.sinirsiz ? "Reklamı tek başına ele almayız. Reklam, içerik, profil, mesaj ve rapor birlikte yürür. Adet saymayız, amacınıza göre çalışırız." : "İlk aydan itibaren dahil olan işler."}</p>${dahilHtml(S.dahil ?? [["Pakete dahil", S.temel]])}${S.sinirsiz ? `<p class="not" style="margin-top:18px">Reklam bütçesi ayrıdır, doğrudan Meta’ya ya da Google’a siz ödersiniz.</p>` : ""}</section>`);
 
+  /** Kampanya kutusu: seçili uzatmanın, seçim yoksa ilk uzatmanın gerçek taksit tutarı yazar. */
+  const kampanya = () => {
+    const x = DV.find((y) => y.ay === d.dv) ?? DV[0], n = x ? Math.max(0, ...yollar(x.ay, x.ay).map(taksit)) : 0; if (!kmp || n < 2 || fiyatsiz) return "";
+    const h = say({ paket: { ay: x.ay, tutar: x.tutar }, pesin: S.devam.pesin, odeme: `kart${n}` });
+    return `<div><h3>Peşin fiyatına ${n} taksit</h3><p>${DV.map((y) => y.ay).join(" ya da ")} aylık uzatmada kartla 3 ya da ${n} taksit yapın, toplam peşin fiyatıyla aynı kalsın. Kampanya ${new Date(`${KAMPANYA.son}T12:00Z`).toLocaleDateString("tr-TR", { day: "numeric", month: "long" })} akşamına kadar geçerli.</p></div><p class="kmt"><b>${n} x ${bol(h.toplam, n)}</b><span>${x.ay} ay, toplam ${kur(h.toplam)}</span></p>`;
+  };
   let yay, pad;
   /** Uzatmaların adı. Renkleri logodaki yaylarla aynıdır: ilk ay lacivert, ikinci gök, üçüncü mavi. */
   const DVAD = { 2: "Yola devam", 3: "Uzun yol" };
@@ -70,6 +79,7 @@ export function sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik
   let ek;
   function form() {
     kok.innerHTML = `${d.yeni ? `<div class="szd"><button type="button" data-don>İmzalanan sözleşmeye dönün</button></div>` : ""}<div class="szk${S.is ? " bir" : ""}"><div class="yay" id="szy"></div><div><div class="szs" role="group" aria-label="Süre">${sureler()}</div>
+      <div class="kmp" data-kmp></div>
       <div class="szo2" id="szo" role="group" aria-label="Ödeme şekli"></div><div class="szt" id="szt" aria-live="polite"></div></div></div>
       ${S.hediye?.length && (S.ozel ?? S.giris) ? `<div class="hed"><div><h3>İlk ay hepsi dahil</h3><p>${bugun <= (S.ozel ?? S.giris).son ? `Size özel ilk ay fiyatı ${new Date(`${(S.ozel ?? S.giris).son}T12:00Z`).toLocaleDateString("tr-TR", { day: "numeric", month: "long" })} akşamına kadar geçerli.` : "Bu işler için ayrıca ücret almıyoruz."}</p></div><ul>${S.hediye.map((x) => `<li>${ka(x)}</li>`).join("")}</ul></div>` : ""}
       ${EKS.length ? ekstraHtml(EKS) : ""}<h3 class="szb">${S.is ? "Ne yapacağız?" : tek ? "Bu ay ne yapacağız?" : "Her ay ne yapacağız?"}</h3><p class="not">${tek ? "Listeyi onaylayın." : "Seçtiğiniz her ayı ayrı onaylayın."} Değişmesini istediğiniz varsa altına yazın, sözleşmeye eklenir.</p><div class="aylar" id="aylar"></div>
@@ -84,9 +94,10 @@ export function sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik
   const metin = () => { if ($("#szm")?.open) $("#szb").innerHTML = belge(v(), { kod: P.musteriKodu }); };
   function yenile() {
     const h = say(); sakla(); ek?.ciz();
+    const KB = kok.querySelector("[data-kmp]"); KB.innerHTML = kampanya(); KB.hidden = !KB.innerHTML;
     kok.querySelectorAll("[data-ay]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.ay === ayS()));
-    const O = odeme(); $("#szo").innerHTML = odemeler({ ...S, paket: d.dv }, ayS()).map((k) => { const h = say({ odeme: k }), A = k === "aylik"; return `<button type="button" data-od="${k}" aria-pressed="${k === O}"><span>${A ? "Her ay ayrı ödeme" : k === "havale" ? "Havale / EFT" : taksit(k) > 1 ? `Kartla ${taksit(k)} taksit` : "Kartla tek çekim"}${h.pes ? `<small>%${h.pes} indirimli</small>` : ""}</span><b>${fiyatsiz ? "" : taksit(k) > 1 ? `${taksit(k)} x ${bol(h.toplam, taksit(k))}` : A && h.odemeler.every((o) => o.tutar === h.odemeler[0].tutar) ? `${h.ay} x ${kur(h.odemeler[0].tutar)}` : kur(h.toplam)}</b></button>`; }).join("");
-    $("#szt").innerHTML = fiyatsiz ? "<p>Anlaşınca tutarlar burada ve sözleşmede görünür.</p>" : `${acilim(h)}<p>${h.ay > 1 ? `${S.devam ? "3 ve 6 taksit de peşin sayılır" : "Hangisini seçerseniz seçin toplam aynı"}, vade farkı yok. ` : ""}KDV dahil.${S.reklam === false ? "" : " Reklam bütçesi ayrıdır, Meta’ya siz ödersiniz."}</p>`;
+    const O = odeme(); $("#szo").innerHTML = yollar(d.dv, ayS()).map((k) => { const h = say({ odeme: k }), A = k === "aylik"; return `<button type="button" data-od="${k}" aria-pressed="${k === O}"><span>${A ? "Her ay ayrı ödeme" : k === "havale" ? "Havale / EFT" : taksit(k) > 1 ? `Kartla ${taksit(k)} taksit` : "Kartla tek çekim"}${taksit(k) > 1 ? `<small class="ysl">Peşin fiyatına</small>` : h.pes ? `<small>%${h.pes} indirimli</small>` : ""}</span><b>${fiyatsiz ? "" : taksit(k) > 1 ? `${taksit(k)} x ${bol(h.toplam, taksit(k))}` : A && h.odemeler.every((o) => o.tutar === h.odemeler[0].tutar) ? `${h.ay} x ${kur(h.odemeler[0].tutar)}` : kur(h.toplam)}</b></button>`; }).join("");
+    $("#szt").innerHTML = fiyatsiz ? "<p>Anlaşınca tutarlar burada ve sözleşmede görünür.</p>" : `${acilim(h)}<p>${h.ay > 1 ? `${S.devam ? (kmp ? "3 ve 6 taksit de peşin sayılır" : "Baştan ödemede indirim uygulanır") : "Hangisini seçerseniz seçin toplam aynı"}, vade farkı yok. ` : ""}KDV dahil.${S.reklam === false ? "" : " Reklam bütçesi ayrıdır, Meta’ya siz ödersiniz."}</p>`;
     const A = $("#aylar"), B = bas(), kk = `${B}-${ayS()}`, ayAd = (i) => (S.is ? "İşi" : `${i + 1}. ayı`);
     if (A.dataset.kk !== kk) { A.dataset.kk = kk; A.innerHTML = S.aylar.slice(B, B + ayS()).map((a, n) => { const i = n + B; return `<article class="ay">${S.is ? "" : `<p class="not">${i + 1}. ay</p>`}<h3>${ka(a.ad)}</h3><ul>${a.is.map((x) => `<li>${ka(x)}</li>`).join("")}</ul>${a.ek?.length ? `<div class="iste"><b>Bu ay eklenen</b><ul>${a.ek.map((x) => `<li>${ka(x)}</li>`).join("")}</ul></div>` : ""}<p><b>Sizden beklediğimiz:</b> ${ka(a.siz)}</p><textarea data-an="${i}" maxlength="200" aria-label="${S.is ? "Notunuz" : `${i + 1}. ay için notunuz`}" placeholder="Değişmesini istediğiniz bir şey varsa yazın">${ka(d.not[i])}</textarea><button type="button" data-on="${i}"></button></article>`; }).join(""); }
     A.querySelectorAll("[data-on]").forEach((b) => { const o = !!d.onay[b.dataset.on]; b.setAttribute("aria-pressed", o); b.textContent = `${ayAd(+b.dataset.on)} ${o ? "onayladınız" : "onaylayın"}`; }); metin();
@@ -115,7 +126,7 @@ export function sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik
       ${kart ? (link ? `<a class="btn" href="${ka(link)}" target="_blank" rel="noopener">Kartla ödeyin</a>` : `<a class="btn" href="${iste}" target="_blank" rel="noopener">Ödeme bağlantısını WhatsApp’tan isteyin</a>`) + `<p class="not">Kart bilgisi bu sayfada istenmez, PayTR’nin güvenli sayfasına girilir. Komisyonu biz karşılarız.</p>`
         : `<dl><dt>Hesap sahibi</dt><dd>${ka(x.ajans.hesap)}</dd><dt>IBAN</dt><dd>${ka(x.ajans.iban)}</dd><dt>Açıklama</dt><dd>${ka(x.no)}</dd></dl><button type="button" data-ibk>IBAN’ı kopyalayın</button><p class="not">IBAN’ın değiştiğini söyleyen bir mesaj alırsanız ödemeden önce bizi arayın.</p>`}`}</div>
     <div class="szd"><button type="button" data-yzd>Sözleşmeyi yazdırın ya da PDF kaydedin</button></div><details data-met><summary>İmzalanan sözleşme</summary><div></div></details></div>`; };
-    kok.innerHTML = `${L.map(kart1).join("")}${DV.length ? `<section class="uzt"><h3>${son.v.paket ? "Yolumuz uzasın mı?" : "Birlikte devam edelim mi?"}</h3><p>Uzun soluklu çalıştığımız müşterilerimize teşekkür olarak fiyatı düşürüyoruz. İstediğiniz zaman karar verebilirsiniz.</p><div class="szs">${sureler()}</div></section>` : ""}<p class="not">Bir şeyi değiştirmek isterseniz <a href="${wa(`${P.ad}, ${son.v.no} numaralı sözleşmede bir değişiklik istiyoruz.`)}" target="_blank" rel="noopener">bize yazın</a>.</p>${dahil()}`;
+    kok.innerHTML = `${L.map(kart1).join("")}${DV.length ? `<section class="uzt"><h3>${son.v.paket ? "Yolumuz uzasın mı?" : "Birlikte devam edelim mi?"}</h3><p>Uzun soluklu çalıştığımız müşterilerimize teşekkür olarak fiyatı düşürüyoruz. İstediğiniz zaman karar verebilirsiniz.</p><div class="szs">${sureler()}</div>${kampanya() && `<div class="kmp">${kampanya()}</div>`}</section>` : ""}<p class="not">Bir şeyi değiştirmek isterseniz <a href="${wa(`${P.ad}, ${son.v.no} numaralı sözleşmede bir değişiklik istiyoruz.`)}" target="_blank" rel="noopener">bize yazın</a>.</p>${dahil()}`;
     kok.querySelectorAll(".szl").forEach((e) => {
       const k = L[+e.dataset.n], B = () => belge(k.v, { musteri: k, ajans: k.ajans, kod: P.musteriKodu }, k.ozet), c = e.querySelector("[data-ibk]"), m = e.querySelector("[data-met]"); e.querySelector("[data-yzd]").onclick = () => yazdir(B()); m.ontoggle = () => { if (m.open) m.lastElementChild.innerHTML = B(); };
       if (c) c.onclick = async () => { try { await navigator.clipboard.writeText(k.v.ajans.iban.replaceAll(" ", "")); c.textContent = "Kopyalandı"; } catch { getSelection().selectAllChildren(e.querySelectorAll(".ode dd")[1]); c.textContent = "Seçildi, kopyalayın"; } };
