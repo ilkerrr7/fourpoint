@@ -9,7 +9,7 @@ export const ODEME = { kart6: "Kredi kartı, 6 taksit", kart3: "Kredi kartı, 3 
 /** kart6 -> 6, kart1 -> 1, havale -> 0 */
 export const taksit = (o) => Number(/^kart(\d+)$/.exec(o)?.[1] ?? 0);
 /** Müşteriye açılan ödeme seçenekleri. Fiyat hepsinde aynıdır, taksit yalnız 2 ve 3 ayda vardır. Ödeme sunucusu da yalnız bunları kabul eder. */
-export const odemeler = (S, ay) => (S.odemeler ?? ["kart6", "kart3", "kart1", "havale", ...(S.paket ? ["aylik"] : [])]).filter((k) => ODEME[k] && (ay > 1 || (taksit(k) < 2 && k !== "aylik")));
+export const odemeler = (S, ay) => (S.odemeler ?? ["havale", "kart1", "kart3", "kart6", ...(S.paket ? ["aylik"] : [])]).filter((k) => ODEME[k] && (ay > 1 || (taksit(k) < 2 && k !== "aylik")));
 /** Süre seçiminin hesabı. `liste` paketin gerçek aylık ücretidir, sadakat indirimi (`sure`) yalnız onun üzerinden hesaplanır.
  *  `giris`: { fiyat, son, uzun } müşteriye özel ilk ay fiyatı, `son` gününe kadar geçerli. uzun: true ise 2 ve 3 ayda da ilk ay bu fiyattandır. KDV en son eklenir. */
 export function hesap(s, ay) {
@@ -19,12 +19,12 @@ export function hesap(s, ay) {
   return { ay, ind, pes, giris: g, kdvli, aylik, aylar, ara, kdv: yuv(toplam - ara), toplam, paket, ekstra: yuv(tek + her * ay), odemeler, gercek: yuv(s.liste * ay * (1 + s.kdv / 100)), /** Peşin indiriminden önceki toplam */ brut: yuv(toplam / (1 - pes / 100)), /** k. aydan sonra kalan ayların KDV dahil bedeli */ kalan: (k) => yuv(aylar.slice(k).reduce((a, b) => a + b, 0) * (1 + s.kdv / 100) + her * (ay - k)) };
 }
 
-/* ---------- şablonların ortak maddeleri. Yeni alanlar (paket, pesin, ekstra, odemeGunu) yoksa metin eskisiyle harfi harfine aynıdır. ---------- */
+/* ---------- şablonların ortak maddeleri. Yeni alanlar (paket, pesin, ekstra, odemeGunu, hizli) yoksa metin eskisiyle harfi harfine aynıdır. ---------- */
 const bedelT = (v, h, K) => { const t = taksit(v.odeme), A = v.odeme === "aylik"; return [["Paketin gerçek aylık ücreti", K(h.kdvli(v.liste || 0))],
   ...(v.paket ? [[`${h.ay} aylık devam paketi`, `${K(v.paket.tutar)}${h.gercek > v.paket.tutar ? `, sadakat indirimi ${K(yuv(h.gercek - v.paket.tutar))}` : ""}`]] : h.aylar.map((x, i) => [`${i + 1}. ay`, `${K(h.kdvli(x))}${i === 0 && h.giris != null ? ", Müşteri’ye özel giriş fiyatı" : h.ind ? `, %${h.ind} sadakat indirimli` : ""}`])),
   ...(v.ekstra ?? []).map((x) => [`Ekstra: ${x.ad}`, x.tur === "ay" ? `${K(x.tutar)} x ${h.ay} ay` : `${K(x.tutar)}, tek seferlik`]), ...(h.pes ? [[`Peşin ödeme indirimi (%${h.pes})`, K(yuv(h.brut - h.toplam))]] : []),
   ["Ödenecek toplam", K(h.toplam)], [`Toplamın içindeki KDV (%${v.kdv})`, K(h.kdv)], ["Ödeme", A ? `${ODEME.aylik}: ${h.odemeler.map((o) => `${o.ay}. ay ${K(o.tutar)}`).join(", ")}` : t > 1 ? `${ODEME[v.odeme]}, taksit başına ${K(yuv(h.toplam / t))}` : ODEME[v.odeme]]]; };
-const gunMad = (v) => (v.odemeGunu ? `Bedel, Müşteri’nin seçtiği ödeme gününde${v.odeme === "aylik" ? ", her ay" : ""} ödenir (ayın ${v.odemeGunu}. günü).${v.paket ? " İlk ödeme, önceki sözleşmenin süresi dolduktan sonraki ilk ödeme günündedir." : ""}` : v.odeme === "aylik" ? "İlk ayın bedeli imzadan sonra 3 iş günü içinde, sonraki ayların bedeli o ayın ilk 3 iş günü içinde ödenir." : "Bedel, imzadan sonra 3 iş günü içinde ödenir.");
+const gunMad = (v) => (v.odemeGunu ? `Bedel, Müşteri’nin seçtiği ödeme gününde${v.odeme === "aylik" ? ", her ay" : ""} ödenir (ayın ${v.odemeGunu}. günü).${v.paket ? " İlk ödeme, önceki sözleşmenin süresi dolduktan sonraki ilk ödeme günündedir." : ""}` : v.odeme === "aylik" ? `İlk ayın bedeli ${v.hizli ? "imza günü" : "imzadan sonra 3 iş günü içinde"}, sonraki ayların bedeli o ayın ilk 3 iş günü içinde ödenir.` : v.hizli ? "Bedel, imza günü ödenir." : "Bedel, imzadan sonra 3 iş günü içinde ödenir.");
 const yurur = (v) => `Sözleşme, iki tarafın imzası ve ${v.odeme === "aylik" ? "ilk ayın bedelinin" : "bedelin"} ödenmesiyle yürürlüğe girer. Kartla taksitli ödemede bedel, kart işleminin yapıldığı gün ödenmiş sayılır.`;
 const baslar = (v, n) => `Hizmet ${v.paket ? "önceki sözleşmenin bittiği gün, arada boşluk varsa ödeme günü" : "ödeme günü"} başlar ve ${n} ay sürer. Kendiliğinden yenilenmez; devam etmek için yeni sözleşme yapılır.`;
 function ekstraMad(v, F, L) {
