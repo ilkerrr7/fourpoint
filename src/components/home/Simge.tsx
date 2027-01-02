@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { HIZMET_RENGI, SIMGELER, type SimgeAdi } from "../../../araclar/bomonti-ada/platform";
 
-/** Platform simgesi, kendi renginde yuvarlak köşeli kare. SVG içinde de (x, y ile) dışında da durur. */
+/** Platform simgesi, tek renk ve 4point renginde yuvarlak köşeli kare. SVG içinde de (x, y ile) dışında da durur. */
 export function Simge({ ad, b = 28, x, y }: { ad: SimgeAdi; b?: number; x?: number; y?: number }) {
   const gecis = `s${useId().replace(/[^\w-]/g, "")}`;
   const s = SIMGELER[ad];
@@ -15,7 +15,7 @@ export function Simge({ ad, b = 28, x, y }: { ad: SimgeAdi; b?: number; x?: numb
           ))}
         </linearGradient>
       )}
-      <rect x="1" y="1" width="98" height="98" rx="24" fill={s.zemin.length > 1 ? `url(#${gecis})` : s.zemin[0]} stroke={s.zemin[0] === "#FFFFFF" ? "#DCD6CA" : "none"} strokeWidth="2" />
+      <rect x="1" y="1" width="98" height="98" rx="24" fill={s.zemin.length > 1 ? `url(#${gecis})` : s.zemin[0]} />
       {s.yol.map(([d, renk, dx = 0, dy = 0], i) => (
         <path key={i} d={d} fill={renk} transform={`translate(${15 + dx * olcek} ${15 + dy * olcek}) scale(${olcek})`} />
       ))}

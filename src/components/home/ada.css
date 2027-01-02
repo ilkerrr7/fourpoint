@@ -187,8 +187,7 @@
 }
 /* Alt çubuk: dört istasyon ve avluya çıkış; panel açıkken panelin altında durur */
 .oyun-cubuk { position: absolute; z-index: 4; left: 50%; bottom: 16px; display: flex; padding: 6px; border-radius: 32px; background: #fff; transform: translateX(-50%); }
-.oyun-cubuk button { display: flex; flex: none; align-items: center; justify-content: center; min-width: 52px; height: 48px; padding: 0 12px; border-radius: 24px; color: #0b1424; font-size: 15px; font-weight: 600; white-space: nowrap; }
-.oyun-cubuk button > span { display: none; margin-left: 8px; }
+.oyun-cubuk button { position: relative; display: flex; flex: none; align-items: center; justify-content: center; min-width: 52px; height: 48px; padding: 0 12px; border-radius: 24px; color: #0b1424; font-size: 15px; font-weight: 600; white-space: nowrap; }
 .oyun-cubuk button:hover { background: #ddf1fc; }
 .oyun-cubuk button[data-acik] { background: #0b1424; color: #fff; }
 .ada[data-oyun][data-panel] .ada-tuval { cursor: grab; }
@@ -213,7 +212,6 @@
   .ada-gec { bottom: 28px; }
   .oyun-cubuk { bottom: 34px; }
   .oyun-cubuk button { padding: 0 16px; }
-  .oyun-cubuk button > span { display: inline; }
 }
 
 .ada-maskot { display: none; }
@@ -221,3 +219,14 @@
   .ada-maskot { display: flex; margin-top: 22px; }
   .ada-maskot button { flex-basis: 54px; background: #fff; }
 }
+
+/* Tombul yazı: kalın kenarlı, kabarık harfler. Yalnız üstüne gelince, odaklanınca ya da yanına varınca çıkar. */
+.tombul { --kenar: #1f63e6; --golge: #0b1424; position: absolute; left: 50%; bottom: 100%; padding: 0 0.3em 0.12em; font-family: var(--font-tombul), var(--font-poppins), sans-serif; font-size: 26px; line-height: 1.25; font-weight: 700; letter-spacing: 0.03em; white-space: nowrap; color: #fff; -webkit-text-stroke: 0.3em var(--kenar); paint-order: stroke fill; text-shadow: 0 0.13em 0 var(--golge); pointer-events: none; opacity: 0; transform: translate(-50%, 10px) scale(0.5); transition: opacity 0.15s, transform 0.35s cubic-bezier(0.34, 1.8, 0.5, 1); }
+:is(button:hover, button:focus-visible) > .tombul, .oyun-etiket[data-enter="1"] > .tombul { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.oyun-cubuk button[data-acik] > .tombul { opacity: 0; } /* adı panelin başlığında */
+.oyun-balon { left: 0; top: 0; bottom: auto; font-size: 46px; z-index: 2; transition: opacity 0.2s; }
+.oyun-balon[data-acik="1"] { opacity: 1; animation: tombul-gel 0.45s cubic-bezier(0.34, 1.8, 0.5, 1); }
+@keyframes tombul-gel { from { scale: 0.4; } }
+@media (max-width: 767px) { .oyun-balon { font-size: 34px; } }
+@media (prefers-reduced-motion: reduce) { .tombul { transition: none; } .oyun-balon[data-acik="1"] { animation: none; } }
+.oyun-git, .ada[data-oyun] .ada-yer, .hud-bas h2 { font-family: var(--font-tombul), var(--font-poppins), sans-serif; }

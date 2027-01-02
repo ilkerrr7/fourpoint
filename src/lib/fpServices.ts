@@ -52,9 +52,9 @@ export interface HizliIs {
 
 /** Hızlı Test istasyonu: test, WhatsApp, ofis ve süreler */
 export const HIZLI_ISLER: HizliIs[] = [
-  { id: "test", label: "Sağlık Testi", icon: "test", renk: "#1F63E6", badges: [{ metin: "5 soru" }, { metin: "1 dk" }, { metin: "0–100 puan" }], cta: { metin: "Testi Aç", href: "/hizmetler#saglik-testi" } },
-  { id: "whatsapp", label: "WhatsApp", icon: "mesaj", renk: "#0E7A4B", badges: [{ metin: "Ücretsiz" }, { metin: SOZ.kesifGorusmesi }, { metin: cumleBasi(SOZ.mesajDonus) }], cta: { metin: "WhatsApp", href: siteConfig.contact.whatsapp, dis: true } },
-  { id: "ofis-karti", label: "Ofis 12", icon: "konum", renk: "#B2533A", badges: [{ metin: "Plaza Cubes" }, { metin: "Bomontiada" }, { metin: "Şişli" }], cta: { metin: "Yol Tarifi", href: officeMapsUrl, dis: true } },
+  { id: "test", label: "Sağlık Testi", icon: "test", renk: "#0B1424", badges: [{ metin: "5 soru" }, { metin: "1 dk" }, { metin: "0–100 puan" }], cta: { metin: "Testi Aç", href: "/hizmetler#saglik-testi" } },
+  { id: "whatsapp", label: "WhatsApp", icon: "mesaj", renk: "#0B1424", badges: [{ metin: "Ücretsiz" }, { metin: SOZ.kesifGorusmesi }, { metin: cumleBasi(SOZ.mesajDonus) }], cta: { metin: "WhatsApp", href: siteConfig.contact.whatsapp, dis: true } },
+  { id: "ofis-karti", label: "Ofis 12", icon: "konum", renk: "#0B1424", badges: [{ metin: "Plaza Cubes" }, { metin: "Bomontiada" }, { metin: "Şişli" }], cta: { metin: "Yol Tarifi", href: officeMapsUrl, dis: true } },
   {
     id: "sureler", label: "Süreler", icon: "sure", renk: "#0B1424",
     badges: [

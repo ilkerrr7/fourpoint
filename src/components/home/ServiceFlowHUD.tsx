@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { efekt } from "@/lib/ada-ses";
 import { EVENTS, clock } from "@/lib/engine-akis";
 import { HIZLI_ISLER, ISTASYONLAR, SERVICES, type StationId } from "@/lib/fpServices";
-import { HIZMET_RENGI } from "../../../araclar/bomonti-ada/platform";
+import { HIZMET_RENGI, ustRenk } from "../../../araclar/bomonti-ada/platform";
 import { Ikon, type IkonAdi } from "./Ikon";
 import { Simge } from "./Simge";
 import "./hud.css";
@@ -153,7 +153,7 @@ export function ServiceFlowHUD({ istasyon, gorulen, gor, bak, kapat }: {
   return (
     <>
       {istasyon === "studio_ai" && <EngineSeridi />}
-      <div className="hud" role="dialog" aria-labelledby={baslik} style={{ "--hizmet": oge?.renk ?? ist.renk } as CSSProperties}>
+      <div className="hud" role="dialog" aria-labelledby={baslik} style={{ "--hizmet": ist.renk, "--ust": ustRenk(ist.renk) } as CSSProperties}>
         <div className="hud-bas">
           <h2 id={baslik}>{ist.title}</h2>
           <span className="hud-ilerleme" role="img" aria-label={`${ogeler.length} simgenin ${ogeler.filter((o) => gorulen.includes(o.id)).length} tanesi açıldı`}>
@@ -179,11 +179,11 @@ export function ServiceFlowHUD({ istasyon, gorulen, gor, bak, kapat }: {
                 aria-pressed={o.id === secili}
                 onClick={() => sec.current(o.id)}
               >
-                <span className="hud-ikon" style={{ "--renk": o.renk } as CSSProperties}>
+                <span className="hud-ikon" style={{ "--renk": o.renk, "--ust": ustRenk(o.renk) } as CSSProperties}>
                   {o.icon ? <Ikon ad={o.icon} b={30} /> : <Simge ad={HIZMET_RENGI[o.id].simge[0]} b={60} />}
                   {gorulen.includes(o.id) && <em><Ikon ad="tamam" b={12} /></em>}
                 </span>
-                {o.label}
+                <b className="tombul">{o.label}</b>
               </button>
             )),
           )}

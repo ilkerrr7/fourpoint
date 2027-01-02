@@ -44,7 +44,9 @@ type Ada = {
   /** Öne alınan hizmeti çevirir (radyan) ya da zıplatır */
   cevirHizmet: (a: number) => void;
   hoplat: () => void;
-  /** HTML etiketleri, ada göre */
+  /** Fare neyin üstünde: ofiste istasyonun adı balon yazıyla çıkar */
+  uzerinde: (x: number, y: number) => void;
+  /** HTML etiketleri, ada göre; "balon" istasyon adını taşır */
   etiketle: (l: Record<string, HTMLElement | null>) => void;
   /** Ekrandaki yön, -1..1: x sağ, y yukarı */
   yonver: (x: number, y: number) => void;
@@ -92,13 +94,10 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
   z.ekle(tabla(-13.8, -12.8, 13.8, 13.8, 3.6, -2.8, 0.9), R.gece, "kil", 0.05);
   // avlu parkesi
   z.ekle(tabla(-15.6, -14.6, 15.8, 8.1, 1.6, 0.1, 0.3), R.parke, "kil", 0);
-  for (let i = 0; i < 330; i++) {
+  for (let i = 0; i < 80; i++) {
     const x = -14 + r() * 29, v = -7 + r() * 14.6;
-    z.ekle(new BoxGeometry(0.55, 0.04, 0.24).rotateY(r() > 0.5 ? 0 : Math.PI / 2).translate(Math.round(x * 2) / 2, 0.105, Math.round(v * 2) / 2), i % 3 ? R.parkeKoyu : "#F0E4D2", "kil", 0);
+    z.ekle(new BoxGeometry(0.55, 0.04, 0.24).rotateY(r() > 0.5 ? 0 : Math.PI / 2).translate(Math.round(x * 2) / 2, 0.105, Math.round(v * 2) / 2), "#DECBB1", "kil", 0);
   }
-  // avlunun zemininde boya çizgileri
-  for (const [x, v, w, a, k] of [[1.2, 3.4, 2.6, 0.5, R.hardal], [3, 0.4, 1.9, -0.9, R.hardal], [-1.2, 5.2, 1.7, 1.2, R.tugla], [-0.4, 1.2, 1.5, -0.4, R.tugla], [6.2, 4.9, 2.2, 0.2, R.hardal], [5.9, -0.6, 1.3, 0.9, R.tugla], [0.6, -1.6, 1.8, 0.15, R.hardal], [8, 6.6, 1.5, -0.7, R.tugla]] as [number, number, number, number, string][])
-    z.ekle(new BoxGeometry(w, 0.03, 0.16).rotateY(a).translate(x, 0.115, v), k, "kil", 0);
   // sokak
   z.ekle(tabla(-16.7, 13.1, 16.7, 16.6, 1.6, 0.04, 0.2), R.yol, "kil", 0);
   for (let x = -13.5; x < 14; x += 2.4) z.kutu(x, 0.03, 15, 1.1, 0.04, 0.16, R.krem, 0);
@@ -624,7 +623,7 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
   /* Mekânda içilen: son yudumdan geçen süre */
   let yudumAn = 0, yudumSes = false;
   /* Aşağıdaki yola giren scooter kendi iner, kamera arkasında kalır */
-  let iniyor = false, cikti = false, sonCikti = false, sonBin = false;
+  let iniyor = false, cikti = false, sonCikti = false, sonBin = false, ustunde1 = "";
   /* Kendi yürür: 0,4'lük ızgarada en kısa yol, sonra köşeleri düzeltilir */
   const A0 = -17.2, AD = 0.4, AN = 87;
   let rota: [number, number][] = [], takildi = 0, deneme = 0, paneldeyiz = false, panelE = 0, durak = "", sonDurak = "-", etiketler: Record<string, HTMLElement | null> = {};
@@ -989,7 +988,7 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
         if (!e1) return;
         iz.set(x, yy, v).project(kamera);
         let sx = (iz.x * 0.5 + 0.5) * en, sy = (0.5 - iz.y * 0.5) * boy;
-        const pay = e1.offsetWidth / 2 + 14, ust1 = dar ? 275 : 60, alt1 = boy - (dar ? 180 : 110);
+        const pay = e1.offsetWidth / 2 + 14, ust1 = dar ? 275 : 112, alt1 = boy - (dar ? 180 : 110);
         const disarda = sx < pay || sx > en - pay || sy < ust1 || sy > alt1 || (!dar && sx < 420 && sy < 240); // sol üstte karakter kartı durur
         // gizli etiket de sahnenin içinde kalır, yoksa telefonda sahne yana kayar
         sx = kirp(sx, pay, en - pay); sy = kirp(sy, ust1, alt1);
@@ -1008,8 +1007,20 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
       koy("in", q.x, y + 3.2, q.z, biniyor && !rota.length, true);
       koy("otur", yakinOturak?.x ?? 0, (yakinOturak?.y ?? 0) + 0.9, yakinOturak?.z ?? 0, !!yakinOturak && !durak, false);
       koy("asagi", RB + 1.6, 1.2, RB + 1.6, biniyor, false);
+      const bal = etiketler.balon;
+      if (bal) {
+        // farenin üstünde durduğu istasyon; yoksa karakterin yanına geldiği
+        const o = iceride && !paneldeyiz && !gecisYon ? ISTASYONLAR.find((a) => a.id === ustunde1) ?? ISTASYONLAR.find((a) => Math.hypot(a.x - q.x, a.z - q.z) < 5) : undefined;
+        if (o) {
+          if (bal.textContent !== o.title) bal.textContent = o.title;
+          iz.set(o.x, HY + (o.hizmetler.length ? 5 : 3.6), o.z).project(kamera);
+          const pay = bal.offsetWidth / 2 + 10;
+          bal.style.transform = `translate(${kirp((iz.x * 0.5 + 0.5) * en, pay, en - pay).toFixed(1)}px,${Math.max(90, (0.5 - iz.y * 0.5) * boy).toFixed(1)}px) translate(-50%,-50%)`;
+        }
+        bal.dataset.acik = o ? "1" : "";
+      }
       if (durak || rota.length) enterAd = "";
-      for (const k in etiketler) { const e1 = etiketler[k]; if (e1) e1.dataset.enter = k === enterAd ? "1" : ""; }
+      for (const k in etiketler) { const e1 = etiketler[k]; if (e1 && k !== "balon") e1.dataset.enter = k === enterAd ? "1" : ""; }
       tuval.dataset.enter = enterAd;
     }
 
@@ -1151,6 +1162,15 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
     },
     cevirHizmet(a) { secili.hedef += a; },
     hoplat() { secili.hop = 1; },
+    uzerinde(x, y) {
+      ustunde1 = "";
+      if (!sacik || !iceride || paneldeyiz) return;
+      const k = tuval.getBoundingClientRect();
+      isin.setFromCamera(fare.set(((x - k.left) / k.width) * 2 - 1, 1 - ((y - k.top) / k.height) * 2), kamera);
+      const o = ISTASYONLAR.find((a) => isin.ray.distanceToPoint(iz.set(a.x, HY + (a.hizmetler.length ? 2 : 1), a.z)) < (a.hizmetler.length ? 2.9 : 1.4));
+      if (o) ustunde1 = o.id;
+      tuval.style.cursor = o ? "pointer" : "";
+    },
     etiketle(l) {
       etiketler = l;
     },

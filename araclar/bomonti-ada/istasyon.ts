@@ -20,8 +20,8 @@ export interface OfficeStation {
 }
 
 export const ISTASYONLAR: OfficeStation[] = [
-  { id: "meta", title: "Meta", x: -11.5, z: -5.4, simge: ["meta"], renk: "#0467DF", hizmetler: ["instagram-reklam", "facebook-reklam", "retargeting", "olcum-altyapisi", "raporlama"] },
-  { id: "google", title: "Google", x: -1.5, z: -5.4, simge: ["google"], renk: "#C98F2F", hizmetler: ["google-arama", "google-haritalar", "performance-max", "donusum-takibi"] },
-  { id: "studio_ai", title: "Kreatif & AI", x: 10, z: -5.4, simge: ["video", "robot"], renk: "#B2533A", hizmetler: ["web-sitesi", "icerik-reels", "sosyal-medya", "tiktok", "youtube", "e-ticaret", "yapay-zeka-asistani"] },
-  { id: "quick_action", title: "Hızlı Test", x: 5.6, z: 3.2, simge: ["whatsapp"], renk: "#1F63E6", hizmetler: [] },
+  { id: "meta", title: "Meta", x: -11.5, z: -5.4, simge: ["meta"], renk: "#1F63E6", hizmetler: ["instagram-reklam", "facebook-reklam", "retargeting", "olcum-altyapisi", "raporlama"] },
+  { id: "google", title: "Google", x: -1.5, z: -5.4, simge: ["google"], renk: "#0B1424", hizmetler: ["google-arama", "google-haritalar", "performance-max", "donusum-takibi"] },
+  { id: "studio_ai", title: "Kreatif & AI", x: 10, z: -5.4, simge: ["video", "robot"], renk: "#1FA8E8", hizmetler: ["web-sitesi", "icerik-reels", "sosyal-medya", "tiktok", "youtube", "e-ticaret", "yapay-zeka-asistani"] },
+  { id: "quick_action", title: "Hızlı Test", x: 5.6, z: 3.2, simge: ["whatsapp"], renk: "#0B1424", hizmetler: [] },
 ];

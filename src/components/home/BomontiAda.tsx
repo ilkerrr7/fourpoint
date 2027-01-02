@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import { Fredoka } from "next/font/google";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge, Button } from "@/components/ui";
 import { hafifMi } from "@/lib/eski-tarayici";
@@ -13,6 +14,9 @@ import { Simge } from "./Simge";
 import { useSunum, type SunumSahnesi } from "./useSunum";
 import "./ada.css";
 import "./hero.css";
+
+// oyundaki tombul yazılar; sayfanın geri kalanı Poppins
+const tombul = Fredoka({ subsets: ["latin", "latin-ext"], weight: ["600", "700"], variable: "--font-tombul", display: "swap", preload: false });
 
 const ServiceFlowHUD = dynamic(() => import("./ServiceFlowHUD").then((m) => m.ServiceFlowHUD), { ssr: false });
 
@@ -26,6 +30,7 @@ type Ada = {
   bak: (id: string) => void;
   cevirHizmet: (a: number) => void;
   hoplat: () => void;
+  uzerinde: (x: number, y: number) => void;
   etiketle: (l: Record<string, HTMLElement | null>) => void;
   yonver: (x: number, y: number) => void;
   cevir: (a: number) => void;
@@ -64,13 +69,13 @@ const MEKANLAR: { id: string; ses: string; ad: string; simge: IkonAdi; yap: stri
 ];
 
 /** Avlunun sembolleri, nesnelerin üstünde durur. Ofiste etiket yoktur, yerde dört halka vardır. */
-const ETIKETLER: { ad: string; id: string; simge: IkonAdi; ana?: boolean }[] = [
-  { ad: "Ofise gir", id: "ofis", simge: "kapi", ana: true },
-  { ad: "Scooter'a bin", id: "bin", simge: "teker" },
-  { ad: "Scooter'dan in", id: "in", simge: "ayak" },
-  { ad: "Aşağıdaki yol: sitenin devamı", id: "asagi", simge: "asagi", ana: true },
+const ETIKETLER: { ad: string; id: string; simge: IkonAdi; ana?: boolean; kisa?: string }[] = [
+  { ad: "Ofise gir", kisa: "Ofis", id: "ofis", simge: "kapi", ana: true },
+  { ad: "Scooter'a bin", kisa: "Bin", id: "bin", simge: "teker" },
+  { ad: "Scooter'dan in", kisa: "İn", id: "in", simge: "ayak" },
+  { ad: "Aşağıdaki yol: sitenin devamı", kisa: "Hizmetler", id: "asagi", simge: "asagi", ana: true },
   { ad: "Otur", id: "otur", simge: "koltuk" },
-  { ad: "Kediyi sev", id: "kedi", simge: "pati" },
+  { ad: "Kediyi sev", kisa: "Sev", id: "kedi", simge: "pati" },
   ...MEKANLAR.map((m) => ({ ad: m.ad, id: m.id, simge: m.simge })),
 ];
 const istasyonMu = (ad: string): ad is StationId => ISTASYONLAR.some((i) => i.id === ad);
@@ -120,7 +125,7 @@ export function BomontiAda() {
   const sesKapali = useRef(false);
   const sunum = useSunum({ yol, sahneler, sahne, hazir, oyun, liste: SUNUM });
   const sonSahne = sahne === SUNUM.length;
-  const etiketler = useRef<Record<string, HTMLButtonElement | null>>({});
+  const etiketler = useRef<Record<string, HTMLElement | null>>({});
   const acilan = SERVICES.filter((s) => gorulen.includes(s.id)).length;
   const burada = MEKANLAR.find((m) => m.id === mekan);
   const geciyor = useRef(false);
@@ -355,7 +360,7 @@ export function BomontiAda() {
   return (
     <section
       ref={kok}
-      className="ada"
+      className={`ada ${tombul.variable}`}
       aria-labelledby="giris-heading"
       data-sahne={sahne}
       data-hazir={hazir || undefined}
@@ -372,7 +377,9 @@ export function BomontiAda() {
           onPointerMove={(e) => {
             // açık hizmet parmakla ya da basılı fareyle döner
             if (oyun && panel && e.buttons && e.target === tuval.current) return ada.current?.cevirHizmet(e.movementX * 0.012);
-            if (e.pointerType === "mouse") ada.current?.cevir((0.5 - e.clientX / window.innerWidth) * 0.7);
+            if (e.pointerType !== "mouse") return;
+            ada.current?.cevir((0.5 - e.clientX / window.innerWidth) * 0.7);
+            if (oyun && e.target === tuval.current) ada.current?.uzerinde(e.clientX, e.clientY);
           }}
           onPointerDown={(e) => {
             sunumdu.current = sunum.oynuyor;
@@ -501,12 +508,13 @@ export function BomontiAda() {
                   className="oyun-etiket"
                   data-ana={e.ana}
                   aria-label={e.ad}
-                  title={e.ad}
                   onClick={() => e.id !== "asagi" && ada.current?.git(e.id)}
                 >
                   <Ikon ad={e.simge} b={24} />
+                  <b className="tombul" aria-hidden="true">{e.kisa ?? e.ad}</b>
                 </button>
               ))}
+              <b ref={(o) => { etiketler.current.balon = o; }} className="tombul oyun-balon" aria-hidden="true" />
               <button type="button" className="oyun-esc" onClick={() => kapatRef.current()} aria-label={panel ? "Paneli kapat" : "Siteye dön"}>
                 <span className="ada-fare">Esc</span>
                 <svg className="ada-dok" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
@@ -526,11 +534,12 @@ export function BomontiAda() {
                   {ISTASYONLAR.map((i) => (
                     <button key={i.id} type="button" aria-label={i.title} aria-pressed={panel === i.id} data-acik={panel === i.id || undefined} onClick={() => gec(i.id)}>
                       {i.id === "quick_action" ? <Ikon ad="test" b={24} /> : i.id === "studio_ai" ? <Ikon ad="klaket" b={24} /> : <Simge ad={i.simge[0]} b={30} />}
-                      <span>{i.title}</span>
+                      <b className="tombul" aria-hidden="true">{i.title}</b>
                     </button>
                   ))}
-                  <button type="button" aria-label="Avluya çık" title="Avluya çık" onClick={() => { setPanel(null); ada.current?.git("avlu"); }}>
+                  <button type="button" aria-label="Avluya çık" onClick={() => { setPanel(null); ada.current?.git("avlu"); }}>
                     <Ikon ad="cik" b={22} />
+                    <b className="tombul" aria-hidden="true">Avlu</b>
                   </button>
                 </nav>
               )}
