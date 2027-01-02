@@ -127,6 +127,8 @@ const nextConfig: NextConfig = {
       { source: "/rapor", destination: "/rapor/index.html" },
       // Müşterinin haftalık planı ve bize cevap formu. Veri şifrelidir, linkteki kodla tarayıcıda açılır. Kaynak: araclar/hafta.
       { source: "/hafta", destination: "/hafta/index.html" },
+      // Yeni müşterinin başlangıç rehberi (hesap ortaklığı vb.). Müşteri verisi yoktur. Müşteriye özel link: /basla#hazirla
+      { source: "/basla", destination: "/basla/index.html" },
       // Çalışanların iç bilgi testi. Sorular şifrelidir, linkteki # kodla tarayıcıda açılır.
       { source: "/bilgi-testi", destination: "/bilgi-testi/index.html" },
       // BLAC Tattoo fiyat asistanı ve stüdyo paneli. Veri ve fiyatlar Worker'dadır. Kaynak: araclar/blac.
