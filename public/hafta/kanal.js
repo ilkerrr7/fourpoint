@@ -2,6 +2,7 @@
 // Sağlık içeriği para verilerek öne çıkarılamadığı için bütçe ve reklam bölümü yoktur. Haftalar, sekmeler, kayıtlar ve sözleşme takip.js ile ortaktır.
 // Cevaplar cihazda birikir; "WhatsApp'tan gönder" hepsini tek mesaj yapar ve CRM'e { tur: "butce", donem: "hafta", tutar: null, soru, oy } olarak yazar.
 import { cozHam, WA } from "/rapor/veri.js";
+import { cevapKur } from "./cevapla.js";
 import { gorunur, onizle, sozlesmeKur } from "./sozlesme.js";
 import { aylikKur } from "./aylik.js";
 import { odemeGunuBolumu } from "./odeme-gunu.js";
@@ -47,6 +48,7 @@ export async function ac({ P, Y, G, kod, gonder: yolla, bugun }) {
   let D = {}; try { D = JSON.parse(localStorage.getItem(AN)) ?? {}; } catch { /* boş başlar */ }
   D.oy ??= {}; D.soru ??= {};
   const sakla = () => { try { localStorage.setItem(AN, JSON.stringify(D)); } catch { /* gizli sekme */ } cubuk(); };
+  const cevap = cevapKur({ P, Y, D, kod, gonder, degisti: () => sakla(), deneme: onizle() });
 
   /* ---------- haftalar ---------- */
   const buHafta = pzt(bugun), ilk = [P.baslangic, buHafta].sort().at(-1), H = [0, 1, 2, 3].map((i) => ekle(ilk, i * 7)), V = P.video.map((v) => ({ ...v, tur: "video", ne: `${v.kal}.`, metinAd: "Videonun metni" })), PL = P.post ?? [];
@@ -94,7 +96,7 @@ export async function ac({ P, Y, G, kod, gonder: yolla, bugun }) {
   document.addEventListener("input", (e) => { const { not, sm } = e.target.dataset ?? {}; if (not) D.oy[not] = { ...D.oy[not], n: e.target.value }; else if (sm) D.soru[sm] = e.target.value; else return; sakla(); });
 
   /* ---------- gün gün ---------- */
-  const isHtml = (i) => i.kim === "biz" ? `<li class="is"><i></i><div><b>${ka(i.ad)}</b><p>${ka(i.ne)}</p></div></li>` : `<li class="is${yapildi(i.id) ? " ok" : ""}"><input type="checkbox" id="i-${i.id}" data-is="${i.id}" data-ad="${ka(i.ad)}"${yapildi(i.id) ? " checked" : ""}><div><label for="i-${i.id}">${ka(i.ad)}</label><p>${ka(i.ne)}</p></div></li>`;
+  const isHtml = (i) => i.kim === "biz" ? `<li class="is"><i></i><div><b>${ka(i.ad)}</b><p>${ka(i.ne)}</p></div></li>` : `<li class="is${yapildi(i.id) ? " ok" : ""}"><input type="checkbox" id="i-${i.id}" data-is="${i.id}" data-ad="${ka(i.ad)}"${yapildi(i.id) ? " checked" : ""}><div><label for="i-${i.id}">${ka(i.ad)}</label><p>${ka(i.ne)}</p>${cevap.html(i.id, i.ad)}</div></li>`;
   $("#gunler").addEventListener("change", async (e) => {
     const k = e.target, li = k.closest(".is"); k.disabled = true; $("#isd").textContent = ""; li.classList.toggle("ok", k.checked);
     try { await gonder({ tur: "is", id: k.dataset.is, ad: k.dataset.ad, yapildi: k.checked }); } catch { k.checked = !k.checked; li.classList.toggle("ok", k.checked); $("#isd").textContent = "İşaretiniz bize ulaşmadı, yeniden deneyin."; }
@@ -162,13 +164,13 @@ export async function ac({ P, Y, G, kod, gonder: yolla, bugun }) {
   const oyYollandi = (id) => Y.findLast((y) => y.tur === "butce" && y.oy?.[id])?.oy[id];
   const cevaplar = () => [...P.soru.map((s) => [`s-${s.k}`, s.ad, D.soru[s.k]?.trim()]), ...[...V, ...PL, { id: "hakkinda", ad: "Kanalın tanıtım yazısı" }].map((v) => { const o = D.oy[v.id]; return [v.id, v.ad, o?.o && [o.o, o.o === "Değişsin" && o.n?.trim()].filter(Boolean).join(": ")]; })].filter(([id, , c]) => c && oyYollandi(id) !== c);
   function cubuk() {
-    const L = cevaplar(), n = L.length, c = $("#c-y"); $("#o-onay").textContent = [...V, ...PL].filter((v) => !D.oy[v.id]?.o && !oyYollandi(v.id)).length; $("#c-g").hidden = !n;
-    if (!c.dataset.kal || n) { delete c.dataset.kal; c.innerHTML = n ? `<b>${n} cevabınız hazır</b><small>Hepsi tek mesajda gider.</small>` : "Soruları ve videoları cevaplayın, hepsini tek mesajda gönderin."; }
-    $("#c-g").href = `https://wa.me/${WA}?text=${encodeURIComponent([`${P.ad}, video planı cevaplarım`, ...L.map(([, a, x]) => `${a}${/[?:]$/.test(a) ? "" : ":"} ${x}`)].join("\n"))}`;
+    const L = cevaplar(), n = L.length + cevap.sayi(), yk = cevap.yukleniyor(), c = $("#c-y"); $("#o-onay").textContent = [...V, ...PL].filter((v) => !D.oy[v.id]?.o && !oyYollandi(v.id)).length; $("#c-g").hidden = !n || yk;
+    if (!c.dataset.kal || n || yk) { delete c.dataset.kal; c.innerHTML = yk ? "<b>Dosyanız yükleniyor</b><small>Bitince gönderebilirsiniz.</small>" : n ? `<b>${n} cevabınız hazır</b><small>Hepsi tek mesajda gider.</small>` : "Soruları ve videoları cevaplayın, hepsini tek mesajda gönderin."; }
+    $("#c-g").href = `https://wa.me/${WA}?text=${encodeURIComponent([`${P.ad}, video planı cevaplarım`, ...L.map(([, a, x]) => `${a}${/[?:]$/.test(a) ? "" : ":"} ${x}`), ...cevap.satirlar()].join("\n"))}`;
   }
   $("#c-g").addEventListener("click", async () => {
-    const L = cevaplar(), c = $("#c-y"); if (!L.length) return;
-    try { await gonder({ tur: "butce", donem: "hafta", tutar: null, soru: L.map(([, a, x]) => [a.replace(/\?$/, ""), x]), oy: Object.fromEntries(L.map(([id, , x]) => [id, x])), not: "" }); c.dataset.kal = 1; cubuk(); videoSec(sec); c.innerHTML = "<b>Cevabınız bize ulaştı</b><small>WhatsApp mesajını da gönderirseniz hemen görürüz.</small>"; }
+    const L = cevaplar(), c = $("#c-y"); if (!L.length && !cevap.sayi()) return;
+    try { if (L.length) await gonder({ tur: "butce", donem: "hafta", tutar: null, soru: L.map(([, a, x]) => [a.replace(/\?$/, ""), x]), oy: Object.fromEntries(L.map(([id, , x]) => [id, x])), not: "" }); await cevap.yolla(); sakla(); c.dataset.kal = 1; cubuk(); videoSec(sec); c.innerHTML = "<b>Cevabınız bize ulaştı</b><small>WhatsApp mesajını da gönderirseniz hemen görürüz.</small>"; }
     catch { c.innerHTML = "<b>Mesajı WhatsApp’tan gönderin</b><small>Panelimize yazılamadı, WhatsApp mesajınız yeter.</small>"; }
   });
 
@@ -177,7 +179,7 @@ export async function ac({ P, Y, G, kod, gonder: yolla, bugun }) {
 
   /* ---------- açılış ---------- */
   haftaCiz(); videoSec(sec); postCiz(); cubuk(); raporCiz();
-  bg = bugunKur({ P, Y, G, bugun, gonder, icerik: [...V, ...PL], oy: oyYollandi, kayit: () => kayitlar({ P, Y, aralik, haftaAd, ekle }), isler: (t) => (t < P.baslangic ? [] : (isler(pzt(t)).find((x) => x.g === t)?.is ?? [])) });
+  bg = bugunKur({ cevap, P, Y, G, bugun, gonder, icerik: [...V, ...PL], oy: oyYollandi, kayit: () => kayitlar({ P, Y, aralik, haftaAd, ekle }), isler: (t) => (t < P.baslangic ? [] : (isler(pzt(t)).find((x) => x.g === t)?.is ?? [])) });
   if (gorunur(P)) { aylikKur({ P, H, haftaAd, icerik, sahne, parlak, isik, T, az, bolum }); sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik, T, az, bolum }); }
   if (gorunur(P)) odemeGunuBolumu({ P, Y, gonder, bugun, bolum, deneme: onizle() || !P.sozlesme.acik });
   ekNotKur({ Y, D, sakla, gonder, bolum, deneme: onizle(), sonra: ["#aylik", "#takvim"] });
@@ -187,7 +189,7 @@ export async function ac({ P, Y, G, kod, gonder: yolla, bugun }) {
     if (!P.logo) { const kp = FP.mount($("#s-kapak"), { bicim: "logo", dizi: ["logo", "tabak", "hilal", "oynat", "grafik"], bekle: 2.4, boy: 0.78, y: 0.06, tut: true, egim: [-0.14, 0.34] }); $$(".haps a").forEach((a) => a.addEventListener("pointerenter", () => kp.git(a.dataset.b))); }
     $$(".bic").forEach((e) => FP.mount(e, { bicim: e.dataset.bic, renk: e.dataset.renk || "acik", boy: 0.86, egim: [-0.12, 0.36] }));
   } else $(".ust .logo").textContent = "Four Point";
-  const takvim = takvimKur({ P: { ...P, icerik: [...V, ...PL] }, D, H, bugun, buHafta, icerik, odak, haftaAd, ekle, pzt, yaz, oyHtml, oyYollandi, az }); document.addEventListener("takvimkapandi", () => { videoSec(sec); postCiz(); });
+  const takvim = takvimKur({ P: { ...P, icerik: [...V, ...PL] }, D, H, bugun, buHafta, icerik, odak, haftaAd, ekle, pzt, yaz, oyHtml, oyYollandi, az, cevap }); document.addEventListener("takvimkapandi", () => { videoSec(sec); postCiz(); });
   const saglik = P.saglik && saglikKur({ P, aralik, grafik: (e, g) => { let o; try { o = window.Grafik3B?.ciz(e, g); } catch (x) { console.error(x); } if (!o) e.innerHTML = `<ul>${g.s.map(([a, n]) => `<li>${ka(a)}: <b>${say(n)} ${ka(g.u)}</b></li>`).join("")}</ul>`; } });
   // Şifreli videolar sırayla çözülür, hazır olan hemen yerine girer.
   (async () => { for (const o of P.ornek.filter((x) => x.oz)) { const y = $(`[data-vn="${o.id}"]`); try { const b = await ozelAc(kod, o.oz); $(`[data-v="${o.id}"]`).src = b; y.textContent = `${o.sn} saniye, örnek`; V.forEach((v, i) => { if (v.oz === o.oz) { v.video = b; if (i === sec) videoSec(i); } }); } catch { y.textContent = "Video açılamadı, sayfayı yenileyin."; } } takvim.ciz(); })();

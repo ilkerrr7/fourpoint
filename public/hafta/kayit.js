@@ -22,6 +22,7 @@ export function kayitlar({ P, Y, aralik, haftaAd, ekle }) {
     } else if (y.tur === "is") { if (sonIs.get(`${y.id}|${gun(y.zaman)}`) === i && y.yapildi) s(y.ad, "Yaptığınızı işaretlediniz"); }
     else if (y.tur === "sonuc") s("Satış sayılarınızı yazdınız", [["randevu", "randevu"], ["gelen", "gelen"], ["satis", "satış"]].filter(([k]) => y[k] != null).map(([k, a]) => `${say(y[k])} ${a}`).concat(y.ciro != null ? tl(y.ciro) : []).join(", "));
     else if (y.tur === "sozlesme") s("Sözleşmeyi imzaladınız", `${y.v.ay} ay, sözleşme no ${y.v.no}`, { grup: "onay" });
+    else if (y.tur === "cevap") for (const x of y.L) s(`Cevap gönderdiniz: ${x.ad}`, [x.not, x.dosya?.length && `${x.dosya.length} dosya`].filter(Boolean).join(", "));
     else if (y.tur === "aynot") s("Aylık plana not yazdınız", y.not);
     else if (y.tur === "odemegunu") s("Ödeme gününüzü seçtiniz", `Ayın ${y.gun}. günü`, { grup: "onay" });
     else if (y.tur === "ajans") { const a = { imza: ["Sözleşmeyi imzaladık", "İki tarafın imzası tamam"], odeme: ["Ödemeniz ulaştı", "Hizmet başladı"], iptal: ["Sözleşme yeniden imzaya açıldı", ""] }[y.olay]; if (a) s(a[0], a[1], { kim: "biz", grup: "onay" }); }

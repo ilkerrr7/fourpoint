@@ -19,7 +19,9 @@ const kodu = (m) => sayfalari(m)[0]?.[1] ?? null;
 const cevaplar = (ad) => liste("yanit", (k) => k.m === ad).sort((a, b) => (a.zaman < b.zaman ? 1 : -1));
 const yeni = (ad) => cevaplar(ad).filter((k) => !k.goruldu);
 const post = async (g) => { const r = await fetch("/api/yanit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(g), cache: "no-store" }); if (!r.ok) throw new Error(r.status); return r.json(); };
-const TUR = { butce: "Bütçe ve cevaplar", sonuc: "Haftanın sonucu", is: "İş işaretledi", sozlesme: "Sözleşmeyi imzaladı", odemegunu: "Ödeme gününü seçti", aynot: "Aylık plana not yazdı" };
+const TUR = { butce: "Bütçe ve cevaplar", sonuc: "Haftanın sonucu", is: "İş işaretledi", sozlesme: "Sözleşmeyi imzaladı", odemegunu: "Ödeme gününü seçti", aynot: "Aylık plana not yazdı", cevap: "İsteklerimize cevap verdi" };
+// Müşterinin eklediği dosya (hafta/cevapla.js): `bag` açılır bağlantıdır, `elden` ise dosya büyük olduğu için WhatsApp sohbetindedir. Müşteriden geldiği için biçimi denetlenir.
+const dosyaYaz = (d) => { const t = d.tur?.startsWith("image/") ? "Görsel" : d.tur?.startsWith("video/") ? "Video" : "Dosya"; return d.elden || !/^[0-9a-f]{32}[\w-]{22}$/.test(d.bag ?? "") ? `<li>${t}: ${ka(d.ad)}, WhatsApp sohbetinde</li>` : `<li><a href="/hafta/dosya.html#${d.bag}" target="_blank" rel="noopener">${t}: ${ka(d.ad)}</a></li>`; };
 // Sözleşmenin ajans tarafı: imza ve ödeme, müşterinin sayfasına { tur: "ajans", no, olay } olarak yazılır, burada `y.ajans` içinde durur.
 // Sayfanın anahtarı müşteride de olduğu için sunucudan gelen `ajans` kaydına burada güvenilmez, okunmaz.
 const sozTutar = (x) => kur(hesap(x.v, x.v.ay).toplam);
@@ -30,7 +32,7 @@ const SONUC = [["yazan", "yazan"], ["randevu", "randevu"], ["gelen", "gelen"], [
 // Yeni plan sayfası haftalık bütçe gönderir (donem: "hafta", hafta: pazartesi), eskisi aylık.
 const haftalik = (x) => x.donem === "hafta";
 const donemAd = (x) => haftalik(x) ? `${new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(x.hafta))} haftası` : "Ocak";
-const kisaca = (y) => y.x.tur === "aynot" ? `“${y.x.not.slice(0, 120)}${y.x.not.length > 120 ? "…" : ""}”` : y.x.tur === "odemegunu" ? `Ayın ${Number(y.x.gun)}. günü` : y.x.tur === "sozlesme" ? `${y.x.v.ay} ay, ${sozTutar(y.x)}, ${ODEME[y.x.v.odeme]}` : y.x.tur === "butce" ? [y.x.tutar ? `${donemAd(y.x)} bütçesi ${tl(y.x.tutar)}` : (y.x.soru?.length ? y.x.soru.map(([a, c]) => `${a}: ${c}`).join(", ").slice(0, 120) : "Tutar seçmedi"), y.x.not && `“${y.x.not.slice(0, 90)}”`].filter(Boolean).join(", ")
+const kisaca = (y) => y.x.tur === "cevap" ? y.x.L.map((k) => `${k.ad}: ${[k.not, k.dosya?.length && `${k.dosya.length} dosya`].filter(Boolean).join(", ")}`).join(". ").slice(0, 140) : y.x.tur === "aynot" ? `“${y.x.not.slice(0, 120)}${y.x.not.length > 120 ? "…" : ""}”` : y.x.tur === "odemegunu" ? `Ayın ${Number(y.x.gun)}. günü` : y.x.tur === "sozlesme" ? `${y.x.v.ay} ay, ${sozTutar(y.x)}, ${ODEME[y.x.v.odeme]}` : y.x.tur === "butce" ? [y.x.tutar ? `${donemAd(y.x)} bütçesi ${tl(y.x.tutar)}` : (y.x.soru?.length ? y.x.soru.map(([a, c]) => `${a}: ${c}`).join(", ").slice(0, 120) : "Tutar seçmedi"), y.x.not && `“${y.x.not.slice(0, 90)}”`].filter(Boolean).join(", ")
   : y.x.tur === "sonuc" ? SONUC.filter(([k]) => y.x[k] != null).map(([k, ad]) => `${say(y.x[k])} ${ad}`).join(", ") : `${y.x.yapildi ? "Yaptı" : "İşareti kaldırdı"}: ${y.x.ad}`;
 
 /* ---------- sunucudan alma ---------- */
@@ -96,6 +98,7 @@ function sozKart(y, son) {
 function kart(m, y, son) {
   if (y.x.tur === "sozlesme") return sozKart(y, son);
   if (y.x.tur === "odemegunu") return `<li><div class="bas"><h3>${TUR.odemegunu}${y.goruldu ? "" : ` <span class="rz baslangic">Yeni</span>`}</h3><small>${zaman(y.zaman)}</small></div><p class="ytut">${kisaca(y)}</p>${son ? `<p class="ynot">Tahsilat bölümüne işlenir.</p>` : ""}</li>`;
+  if (y.x.tur === "cevap") return `<li><div class="bas"><h3>${TUR.cevap}${y.goruldu ? "" : ` <span class="rz baslangic">Yeni</span>`}</h3><small>${zaman(y.zaman)}</small></div><dl class="satirlar">${y.x.L.map((k) => `<div><dt>${ka(k.ad)}</dt><dd style="white-space:pre-line;overflow-wrap:anywhere">${ka(k.not)}${k.dosya?.length ? `<ul>${k.dosya.map(dosyaYaz).join("")}</ul>` : ""}</dd></div>`).join("")}</dl></li>`;
   if (y.x.tur === "aynot") return `<li><div class="bas"><h3>${TUR.aynot}${y.goruldu ? "" : ` <span class="rz baslangic">Yeni</span>`}</h3><small>${zaman(y.zaman)}</small></div><p class="ynot" style="white-space:pre-line;overflow-wrap:anywhere">${ka(y.x.not)}</p></li>`;
   const x = y.x, h = al(`hedef-${m.kisa}`);
   return `<li><div class="bas"><h3>${TUR[x.tur]}${y.goruldu ? "" : ` <span class="rz baslangic">Yeni</span>`}</h3><small>${zaman(y.zaman)}</small></div>
@@ -187,6 +190,6 @@ export default {
   },
   uyari: () => musteriler().flatMap((m) => {
     const Y = yeni(m.ad), A = Y.filter((y) => y.x.tur !== "is"), I = Y.filter((y) => y.x.tur === "is" && y.x.yapildi);
-    return [...acikL(m.ad).map((k) => ({ o: 0.5, ad: m.ad, b: `Acil istek: ${k.ad}`, a: acilAd[k.durum], crm: 1 })), ...A.map((y) => ({ o: 1.9, ad: m.ad, b: y.x.tur === "sozlesme" ? "Müşteri sözleşmeyi imzaladı" : y.x.tur === "odemegunu" ? "Müşteri ödeme gününü seçti" : y.x.tur === "aynot" ? "Müşteri aylık plana not yazdı" : y.x.tur === "butce" ? "Müşteri bütçe cevabı verdi" : "Müşteri haftanın sonucunu yazdı", a: kisaca(y), crm: 1 })), ...(I.length ? [{ o: 3, ad: m.ad, b: `Müşteri ${I.length} işi tamamladı`, a: I.map((y) => y.x.ad).join(", "), crm: 1 }] : [])];
+    return [...acikL(m.ad).map((k) => ({ o: 0.5, ad: m.ad, b: `Acil istek: ${k.ad}`, a: acilAd[k.durum], crm: 1 })), ...A.map((y) => ({ o: 1.9, ad: m.ad, b: y.x.tur === "sozlesme" ? "Müşteri sözleşmeyi imzaladı" : y.x.tur === "odemegunu" ? "Müşteri ödeme gününü seçti" : y.x.tur === "cevap" ? "Müşteri isteklerimize cevap verdi" : y.x.tur === "aynot" ? "Müşteri aylık plana not yazdı" : y.x.tur === "butce" ? "Müşteri bütçe cevabı verdi" : "Müşteri haftanın sonucunu yazdı", a: kisaca(y), crm: 1 })), ...(I.length ? [{ o: 3, ad: m.ad, b: `Müşteri ${I.length} işi tamamladı`, a: I.map((y) => y.x.ad).join(", "), crm: 1 }] : [])];
   }),
 };

@@ -6,6 +6,7 @@ import { gorunur, onizle, sozlesmeKur } from "./sozlesme.js";
 import { aylikKur } from "./aylik.js";
 import { odemeGunuBolumu } from "./odeme-gunu.js";
 import { reklamKur } from "./reklam.js";
+import { cevapKur } from "./cevapla.js";
 import { ekNotKur } from "./eknot.js";
 import { acilKur } from "./aciller.js";
 import { kayitKur, kayitlar } from "./kayit.js";
@@ -34,6 +35,7 @@ export async function ac({ P, Y, G, kod, gonder: yolla, bugun }) {
   let D = {}; try { D = JSON.parse(localStorage.getItem(AN)) ?? {}; } catch { /* boş başlar */ }
   D.butce ??= {}; D.onay ??= {}; D.oy ??= {}; D.not ??= "";
   const sakla = () => { try { localStorage.setItem(AN, JSON.stringify(D)); } catch { /* gizli sekme */ } cubuk(); };
+  const cevap = cevapKur({ P, Y, D, kod, gonder, degisti: () => sakla(), deneme: onizle() });
 
   /* ---------- haftalar ---------- */
   const ilk = [P.baslangic, pzt(bugun)].sort().at(-1), H = [0, 1, 2, 3].map((i) => ekle(ilk, i * 7)), buHafta = pzt(bugun);
@@ -92,7 +94,7 @@ export async function ac({ P, Y, G, kod, gonder: yolla, bugun }) {
   function isler(t) {
     return [0, 1, 2, 3, 4, 5, 6].map((i) => { const g = ekle(t, i); return { g, is: [...icerik(t).filter((c) => c.t === g && medya(c) && !c.taslak).map((c) => ({ kim: "biz", ad: `${c.ad}, ${c.saat}`, ne: c.gun })), ...P.ozel.filter((x) => x.t === g).map((x, n) => ({ ...x, id: x.id ?? `ozel-${g}-${n}` })), ...(P.ritim[i] ?? []).map((x) => ({ ...x, id: `${x.id}-${t}` }))] }; }).filter((x) => x.is.length);
   }
-  const isHtml = (i) => i.kim === "biz" ? `<li class="is"><i></i><div><b>${ka(i.ad)}</b><p>${ka(i.ne)}</p></div></li>` : `<li class="is${yapildi(i.id) ? " ok" : ""}"><input type="checkbox" id="i-${i.id}" data-is="${i.id}" data-ad="${ka(i.ad)}"${yapildi(i.id) ? " checked" : ""}><div><label for="i-${i.id}">${ka(i.ad)}</label><p>${ka(i.ne)}</p>${i.mesaj ? `<p class="mes">${ka(i.mesaj)}</p><button type="button" data-kopya="${ka(i.mesaj)}">Mesajı kopyalayın</button>` : ""}</div></li>`;
+  const isHtml = (i) => i.kim === "biz" ? `<li class="is"><i></i><div><b>${ka(i.ad)}</b><p>${ka(i.ne)}</p></div></li>` : `<li class="is${yapildi(i.id) ? " ok" : ""}"><input type="checkbox" id="i-${i.id}" data-is="${i.id}" data-ad="${ka(i.ad)}"${yapildi(i.id) ? " checked" : ""}><div><label for="i-${i.id}">${ka(i.ad)}</label><p>${ka(i.ne)}</p>${i.mesaj ? `<p class="mes">${ka(i.mesaj)}</p><button type="button" data-kopya="${ka(i.mesaj)}">Mesajı kopyalayın</button>` : ""}${cevap.html(i.id, i.ad)}</div></li>`;
   $("#gunler").addEventListener("change", async (e) => {
     const k = e.target, li = k.closest(".is"); k.disabled = true; $("#isd").textContent = ""; li.classList.toggle("ok", k.checked);
     try { await gonder({ tur: "is", id: k.dataset.is, ad: k.dataset.ad, yapildi: k.checked }); } catch { k.checked = !k.checked; li.classList.toggle("ok", k.checked); $("#isd").textContent = "İşaretiniz bize ulaşmadı, yeniden deneyin."; }
@@ -160,7 +162,7 @@ export async function ac({ P, Y, G, kod, gonder: yolla, bugun }) {
   function kampanyaSec(i) {
     sec = i; const k = K[i], b = kalem(h).find((x) => x.id === k.id).tl;
     $$("#adl button").forEach((x, n) => { x.setAttribute("aria-pressed", n === i); if (n === i) { const p = x.parentNode; p.scrollTo({ left: x.offsetLeft - p.offsetLeft - p.clientWidth / 2 + x.offsetWidth / 2, behavior: az.matches ? "auto" : "smooth" }); } });
-    $("#kd").innerHTML = `<div class="kd${k.video ? "" : " yv"}">${k.video ? `<div><video controls playsinline preload="none" poster="${ka(k.kapak)}" src="${ka(k.video)}"></video></div>` : ""}<div><h3>${ka(k.ad)}</h3><p>${ka(k.anlat)}</p><p>${ka(k.satis)}</p>${k.iste ? `<p class="iste"><b>Sizden isteğimiz:</b> ${ka(k.iste)}</p>` : ""}</div><div><dl><dt>Bütçe, ${haftaAd(h)}</dt><dd>${tl(b)}</dd><dt>Nerede görünür</dt><dd>${ka(k.nerede)}</dd><dt>Kime</dt><dd>${ka(k.kime)}</dd><dt>Nasıl ölçeriz</dt><dd>${ka(k.olcu)}</dd><dt>Bugünkü durum</dt><dd>${ka(k.durum)}</dd></dl>${oyHtml(k.id)}</div></div>`;
+    $("#kd").innerHTML = `<div class="kd${k.video ? "" : " yv"}">${k.video ? `<div><video controls playsinline preload="none" poster="${ka(k.kapak)}" src="${ka(k.video)}"></video></div>` : ""}<div><h3>${ka(k.ad)}</h3><p>${ka(k.anlat)}</p><p>${ka(k.satis)}</p>${k.iste ? `<p class="iste"><b>Sizden isteğimiz:</b> ${ka(k.iste)}</p>${cevap.html(`r-${k.id}`, `${k.ad} reklamı`)}` : ""}</div><div><dl><dt>Bütçe, ${haftaAd(h)}</dt><dd>${tl(b)}</dd><dt>Nerede görünür</dt><dd>${ka(k.nerede)}</dd><dt>Kime</dt><dd>${ka(k.kime)}</dd><dt>Nasıl ölçeriz</dt><dd>${ka(k.olcu)}</dd><dt>Bugünkü durum</dt><dd>${ka(k.durum)}</dd></dl>${oyHtml(k.id)}</div></div>`;
     halka?.don(i); halka?.uyan();
   }
   $$("#adl button").forEach((b, i) => (b.onclick = () => kampanyaSec(i))); $(".yon.sol").onclick = () => kampanyaSec((sec + K.length - 1) % K.length); $(".yon.sag").onclick = () => kampanyaSec((sec + 1) % K.length);
@@ -204,7 +206,7 @@ export async function ac({ P, Y, G, kod, gonder: yolla, bugun }) {
   const oyYollandi = (id) => Y.findLast((y) => y.tur === "butce" && y.oy?.[id])?.oy[id];
   function icerikCiz() {
     $("#ics").innerHTML = icerik(h).map((c) => { const son = c.id && oyYollandi(c.id), gun = `${yaz(c.t, { day: "numeric", month: "long", weekday: "long" })}${c.saat ? `, ${c.saat}` : ""}`;
-      return medya(c) ? `<article class="ic${c.tur === "video" ? " vd" : ""}"><div>${medyaHtml(c)}</div><div><p class="not">${c.tur === "video" ? "Haftanın videosu, " : ""}${gun}</p><h3>${ka(c.ad)}</h3><p>${ka(c.ne)}</p>${c.iste ? `<p class="iste"><b>Sizden isteğimiz:</b> ${ka(c.iste)}</p>` : ""}${c.yayin ? "" : c.id ? oyHtml(c.id) : ""}${son ? `<p class="not" style="margin-top:12px">Son cevabınız: ${ka(son)}</p>` : ""}</div></article>` : `<article class="ic bos"><p class="not">${gun}</p><h3>${ka(c.ad)}</h3><p>${ka(c.ne)}</p></article>`; }).join("");
+      return medya(c) ? `<article class="ic${c.tur === "video" ? " vd" : ""}"><div>${medyaHtml(c)}</div><div><p class="not">${c.tur === "video" ? "Haftanın videosu, " : ""}${gun}</p><h3>${ka(c.ad)}</h3><p>${ka(c.ne)}</p>${c.iste ? `<p class="iste"><b>Sizden isteğimiz:</b> ${ka(c.iste)}</p>${cevap.html(`i-${c.id}`, c.ad)}` : ""}${c.yayin ? "" : c.id ? oyHtml(c.id) : ""}${son ? `<p class="not" style="margin-top:12px">Son cevabınız: ${ka(son)}</p>` : ""}</div></article>` : `<article class="ic bos"><p class="not">${gun}</p><h3>${ka(c.ad)}</h3><p>${ka(c.ne)}</p></article>`; }).join("");
     kaydirKur($("#ics"), az);
   }
 
@@ -220,13 +222,13 @@ export async function ac({ P, Y, G, kod, gonder: yolla, bugun }) {
   const adi = (id) => K.find((k) => k.id === id)?.ad ?? P.icerik.find((c) => c.id === id)?.ad, oylar = () => Object.entries(D.oy).filter(([id, o]) => o.o && adi(id)).map(([id, o]) => [id, adi(id), [o.o, o.o === "Değişsin" && o.n?.trim()].filter(Boolean).join(": ")]).filter(([id, , c]) => oyYollandi(id) !== c);
   const onaylar = () => Object.keys(D.onay).filter((t) => H.includes(t)).sort();
   function cubuk() {
-    const O = oylar(), B = onaylar(), n = O.length + B.length, bek = icerik(h).filter((c) => c.id && medya(c) && !c.yayin && !c.hazir && !c.taslak && !D.oy[c.id]?.o && !oyYollandi(c.id)).length; $("#o-onay").textContent = bek;
-    $("#c-g").hidden = !n; if (!$("#c-y").dataset.kal || n) { delete $("#c-y").dataset.kal; $("#c-y").innerHTML = n ? `<b>${n} cevabınız hazır</b><small>Hepsi tek mesajda gider.</small>` : `Bütçeyi ve paylaşımları seçin, hepsini tek mesajda gönderin.`; }
-    $("#c-g").href = `https://wa.me/${WA}?text=${encodeURIComponent([`${P.ad}, haftalık plan cevabımız`, ...B.map((t) => { const L = kalem(t), f = L.filter((k) => k.tl !== k.oneri); return `${haftaAd(t)} bütçesi: ${tl(toplam(L))}, uygun${f.length ? `\nDeğişen: ${f.map((k) => `${k.ad} ${tl(k.tl)}`).join(", ")}` : ""}`; }), ...O.map(([, a, c]) => `${a}: ${c}`)].join("\n"))}`;
+    const O = oylar(), B = onaylar(), n = O.length + B.length + cevap.sayi(), yk = cevap.yukleniyor(), bek = icerik(h).filter((c) => c.id && medya(c) && !c.yayin && !c.hazir && !c.taslak && !D.oy[c.id]?.o && !oyYollandi(c.id)).length; $("#o-onay").textContent = bek;
+    $("#c-g").hidden = !n || yk; if (!$("#c-y").dataset.kal || n || yk) { delete $("#c-y").dataset.kal; $("#c-y").innerHTML = yk ? "<b>Dosyanız yükleniyor</b><small>Bitince gönderebilirsiniz.</small>" : n ? `<b>${n} cevabınız hazır</b><small>Hepsi tek mesajda gider.</small>` : `Bütçeyi ve paylaşımları seçin, hepsini tek mesajda gönderin.`; }
+    $("#c-g").href = `https://wa.me/${WA}?text=${encodeURIComponent([`${P.ad}, haftalık plan cevabımız`, ...B.map((t) => { const L = kalem(t), f = L.filter((k) => k.tl !== k.oneri); return `${haftaAd(t)} bütçesi: ${tl(toplam(L))}, uygun${f.length ? `\nDeğişen: ${f.map((k) => `${k.ad} ${tl(k.tl)}`).join(", ")}` : ""}`; }), ...O.map(([, a, c]) => `${a}: ${c}`), ...cevap.satirlar()].join("\n"))}`;
   }
   $("#c-g").addEventListener("click", async () => {
-    const O = oylar(), B = onaylar(), oy = Object.fromEntries(O.map(([id, , c]) => [id, c])), soru = O.map(([, a, c]) => [a, c]), kayit = B.length ? B.map((t, i) => ({ tur: "butce", donem: "hafta", hafta: t, tutar: toplam(kalem(t)), kalem: Object.fromEntries(kalem(t).map((k) => [k.id, k.tl])), soru: i ? [] : soru, oy: i ? {} : oy, not: "" })) : [{ tur: "butce", donem: "hafta", tutar: null, soru, oy, not: "" }];
-    try { for (const k of kayit) await gonder(k); for (const t of B) { delete D.onay[t]; delete D.butce[t]; } butceGuncelle(); icerikCiz(); $("#c-y").dataset.kal = 1; sakla(); $("#c-y").innerHTML = "<b>Cevabınız bize ulaştı</b><small>WhatsApp mesajını da gönderirseniz hemen görürüz.</small>"; }
+    const O = oylar(), B = onaylar(), oy = Object.fromEntries(O.map(([id, , c]) => [id, c])), soru = O.map(([, a, c]) => [a, c]), kayit = !B.length && !O.length ? [] : B.length ? B.map((t, i) => ({ tur: "butce", donem: "hafta", hafta: t, tutar: toplam(kalem(t)), kalem: Object.fromEntries(kalem(t).map((k) => [k.id, k.tl])), soru: i ? [] : soru, oy: i ? {} : oy, not: "" })) : [{ tur: "butce", donem: "hafta", tutar: null, soru, oy, not: "" }];
+    try { for (const k of kayit) await gonder(k); await cevap.yolla(); for (const t of B) { delete D.onay[t]; delete D.butce[t]; } butceGuncelle(); icerikCiz(); $("#c-y").dataset.kal = 1; sakla(); $("#c-y").innerHTML = "<b>Cevabınız bize ulaştı</b><small>WhatsApp mesajını da gönderirseniz hemen görürüz.</small>"; }
     catch { $("#c-y").innerHTML = "<b>Mesajı WhatsApp’tan gönderin</b><small>Panelimize yazılamadı, WhatsApp mesajınız yeter.</small>"; }
   });
 
@@ -250,10 +252,10 @@ export async function ac({ P, Y, G, kod, gonder: yolla, bugun }) {
 
   /* ---------- açılış ---------- */
   haftaCiz();
-  const takvim = takvimKur({ P, D, H, bugun, buHafta, icerik, odak, haftaAd, ekle, pzt, yaz, oyHtml, oyYollandi, az }), saglik = P.saglik && saglikKur({ P, aralik, grafik }); document.addEventListener("takvimkapandi", icerikCiz); $("#yapilan")?.addEventListener("click", (e) => { const b = e.target.closest("[data-ac]"); if (b) takvim.ac(b.dataset.ac); });
+  const takvim = takvimKur({ P, D, H, bugun, buHafta, icerik, odak, haftaAd, ekle, pzt, yaz, oyHtml, oyYollandi, az, cevap }), saglik = P.saglik && saglikKur({ P, aralik, grafik }); document.addEventListener("takvimkapandi", icerikCiz); $("#yapilan")?.addEventListener("click", (e) => { const b = e.target.closest("[data-ac]"); if (b) takvim.ac(b.dataset.ac); });
   // Günün özeti 3B sahnelerden önce yazılır, yavaş cihazda da hemen görünür
   const bh = h, butceVar = () => Y.some((y) => y.tur === "butce" && y.hafta === bh && y.tutar);
-  bg = bugunKur({ P, Y, G, bugun, gonder, icerik: P.icerik, oy: oyYollandi, kayit: () => kayitlar({ P, Y, aralik, haftaAd, ekle }), butce: { hafta: haftaAd(bh), get onayli() { return butceVar(); } },
+  bg = bugunKur({ cevap, P, Y, G, bugun, gonder, icerik: P.icerik, oy: oyYollandi, kayit: () => kayitlar({ P, Y, aralik, haftaAd, ekle }), butce: { hafta: haftaAd(bh), get onayli() { return butceVar(); } },
     isler: (t) => (isler(pzt(t)).find((x) => x.g === t)?.is ?? []).filter((x) => t >= P.baslangic || !/-\d{4}-\d\d-\d\d$/.test(x.id ?? "") || P.ozel.some((o) => o.t === t && o.ad === x.ad)) });
   if (gorunur(P)) { aylikKur({ P, H, haftaAd, icerik, sahne, parlak, isik, T, az, bolum }); sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik, T, az, bolum }); }
   if (gorunur(P)) odemeGunuBolumu({ P, Y, gonder, bugun, bolum, deneme: onizle() || !P.sozlesme.acik });

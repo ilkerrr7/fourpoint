@@ -165,6 +165,17 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/hafta/dosya.html",
+        headers: [
+          {
+            key: CSP_REPORT_ONLY ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy",
+            value: csp.replace("media-src 'self'", "media-src 'self' blob:"),
+          },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+      {
         source: "/teklif/piscespro-plan",
         headers: [
           {

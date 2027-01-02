@@ -22,7 +22,7 @@ export function ayBolumleri(P, bolum) {
     + (P.rapor?.length ? bolum("raporlar", "beyaz", "Raporlarınız", "En yenisi açık gelir. Yeni raporlar da burada birikir.", "grafik", `<div id="yzr"></div>`) : "");
 }
 
-export function ayKur({ P, Y, D, sakla, gonder, bugun, deneme, az }) {
+export function ayKur({ cevap, P, Y, D, sakla, gonder, bugun, deneme, az }) {
   D.oy ??= {}; D.ayNot ??= ""; let mesgul = false, mesaj = "";
   const C = [...P.icerik, ...(P.ay.marka ? [P.ay.marka] : [])], sonNot = () => Y.findLast((y) => y.tur === "butce" && y.not)?.not ?? "";
   const oyYollandi = (id) => Y.findLast((y) => y.tur === "butce" && y.oy?.[id])?.oy[id];
@@ -52,7 +52,7 @@ export function ayKur({ P, Y, D, sakla, gonder, bugun, deneme, az }) {
   if ($("#ay-not")) $("#ay-not").value = D.ayNot;
   $$("[data-oyy]").forEach((k) => { k.innerHTML = oyHtml(k.dataset.oyy); });
   const grafik = (e, v) => { let o; try { o = window.Grafik3B?.ciz(e, v); } catch (x) { console.error(x); } if (!o) e.innerHTML = `<ul>${v.s.map(([a, n]) => `<li>${ka(a)}: <b>${n == null ? "Ölçülmüyor" : n.toLocaleString("tr-TR")}</b></li>`).join("")}</ul>`; };
-  const takvim = takvimKur({ P, D, H: Object.keys(P.odak), bugun, buHafta: pzt(bugun), icerik: (t) => P.icerik.filter((c) => c.t >= t && c.t <= ekle(t, 6)), odak: () => null, haftaAd, ekle, pzt, yaz, oyHtml, oyYollandi, az });
+  const takvim = takvimKur({ P, D, H: Object.keys(P.odak), bugun, buHafta: pzt(bugun), icerik: (t) => P.icerik.filter((c) => c.t >= t && c.t <= ekle(t, 6)), odak: () => null, haftaAd, ekle, pzt, yaz, oyHtml, oyYollandi, az, cevap });
   const saglik = P.saglik && saglikKur({ P, aralik, grafik }), rapor = () => $("#yzr") && raporCiz($("#yzr"), [...Y.filter((y) => y.tur === "rapor").reverse(), ...P.rapor], grafik);
   if ($("#marka")) kaydirKur($("#marka"), az);
   cubuk();
