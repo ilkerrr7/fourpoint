@@ -243,9 +243,9 @@ export function HeaderIstemci({ ogeler, soruSayisi, whatsapp, hizmetlerPaneli }:
         ? "İlk adımınızı görün"
         : "Sonucunuzu görün"
       : !buyume
-        ? "Sıra ikinci katta"
+        ? "Sıra büyüme testinde"
         : buyume.puan === 100
-          ? "İki kat da tam"
+          ? "İki testte de tam puan"
           : "Temel 100/100";
   const testHref = temelTam ? BUYUME_ADRESI : TEST_ADRESI;
 

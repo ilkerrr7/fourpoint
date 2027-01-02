@@ -103,7 +103,7 @@ $("#ic").addEventListener("change", async (e) => {
 $("#ic").addEventListener("click", async (e) => {
   const b = e.target.closest("[data-kopya]");
   if (!b) return;
-  try { await navigator.clipboard.writeText(b.dataset.kopya); b.textContent = "Kopyalandı"; } catch { getSelection().selectAllChildren(b.previousElementSibling); b.textContent = "Seçildi, kopyalayın"; }
+  try { await navigator.clipboard.writeText(b.dataset.kopya); b.textContent = "Kopyalandı"; } catch { getSelection().selectAllChildren(b.previousElementSibling); b.textContent = "Seçildi, şimdi kopyalayın"; }
   setTimeout(() => { b.textContent = "Mesajı kopyala"; }, 2500);
 });
 

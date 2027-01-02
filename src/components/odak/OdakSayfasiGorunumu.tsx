@@ -116,7 +116,7 @@ export function OdakSayfasiGorunumu({ sayfa }: { sayfa: OdakSayfasi }) {
               {sayfa.hizmetBasligi}
             </h2>
             <p className="text-fg-muted text-18 leading-relaxed max-w-2xl">
-              Her hizmetin kapsamı, elinize geçecek olan ve süresi ayrıntısıyla yazılı.
+              Her hizmette ne yaptığımız, ne teslim ettiğimiz ve ne kadar sürdüğü yazılı.
             </p>
           </div>
 

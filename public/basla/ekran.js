@@ -32,6 +32,6 @@ export const EKRAN = {
     ["Mevcut sayfanızı ekleyin", "Yeni sayfa oluşturmayın, takipçileriniz eski sayfada kalır.", `<div class="e-acilir">${h("<b>Mevcut bir Facebook Sayfasını ekle</b>")}${y("<b>Bir Facebook Sayfasına paylaşılan erişim iste</b>", "Bu seçenek ajanslar içindir. Sayfa sizin, ilk seçeneği kullanın.")}${y("<b>Yeni bir Facebook Sayfası oluşturun</b>", "Sayfanız varsa yenisini açmayın. İlk seçenek mevcut sayfanızı ekler.")}</div>`],
     ["Instagram hesapları’nı açın", "Aynı menüde, biraz aşağıda.", menu("Instagram hesapları")],
     ["Ekle’ye dokunun", "Hesabınız listede varsa ve yanında “Giriş yapmalısın” yazmıyorsa bu iş tamamdır.", ust("Instagram Hesapları", h("+ Ekle", "e-mavi")) + `<p class="e-bos">Hesabınız listede yok</p>`],
-    ["Instagram hesabı ekle’ye dokunun", "Sonra Instagram’ın kendi giriş ekranı açılır. Şifrenizi yalnız oraya yazın.", `<p class="e-b">Bir Instagram hesabı ekleyin</p><p class="e-uy">Bir işletme portfolyosuna sadece Instagram profesyonel hesapları eklenebilir.</p><div class="e-alt"><span>İptal</span>${h("Instagram hesabı ekle", "e-mavi")}</div>`],
+    ["Instagram hesabı ekle’ye dokunun", "Sonra Instagram’ın kendi giriş ekranı açılır. Şifrenizi sadece oraya yazın.", `<p class="e-b">Bir Instagram hesabı ekleyin</p><p class="e-uy">Bir işletme portfolyosuna sadece Instagram profesyonel hesapları eklenebilir.</p><div class="e-alt"><span>İptal</span>${h("Instagram hesabı ekle", "e-mavi")}</div>`],
   ],
 };

@@ -47,7 +47,7 @@ export default function KibrisPage() {
           />
           <p className="mt-8 text-center text-15 text-fg-subtle max-w-2xl mx-auto leading-relaxed">
             Ofisimiz İstanbul&apos;da. Adadaki işletmelerle yüz yüze görüşmeye randevuyla geliyoruz;
-            reklam yönetimi uzaktan yürür.
+            reklamları uzaktan yönetiyoruz.
           </p>
         </Container>
       </section>
@@ -62,7 +62,7 @@ export default function KibrisPage() {
             </h2>
             <p className="text-fg-muted text-18 leading-relaxed max-w-2xl">
               Türkiye&apos;de işe yarayan kurulum adada aynı sonucu vermeyebilir. En sık gördüğümüz üç
-              durum ve karşılığında yaptığımız iş.
+              durumu ve bunlara karşı ne yaptığımızı aşağıda anlattık.
             </p>
           </div>
 

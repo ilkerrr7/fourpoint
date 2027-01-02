@@ -48,7 +48,7 @@ export function RnD() {
         <SectionHeading
           badge="AR-GE"
           title="Sistemi biz yazıyoruz."
-          description="Reklamlarınızı yöneten altyapıyı kendi yazılım ekibimizle geliştiriyoruz. Sahada gördüğümüz her sorun, bir sonraki sürümün iş listesine giriyor."
+          description="Reklamlarınızı yöneten altyapıyı kendi yazılım ekibimizle geliştiriyoruz. Çalışırken karşımıza çıkan sorunları not alıyor, sistemi buna göre geliştiriyoruz."
           align="left"
         />
 

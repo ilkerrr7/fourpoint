@@ -10,7 +10,7 @@ export function Alanlar() {
         <SectionHeading
           badge="Kimlerle Çalışıyoruz"
           title="Her alanda çalışıyoruz."
-          description="Hekimden e-ticaret mağazasına, stüdyodan restorana: işin dili değişir, ekip aynı kalır. Alanınız burada yoksa da yazın."
+          description="Hekimden e-ticaret mağazasına, stüdyodan restorana: iş değişir, ekip aynı kalır. Alanınız burada yoksa da yazın."
           align="left"
         />
         <ul className="mt-10 md:mt-12 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">

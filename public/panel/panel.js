@@ -89,7 +89,7 @@ function isler() {
     if (kur.length) ekle(2, ad, "Onaylı ama yayına kurulmadı", `İlki ${zaman(kur[0].t)}: ${kur[0].ad}`);
     if (v.h && v.durum !== "borc" && v.h.bakiye > 10000) ekle(3, ad, "Reklam bakiyesi büyüyor", `${tl(v.h.bakiye)} birikti, hesap hâlâ aktif`);
     const m = maliyet(v.h7, v.c7), o = maliyet(v.oh7, v.oc7);
-    if (m && o && v.h7 > 500 && m > o * 1.4) ekle(3, ad, "Yazan kişi pahalılaştı", `${tl(o)} iken ${tl(m)} oldu`);
+    if (m && o && v.h7 > 500 && m > o * 1.4) ekle(3, ad, "Mesaj başı maliyet arttı", `${tl(o)} iken ${tl(m)} oldu`);
     for (const k of v.durum === "acik" ? v.h.kampanya : []) if (k.bitis && an(k.bitis) - simdi < 3 * 864e5) ekle(4, ad, "Reklam bitiyor", `${k.ad}, ${bitisGun(k.bitis)}`);
     if (v.ig?.son && simdi - an(v.ig.son) > 14 * 864e5) ekle(5, ad, "Uzun süredir kalıcı paylaşım yok", `Son paylaşım ${goreli(v.ig.son)}`);
   }

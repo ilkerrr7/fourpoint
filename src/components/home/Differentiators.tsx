@@ -21,7 +21,7 @@ const differentiators = [
   },
   {
     title: "Her pazartesi özet",
-    description: `Ne harcandı, kaç kişi yazdı, biri kaça geldi: WhatsApp grubunuza kısa özet. ${cumleBasi(SOZ.aylikRapor)} içinde de aylık rapor.`,
+    description: `Ne harcandı, kaç kişi yazdı, bir mesaj kaça mal oldu: hepsi WhatsApp grubunuza kısa bir özetle gelir. ${cumleBasi(SOZ.aylikRapor)} içinde de aylık rapor.`,
   },
   {
     title: "Yazınca dönüş",

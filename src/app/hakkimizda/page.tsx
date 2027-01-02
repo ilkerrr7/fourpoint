@@ -178,7 +178,7 @@ export default function HakkimizdaPage() {
               </p>
             </div>
 
-            <h3 className="font-heading font-semibold text-fg mt-10 mb-4">Bunu yazılı söze döktük</h3>
+            <h3 className="font-heading font-semibold text-fg mt-10 mb-4">Yazılı olarak da söz veriyoruz</h3>
             <ul className="space-y-3 text-fg-muted text-16 leading-relaxed">
               <li>Reklam hesabı sizin adınıza kalır; şifrenizi istemeyiz.</li>
               <li>Bir aylık sözleşmeyle başlayabilirsiniz; ayrılık koşulu imzadan önce sözleşmede yazar.</li>
@@ -233,10 +233,10 @@ export default function HakkimizdaPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5m.75-9 3-3 2.148 2.148A12.061 12.061 0 0 1 16.5 7.605" />
                 </svg>
               </div>
-              <h3 className="font-heading font-semibold text-fg mb-2">Veri Odaklılık</h3>
+              <h3 className="font-heading font-semibold text-fg mb-2">Rakamla Konuşmak</h3>
               <p className="text-fg-muted text-14 leading-relaxed">
-                Kararlarımızı hislere değil, verilere dayandırırız.
-                Her optimizasyon ölçülebilir sonuçlara dayanır.
+                Göz kararı iş yapmayız, rakama bakıp karar veririz.
+                Reklamda neyi değiştiriyorsak sebebi rakamlarda görünür.
               </p>
             </Card>
           </div>

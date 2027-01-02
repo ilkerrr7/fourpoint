@@ -371,11 +371,11 @@ function TestAkisi({
               <span aria-live="polite">
                 {aktifCevap
                   ? aktifCevap === "evet"
-                    ? "Yerinde, burada eksik yok."
+                    ? "Güzel, burada eksiğiniz yok."
                     : tanim.sorular[aktif].eksik
                   : cevaplanan === 0 && tanim.id === "temel"
                     ? "Henüz işiniz yoksa “Hayır” deyin, kurarken neye ihtiyacınız olacağını görürsünüz."
-                    : "Eksik olan yerde müşteri geri döner."}
+                    : "Her eksik, geri dönen bir müşteri demek."}
               </span>
               {aktifCevap && (
                 <button
@@ -557,7 +557,7 @@ function IkinciKat({ buyume }: { buyume: TestKaydi | null }) {
       aria-labelledby={`${kimlik}-baslik`}
       className="mt-6 rounded-[var(--radius-card)] border border-accent/40 bg-ink/40 p-4 sm:p-6 md:p-10"
     >
-      <p className="text-13 font-medium text-accent">İkinci kat · Büyüme Testi</p>
+      <p className="text-13 font-medium text-accent">Büyüme Testi</p>
       <h3 id={`${kimlik}-baslik`} className="mt-4 text-fg">
         Temeli tam hesaplar için beş soru
       </h3>
@@ -634,8 +634,8 @@ function BuyumeSonuc({ puan, bant, eksikler, sifirla, baslikId }: SonucBilgisi) 
       </h4>
       <p className="mt-3 max-w-2xl text-16 leading-relaxed text-fg-muted">{bant.metin}</p>
 
-      <IlkAdim etiket="İlk kaldıracınız" soru={eksikler[0]} />
-      <EksikListesi baslik="Boşta kalan kaldıraçlar" eksikler={eksikler} seviye="h5" />
+      <IlkAdim etiket="İlk adımınız" soru={eksikler[0]} />
+      <EksikListesi baslik="Büyümek için eksikleriniz" eksikler={eksikler} seviye="h5" />
 
       <div className="mt-8 flex flex-wrap items-center gap-3">
         {whatsappHref && <WhatsappBaglantisi href={whatsappHref}>Sonucu WhatsApp&apos;tan gönderin</WhatsappBaglantisi>}

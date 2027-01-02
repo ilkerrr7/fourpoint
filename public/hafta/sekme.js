@@ -10,7 +10,7 @@ export function sekmeKur({ sekmeler, az, acilinca }) {
     const yeni = i !== acik; if (yeni) {
       acik = i; S.forEach(([, L], n) => L.forEach((x) => (document.getElementById(x).hidden = n !== i)));
       [...nav.children].forEach((a, n) => (n === i ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
-      const n = (i + 1) % S.length; sonra.hidden = S.length < 2; sonra.setAttribute("href", `#${S[n][1][0]}`); sonra.innerHTML = `<span class="w"><small>${n ? "Sıradaki bölüm" : "Başa dönün"}</small><b>${S[n][0]}</b></span>`;
+      const n = (i + 1) % S.length; sonra.hidden = S.length < 2; sonra.setAttribute("href", `#${S[n][1][0]}`); sonra.innerHTML = `<span class="w"><small>${n ? "Sıradaki bölüm" : "Başa dön"}</small><b>${S[n][0]}</b></span>`;
       const a = nav.children[i]; nav.scrollTo({ left: a.offsetLeft - nav.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2, behavior: ilk || az.matches ? "auto" : "smooth" }); acilinca?.(S[i][1][0]);
     }
     if (ilk && !hedef) return true;

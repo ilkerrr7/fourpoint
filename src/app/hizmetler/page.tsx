@@ -100,7 +100,7 @@ export default function HizmetlerPage() {
             headingId="hizmetler-heading"
             badge="Hizmetler"
             title="Ne aldığınızı bilerek reklam verin."
-            description="Her hizmette dört şeyi açıkça yazıyoruz: o hizmet yoksa neyi kaybettiğinizi, tam olarak ne yaptığımızı, elinize ne geçtiğini ve ne zaman geçtiğini."
+            description="Her hizmette dört şeyi açıkça yazıyoruz: o hizmet olmazsa ne kaybedersiniz, biz tam olarak ne yaparız, size ne teslim ederiz ve ne zaman."
           />
 
           {/* Atlama bağlantıları: önce test, sonra platform grupları */}
@@ -134,7 +134,7 @@ export default function HizmetlerPage() {
             </h2>
             <p className="text-fg-muted text-18 leading-relaxed max-w-2xl">
               {cumleBasi(sayiYazi(SORULAR.length))} soruya dürüstçe cevap verin. Birine bile
-              &ldquo;bilmiyorum&rdquo; diyorsanız, bütçenizin bir kısmı nereye gittiği görünmeden
+              &ldquo;bilmiyorum&rdquo; diyorsanız, bütçenizin bir kısmı siz fark etmeden boşa
               harcanıyor olabilir.
             </p>
           </div>

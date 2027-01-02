@@ -24,7 +24,7 @@ const aralik = (a, b) => (a.slice(0, 7) === b.slice(0, 7) ? `${+a.slice(8)}-${ya
 const yukle = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
 const stil = (href) => new Promise((ok) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; l.onload = l.onerror = ok; document.head.append(l); });
 const OK = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const kopyala = async (b, metin, kutu) => { const ilk = b.textContent; try { await navigator.clipboard.writeText(metin); b.textContent = "Kopyalandı"; } catch { getSelection().selectAllChildren(kutu); b.textContent = "Seçildi, kopyalayın"; } setTimeout(() => (b.textContent = ilk), 2400); };
+const kopyala = async (b, metin, kutu) => { const ilk = b.textContent; try { await navigator.clipboard.writeText(metin); b.textContent = "Kopyalandı"; } catch { getSelection().selectAllChildren(kutu); b.textContent = "Seçildi, şimdi kopyalayın"; } setTimeout(() => (b.textContent = ilk), 2400); };
 
 /** Marka motoruna konuya özel iki biçim: tabak ve hilal. Yine üç parça ve bir nokta. */
 function bicimEkle(FP) {
@@ -85,7 +85,7 @@ export async function ac({ P, Y, G, kod, gonder: yolla, bugun }) {
   ${bolum("kayit", "beyaz", "Bugüne kadar neler yaptık?", "Yaptığımız işleri, cevaplarınızı, onaylarınızı ve raporları tarih sırasıyla burada bulabilirsiniz.", "mesaj", `<div id="kyt"></div>`)}
   </main><footer class="alt"><div class="w"><div class="logo" id="alt-logo"></div><p>Four Point Medya, ${ka(P.ad)} için hazırladı. Son yenileme ${yaz(P.yenilendi, { day: "numeric", month: "long", year: "numeric" })}.</p></div></footer>
   <div class="top" role="region" aria-label="Toplu cevap"><div class="w"><p id="c-y" role="status"></p><a class="btn" id="c-g" target="_blank" rel="noopener">WhatsApp’tan gönderin</a></div></div>
-  <dialog id="prova" aria-labelledby="p-ad"><div class="pu"><b id="p-ad"></b><button type="button" id="p-kapat">Kapatın</button></div><div class="pm" id="p-m" tabindex="0"></div><div class="pa"><button type="button" class="birinci" id="p-bas"></button><span id="p-sn" role="timer"></span><label>Hız<input type="range" id="p-hiz" min="0.6" max="1.5" step="0.1" value="1"></label></div></dialog>`;
+  <dialog id="prova" aria-labelledby="p-ad"><div class="pu"><b id="p-ad"></b><button type="button" id="p-kapat">Kapat</button></div><div class="pm" id="p-m" tabindex="0"></div><div class="pa"><button type="button" class="birinci" id="p-bas"></button><span id="p-sn" role="timer"></span><label>Hız<input type="range" id="p-hiz" min="0.6" max="1.5" step="0.1" value="1"></label></div></dialog>`;
   bugunYeri(); document.body.className = "rapor takip kanal"; document.title = `${P.ad}, video planı | Four Point`;
 
   /* ---------- kararlar ve sorular ---------- */
@@ -139,11 +139,11 @@ export async function ac({ P, Y, G, kod, gonder: yolla, bugun }) {
 
   /* ---------- prova: metin okuma hızında akar ---------- */
   let pr = null; const pm = $("#p-m");
-  function provaDur() { cancelAnimationFrame(pr?.k); if (pr) pr.ac = false; $("#p-bas").textContent = pr?.sn ? "Devam edin" : "Başlatın"; }
+  function provaDur() { cancelAnimationFrame(pr?.k); if (pr) pr.ac = false; $("#p-bas").textContent = pr?.sn ? "Devam et" : "Başlat"; }
   function provaAc(v) { pr = { sn: 0, ac: false, sure: v.metin.split(/\s+/).length / 2.15 }; $("#p-ad").textContent = v.ad; pm.innerHTML = `<p>${ka(v.metin).replace(/([.?!]) /g, "$1</p><p>")}</p>`; $("#prova").showModal(); pm.scrollTop = 0; $("#p-sn").textContent = `yaklaşık ${Math.round(pr.sure)} saniye`; provaDur(); }
   $("#p-bas").onclick = () => {
-    if (pr.ac) return provaDur(); if (pr.sn >= pr.sure) { pr.sn = 0; pr.top = 0; } pr.ac = true; $("#p-bas").textContent = "Durdurun"; let once = performance.now();
-    const kare = (t) => { const d = (t - once) / 1000; once = t; pr.sn += d * +$("#p-hiz").value; pr.top = (pr.top ?? 0) + d; pm.scrollTop = (pm.scrollHeight - pm.clientHeight) * Math.min(1, pr.sn / pr.sure); $("#p-sn").textContent = `${Math.round(pr.top)} saniye`; if (pr.sn >= pr.sure) { provaDur(); $("#p-bas").textContent = "Baştan alın"; } else pr.k = requestAnimationFrame(kare); }; pr.k = requestAnimationFrame(kare);
+    if (pr.ac) return provaDur(); if (pr.sn >= pr.sure) { pr.sn = 0; pr.top = 0; } pr.ac = true; $("#p-bas").textContent = "Durdur"; let once = performance.now();
+    const kare = (t) => { const d = (t - once) / 1000; once = t; pr.sn += d * +$("#p-hiz").value; pr.top = (pr.top ?? 0) + d; pm.scrollTop = (pm.scrollHeight - pm.clientHeight) * Math.min(1, pr.sn / pr.sure); $("#p-sn").textContent = `${Math.round(pr.top)} saniye`; if (pr.sn >= pr.sure) { provaDur(); $("#p-bas").textContent = "Baştan al"; } else pr.k = requestAnimationFrame(kare); }; pr.k = requestAnimationFrame(kare);
   };
   $("#p-kapat").onclick = () => $("#prova").close(); $("#prova").addEventListener("close", provaDur);
 

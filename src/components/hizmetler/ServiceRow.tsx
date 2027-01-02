@@ -103,7 +103,7 @@ export function ServiceRow({ hizmet, sira }: { hizmet: Hizmet; sira: number }) {
               </div>
               <div>
                 <h4 className="text-13 font-medium text-fg-subtle mb-4">
-                  Elinize geçenler
+                  Size ne teslim ediyoruz
                 </h4>
                 <ul className="space-y-3">
                   {hizmet.teslimler.map((madde) => (

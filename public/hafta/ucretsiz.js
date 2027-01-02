@@ -14,11 +14,11 @@ export function ucretsizBolumu(P, bolum) {
   const butce = (b, a, ad, t) => bolum("butce", "krem", b, a, "grafik", `<div class="ucr"><dl class="acl"><div><dt>${ad}</dt><dd>0 TL</dd></div><div><dt>${t}</dt><dd id="u-t"></dd></div></dl><div class="szs" role="group" aria-label="${t}" id="u-s"></div><label>Başka bir tutar yazın (TL)<input id="u-b" type="number" inputmode="numeric" min="${EN_AZ}" max="${EN_COK}" step="1"></label><button type="button" class="birinci" id="u-ok"></button><p role="status" id="u-d"></p>${U.not ? `<p class="not">${ka(U.not)}</p>` : ""}</div>`);
   const dugme = `<div class="gec"><a class="btn" href="#butce">Reklam bütçesini onaylayın</a><a class="btn beyz" href="#sozlesme">Devam paketlerine bakın</a></div>`;
   if (U.sure) return {
-    kapak: `<h1>${U.sure} güne kadar ücretsiz</h1><p class="l">Bu sürede hizmetimizin tamamını alırsınız. Hizmet ücreti ödemez, sözleşme imzalamazsınız. Yalnız reklam bütçesini onaylarsınız.${ay}</p>${dugme}`,
+    kapak: `<h1>${U.sure} güne kadar ücretsiz</h1><p class="l">Bu sürede hizmetimizin tamamını alırsınız. Hizmet ücreti ödemez, sözleşme imzalamazsınız. Sadece reklam bütçesini onaylarsınız.${ay}</p>${dugme}`,
     bolum: butce("Haftalık reklam bütçesi", "Doğrudan Meta’ya ödersiniz. Ücretsiz süre boyunca haftada onayladığınız tutarı aşmayız.", "Hizmet ücretimiz, ücretsiz süre", "Reklam bütçesi, haftalık") + (U.hizmet ? bolum("hizmet", "beyaz", "Ücretsiz sürede neler yapıyoruz?", "Hepsi dahil, ayrıca ücret çıkmaz.", "canta", dahilHtml(U.hizmet)) : ""),
   };
   return {
-    kapak: `<h1>${h} haftası ücretsiz</h1><p class="l">Bu hafta hizmet ücreti ödemezsiniz, sözleşme de imzalamazsınız. Ödeme olarak yalnız reklam bütçesini onaylarsınız.${ay}</p>${dugme}`,
+    kapak: `<h1>${h} haftası ücretsiz</h1><p class="l">Bu hafta hizmet ücreti ödemezsiniz, sözleşme de imzalamazsınız. Ödeme olarak sadece reklam bütçesini onaylarsınız.${ay}</p>${dugme}`,
     bolum: butce("Haftanın reklam bütçesi", `${h} için toplam tutar. Doğrudan Meta’ya ödersiniz. Onayladığınız tutarı aşmayız.`, `Hizmet ücretimiz, ${h}`, "Reklam bütçesi"),
   };
 }

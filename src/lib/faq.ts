@@ -15,7 +15,7 @@ export interface FaqItem {
 
 export const faqItems: FaqItem[] = [
   {
-    question: "Google reklamı mı, Meta reklamı mı daha iyi?",
+    question: "Google reklamı mı daha iyi, Meta reklamı mı?",
     answer: "İkisi farklı işler görür. Google, ürününüzü ya da hizmetinizi zaten arayan kişiye ulaşır; Meta ise henüz aramayan ama ilgilenebilecek kitleye. Çoğu işletme için doğru cevap ikisinin dengeli kullanımıdır. Görüşmede işinize uygun dağılımı birlikte belirleriz."
   },
   {
@@ -23,8 +23,8 @@ export const faqItems: FaqItem[] = [
     answer: "Haritalardaki sıralamayı Google belirler; kimse garanti veremez. Biz işletme profilinizi eksiksiz kurar, güncel tutar ve yerel reklamlarla görünürlüğünüzü artırırız."
   },
   {
-    question: "Daha önce reklam verdim, sonuç alamadım. Sizinle fark ne olacak?",
-    answer: "Çoğu başarısız reklam deneyiminin sebebi yanlış hedefleme ve takipsizliktir. Biz her kampanyayı veriye dayalı kurar, sürekli izler ve optimize ederiz. İlk görüşmede durumunuzu birlikte değerlendiririz."
+    question: "Daha önce reklam verdim, sonuç alamadım. Sizinle ne değişecek?",
+    answer: "Reklamdan sonuç alınamamasının sebebi çoğu zaman yanlış hedefleme ve takipsizliktir. Biz her kampanyayı veriye dayalı kurar, sürekli izler ve optimize ederiz. İlk görüşmede durumunuzu birlikte değerlendiririz."
   },
   {
     question: "Minimum bütçe ne kadar olmalı?",

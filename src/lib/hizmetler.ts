@@ -56,7 +56,7 @@ const META: HizmetGrubu = {
   title: "Instagram ve Facebook",
   menuBaslik: "Instagram ve Facebook",
   intro:
-    "Ana işimiz. Instagram ve Facebook'ta bütçenizi, müşteriye dönüşme ihtimali en yüksek kişilere ulaşmak için harcıyoruz; ne harcandığını ve karşılığında ne geldiğini her hafta görürsünüz.",
+    "Ana işimiz. Instagram ve Facebook'ta bütçenizi, müşteriye dönüşme ihtimali en yüksek kişilere ulaşmak için harcıyoruz; ne harcandığını ve kaç müşteri adayı geldiğini her hafta görürsünüz.",
   hizmetler: [
     {
       id: "instagram-reklam",
@@ -85,7 +85,7 @@ const META: HizmetGrubu = {
       kanca: "Instagram'da olmayan müşteriye ulaşın",
       diagram: "facebook",
       eksik:
-        "Müşterilerinizin bir kısmı Instagram'da değil, Facebook'ta vakit geçiriyor; özellikle olgun yaş gruplarında. Facebook'u kapatmak, ulaşabileceğiniz kişilerin bir bölümünü baştan elemek demek.",
+        "Müşterilerinizin bir kısmı Instagram'da değil, Facebook'ta vakit geçiriyor; özellikle olgun yaş gruplarında. Facebook'ta reklam vermezseniz bu kişilerin çoğuna ulaşamazsınız.",
       yapiyoruz: [
         "Form reklamlarıyla kişi siteye gitmeden adını ve telefonunu bırakır; gelenleri sizinle paylaşılan bir tabloda toplarız.",
         "Yaş, konum ve ilgi alanına göre hedefleme yaparız.",
@@ -105,7 +105,7 @@ const META: HizmetGrubu = {
       kanca: "Bakıp çıkana yeniden görünün",
       diagram: "retargeting",
       eksik:
-        "İnsanların çoğu ilk görüşte karar vermez. Sitenize ya da profilinize bakıp çıkan kişi en sıcak müşteri adayınızdır; ona yeniden görünmezseniz sizi unutabilir.",
+        "İnsanların çoğu ilk görüşte karar vermez. Sitenize ya da profilinize bakıp çıkan kişi almaya en yakın müşterinizdir. Karşısına yeniden çıkmazsanız sizi unutabilir.",
       yapiyoruz: [
         "Sitenizi ziyaret edenleri, profilinizle etkileşime girenleri ve videolarınızı izleyenleri ayrı kitlelere ayırırız.",
         "Sepeti yarım bırakana ürünü, fiyat sorana kampanyayı yeniden gösteririz.",
@@ -113,7 +113,7 @@ const META: HizmetGrubu = {
         "Sıklığı takip eder, aynı kişiye fazla gösterilen reklamı değiştiririz.",
       ],
       teslimler: [
-        "Sizi tanıyan kitleden ve yeni kitleden gelen sonuçları ayrı ayrı görürsünüz.",
+        "Sizi daha önce görmüş olanlarla ilk kez görenlerden gelen sonuçları ayrı ayrı görürsünüz.",
       ],
       sure:
         "Kitlelerin dolması için Piksel'in bir süre veri toplaması gerekir. Siteniz az ziyaret alıyorsa Instagram etkileşimi ve video izleyenlerle başlarız.",
@@ -146,7 +146,7 @@ const META: HizmetGrubu = {
       kanca: `${cumleBasi(SOZ.haftalikOzet)} kısa özet`,
       diagram: "raporlama",
       eksik:
-        "“Reklamlar iyi gidiyor” cümlesinin arkasında ne olduğunu bilemezsiniz. Rakam görmeden bütçe artırmak ya da kesmek, körlemesine karar vermektir.",
+        "“Reklamlar iyi gidiyor” cümlesinin arkasında ne olduğunu bilemezsiniz. Rakamı görmeden bütçeyi artırmak ya da kısmak, göz kararı iş yapmaktır.",
       yapiyoruz: [
         "Harcamayı, gelen sonucu (mesaj, form, arama, satış) ve sonuç başı maliyeti tek sayfada toplarız.",
         "En iyi ve en zayıf kreatifi gerekçesiyle gösteririz.",
@@ -172,18 +172,18 @@ const GOOGLE: HizmetGrubu = {
   title: "Arama, Haritalar ve YouTube",
   menuBaslik: "Google",
   intro:
-    "Google, sizi zaten arayan kişiyi yakalar. Biz o aramada karşısına sizin çıkmanızı ve tıklamanın aramaya, mesaja ya da randevuya dönüşmesini sağlarız.",
+    "Google'da sizin yaptığınız işi zaten arayanlar var. Biz o aramalarda sizi öne çıkarır, tıklayanın sizi aramasını, yazmasını ya da randevu almasını sağlamaya çalışırız.",
   hizmetler: [
     {
       id: "google-arama",
       title: "Google Arama Ağı Reklamları",
       kisaAd: "Arama Ağı Reklamları",
-      kanca: "Arayanın karşısına siz çıkın",
+      kanca: "Arayan sizi bulsun",
       diagram: "arama",
       eksik:
         "Biri şu an hizmetinizi semtinizin adıyla arıyor ve karşısına rakibiniz çıkıyor. Negatif kelime listesi olmayan kampanyada bütçenin bir kısmı “ücretsiz”, “iş ilanı” ya da “nasıl yapılır” gibi alakasız aramalara gider.",
       yapiyoruz: [
-        "Satın alma niyeti taşıyan aramaları seçeriz: “fiyatı”, “randevu”, “en yakın” gibi.",
+        "Gerçekten almak isteyenlerin yaptığı aramaları seçeriz: “fiyatı”, “randevu”, “en yakın” gibi.",
         "İlk günden negatif kelime listesi kurar, arama terimleri raporunu her hafta temizleriz.",
         "Başlık ve açıklamaları test eder, tıklanma oranı düşük olanı değiştiririz.",
         "Teklif ve bölge ayarını hizmet verdiğiniz alana göre yapar, gerekirse mesai dışı saatlerde bütçeyi kısarız.",
@@ -200,7 +200,7 @@ const GOOGLE: HizmetGrubu = {
       kanca: "Eksiksiz profil, yorum akışı",
       diagram: "haritalar",
       eksik:
-        "“Yakınımdaki” aramalarında haritada çıkmayan işletme, kapısının önünden geçen müşteriyi kaçırır. Google'a göre yerel sıralama üç şeye bakar: aramayla ne kadar alakalı olduğunuz, arayana uzaklığınız ve ne kadar bilindiğiniz. Yorum sayısı ve olumlu puanlar da sıralamaya yardım eder.",
+        "“Yakınımdaki” diye arayınca haritada çıkmıyorsanız, kapınızın önünden geçen müşteriyi bile kaçırırsınız. Google'a göre yerel sıralama üç şeye bakar: aramayla ne kadar alakalı olduğunuz, arayana uzaklığınız ve ne kadar bilindiğiniz. Yorum sayısı ve olumlu puanlar da sıralamaya yardım eder.",
       yapiyoruz: [
         "Google İşletme Profili'ni kurar ve doğrulatırız; mevcut profil varsa devralırız.",
         "Kategori, hizmetler, çalışma saatleri ve açıklamayı arayanın kullandığı kelimelerle eksiksiz doldururuz. Google da bilgileri eksiksiz ve doğru olan işletmelerin yerel sonuçlarda daha çok çıktığını söylüyor.",
@@ -227,7 +227,7 @@ const GOOGLE: HizmetGrubu = {
       kanca: "Arama yapmayana da ulaşın",
       diagram: "pmax",
       eksik:
-        "Arama yapmayan ama YouTube'da video izleyen, Gmail'ini açan ya da Haritalar'da gezinen müşteriye sesiniz ulaşmaz.",
+        "Arama yapmayan ama YouTube'da video izleyen, Gmail'ini açan ya da Haritalar'da gezinen müşterinin sizden haberi olmaz.",
       yapiyoruz: [
         "Tek kampanyayla Google'ın kanallarında yayın kurarız: Arama, YouTube, Haritalar, Gmail ve Discover.",
         "Görsel, video, başlık ve açıklama setlerini (öğe grupları) hazırlarız.",
@@ -236,7 +236,7 @@ const GOOGLE: HizmetGrubu = {
       ],
       teslimler: ["Kanal ve öğe bazında performans özeti; aylık raporda."],
       sure:
-        "Ölçüm doğru çalışıyorsa ve Arama kampanyası veri biriktirdiyse açarız; ilk gün açmıyoruz. Ölçümü olmayan Performance Max, bütçeyi neyin getirdiğini göstermeden harcar.",
+        "Ölçüm doğru çalışıyorsa ve Arama kampanyası veri biriktirdiyse açarız; ilk gün açmıyoruz. Ölçüm yoksa Performance Max parayı harcar ama neyin işe yaradığını göremezsiniz.",
       sureEtiketi: "Ne zaman",
     },
     {
@@ -246,7 +246,7 @@ const GOOGLE: HizmetGrubu = {
       kanca: "Tıklamayı değil, müşteriyi sayın",
       diagram: "kanallar",
       eksik:
-        "Google tıklamayı sayar; ama arayan, WhatsApp'tan yazan ya da form dolduran kişiyi siz tanımlamazsanız göremez. Sonuç: “çok tıklama, sıfır müşteri” raporu.",
+        "Google tıklamayı sayar ama telefon açanı, WhatsApp'tan yazanı ya da form dolduranı siz tanımlamadan sayamaz. Sonuç: “çok tıklama, sıfır müşteri” raporu.",
       yapiyoruz: [
         "Google Etiketi ve GA4'ü kurarız.",
         "Form, telefon tıklaması, WhatsApp tıklaması ve randevuyu ayrı dönüşümler olarak tanımlarız.",
@@ -266,14 +266,14 @@ const DESTEK: HizmetGrubu = {
   title: "Reklamın çalışması için gerekenler",
   menuBaslik: "İçerik, site ve otomasyon",
   intro:
-    "Reklam ne kadar iyi kurulursa kurulsun, tıklayan kişi kötü bir sayfaya ya da sıradan bir videoya düşerse para boşa gider. Bu hizmetleri reklamın verimini artırmak için veriyoruz.",
+    "Reklam ne kadar iyi kurulursa kurulsun, tıklayanın karşısına kötü bir sayfa ya da sıradan bir video çıkarsa para boşa gider. Bu hizmetleri reklamın verimini artırmak için veriyoruz.",
   hizmetler: [
     {
       id: "web-sitesi",
       title: "Web Sitesi",
       kanca: `İçerikler gelince tek sayfa ${SOZ.webTekSayfa}`,
       eksik:
-        "Reklamdan gelen kişi yavaş açılan, telefonda kayan ya da formu bulunmayan bir sayfaya düşer ve çıkar. Ölçümü kurulmamış site, reklamın sonucunu da gizler.",
+        "Sayfa yavaş açılıyor, telefonda kayıyor ya da form bulunamıyorsa reklamdan gelen kişi çıkar gider. Ölçüm de kurulu değilse reklamın ne getirdiğini göremezsiniz.",
       yapiyoruz: [
         "Telefonda hızlı açılan, tek amaca odaklanan sayfalar kurarız: mesaj, form ya da randevu.",
         "WhatsApp, tek dokunuşla arama, konum ve form her sayfada hazır olur.",
@@ -287,9 +287,9 @@ const DESTEK: HizmetGrubu = {
     {
       id: "icerik-reels",
       title: "İçerik ve Reels Üretimi",
-      kanca: "Açılışı düşünülmüş Reels",
+      kanca: "İlk saniyede ilgi çeken Reels",
       eksik:
-        "Reklamın kaderini çoğu zaman ilk birkaç saniye belirler. Aceleyle çekilmiş, ilk saniyede dikkat çekmeyen video, en iyi hedeflemeyi bile boşa çıkarır.",
+        "Bir reklamın izlenip izlenmeyeceği çoğu zaman ilk birkaç saniyede belli olur. Aceleyle çekilmiş, ilk saniyede ilgi çekmeyen bir videoyu en iyi hedefleme bile kurtaramaz.",
       yapiyoruz: [
         "Neyi, nasıl çekeceğinizi yazan bir çekim listesi hazırlarız; telefonunuzla çekip bize gönderirsiniz.",
         "Elinizdeki eski videoları da değerlendirir, yeniden kurgularız.",
@@ -306,9 +306,9 @@ const DESTEK: HizmetGrubu = {
     {
       id: "sosyal-medya",
       title: "Sosyal Medya Yönetimi",
-      kanca: "Profiliniz reklama yakışsın",
+      kanca: "Reklamdan gelen dolu bir profil görsün",
       eksik:
-        "Reklamı gören kişi önce profilinize girer. Son paylaşımı aylar önce yapılmış, yorumları cevapsız bir profil, reklamın kazandırdığı güveni orada bitirir.",
+        "Reklamı gören kişi önce profilinize girer. Son paylaşım aylar önce yapılmışsa, yorumlar cevapsız kalmışsa reklamla kazandığınız güven orada biter.",
       yapiyoruz: [
         "Aylık paylaşım takvimi hazırlar, onayınıza sunarız.",
         "Profilinizin vitrinini kurarız: biyografi, öne çıkan hikâyeler ve ızgaranın en üstündeki üç gönderi.",
@@ -327,7 +327,7 @@ const DESTEK: HizmetGrubu = {
       kisaAd: "TikTok",
       kanca: "Dikey video, kendi diliyle",
       eksik:
-        "Instagram için hazırlanan video TikTok'ta çoğu zaman yabancı durur. Hesabı olmayan ya da aylardır paylaşım yapmayan işletme, orada vakit geçiren müşteriye hiç görünmez.",
+        "Instagram için hazırlanan video TikTok'ta çoğu zaman sırıtır. Hesabı olmayan ya da aylardır paylaşım yapmayan işletme, orada vakit geçiren müşteriye hiç ulaşamaz.",
       yapiyoruz: [
         "Hesabı işletme hesabı olarak kurar, profili ve bağlantıları düzenleriz.",
         "Telefonunuzla çektiğiniz görüntüyü TikTok'un temposuna göre kurgular, yazı ve seslendirme ekleriz.",
@@ -344,7 +344,7 @@ const DESTEK: HizmetGrubu = {
       kisaAd: "YouTube",
       kanca: "Uzun video ve Shorts",
       eksik:
-        "Uzmanlığınızı anlatan video YouTube'da ve Google aramalarında bulunabilir. Başlığı, kapağı ve açıklaması düşünülmeden yüklenen video ise çoğu zaman izlenmeden kalır.",
+        "Uzmanlığınızı anlatan video YouTube'da ve Google aramalarında bulunabilir. Başlığına, kapağına ve açıklamasına özenilmeden yüklenen videoyu ise çoğu zaman kimse izlemez.",
       yapiyoruz: [
         "Kanalın kapağını, açıklamasını ve oynatma listelerini düzenleriz.",
         "Konu listesi ve çekim notları hazırlarız; görüntüyü siz çekersiniz.",
@@ -360,7 +360,7 @@ const DESTEK: HizmetGrubu = {
       title: "E-ticaret",
       kanca: "Mağaza, katalog ve reklam birlikte",
       eksik:
-        "Ürün sayfası yavaş, kargo ve iade bilgisi belirsiz ya da ölçümü eksik bir mağazada reklam bütçesi sepete kadar gelir, orada kalır.",
+        "Ürün sayfası yavaş, kargo ve iade bilgisi belirsiz ya da ölçümü eksik bir mağazada müşteri sepete kadar gelir, almadan çıkar.",
       yapiyoruz: [
         "Online mağazayı kurar ya da mevcut mağazanızı düzenleriz: ürün sayfaları, ödeme ve kargo bağlantıları.",
         "Ürün kataloğunu Meta ve Google'a bağlarız.",
@@ -414,7 +414,7 @@ export const BASLANGIC_ONERILERI: {
     durum: "Yeni açtınız, sizi bilen az",
     oneri: "Meta reklamları + içerik üretimi",
     href: "#hizmetler-meta",
-    neden: "Sizi henüz aramayan ama ihtiyacı olan kişiye ulaşmanın en hızlı yolu.",
+    neden: "İhtiyacı olduğu hâlde sizi henüz bilmeyenlere ulaşmanın en hızlı yolu budur.",
   },
   {
     durum: "Müşteri sizi zaten arıyor (tesisat, hukuk, klinik gibi)",
@@ -426,12 +426,12 @@ export const BASLANGIC_ONERILERI: {
     durum: "Takipçiniz çok, satışınız az",
     oneri: "Ölçüm altyapısı + yeniden hedefleme",
     href: "#olcum-altyapisi",
-    neden: "Sizi tanıyan kitleyi müşteriye çevirmek çoğu zaman yeni kitle bulmaktan ucuzdur.",
+    neden: "Sizi zaten takip edenleri müşteriye çevirmek, çoğu zaman yeni müşteri bulmaktan ucuza gelir.",
   },
   {
     durum: "Reklam verdiniz, sonuç alamadınız",
     oneri: "Önce ölçüm ve hesap kontrolü, sonra yeni kampanya",
     href: "#saglik-testi",
-    neden: "Neyin bozuk olduğu görülmeden yapılan yeni harcama çoğu zaman aynı sonucu verir.",
+    neden: "Neyin aksadığını görmeden yeniden para harcarsanız çoğu zaman aynı sonucu alırsınız.",
   },
 ];

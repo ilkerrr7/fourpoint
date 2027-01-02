@@ -41,7 +41,7 @@ export const ADIMLAR: SurecAdimi[] = [
   {
     baslik: "Plan ve kreatifler onayınızda",
     zaman: `Görüntüler gelince en geç ${SOZ.kreatifOnay}`,
-    metin: `Reklam videoları, metinler, kitle ve bütçe dağılımı tek mesajda önünüze gelir. Her içerik ve kreatif için ${SOZ.revizyon} revizyon hakkınız var. Yalnızca Google reklamı alıyorsanız bu süre sözleşmeden itibaren işler.`,
+    metin: `Reklam videoları, metinler, kitle ve bütçe dağılımı tek mesajda önünüze gelir. Her içerik ve kreatif için ${SOZ.revizyon} revizyon hakkınız var. Sadece Google reklamı veriyorsanız bu süre sözleşmeyle başlar.`,
   },
   {
     baslik: "Onay ve yayın",
@@ -95,10 +95,10 @@ export const TESLIMATLAR: { ne: string; zaman: string; nasil: string }[] = [
 /** "Raporda neler var?" */
 export const RAPOR_ICERIGI: { etiket: string; metin: string }[] = [
   { etiket: "Harcama", metin: "Bu ay reklama ne kadar gitti, günlük ortalaması ne." },
-  { etiket: "Sonuç", metin: "Gelen mesaj, form, arama, randevu ya da satış sayısı. Beğeni sonuç sayılmaz." },
-  { etiket: "Sonuç başı maliyet", metin: "Bir mesajın, formun ya da satışın size kaça geldiği; geçen ayla karşılaştırmalı." },
+  { etiket: "Sonuç", metin: "Gelen mesaj, form, arama, randevu ya da satış sayısı. Beğeniyi sonuçtan saymayız." },
+  { etiket: "Sonuç başı maliyet", metin: "Bir mesajın, formun ya da satışın size kaça mal olduğu; geçen ayla karşılaştırmalı." },
   { etiket: "Erişim ve sıklık", metin: "Kaç kişiye ulaştık, bir kişi reklamı ortalama kaç kez gördü." },
-  { etiket: "En iyi ve en zayıf kreatif", metin: "Hangisi neden çalıştı, hangisi neden kapatıldı." },
+  { etiket: "En iyi ve en zayıf kreatif", metin: "Hangisi neden işe yaradı, hangisini neden kapattık." },
   { etiket: "Gelecek ay", metin: "Neyi büyütüyoruz, neyi test ediyoruz, bütçe önerimiz ne." },
 ];
 
@@ -106,8 +106,8 @@ export const RAPOR_ICERIGI: { etiket: string; metin: string }[] = [
 export const SIZDEN: string[] = [
   "Reklam hesabınıza ve sayfanıza iş ortağı erişimi.",
   "İşletmenizden fotoğraf ve video. Ne çekileceğini liste olarak göndeririz; telefon yeter.",
-  "Reklamdan gelen mesaj ve aramalara hızlı dönüş. Geç cevaplanan mesaj, parası ödenmiş ama kaçırılmış müşteridir.",
-  "Güncel fiyat ve kampanya bilgisi; değiştiğinde bize haber.",
+  "Reklamdan gelen mesaj ve aramalara hızlı dönüş. Geç cevap verilen mesajda reklamın parası ödenir ama müşteri kaçar.",
+  "Güncel fiyat ve kampanya bilgisi; değişince bize haber vermeniz yeter.",
   "Reklam bütçesinin zamanında ödenmesi; ödeme aksarsa reklam durur.",
 ];
 
@@ -115,7 +115,7 @@ export const BIZDEN = `Hafta içi mesai saatlerinde yazdığınız her mesaja ${
 
 /** İlk üç ayın kontrol noktaları. */
 export const ILK_90_GUN: { gun: string; metin: string }[] = [
-  { gun: "30. gün", metin: "Hangi kitle ve kreatifin çalıştığı belli olur; zayıfları kapatırız." },
+  { gun: "30. gün", metin: "Hangi kitlenin ve kreatifin işe yaradığı belli olur, zayıfları kapatırız." },
   { gun: "60. gün", metin: "Bütçeyi kazananlara kaydırır, yeni testler açarız." },
   {
     gun: "90. gün",

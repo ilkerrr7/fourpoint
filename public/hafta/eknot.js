@@ -5,11 +5,11 @@ const zaman = (t) => new Date(t).toLocaleString("tr-TR", { timeZone: "Europe/Ist
 
 /** sonra: bölümün ardına konacağı ilk var olan bölüm (seçici listesi). */
 export function ekNotKur({ Y, D, sakla, gonder, bolum, deneme, sonra, sinif = "krem" }) {
-  const yer = document.createElement("template"); yer.innerHTML = bolum("eknot", sinif, "Eklemek istedikleriniz", "Plana eklenmesini ya da değişmesini istediğiniz ne varsa buraya yazın.", "mesaj", `<form class="ekn"><label for="ekn-m">Notunuz</label><textarea id="ekn-m" rows="5" maxlength="${EN_COK}" placeholder="Örneğin: 20 Ocak’ta yeni hizmetimizi duyuralım"></textarea><button type="submit" class="birinci">Notu gönderin</button><p role="status"></p><div class="ekl"></div></form>`);
+  const yer = document.createElement("template"); yer.innerHTML = bolum("eknot", sinif, "Eklemek istedikleriniz", "Plana eklenmesini ya da değişmesini istediğiniz ne varsa buraya yazın.", "mesaj", `<form class="ekn"><label for="ekn-m">Notunuz</label><textarea id="ekn-m" rows="5" maxlength="${EN_COK}" placeholder="Örneğin: 20 Ocak’ta yeni hizmetimizi duyuralım"></textarea><button type="submit" class="birinci">Notu gönder</button><p role="status"></p><div class="ekl"></div></form>`);
   sonra.map((s) => document.querySelector(s)).find(Boolean).after(yer.content);
   const f = document.querySelector(".ekn"), m = f.querySelector("textarea"), b = f.querySelector("button"), durum = f.querySelector("[role=status]"); let mesgul = false;
   const ciz = () => {
-    b.disabled = mesgul || !m.value.trim(); b.textContent = mesgul ? "Gönderiliyor" : "Notu gönderin";
+    b.disabled = mesgul || !m.value.trim(); b.textContent = mesgul ? "Gönderiliyor" : "Notu gönder";
     const L = Y.filter((y) => y.tur === "aynot").reverse(); f.querySelector(".ekl").innerHTML = L.length ? `<h3>Gönderdiğiniz notlar</h3><ul>${L.map((y) => `<li><small>${zaman(y.zaman)}</small><p>${ka(y.not)}</p></li>`).join("")}</ul>` : "";
   };
   m.value = D.eknot ?? ""; m.oninput = () => { D.eknot = m.value; sakla(); durum.textContent = ""; ciz(); };

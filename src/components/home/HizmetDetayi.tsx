@@ -170,7 +170,7 @@ export function HizmetDetayi({ id, sesli, geri, kapat, sonraki }: {
         {film.map((s, i) => (
           <section key={s.yazi} className="detay-adim" data-acik={i === no || undefined}>
             <div>
-            <p className="detay-no">{i === 0 ? "Bu yoksa" : i === son ? "Elinize geçen" : `Ne yapıyoruz · ${i}/${son - 1}`}</p>
+            <p className="detay-no">{i === 0 ? "Olmazsa" : i === son ? "Ne alıyorsunuz" : `Ne yapıyoruz · ${i}/${son - 1}`}</p>
             <h3>{s.yazi}</h3>
             {i === 0 ? <p>{h.eksik}</p> : i < son ? <p>{h.yapiyoruz[i - 1]}</p> : (
               <>

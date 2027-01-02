@@ -42,13 +42,13 @@ export function reklamKur({ P, G, kod, oyHtml }) {
   function satir(k) {
     const R = kaynaklar(k); if (!R.length) return "";
     const r = R[0], n = YER, yer = r.yer.slice(0, 3).map(([y]) => n[y][0]).join(", "), s = durum(k.id);
-    return `<button type="button" class="rac" data-r="ac" aria-expanded="${s.acik}"><span>${ka(r.tur.split(",")[0])}<i></i>${yer}<i></i>${r.metin.length} metin</span><b>${s.acik ? "Kapatın" : "Reklamı görün"}</b></button><div class="ray"${s.acik ? "" : " hidden"}></div>`;
+    return `<button type="button" class="rac" data-r="ac" aria-expanded="${s.acik}"><span>${ka(r.tur.split(",")[0])}<i></i>${yer}<i></i>${r.metin.length} metin</span><b>${s.acik ? "Kapat" : "Reklamı gör"}</b></button><div class="ray"${s.acik ? "" : " hidden"}></div>`;
   }
   function bagla(kutu, K) {
     kutu.addEventListener("click", (e) => {
       const b = e.target.closest("[data-r]"); if (!b) return;
       const k = K.find((x) => x.id === b.closest("[data-rk]").dataset.rk), s = durum(k.id), ne = b.dataset.r;
-      if (ne === "ac") { s.acik = !s.acik; b.setAttribute("aria-expanded", s.acik); b.querySelector("b").textContent = s.acik ? "Kapatın" : "Reklamı görün"; b.nextElementSibling.hidden = !s.acik; if (s.acik) ciz(k); else b.nextElementSibling.innerHTML = ""; return; }
+      if (ne === "ac") { s.acik = !s.acik; b.setAttribute("aria-expanded", s.acik); b.querySelector("b").textContent = s.acik ? "Kapat" : "Reklamı gör"; b.nextElementSibling.hidden = !s.acik; if (s.acik) ciz(k); else b.nextElementSibling.innerHTML = ""; return; }
       if (ne === "k") Object.assign(s, { y: 0, m: 0, b: 0, a: 0 }); s[ne] = +b.dataset.i;
       ciz(k); kutu.querySelector(`[data-rk="${k.id}"] [data-r="${ne}"][data-i="${s[ne]}"]`)?.focus({ preventScroll: true });
     });

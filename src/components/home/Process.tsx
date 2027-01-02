@@ -35,7 +35,7 @@ export function Process() {
   return (
     <section id="surec" className="py-section bg-surface border-t border-deep">
       <Container>
-        <SectionHeading badge="Süreç" title="Nasıl çalışıyoruz?" description="Üç aşamada net bir süreç. Sürpriz yok, gizli adım yok." />
+        <SectionHeading badge="Süreç" title="Nasıl çalışıyoruz?" description="Üç adımda ilerliyoruz, sürpriz yok." />
 
         {/* Süreç rotası (effects.css "Process route"): adımlar tek bir hatla
             bağlı, düğümler sırayla yanar. Metin canlanması eskisi gibi

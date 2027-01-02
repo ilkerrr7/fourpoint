@@ -17,7 +17,7 @@ export function ekleKur() {
   const k = document.createElement("div"); k.className = "w uyg"; yer.append(k);
   yenile = () => {
     k.hidden = ekli() || !(istem || ios || android);
-    k.innerHTML = `<img src="/icons/icon-192.png" width="64" height="64" alt=""><div><b>Bu sayfayı uygulama olarak ekleyin</b><p>${istem ? "Ana ekranınıza Four Point simgesi gelir, tek dokunuşla açılır." : ios ? "Safari’de paylaş simgesine dokunun, sonra “Ana Ekrana Ekle”yi seçin." : "Tarayıcının üç nokta menüsünden “Ana ekrana ekle”yi seçin."}</p></div>${istem ? `<button type="button" class="birinci">Ekleyin</button>` : ""}`;
+    k.innerHTML = `<img src="/icons/icon-192.png" width="64" height="64" alt=""><div><b>Bu sayfayı uygulama olarak ekleyin</b><p>${istem ? "Ana ekranınıza Four Point simgesi gelir, tek dokunuşla açılır." : ios ? "Safari’de paylaş simgesine dokunun, sonra “Ana Ekrana Ekle”yi seçin." : "Tarayıcının üç nokta menüsünden “Ana ekrana ekle”yi seçin."}</p></div>${istem ? `<button type="button" class="birinci">Ekle</button>` : ""}`;
   };
   k.addEventListener("click", async (e) => { if (!e.target.closest("button") || !istem) return; const i = istem; istem = null; i.prompt(); await i.userChoice.catch(() => {}); yenile(); });
   yenile();

@@ -5,5 +5,5 @@ export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
-  return ogImage({ eyebrow: "Google Reklamları", title: "Sizi arayan müşterinin karşısına siz çıkın." });
+  return ogImage({ eyebrow: "Google Reklamları", title: "Müşteri Google'da aradığında sizi bulsun." });
 }

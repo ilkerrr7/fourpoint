@@ -16,7 +16,7 @@ export function Services() {
       <Container>
         <SectionHeading
           badge="Hizmetler"
-          title="Adada neler yapıyoruz?"
+          title="Neler yapıyoruz?"
           description={`${HIZMET_SAYISI} hizmet, ${HIZMET_SAYISI} küçük ada. Birini seçin, kapsamını ve süresini açıkça görün.`}
           align="left"
         />

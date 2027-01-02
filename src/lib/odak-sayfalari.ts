@@ -85,7 +85,7 @@ export const INSTAGRAM_SAYFASI: OdakSayfasi = {
     baslik: "Bu hizmet kimin için?",
     maddeler: [
       "“Öne çıkar” butonuyla reklam veren ama karşılığında ne geldiğini göremeyen işletmeler.",
-      "Reklama para harcayan ama kaç müşteri geldiğini ve müşteri başına kaça geldiğini bilmeyen işletmeler.",
+      "Reklama para harcayan ama kaç müşteri geldiğini ve bir müşterinin kaça mal olduğunu bilmeyen işletmeler.",
       "Daha önce bir ajansla çalışmış, reklam hesabı ajansın adına kalmış işletmeler.",
     ],
   },
@@ -115,9 +115,9 @@ export const GOOGLE_SAYFASI: OdakSayfasi = {
     "Google Ads reklamlarınızı ve Haritalar görünürlüğünüzü yöneten reklam ajansı. Kelime bazında rapor, ilk günden negatif kelime listesi, aylık çalışma.",
   hizmetTuru: "Google Ads reklam yönetimi",
   rozet: "Google Reklamları",
-  h1: "Sizi arayan müşterinin karşısına siz çıkın.",
+  h1: "Müşteri Google'da aradığında sizi bulsun.",
   giris:
-    "Four Point Medya, işletmelerin Google Ads reklamlarını ve Google Haritalar görünürlüğünü yöneten bir reklam ajansıdır. Satın alma niyeti taşıyan aramaları seçer, alakasız aramaları ilk günden dışlar; aramayı, WhatsApp tıklamasını ve formu ayrı ayrı ölçeriz.",
+    "Four Point Medya, işletmelerin Google Ads reklamlarını ve Google Haritalar görünürlüğünü yöneten bir reklam ajansıdır. Gerçekten almak isteyenlerin yaptığı aramaları seçer, alakasız aramaları ilk günden dışlar; aramayı, WhatsApp tıklamasını ve formu ayrı ayrı ölçeriz.",
   kimIcin: {
     baslik: "Bu hizmet kimin için?",
     maddeler: [
@@ -137,7 +137,7 @@ export const GOOGLE_SAYFASI: OdakSayfasi = {
     {
       question: "Google'da ilk sıraya çıkarır mısınız?",
       answer:
-        "Garanti etmeyiz; kimse dürüstçe edemez. Reklam sırasını açık artırma ve kalite puanı, haritadaki sırayı ise yalnızca Google belirler. Sıralamayı etkileyen her şeyi eksiksiz yaparız.",
+        "Garanti veremeyiz, dürüst olan kimse de veremez. Reklam sırasını açık artırma ve kalite puanı, haritadaki sırayı ise yalnızca Google belirler. Sıralamayı etkileyen her şeyi eksiksiz yaparız.",
     },
     ORTAK_BUTCE,
     {
@@ -158,13 +158,13 @@ export const SOSYAL_MEDYA_SAYFASI: OdakSayfasi = {
     "Instagram profilinizi yöneten, içeriğini ve Reels'ini üreten sosyal medya ajansı. Onaylı aylık takvim, Reels kurgusu, aylık profil özeti.",
   hizmetTuru: "Sosyal medya yönetimi ve içerik üretimi",
   rozet: "Sosyal Medya Yönetimi",
-  h1: "Profilinize giren kişi kalmak için bir sebep görsün.",
+  h1: "Profilinize giren takip etmeden çıkmasın.",
   giris:
     "Four Point Medya, işletmelerin Instagram profilini yöneten, içeriğini ve Reels'ini üreten bir sosyal medya ajansıdır. Aylık takvimi onayınıza sunar, içerikleri üretir ve yayınlar, profilin gidişatını her ay raporlarız.",
   kimIcin: {
     baslik: "Bu hizmet kimin için?",
     maddeler: [
-      "Son paylaşımı haftalar önce kalmış işletmeler.",
+      "Haftalardır paylaşım yapmayan işletmeler.",
       "Reklam vermek isteyen ama profili buna henüz hazır olmayan işletmeler.",
       "İçerik üretmeye vakti olmayan işletme sahipleri.",
     ],
@@ -190,7 +190,7 @@ export const SOSYAL_MEDYA_SAYFASI: OdakSayfasi = {
     {
       question: "Sosyal medya yönetimi reklamın yerini tutar mı?",
       answer:
-        "Hayır. Yönetim profilinizi güçlendirir; sizi tanımayan kişiye ulaşmak için reklam gerekir. İkisi birlikte çalıştığında reklamdan gelen kişi güven veren bir profille karşılaşır.",
+        "Hayır. Yönetim profilinizi güçlendirir; sizi tanımayan kişiye ulaşmak için reklam gerekir. İkisi birlikte yürüdüğünde reklamdan gelen kişi güven veren bir profil görür.",
     },
     ORTAK_SURE,
   ],
@@ -222,7 +222,7 @@ export const ISTANBUL_SAYFASI: OdakSayfasi = {
     { ad: INSTAGRAM_SAYFASI.kisaAd, ozet: "Instagram ve Facebook reklam yönetimi.", href: INSTAGRAM_SAYFASI.path },
     { ad: GOOGLE_SAYFASI.kisaAd, ozet: "Google Arama ve Haritalar reklamları.", href: GOOGLE_SAYFASI.path },
     { ad: SOSYAL_MEDYA_SAYFASI.kisaAd, ozet: "Profil yönetimi, içerik ve Reels.", href: SOSYAL_MEDYA_SAYFASI.path },
-    { ad: "Tüm hizmetler", ozet: "Kapsamı, teslimatı ve süresiyle.", href: "/hizmetler" },
+    { ad: "Tüm hizmetler", ozet: "Ne yaptığımız, ne teslim ettiğimiz ve ne kadar sürdüğü.", href: "/hizmetler" },
   ],
   sss: [
     {
@@ -237,12 +237,12 @@ export const ISTANBUL_SAYFASI: OdakSayfasi = {
     {
       question: "İstanbul'un hangi ilçelerine hizmet veriyorsunuz?",
       answer:
-        "Tamamına. Avrupa ve Anadolu yakasındaki işletmelerle çalışıyoruz; reklam yönetimi uzaktan yürür, yüz yüze görüşme için işletmenize geliriz.",
+        "Tamamına. Avrupa ve Anadolu yakasındaki işletmelerle çalışıyoruz; reklamları uzaktan yönetiriz, yüz yüze görüşmek isterseniz işletmenize geliriz.",
     },
     {
       question: "İstanbul dışına hizmet veriyor musunuz?",
       answer:
-        "Evet. Türkiye genelinde ve Kuzey Kıbrıs'ta çalışıyoruz. İstanbul dışında bütün iş uzaktan yürür.",
+        "Evet. Türkiye genelinde ve Kuzey Kıbrıs'ta çalışıyoruz. İstanbul dışındaki işlerin hepsini uzaktan yaparız.",
     },
     {
       question: "Yüz yüze görüşmek şart mı?",
@@ -281,7 +281,7 @@ export const TEKNOLOJI_SAYFASI: OdakSayfasi = {
     baslik: "Bu hizmet kimin için?",
     maddeler: [
       "Gece gelen “fiyat ne kadar?” mesajına sabaha kadar cevap veremeyen işletmeler.",
-      "Reklamdan gelen kişinin yavaş açılan ya da formu bulunmayan bir siteye düştüğü işletmeler.",
+      "Sitesi yavaş açılan ya da formu bulunmayan, reklamdan geleni kaçıran işletmeler.",
       "Randevuları ve mesaj atan müşterileri elle takip eden işletmeler.",
     ],
   },

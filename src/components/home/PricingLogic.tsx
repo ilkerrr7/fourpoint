@@ -16,7 +16,7 @@ const pricingItems = [
   },
   {
     title: "Neden Ayrı?",
-    description: "Ajans ücreti ile reklam bütçesi farklı kalemlerdir. Biz ikisini birbirine karıştırmayız, siz de karıştırmayın.",
+    description: "Ajans ücreti ile reklam bütçesi farklı kalemlerdir. İkisini ayrı ayrı yazarız, karışmaz.",
   },
   {
     title: "Gizli Maliyet Yok",

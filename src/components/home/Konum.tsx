@@ -31,7 +31,7 @@ const ALANLAR: { ad: string; ozet: string; href: string }[] = [
   },
   {
     ad: "Google Ads ajansı",
-    ozet: "Sizi arayan müşterinin karşısına çıkan arama ve Haritalar reklamları.",
+    ozet: "Google'da ve Haritalar'da arayanın sizi bulması için reklamlar.",
     href: GOOGLE_SAYFASI.path,
   },
   {

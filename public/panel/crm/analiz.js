@@ -87,9 +87,9 @@ function reklamBolumu(m) {
 }
 function huniBolumu(m) {
   const d = m.v.h.derin;
-  if (!d) return `<section><h3>Yazandan satışa</h3><p class="bos">Bu bölümün verisi şu an okunamadı.</p></section>`;
+  if (!d) return `<section><h3>Mesajdan satışa</h3><p class="bos">Bu bölümün verisi şu an okunamadı.</p></section>`;
   const t = d.toplam, s = satis(m);
-  return `<section><h3>Yazandan satışa, son 30 gün</h3><p>${say(t.gor)} kişi reklamı gördü, ${say(t.c)} kişi yazdı.</p>
+  return `<section><h3>Mesajdan satışa, son 30 gün</h3><p>${say(t.gor)} kişi reklamı gördü, ${say(t.c)} kişi yazdı.</p>
   ${cubuklar([["Yazan", t.c], ["2+ mesaj yazan", t.iki], ["3+ mesaj yazan", t.uc]].map(([ad, n], i) => ({ ad, n, yaz: i ? `${say(n)} · ${yz(yuzde(n, t.c))}` : say(n), biz: 1 })))}
   <dl class="satirlar"><div><dt>Yazan kişi başına</dt><dd>${para(bol(t.h, t.c))}</dd></div><div><dt>3+ mesaj yazan başına</dt><dd>${para(bol(t.h, t.uc))}</dd></div>
   <div><dt>Satışa dönme${s ? `, sonucu girilen ${s.ay} ay` : ""}</dt><dd>${s ? yz(yuzde(s.satis, s.c)) : "Bilinmiyor"}</dd></div>${s ? `<div><dt>Bir satışın reklam maliyeti</dt><dd>${para(bol(s.h, s.satis))}</dd></div>${s.ciro ? `<div><dt>1 TL reklama karşı ciro</dt><dd>${tl(bol(s.ciro, s.h) ?? 0, 1)}</dd></div>` : ""}` : ""}</dl>

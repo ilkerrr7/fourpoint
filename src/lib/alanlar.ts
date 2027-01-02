@@ -53,7 +53,7 @@ export const ALANLAR: Alan[] = [
   },
   {
     ad: "Hizmet ve üretim",
-    metin: "Sizi Google'da arayana görünmek, işinizi anlatan site ve teklif formu.",
+    metin: "Google reklamları, işinizi anlatan bir site ve teklif formu.",
     gorsel: "hizmet",
   },
 ];

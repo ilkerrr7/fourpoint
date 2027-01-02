@@ -36,7 +36,7 @@ export function KatPlani({
           <span aria-hidden="true" className="absolute bottom-0 left-0 h-0.5 bg-accent" style={{ width: `${buyume}%` }} />
         </>
       )}
-      <span className={`relative text-fg ${yazi} ${kucuk ? "" : "font-medium"}`}>İkinci kat · Büyüme</span>
+      <span className={`relative text-fg ${yazi} ${kucuk ? "" : "font-medium"}`}>2. kat · Büyüme</span>
       <span className={`relative ${yazi} ${buyume !== null ? "text-fg" : "text-fg-subtle"}`}>
         {buyume !== null ? (
           `${buyume}/100`

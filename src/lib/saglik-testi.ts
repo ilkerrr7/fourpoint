@@ -103,7 +103,7 @@ export const SORULAR: TestSorusu[] = [
     eksik: "Haritalarda sizi arayan müşteriyi kaçırıyor olabilirsiniz.",
     konu: "Google Haritalar",
     ilkAdim:
-      "Google İşletme Profilinizi eksiksiz doldurur, yorum toplama akışını kurarız; doğrulama süresini Google belirler.",
+      "Google İşletme Profilinizi eksiksiz doldurur, müşteriden yorum isteme düzenini kurarız; doğrulama süresini Google belirler.",
     cozum: { etiket: "Google Haritalar ve Yerel Görünürlük", href: "#google-haritalar" },
   },
 ];
@@ -121,25 +121,25 @@ export const SONUC_BANTLARI: SonucBandi[] = [
     baslik: "Temeliniz sağlam",
     // 100'ün dürüst okuması: bu test temeli ölçer, büyümeyi ölçmez
     metin:
-      "Beş temel taşın beşi de yerinde: ölçüm, müşteri sayımı, hesap sahipliği, kreatif yenileme ve harita. Bu test burada biter, çünkü temeli ölçer; büyümeyi ölçmez.",
+      "Beşi de yerinde: ölçüm, müşteri sayımı, hesap sahipliği, kreatif yenileme ve harita. Bu test sadece temele bakar, büyümeye ayrıca bakmak gerekir.",
   },
   {
     min: 80,
     baslik: "Tek bir eksik kaldı",
     metin:
-      "Temelin çoğu yerinde; aşağıdaki eksik kapanmadan bütçenin bir kısmı nereye gittiği görünmeden harcanıyor olabilir.",
+      "Temelin çoğu yerinde. Aşağıdaki eksiği kapatmadan bütçenin bir kısmının nereye gittiğini göremeyebilirsiniz.",
   },
   {
     min: 45,
-    baslik: "Görünmeyen bir kayıp var",
+    baslik: "Paranızın bir kısmı boşa gidiyor olabilir",
     metin:
-      "Bazı temel taşlar eksik. Bütçenizin bir kısmı nereye gittiği görünmeden harcanıyor olabilir.",
+      "Temelde bazı eksikler var. Bütçenizin bir kısmının nereye gittiğini göremiyor olabilirsiniz.",
   },
   {
     min: 0,
-    baslik: "Reklamınız körlemesine çalışıyor olabilir",
+    baslik: "Reklamınız göz kararı yürüyor olabilir",
     metin:
-      "Temel taşların çoğu eksik. Yeni bütçe eklemeden önce ölçümü ve hesap düzenini kurmak gerekiyor.",
+      "Temelde çok eksik var. Bütçeyi artırmadan önce ölçümü ve hesap düzenini kurmak gerekiyor.",
   },
 ];
 
@@ -148,10 +148,10 @@ export const BUYUME_SORULARI: TestSorusu[] = [
   {
     id: "mesaj-hizi",
     yer: "Gece zili",
-    sade: "Gece zili çalana hemen cevap veren var mı?",
+    sade: "Gece kapıyı çalana hemen cevap veren var mı?",
     soru: "Reklamdan gelen mesajlara mesai dışında da (ör. gece 23.00'te) 5 dakika içinde dönülüyor mu?",
     ipucu: "Fiyat soran kişi cevap alamayınca çoğu zaman başka bir yere yazar.",
-    eksik: "Mesai dışında gelen mesajlar cevapsız kalıyor; reklamın getirdiği kişi kapıdan dönebilir.",
+    eksik: "Mesai dışında gelen mesajlar cevapsız kalıyor, reklamdan gelen müşteri kapıdan dönebilir.",
     konu: "mesajlara dönüş hızı",
     ilkAdim:
       "Instagram DM ve WhatsApp'a gelen sık soruları (fiyat, adres, saat) anında yanıtlayan, randevu talebini alan asistanı işletmenize göre kurarız; kurulum süresini görüşmede birlikte belirleriz.",
@@ -162,32 +162,32 @@ export const BUYUME_SORULARI: TestSorusu[] = [
     yer: "Tanıdık yüzler",
     sade: "Daha önce gelenle ilk kez geleni ayırt edebiliyor musunuz?",
     // Ayrı reklam seti dayatmaz: küçük bütçede öğrenmeyi aç bırakabilir (surec.ts, ~50 sonuç/hafta)
-    soru: "Sizi daha önce görmüş kişilerden (sitenize girenler, profilinizle etkileşenler, videonuzu izleyenler) gelen sonuçları yeni kitleden ayrı görebiliyor musunuz?",
-    eksik: "Sizi tanıyan kitleyle yeni kitle karışık; bütçenin hangisinden müşteri getirdiği görünmüyor.",
-    konu: "sizi tanıyan kitle",
+    soru: "Sizi daha önce görenlerden (sitenize girenler, profilinize bakanlar, videonuzu izleyenler) gelen sonuçları, sizi ilk kez görenlerden ayrı takip edebiliyor musunuz?",
+    eksik: "Sizi tanıyanlarla ilk kez görenler birbirine karışmış, müşterinin hangisinden geldiği belli değil.",
+    konu: "sizi tanıyanlara yeniden ulaşma",
     ilkAdim:
-      "Sitenizi ziyaret edenleri, profilinizle etkileşime girenleri ve videolarınızı izleyenleri ayrı kitlelere ayırırız; sizi tanıyan kitleden ve yeni kitleden gelen sonuçları ayrı ayrı görürsünüz. Siteniz az ziyaret alıyorsa Instagram etkileşimi ve video izleyenlerle başlarız.",
+      "Sitenizi ziyaret edenleri, profilinizle etkileşime girenleri ve videolarınızı izleyenleri ayrı kitlelere ayırırız; sizi tanıyanlardan ve ilk kez görenlerden gelen sonuçları ayrı ayrı görürsünüz. Siteniz az ziyaret alıyorsa Instagram etkileşimi ve video izleyenlerle başlarız.",
     cozum: { etiket: "Yeniden Hedefleme", href: "#retargeting" },
   },
   {
     id: "arama",
-    yer: "Arayan müşteri",
-    sade: "Sizi tam şu an arayan kişinin karşısına çıkıyor musunuz?",
+    yer: "Yol soran müşteri",
+    sade: "Sizin işinizi şu an Google'da arayan biri sizi bulabiliyor mu?",
     soru: "Hizmetinizi semt adıyla arayanlara (ör. “Şişli lazer epilasyon”) Google'da arama reklamı gösteriyor musunuz?",
     // Google Ads Yardım (answer/148778): kendi aramanız gösterim biriktirir, istatistikleri etkiler
     ipucu:
       "Kontrol için kendi reklamınızı Google'da aratmayın, gösterim istatistiklerinizi etkiler; Google Ads'teki Reklam Önizleme ve Teşhis Aracı'nı kullanın.",
-    eksik: "Sizi şu an arayan kişinin karşısına rakibiniz çıkıyor olabilir.",
+    eksik: "Google'da sizin işinizi arayanlar rakibinizi buluyor olabilir.",
     konu: "Google arama reklamı",
-    ilkAdim: `Satın alma niyeti taşıyan aramaları (“fiyatı”, “randevu”, “en yakın”) seçer, ilk günden negatif kelime listesini kurarız; ilk plan sözleşmeden sonra en geç ${SOZ.kreatifOnay} içinde onayınızda.`,
+    ilkAdim: `Gerçekten almak isteyenlerin yaptığı aramaları (“fiyatı”, “randevu”, “en yakın”) seçer, ilk günden negatif kelime listesini kurarız; ilk plan sözleşmeden sonra en geç ${SOZ.kreatifOnay} içinde onayınızda.`,
     cozum: { etiket: "Google Arama Ağı Reklamları", href: "#google-arama" },
   },
   {
     id: "kreatif-testi",
     yer: "İki afiş yarışı",
     sade: "İki afişten hangisinin daha çok müşteri getirdiğini deniyor musunuz?",
-    soru: "Yeni kreatifleri birbirine karşı test edip kazananı beğeniyle değil, mesaj ya da randevu başı maliyetle mi seçiyorsunuz?",
-    eksik: "Kreatif seçimi tahminle yapılıyor; kazanan reklam görünmeden bütçe dağılıyor.",
+    soru: "Yeni kreatifleri birbiriyle yarıştırıp kazananı beğeniye göre değil, bir mesajın ya da randevunun kaça mal olduğuna göre mi seçiyorsunuz?",
+    eksik: "Kreatifler göz kararı seçiliyor, hangisinin işe yaradığı belli olmadan para harcanıyor.",
     konu: "kreatif testi",
     ilkAdim:
       "Aynı bütçeyle en az iki kreatifi ve iki metni yarıştırır, kazananı büyütür, kaybedeni kapatırız; her ay paketinizdeki adet kadar yeni test kreatifi hazırlarız.",
@@ -197,11 +197,11 @@ export const BUYUME_SORULARI: TestSorusu[] = [
     id: "sayfa",
     yer: "Açılan kapı",
     sade: "Gelen kişiye kapı hemen açılıyor mu?",
-    soru: "Reklama tıklayan kişi telefonda 3 saniyede açılan, WhatsApp ya da form düğmesi kaydırmadan görünen bir sayfaya mı düşüyor?",
+    soru: "Reklama tıklayan kişi telefonda 3 saniyede açılan, WhatsApp ya da form düğmesi hemen görünen bir sayfayla mı karşılaşıyor?",
     ipucu:
       "Wi-Fi kapalıyken kendi reklam bağlantınızı telefonda açıp deneyin. Reklamınız doğrudan WhatsApp'a açılıyorsa “Evet” deyin.",
-    eksik: "Reklamdan gelen kişi yavaş açılan ya da düğmesi görünmeyen bir sayfada kayboluyor olabilir.",
-    konu: "reklamın düştüğü sayfa",
+    eksik: "Sayfa yavaş açıldığı ya da düğme görünmediği için reklamdan gelen müşteri çıkıp gidiyor olabilir.",
+    konu: "reklama tıklayınca açılan sayfa",
     ilkAdim: `Telefonda hızlı açılan, tek amaca odaklanan, WhatsApp ve formu hazır, ölçümü kurulu bir sayfa kurarız: logo, fotoğraf ve metinler bize ulaştıktan sonra tek sayfa ${SOZ.webTekSayfa} içinde.`,
     cozum: { etiket: "Web Sitesi", href: "#web-sitesi" },
   },
@@ -211,26 +211,26 @@ export const BUYUME_SORULARI: TestSorusu[] = [
 export const BUYUME_BANTLARI: SonucBandi[] = [
   {
     min: 100,
-    baslik: "İki kat da tam",
-    metin: "Temel de büyüme kaldıraçları da yerinde.",
+    baslik: "İki testte de tam puan",
+    metin: "Temeliniz de büyüme tarafınız da yerinde.",
   },
   {
     min: 80,
-    baslik: "Bir kaldıraç boşta",
+    baslik: "Tek bir eksik kaldı",
     metin:
-      "Büyümenin çoğu kurulu. Aşağıdaki kaldıraç da kurulunca aynı bütçe daha fazla müşteri getirebilir.",
+      "Çoğu şey yerinde. Aşağıdaki eksiği de tamamlarsanız aynı bütçeyle daha çok müşteri gelebilir.",
   },
   {
     min: 45,
-    baslik: "Kaldıraçların bir kısmı boşta",
+    baslik: "Büyümek için birkaç eksik var",
     metin:
-      "Temeliniz sağlam ama büyümeyi taşıyan kaldıraçların bir kısmı kurulmamış. Bütçe artırmadan önce bunları kurmak çoğu zaman daha verimlidir.",
+      "Temeliniz sağlam ama büyümek için birkaç eksiğiniz var. Bütçeyi artırmadan önce bunları tamamlamak çoğu zaman daha çok işe yarar.",
   },
   {
     min: 0,
-    baslik: "Temel sağlam, üstü boş",
+    baslik: "Temel sağlam, sıra büyümede",
     metin:
-      "Harcamanız ölçülüyor ve hesap sizin; ama büyümeyi taşıyan katlar henüz kurulmamış. Bütçe artırmadan önce sırayla buradan başlayın.",
+      "Harcamanız ölçülüyor, hesap da sizin. Ama büyümek için gerekenler henüz yapılmamış. Bütçeyi artırmadan önce aşağıdakileri sırayla tamamlayın.",
   },
 ];
 
@@ -277,7 +277,7 @@ export function whatsappMesaji(puan: number, eksikler: TestSorusu[], tanim: Test
       `Büyüme Testi'nde puanım: ${puan}/100.`,
     ];
     if (eksikler.length > 0) {
-      satirlar.push(`Boşta kalan kaldıraçlar: ${eksikler.map((soru) => soru.konu).join(", ")}.`);
+      satirlar.push(`Eksiklerim: ${eksikler.map((soru) => soru.konu).join(", ")}.`);
       satirlar.push(`İlk olarak ${eksikler[0].konu} konusunu konuşmak istiyorum.`);
     }
     satirlar.push("Hesabıma birlikte bakabilir miyiz?");

@@ -38,7 +38,7 @@ export default function IletisimPage() {
             headingId="iletisim-heading"
             badge="İletişim"
             title="Ücretsiz keşif görüşmesi için yazın."
-            description="Formu doldurun, en kısa sürede sizinle iletişime geçelim. Bağlayıcı değil, sadece bir tanışma."
+            description="Formu doldurun, en kısa sürede sizinle iletişime geçelim. Sizi bağlamaz, sadece tanışırız."
           />
         </Container>
       </section>
@@ -165,25 +165,25 @@ export default function IletisimPage() {
                     <svg className="w-4 h-4 text-primary shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                     </svg>
-                    İşletmenizin hedef kitlesini tanımlama
+                    Müşterileriniz kimler, kime ulaşmak istiyorsunuz
                   </li>
                   <li className="flex items-start gap-2">
                     <svg className="w-4 h-4 text-primary shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                     </svg>
-                    Mevcut reklam durumunuzu değerlendirme
+                    Bugüne kadar hangi reklamları verdiniz, ne sonuç aldınız
                   </li>
                   <li className="flex items-start gap-2">
                     <svg className="w-4 h-4 text-primary shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                     </svg>
-                    Bütçe ve beklenti konuşması
+                    Bütçeniz ve beklentiniz ne
                   </li>
                   <li className="flex items-start gap-2">
                     <svg className="w-4 h-4 text-primary shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                     </svg>
-                    Birlikte çalışma uyumunu değerlendirme
+                    Birlikte çalışmamız ikimize de uygun mu
                   </li>
                 </ul>
               </div>

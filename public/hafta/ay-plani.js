@@ -31,8 +31,8 @@ export function ayKur({ cevap, P, Y, D, sakla, gonder, bugun, deneme, az }) {
   const not = () => (D.ayNot.trim() && D.ayNot.trim() !== sonNot() ? D.ayNot.trim() : "");
   function cubuk() {
     const n = oylar().length + (not() ? 1 : 0);
-    $$("[data-ayok]").forEach((b) => { b.disabled = mesgul || !n; b.textContent = mesgul ? "Gönderiliyor" : n ? `${n} cevabı gönderin` : "Cevapları gönderin"; });
-    $$("[data-ayd]").forEach((d) => { d.textContent = mesaj || (n ? "Cevaplarınız hazır, henüz bize ulaşmadı." : "Cevaplarınız burada birikir, hepsi birlikte gider."); });
+    $$("[data-ayok]").forEach((b) => { b.disabled = mesgul || !n; b.textContent = mesgul ? "Gönderiliyor" : n ? `${n} cevabı gönder` : "Cevapları gönder"; });
+    $$("[data-ayd]").forEach((d) => { d.textContent = mesaj || (n ? "Cevaplarınız hazır ama henüz göndermediniz." : "Cevaplarınız burada birikir, hepsi birlikte gider."); });
   }
   const degisti = () => { mesaj = ""; sakla(); cubuk(); };
   document.addEventListener("click", async (e) => {

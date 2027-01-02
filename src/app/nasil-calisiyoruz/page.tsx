@@ -114,21 +114,21 @@ export default function NasilCalisiyoruzPage() {
         </Container>
       </section>
 
-      {/* Her ay elinize geçenler */}
+      {/* Her ay size ne teslim ediyoruz? */}
       <section id="teslimatlar" className="py-section-sm border-t border-deep" aria-labelledby="teslimatlar-heading">
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
             <div className="lg:col-span-5 space-y-5">
               <Badge>Teslimatlar</Badge>
               <h2 id="teslimatlar-heading" className="text-fg">
-                Her ay elinize geçenler
+                Her ay size ne teslim ediyoruz?
               </h2>
-              <p className="text-fg-muted text-18 leading-relaxed">Biri eksikse sormanız yeterli.</p>
+              <p className="text-fg-muted text-18 leading-relaxed">Biri eksik kalırsa bize yazmanız yeter.</p>
             </div>
 
             <div className="lg:col-span-7">
               <table className="w-full text-left">
-                <caption className="sr-only">Her ay elinize geçenler: ne, ne zaman, nasıl</caption>
+                <caption className="sr-only">Her ay teslim ettiklerimiz: ne, ne zaman, nasıl</caption>
                 <thead>
                   <tr className="border-b border-line-strong">
                     <th scope="col" className="py-3 pr-4 text-13 font-medium text-fg-subtle">Ne</th>
@@ -164,7 +164,7 @@ export default function NasilCalisiyoruzPage() {
               ))}
             </dl>
             <p className="mt-6 text-16 text-fg">
-              Raporu okurken bir terime takılırsanız, raporu biz yanlış yazmışız demektir.
+              Raporda anlamadığınız bir yer olursa kusur bizdedir. Bize sorun, anlatalım.
             </p>
           </div>
         </Container>
@@ -210,7 +210,7 @@ export default function NasilCalisiyoruzPage() {
           <div className="max-w-3xl space-y-5">
             <Badge>İlk 90 Gün</Badge>
             <h2 id="ilk-90-heading" className="text-fg">
-              İlk üç ay: önce yeni müşteri
+              İlk üç ayda neler olacak?
             </h2>
             <p className="text-fg-muted text-18 leading-relaxed">
               İlk üç ay reklam yönetimine odaklanırız; öncelik size yeni müşteri getirmek.

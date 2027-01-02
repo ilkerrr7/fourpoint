@@ -98,8 +98,8 @@ export function TestKarti({ varyant, soruSayisi, className = "" }: TestKartiProp
       break;
     case "katAcik":
       baslik = <Puan on="Temel" puan={100} />;
-      metin = "Temeliniz sağlam. Sıra ikinci katta: büyümenin beş sorusu.";
-      kisaMetin = "Sıra ikinci katta";
+      metin = "Temeliniz sağlam. Şimdi sıra büyümede, beş soru daha var.";
+      kisaMetin = "Sıra büyüme testinde";
       eylem = { etiket: "Büyüme testine başla", href: BUYUME_ADRESI };
       telefonEylemi = { etiket: "Başla", href: BUYUME_ADRESI };
       olcek = <KatPlani temel={100} buyume={null} kucuk className="mt-3" />;
@@ -112,12 +112,12 @@ export function TestKarti({ varyant, soruSayisi, className = "" }: TestKartiProp
           {durum.buyume.ilkAdim && (
             <>
               {" "}
-              <span className="font-medium text-fg">İlk kaldıracınız:</span> {durum.buyume.ilkAdim.konu}.
+              <span className="font-medium text-fg">İlk adımınız:</span> {durum.buyume.ilkAdim.konu}.
             </>
           )}
         </>
       );
-      kisaMetin = durum.buyume.ilkAdim ? `İlk kaldıraç: ${durum.buyume.ilkAdim.konu}` : durum.buyume.bant;
+      kisaMetin = durum.buyume.ilkAdim ? `İlk adımınız: ${durum.buyume.ilkAdim.konu}` : durum.buyume.bant;
       eylem = durum.buyume.ilkAdim
         ? { etiket: durum.buyume.ilkAdim.etiket, href: durum.buyume.ilkAdim.href }
         : { etiket: "Sonucunuzu açın", href: BUYUME_ADRESI };
@@ -125,10 +125,10 @@ export function TestKarti({ varyant, soruSayisi, className = "" }: TestKartiProp
       olcek = <KatPlani temel={100} buyume={durum.buyume.puan} kucuk className="mt-3" />;
       break;
     case "ikiKatTam":
-      baslik = "İki kat da tam";
+      baslik = "İki testte de tam puan";
       // menüde her açılışta "ajans gerekmeyebilir" denmez: hüküm sonuç sayfasında, bir kez
       metin =
-        "Cevaplarınıza göre temel de büyüme kaldıraçları da yerinde. İkinci bir görüş isterseniz görüşmeden sonra yazılı dönüş veririz.";
+        "Cevaplarınıza göre temeliniz de büyüme tarafınız da yerinde. İkinci bir görüş isterseniz konuşalım, gördüklerimizi size yazılı gönderelim.";
       kisaMetin = "Temel ve büyüme 100/100";
       eylem = { etiket: "Sonucunuzu açın", href: BUYUME_ADRESI };
       telefonEylemi = { etiket: "Sonucu açın", href: BUYUME_ADRESI };

@@ -38,7 +38,7 @@ const SERVICES: { name: string; description: string; path: string }[] = [
   { name: "Retargeting", description: "Siteyi ziyaret edip ayrılanları geri kazanan yeniden hedefleme kampanyaları.", path: "/hizmetler#retargeting" },
   { name: "Ölçüm altyapısı (Meta Pikseli ve Dönüşüm API'si)", description: "Meta Pikseli ve Dönüşüm API'sinin birlikte kurulumu, olay eşleştirmesi ve testi.", path: "/hizmetler#olcum-altyapisi" },
   { name: "Raporlama ve analiz", description: "Haftalık özet ve aylık rapor: harcama, gelen sonuç ve sonuç başı maliyet.", path: "/hizmetler#raporlama" },
-  { name: "Web sitesi", description: "Reklamın indiği, hızlı açılan ve dönüşüm odaklı sayfalar.", path: "/hizmetler#web-sitesi" },
+  { name: "Web sitesi", description: "Reklama tıklayanın geldiği, hızlı açılan ve müşteriyi harekete geçiren sayfalar.", path: "/hizmetler#web-sitesi" },
   { name: "İçerik ve Reels üretimi", description: "Çekim listesinden kurguya Reels ve reklam kreatifi üretimi.", path: "/hizmetler#icerik-reels" },
   { name: "Sosyal medya yönetimi", description: "Düzenli paylaşım, tutarlı görsel dil ve mesaj yanıtlama.", path: "/sosyal-medya-ajansi" },
   { name: "TikTok yönetimi", description: "TikTok hesabı, dikey video kurgusu, yayın ve isteğe bağlı reklam yönetimi.", path: "/hizmetler#tiktok" },

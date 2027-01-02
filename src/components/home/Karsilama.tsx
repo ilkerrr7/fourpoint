@@ -62,7 +62,7 @@ export function Karsilama({ gorulen, ac, kapat }: { gorulen: string[]; ac: (hizm
             <li><strong>Dijital ajans, aynı zamanda teknoloji şirketi</strong><p>Reklamları yönetir, içerik ve Reels üretir, sosyal medya hesaplarını yürütürüz; web sitesi kurar, yapay zekâ asistanını devreye alırız.</p></li>
             <li><strong>Şeffaflık</strong><p>Gizli kalem, sürpriz fatura, anlaşılmayan rapor olmaz.</p></li>
             <li><strong>Dürüstlük</strong><p>Yapamayacağımız şeyi vaat etmeyiz. Durum ne olursa olsun gerçeği söyleriz.</p></li>
-            <li><strong>Veri</strong><p>Kararlarımızı hislere değil, ölçülen sonuca dayandırırız.</p></li>
+            <li><strong>Veri</strong><p>Göz kararı iş yapmayız, rakama bakıp karar veririz.</p></li>
           </ul>
         </Bolum>
         <Bolum simge="sohbet" ad="İletişim">

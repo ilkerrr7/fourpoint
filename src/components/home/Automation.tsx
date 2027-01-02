@@ -6,10 +6,10 @@ import { StrandCompare } from "@/components/effects/StrandCompare";
 import { EASE_OUT_EXPO } from "@/lib/motion";
 
 const monitored = [
-  "Bütçenin nereye aktığını, saat saat",
+  "Bütçenin saat saat nereye gittiğini",
   "Yorulan kreatifleri, performans düşmeden önce",
-  "Maliyeti anormal artan kitleleri",
-  "Birbirini yiyen, aynı kişiye yarışan kampanyaları",
+  "Maliyeti birden yükselen kitleleri",
+  "Aynı kişinin peşine düşüp birbirinin önünü kesen kampanyaları",
 ];
 
 const listContainer = {

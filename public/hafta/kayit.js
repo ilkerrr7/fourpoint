@@ -42,7 +42,7 @@ export function kayitKur({ veri, bugun }) {
     const L = veri().filter((k) => k.g <= bugun), F = L.filter(uyar), G = hepsi ? F : F.slice(0, ILK), gunler = [...new Set(G.map((k) => k.g))];
     kok.innerHTML = `<div class="hs" role="group" aria-label="Kayıtları süzün">${SUZ.map(([k, a]) => `<button type="button" data-suz="${k}" aria-pressed="${k === suz}">${a} <small>${k ? L.filter((x) => (k === "biz" || k === "siz" ? x.kim === k : x.grup === k)).length : L.length}</small></button>`).join("")}</div>
     ${G.length ? `<ol class="kyg">${gunler.map((g) => `<li class="gun${g === bugun ? " bu" : ""}"><div><b>${yaz(g, { day: "numeric", month: "long" })}</b><span class="not">${yaz(g, { weekday: "long", year: "numeric" })}</span></div><ul>${G.filter((k) => k.g === g).map((k) => `<li class="ky ${k.kim}"><i></i><div><p class="not">${[k.s, k.kim === "biz" ? "Four Point" : "Siz"].filter(Boolean).join(", ")}</p><b>${ka(k.ad)}</b>${k.ne ? `<p>${ka(k.ne)}</p>` : ""}${k.uzun?.length ? `<details><summary>Raporu okuyun</summary>${k.uzun.map(([a, m]) => `<h4>${ka(a)}</h4><p>${ka(m)}</p>`).join("")}</details>` : ""}</div></li>`).join("")}</ul></li>`).join("")}</ol>` : `<p class="bosk">Bu başlıkta henüz kayıt yok.</p>`}
-    ${F.length > G.length ? `<button type="button" data-hepsi>Daha eski ${F.length - G.length} kaydı açın</button>` : ""}`;
+    ${F.length > G.length ? `<button type="button" data-hepsi>Daha eski ${F.length - G.length} kaydı göster</button>` : ""}`;
   }
   kok.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.suz != null) { suz = b.dataset.suz; hepsi = false; } else hepsi = true; ciz(); kok.querySelector(`[data-suz="${suz}"]`)?.focus({ preventScroll: true }); });
   ciz(); return { ciz };
