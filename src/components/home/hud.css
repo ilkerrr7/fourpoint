@@ -57,11 +57,9 @@
 .detay-sahne svg { display: block; }
 .detay-sahne > svg { width: 100%; height: auto; max-height: 31vh; }
 .detay-sahne > span { position: absolute; right: 10px; bottom: 6px; font-size: 11px; color: #45505f; }
-.detay-adim > div { position: sticky; top: calc(var(--sahne, 240px) + 20px); }
-.detay-adim { min-height: 440px; padding: 20px 20px 28px; opacity: 0.35; transition: opacity 0.3s; }
+.detay-adim { padding: 20px 20px 16px; opacity: 0.35; transition: opacity 0.3s; }
 .detay-adim[data-acik] { opacity: 1; }
-.detay-adim:last-child { min-height: 0; padding-bottom: 36px; }
-.detay-adim:last-child > div { position: static; }
+.detay-adim:last-child { padding-bottom: 36px; }
 .detay-no { color: #45505f; font-size: 13px; font-weight: 600; }
 .detay-adim h3 { margin: 4px 0 8px; font-size: 21px; line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; }
 .detay-adim > div > p:not(.detay-no), .detay-adim li { font-size: 16px; line-height: 1.55; color: #2b3647; }

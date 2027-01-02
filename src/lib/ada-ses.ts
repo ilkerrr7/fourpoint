@@ -41,14 +41,19 @@ export function sus() {
 }
 
 let anlatim: SpeechSynthesisUtterance | null = null;
+/** Anlatıcının sesiyle kaydedilmiş hizmet adımları ("instagram-reklam-0"...); dosyaları hizmet/ klasöründedir */
+const KAYITLI = new Set<string>([]);
 /**
- * Hizmet adımlarının cümlesini cihazın Türkçe sesi okur; kayıt yoktur. Cihazda
- * Türkçe ses yoksa sessiz geçer (false).
+ * Hizmet adımının cümlesi. Kaydı varsa anlatıcı konuşur. Yoksa cihazın erkek
+ * Türkçe sesi okur: sunumdaki anlatıcı erkektir, araya kadın sesi girmez. O da
+ * yoksa sessiz geçer (false).
  */
-export function konus(metin: string): Promise<boolean> {
-  if (!acik || !("speechSynthesis" in window)) return Promise.resolve(false);
+export function konus(metin: string, ad: string): Promise<boolean> {
+  if (!acik) return Promise.resolve(false);
   sus();
-  const sesler = speechSynthesis.getVoices().filter((s) => /^tr/i.test(s.lang));
+  if (KAYITLI.has(ad)) return soyle(`hizmet/${ad}`);
+  if (!("speechSynthesis" in window)) return Promise.resolve(false);
+  const sesler = speechSynthesis.getVoices().filter((s) => /^tr/i.test(s.lang) && /ahmet|tolga|\bcem\b|erkek|\bmale/i.test(s.name));
   if (!sesler.length) return Promise.resolve(false);
   const u = new SpeechSynthesisUtterance(metin);
   // aynı cihazda doğal sesler önce gelir

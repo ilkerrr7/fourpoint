@@ -11,6 +11,8 @@ Four Point Medya'nın 3D ofis deneyimini **"az yazı, net odak, oyunsu HUD"** pr
 ## Sonradan verilen kararlar (2 Ocak 2027, aşağıdaki kurallardan önce gelir)
 - Sayfa açılınca oyun doğrudan başlar. Kaydırınca sunum (sabit hikâye) başlar; "Oyuna gir" sunumda hep durur ve sahnede bir yere dokunmak oyuna sokar.
 - Simge şeridi kısa kalır, ama hizmet seçilince açılan popup (`HizmetDetayi.tsx`) hizmeti madde madde anlatır: "popup içinde paragraf 0" kuralı burada geçmez. Her maddenin kendi sahnesi vardır (`HizmetFilmi.tsx`), sahneyi kaydırma ilerletir, ses açıksa okunur.
+- Her maddenin altında o işin yapıldığı uygulamanın örnek ekranı durur (`UygulamaEkrani.tsx`): gerçek menü adları, "Örnek" etiketi, sonuç rakamı yok. Maddeler arasında boşluk bırakılmaz.
+- Popup'ta yalnız sunumdaki erkek anlatıcı konuşur; kayıtlar `public/media/ada-ses/hizmet/<hizmet>-<adım>.mp3`, listesi `ada-ses.ts` içindeki `KAYITLI`.
 - Ofise ilk girişte `Karsilama.tsx` 16 hizmeti madde madde gösterir.
 - Simgeler yuvarlak, tek set ve tek renktir; her araç kendi logosuyla görünür.
 

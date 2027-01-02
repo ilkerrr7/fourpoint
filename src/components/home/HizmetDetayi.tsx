@@ -9,6 +9,7 @@ import { HIZMET_RENGI, ustRenk } from "../../../araclar/bomonti-ada/platform";
 import { FILM } from "./HizmetFilmi";
 import { Ikon } from "./Ikon";
 import { Simge } from "./Simge";
+import { UygulamaEkrani } from "./UygulamaEkrani";
 
 const HIZMETLER = MENU_GRUPLARI.flatMap((g) => g.hizmetler);
 /** Sahnenin, adıma gelir gelmez kendiliğinden oynayan başı (ms) */
@@ -19,7 +20,7 @@ const GIRIS = 900;
  * maddenin kendi sahnesi vardır ve sahnenin zamanını kaydırma ilerletir. Oynat
  * deyince (ses açıksa kendiliğinden) adımlar seslendirmeyle sırayla akar;
  * kaydırmak ya da dokunmak durdurur. Maddeler lib/hizmetler.ts, sahneler
- * HizmetFilmi.tsx.
+ * HizmetFilmi.tsx, maddenin altındaki örnek ekranlar UygulamaEkrani.tsx.
  */
 export function HizmetDetayi({ id, sesli, geri, kapat, sonraki }: {
   id: string;
@@ -43,11 +44,12 @@ export function HizmetDetayi({ id, sesli, geri, kapat, sonraki }: {
   const [no, setNo] = useState(0);
   const [oynuyor, setOynuyor] = useState(false);
 
-  /** Adımın başladığı kaydırma yeri ve boyu */
+  /** bas: adımın sahnesi başlar; yer: başlığı sahnenin hemen altındadır */
   const olcu = useCallback((i: number) => {
     const g = govde.current!, a = g.querySelectorAll<HTMLElement>(".detay-adim")[i];
     const sahne = g.querySelector<HTMLElement>(".detay-sahne")!.offsetHeight;
-    return { bas: Math.max(0, a.offsetTop - sahne - (g.clientHeight - sahne) * 0.45), boy: a.offsetHeight };
+    const yer = Math.max(0, a.offsetTop - sahne);
+    return { bas: Math.max(0, yer - (g.clientHeight - sahne) * 0.45), yer };
   }, []);
 
   const kaydi = useCallback(() => {
@@ -59,15 +61,6 @@ export function HizmetDetayi({ id, sesli, geri, kapat, sonraki }: {
     oran.current = Math.min(1, Math.max(0, (g.scrollTop - o.bas) / Math.max(1, bitis - o.bas)));
     setNo(i);
   }, [olcu, son]);
-
-  // maddenin yazısı, sahnesi oynarken altında sabit durur
-  useLayoutEffect(() => {
-    const g = govde.current, s = g?.querySelector<HTMLElement>(".detay-sahne");
-    if (!g || !s) return;
-    const izle = new ResizeObserver(() => g.style.setProperty("--sahne", `${s.offsetHeight}px`));
-    izle.observe(s);
-    return () => izle.disconnect();
-  }, []);
 
   // sahnenin zamanı: kaydırma nereye geldiyse oraya yumuşakça varır
   useLayoutEffect(() => {
@@ -113,15 +106,15 @@ export function HizmetDetayi({ id, sesli, geri, kapat, sonraki }: {
       requestAnimationFrame(kare);
     });
     for (let i = ilk; i <= son; i++) {
-      const bas = olcu(i).bas + 2, bitis = i < son ? olcu(i + 1).bas - 4 : g.scrollHeight - g.clientHeight;
-      const soz = sesliRef.current ? konus(film[i].yazi) : null;
+      const bas = olcu(i).yer, bitis = i < son ? olcu(i + 1).bas - 4 : g.scrollHeight - g.clientHeight;
+      const soz = sesliRef.current ? konus(film[i].yazi, `${id}-${i}`) : null;
       await kay(bas, 450);
       // maddeyi okuyacak kadar da bekler
       await Promise.all([soz, kay(Math.max(bas, bitis), 5200)]);
       if (!gecerli()) return;
     }
     setOynuyor(false);
-  }, [film, olcu, son]);
+  }, [film, id, olcu, son]);
 
   useEffect(() => {
     sesliRef.current = sesli;
@@ -139,7 +132,7 @@ export function HizmetDetayi({ id, sesli, geri, kapat, sonraki }: {
   // ses açıkken kaydırarak gelinen madde de konuşur
   useEffect(() => {
     if (oynuyor || !no) return;
-    const z = window.setTimeout(() => { if (sesliRef.current) void konus(film[no].yazi); }, 400);
+    const z = window.setTimeout(() => { if (sesliRef.current) void konus(film[no].yazi, `${id}-${no}`); }, 400);
     return () => clearTimeout(z);
     // yalnız adım değişince: durdurunca aynı cümle baştan başlamasın
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -148,7 +141,7 @@ export function HizmetDetayi({ id, sesli, geri, kapat, sonraki }: {
   const git = (i: number) => {
     clearTimeout(ilkOynat.current);
     dur();
-    govde.current?.scrollTo({ top: olcu(i).bas + 2, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    govde.current?.scrollTo({ top: olcu(i).yer, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   };
   const el = () => { clearTimeout(ilkOynat.current); if (oynuyor) dur(); };
   const baslik = `detay-${id}`;
@@ -190,6 +183,7 @@ export function HizmetDetayi({ id, sesli, geri, kapat, sonraki }: {
                 </div>
               </>
             )}
+            <UygulamaEkrani id={id} no={i} />
             </div>
           </section>
         ))}
