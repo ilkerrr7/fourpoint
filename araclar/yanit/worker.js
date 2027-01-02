@@ -66,7 +66,7 @@ export default {
     }
     if (yol === "/oku") {
       const K = [...new Set(Array.isArray(g?.kodlar) ? g.kodlar : [])].filter((k) => typeof k === "string" && KOD.test(k)).slice(0, 40);
-      const S = await Promise.all(K.map(async (k) => [k, (await env.DB.prepare("SELECT id, zaman, v, c FROM yanit WHERE kod = ? ORDER BY id DESC LIMIT 100").bind(await ozet(k)).all()).results.reverse()]));
+      const S = await Promise.all(K.map(async (k) => [k, (await env.DB.prepare("SELECT id, zaman, v, c FROM yanit WHERE kod = ? ORDER BY id DESC LIMIT 300").bind(await ozet(k)).all()).results.reverse()]));
       return json(Object.fromEntries(S));
     }
     return json({ hata: "yok" }, 404);

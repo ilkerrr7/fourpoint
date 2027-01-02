@@ -7,6 +7,7 @@ import { aylikKur } from "./aylik.js";
 import { odemeGunuBolumu } from "./odeme-gunu.js";
 import { reklamKur } from "./reklam.js";
 import { cevapKur } from "./cevapla.js";
+import { medyaKur } from "./medya.js";
 import { ekNotKur } from "./eknot.js";
 import { acilKur } from "./aciller.js";
 import { kayitKur, kayitlar } from "./kayit.js";
@@ -259,6 +260,7 @@ export async function ac({ P, Y, G, kod, gonder: yolla, bugun }) {
     isler: (t) => (isler(pzt(t)).find((x) => x.g === t)?.is ?? []).filter((x) => t >= P.baslangic || !/-\d{4}-\d\d-\d\d$/.test(x.id ?? "") || P.ozel.some((o) => o.t === t && o.ad === x.ad)) });
   if (gorunur(P)) { aylikKur({ P, H, haftaAd, icerik, sahne, parlak, isik, T, az, bolum }); sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik, T, az, bolum }); }
   if (gorunur(P)) odemeGunuBolumu({ P, Y, gonder, bugun, bolum, deneme: onizle() || !P.sozlesme.acik });
+  medyaKur({ P, Y, kod, gonder, bolum, deneme: onizle() });
   ekNotKur({ Y, D, sakla, gonder, bolum, deneme: onizle(), sonra: ["#aylik", "#takvim"] });
   if (P.logo) { const { logoKur } = await import("./logo3b.js"), kutu = $("#s-kapak"); logoKur(kutu, P.logo, $$(".haps a")); kutu.setAttribute("role", "img"); kutu.setAttribute("aria-label", `${P.ad} logosu`); }
   if (FP) {
@@ -268,5 +270,5 @@ export async function ac({ P, Y, G, kod, gonder: yolla, bugun }) {
   } else $(".ust .logo").textContent = "Four Point";
   acilKur({ P, Y }); kayitListe = kayitKur({ bugun, veri: () => kayitlar({ P, Y, aralik, haftaAd, ekle }) });
   // Grafikler genişliğini ölçerek çizer, bu yüzden satış bölümü sekmesi açılınca çizilir; sayılar açılışta da gerekir.
-  satisCiz(); sekmeKur({ sekmeler: [["Bugün", ["bugun"]], ["Bu hafta", ["kapak", "hafta", "butce", "icerik"]], ["Aylık plan", ["takvim", "aylik", "eknot", "sozlesme", "odemegunu"]], ["Reklamlar", ["reklam"]], ["Sağlık durumu", ["saglik"]], ["Rapor", ["yapilan", "raporlar", "satis"]], ["Kayıtlar", ["kayit"]]], az, acilinca: (id) => { document.body.dataset.sekme = id; if (["yapilan", "raporlar", "satis"].includes(id)) satisCiz(); if (id === "saglik") saglik.ciz(); if (id === "takvim") takvim.ciz(); } });
+  satisCiz(); sekmeKur({ sekmeler: [["Bugün", ["bugun"]], ["Bu hafta", ["kapak", "hafta", "butce", "icerik"]], ["Aylık plan", ["takvim", "aylik", "eknot", "sozlesme", "odemegunu"]], ["Reklamlar", ["reklam"]], ["Sağlık durumu", ["saglik"]], ["Rapor", ["yapilan", "raporlar", "satis"]], ["Medya havuzu", ["medya"]], ["Kayıtlar", ["kayit"]]], az, acilinca: (id) => { document.body.dataset.sekme = id; if (["yapilan", "raporlar", "satis"].includes(id)) satisCiz(); if (id === "saglik") saglik.ciz(); if (id === "takvim") takvim.ciz(); } });
 }

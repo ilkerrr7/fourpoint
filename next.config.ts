@@ -162,8 +162,12 @@ const nextConfig: NextConfig = {
             key: CSP_REPORT_ONLY ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy",
             value: csp.replace("media-src 'self'", "media-src 'self' blob:"),
           },
+          // Müşteri bu sayfada sesli ve görüntülü not kaydeder (public/hafta/medya.js).
+          { key: "Permissions-Policy", value: permissionsPolicy.replace("camera=()", "camera=(self)").replace("microphone=()", "microphone=(self)") },
         ],
       },
+      // Sürümü hiç değişmeyen ağır dosyalar; sayfa ikinci açılışta bunları yeniden sormaz. Dosya değişirse adı da değişmeli.
+      { source: "/hafta/web/:dosya(three.min.js|yazi/.*)", headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=2592000" }] },
       {
         source: "/hafta/dosya.html",
         headers: [

@@ -39,3 +39,15 @@ export async function POST(istek: Request) {
     return hata("ulasilamadi", 502);
   }
 }
+
+/** Müşteri kendi gönderdiği dosyayı siler. Kodun o dosyaya ait olup olmadığına depo bakar. */
+export async function DELETE(istek: Request) {
+  const a = adres(istek), kod = istek.headers.get("x-kod") ?? "";
+  if (!a || !KOD.test(kod)) return hata("veri", 400);
+  try {
+    const y = await fetch(a, { method: "DELETE", headers: { "x-kod": kod }, cache: "no-store", signal: AbortSignal.timeout(15000) });
+    return Response.json(await y.json(), { status: y.status, headers: BASLIK });
+  } catch {
+    return hata("ulasilamadi", 502);
+  }
+}
