@@ -38,7 +38,7 @@ export function sifreEkrani(anahtar, varMi, bitti) {
     <label for="sy2">Yeni şifre, bir daha</label><input id="sy2" type="password" autocomplete="new-password" maxlength="100" required autocapitalize="off" spellcheck="false">
     <label class="hat"><input type="checkbox" id="syg"> Şifreyi göster</label>
     <p role="alert" id="syh"></p>
-    <div class="dug"><button class="ana" type="submit">Kaydet</button><button type="button" id="syo">Güçlü şifre öner</button><button type="button" id="syk">Vazgeç</button></div></form>`;
+    <div class="sdg"><button class="ana" type="submit">Kaydet</button><button type="button" id="syo">Güçlü şifre öner</button><button type="button" id="syk">Vazgeç</button></div></form>`;
   const [a, b, h, goster] = ["#sy1", "#sy2", "#syh", "#syg"].map((x) => $(x)), gor = () => { a.type = b.type = goster.checked ? "text" : "password"; };
   goster.onchange = gor;
   $("#syo").onclick = () => { a.value = b.value = oner(); goster.checked = true; gor(); h.textContent = "Kaydetmeden önce bu şifreyi not et."; };
@@ -53,7 +53,7 @@ export function sifreEkrani(anahtar, varMi, bitti) {
     const tamam = await kur(p, anahtar).catch(() => false);
     dg.disabled = false;
     if (!tamam) { h.textContent = "Kaydedilemedi, birazdan tekrar dene."; return; }
-    d.querySelector("form").innerHTML = `<h2 id="sifrekb">Şifren kaydedildi</h2><p role="status">Bundan sonra fourpointmedya.com/panel adresine bu şifreyle girersin.</p><div class="dug"><button class="ana" type="button">Tamam</button></div>`;
+    d.querySelector("form").innerHTML = `<h2 id="sifrekb">Şifren kaydedildi</h2><p role="status">Bundan sonra fourpointmedya.com/panel adresine bu şifreyle girersin.</p><div class="sdg"><button class="ana" type="button">Tamam</button></div>`;
     d.querySelector(".ana").onclick = () => d.close(); d.querySelector(".ana").focus(); bitti();
   };
   d.showModal(); a.focus();
