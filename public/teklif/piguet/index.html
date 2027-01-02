@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Özel plan</title><style>html{background:#04070F;color:#F7F4EE;font:18px/1.5 system-ui,sans-serif}body{margin:0;min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px;box-sizing:border-box}</style></head><body><p id="d">Açılıyor…</p><script>
 (async()=>{const d=document.getElementById('d');try{const k=new URLSearchParams(location.search).get('k');if(!k)throw 0;
-const B=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),r=await fetch('/teklif/piguet/veri.bin?v=50404533');if(!r.ok)throw 1;
+const B=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),r=await fetch('/teklif/piguet/veri.bin?v=2bd376a9');if(!r.ok)throw 1;
 const v=new Uint8Array(await r.arrayBuffer()),K=await crypto.subtle.importKey('raw',B,'AES-GCM',false,['decrypt']),h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:v.slice(0,12)},K,v.slice(12)));
 document.open();document.write(h);document.close()}catch(e){d.textContent='Bu bağlantı eksik ya da hatalı. Size gönderilen bağlantının tamamını açın.'}})()
 </script></body></html>
