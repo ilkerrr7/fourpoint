@@ -1,6 +1,7 @@
 import { EKRAN } from "./ekran.js";
 import { ADIM, SORU } from "./adimlar.js";
 // Müşteriye özel link: /basla#ad=…&adim=ortak,odeme&son=2027-01-08&ek=istek|istek. # sonrası sunucuya gitmez. Hazırlama ekranı: /basla#hazirla
+// Müşteri sayfasındaki Yardım sekmesi ayrıca haric=adım,adım (gizlenecekler) ve git=adım (doğrudan açılacak) gönderir.
 const WA = "905433082859", $ = (s, k = document) => k.querySelector(s), $$ = (s, k = document) => [...k.querySelectorAll(s)];
 const ka = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const temiz = (s, n) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
@@ -11,6 +12,7 @@ function oku() {
   const p = new URLSearchParams(location.hash.slice(1)), g = new Date(`${p.get("son")}T12:00:00`);
   L = {
     hazirla: p.has("hazirla"), ad: temiz(p.get("ad"), 60), son: isNaN(g) ? "" : g.toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long" }),
+    git: p.get("git"), haric: (p.get("haric") ?? "").split(","),
     adim: (p.get("adim") ?? "").split(",").filter((x) => ADIM.some((a) => a.id === x)),
     ek: (p.get("ek") ?? "").split("|").map((x) => temiz(x, 160)).filter(Boolean).slice(0, 12),
   };
@@ -19,9 +21,9 @@ function oku() {
   try { D = { ...bos, ...JSON.parse(localStorage.getItem(ANAHTAR) ?? "{}") }; } catch { D = bos; }
 }
 const sakla = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify(D)); } catch { /* gizli pencere */ } };
-const secili = () => ADIM.filter((a) => !L.adim.length || L.adim.includes(a.id));
+const secili = () => ADIM.filter((a) => (!L.adim.length || L.adim.includes(a.id)) && !L.haric.includes(a.id));
 // Linkte seçilen adımlar her zaman görünür; seçim yoksa cevaplara göre süzülür.
-const liste = () => [...secili().filter((a) => L.adim.length || !a.kosul || a.kosul(D.c)), ...(L.ek.length ? [{ id: "ek", ad: "Sizden istediklerimiz", kisa: "Size özel istekler", dk: 3 }] : [])];
+const liste = () => [...secili().filter((a) => L.adim.length || !a.kosul || a.kosul(D.c) || a.id === L.git), ...(L.ek.length ? [{ id: "ek", ad: "Sizden istediklerimiz", kisa: "Size özel istekler", dk: 3 }] : [])];
 const sorular = () => SORU.filter(([k]) => !L.adim.length || (k === "reklam" && L.adim.includes("odeme")));
 const wa = (m) => `https://wa.me/${WA}?text=${encodeURIComponent(m)}`;
 const kimim = () => `Merhaba, ben ${temiz(D.ad, 60) || "(işletme adınızı yazın)"}.`;
@@ -133,5 +135,5 @@ document.addEventListener("click", (e) => {
   else if (d.sonra) { const S = liste(); S[d.sonra] ? adim(S[d.sonra].id) : ozet(); }
 });
 function ileri(id) { const S = liste(), i = S.findIndex((a) => a.id === id), s = [...S.slice(i + 1), ...S.slice(0, i)].find((a) => !D.d[a.id]); duyur("Adım tamamlandı"); s ? adim(s.id) : ozet(); }
-function basla() { oku(); L.hazirla ? hazirla() : D.basladi ? yol() : giris(); }
+function basla() { oku(); L.hazirla ? hazirla() : liste().some((a) => a.id === L.git) ? (D.basladi = 1, adim(L.git)) : D.basladi ? yol() : giris(); }
 addEventListener("hashchange", basla); basla();

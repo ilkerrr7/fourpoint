@@ -1,6 +1,7 @@
 // Yalnız sözleşme sayfası (plan dosyasında surum: 2, tur: "sozlesme"). Haftalık planı henüz hazırlanmamış müşteri içindir; sözleşme, liste, ekstralar ve kayıtlar takip.js ile ortaktır.
 import { cevapCubugu, cevapKur } from "./cevapla.js";
 import { medyaKur } from "./medya.js";
+import { yardimKur } from "./yardim.js";
 import { WA } from "/rapor/veri.js";
 import { onizle, sozlesmeKur } from "./sozlesme.js";
 import { odemeGunuBolumu } from "./odeme-gunu.js";
@@ -37,12 +38,12 @@ export async function ac({ P, Y, G, kod, gonder: yolla, bugun }) {
   document.querySelectorAll("#sizden .dhl li").forEach((li) => { const ad = li.textContent.trim(); li.insertAdjacentHTML("beforeend", cevap.html(`sz-${ad.toLocaleLowerCase("tr").replace(/[^a-zçğıöşü0-9]+/g, "-").slice(0, 60)}`, ad)); });
   bg = bugunKur({ cevap, P, Y, G, bugun, gonder, deneme: onizle(), icerik: P.icerik ?? [], oy: (id) => Y.findLast((y) => y.tur === "butce" && y.oy?.[id])?.oy[id], kayit: kayitVeri, isler: () => (P.ucretsiz?.sure ? [{ id: "ucretsiz", kim: "biz", ad: "Hizmetimizin tamamı sizin için açık", ne: `${P.ucretsiz.sure} güne kadar ücretsiz. Gelen mesajlarınıza da biz bakarız.` }] : []), butce: U ? { hafta: P.ucretsiz.sure ? "Haftalık" : haftaYaz(P.ucretsiz), get onayli() { return Y.some((y) => y.tur === "butce" && y.hafta === P.ucretsiz.bas && y.tutar); } } : null });
   sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik, T, az, bolum }); odemeGunuBolumu({ P, Y, gonder, bugun, bolum, deneme: onizle() || !S.acik });
-  medyaKur({ P, Y, kod, gonder, bolum, deneme: onizle() });
+  medyaKur({ P, Y, kod, gonder, bolum, deneme: onizle() }); yardimKur({ P, bolum });
   ekNotKur({ Y, D, sakla, gonder, bolum, deneme: onizle(), sinif: "beyaz", sonra: AY ? ["#marka", "#haftalar", "#takvim"] : ["#odemegunu", "#sozlesme"] }); // aylık planı olmayan müşteride sözleşmenin altında durur
   if (U) ucretsizKur({ P, Y, gonder, deneme: onizle() || !S.acik });
   const ay = AY?.ayKur({ cevap, P, Y, D, sakla, gonder, bugun, deneme: onizle() || !S.acik, az });
   if (P.logo) { const { logoKur } = await import("./logo3b.js"), k = $("#s-kapak"); logoKur(k, P.logo, []); k.setAttribute("role", "img"); k.setAttribute("aria-label", `${P.ad} logosu`); }
   if (FP) { FP.mount($(".ust .logo"), { yazi: "yan", renk: "acik", golge: false }); altLogo(FP); if (!P.logo) FP.mount($("#s-kapak"), { bicim: "logo", boy: 0.78, y: 0.06, egim: [-0.14, 0.34] }); document.querySelectorAll(".bic").forEach((e) => FP.mount(e, { bicim: e.dataset.bic, renk: "acik", boy: 0.86, egim: [-0.12, 0.36] })); }
   acilKur({ P, Y }); kayitListe = kayitKur({ bugun, veri: kayitVeri });
-  sekmeKur({ acilinca: ay?.acilinca, sekmeler: U ? [["Bugün", ["bugun"]], [P.ucretsiz.sure ? "Ücretsiz dönem" : "Bu hafta", ["kapak", "butce", "hizmet", "sizden"]], ...(AY?.AY_SEKME ?? []), ["Devam paketleri", ["sozlesme", "odemegunu"]], ["Medya havuzu", ["medya"]], ["Kayıtlar", ["kayit"]]] : [["Bugün", ["bugun"]], ["Sözleşme", ["kapak", "sozlesme", "odemegunu", ...(AY ? [] : ["eknot"])]], ...(AY ? [["Sizden", ["sizden"]], ...AY.AY_SEKME] : []), ["Medya havuzu", ["medya"]], ["Kayıtlar", ["kayit"]]], az });
+  sekmeKur({ acilinca: ay?.acilinca, sekmeler: U ? [["Bugün", ["bugun"]], [P.ucretsiz.sure ? "Ücretsiz dönem" : "Bu hafta", ["kapak", "butce", "hizmet", "sizden"]], ...(AY?.AY_SEKME ?? []), ["Devam paketleri", ["sozlesme", "odemegunu"]], ["Medya havuzu", ["medya"]], ["Kayıtlar", ["kayit"]], ["Yardım", ["yardim"]]] : [["Bugün", ["bugun"]], ["Sözleşme", ["kapak", "sozlesme", "odemegunu", ...(AY ? [] : ["eknot"])]], ...(AY ? [["Sizden", ["sizden"]], ...AY.AY_SEKME] : []), ["Medya havuzu", ["medya"]], ["Kayıtlar", ["kayit"]], ["Yardım", ["yardim"]]], az });
 }
