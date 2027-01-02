@@ -95,6 +95,13 @@ const permissionsPolicy = [
   "usb=()",
 ].join(", ");
 
+/**
+ * WhatsApp ve benzeri uygulamaların önizleme istekleri. Yalnız bunlar sayfayı
+ * müşterinin adı ve konusu yazan başlık ve kapakla alır (src/app/api/onizleme);
+ * ziyaretçi dosyayı eskisi gibi doğrudan önbellekten açar.
+ */
+const ONIZLEME = [{ type: "header" as const, key: "user-agent", value: ".*(WhatsApp|facebookexternalhit|Facebot|TelegramBot|Twitterbot|Slackbot|LinkedInBot|Discordbot|SkypeUriPreview|Viber).*" }];
+
 const nextConfig: NextConfig = {
   // The framework version is not something a visitor needs to know.
   poweredByHeader: false,
@@ -104,6 +111,7 @@ const nextConfig: NextConfig = {
   // klasörü silinir.
   async rewrites() {
     return [
+      ...["/hafta", "/rapor", "/basla", "/teklif/:ad"].map((source) => ({ source, destination: `/api/onizleme${source}`, has: ONIZLEME })),
       // Ajansın iç paneli. Sayfada veri yoktur, /api/panel şifreyle verir.
       { source: "/panel", destination: "/panel/index.html" },
       { source: "/teklif/pisces-pro", destination: "/teklif/pisces-pro/index.html" },
