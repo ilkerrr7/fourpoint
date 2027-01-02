@@ -131,6 +131,8 @@ const nextConfig: NextConfig = {
       { source: "/basla", destination: "/basla/index.html" },
       // Çalışanların iç bilgi testi. Sorular şifrelidir, linkteki # kodla tarayıcıda açılır.
       { source: "/bilgi-testi", destination: "/bilgi-testi/index.html" },
+      // Testte eksik çıkan konuların çalışıldığı eğitim sayfası. Aynı kodla açılır, içerik şifrelidir.
+      { source: "/egitim", destination: "/egitim/index.html" },
       // BLAC Tattoo fiyat asistanı ve stüdyo paneli. Veri ve fiyatlar Worker'dadır. Kaynak: araclar/blac.
       { source: "/black-tattoo", destination: "/black-tattoo/index.html" },
       { source: "/black-tattoo/studyo", destination: "/black-tattoo/studyo.html" },
