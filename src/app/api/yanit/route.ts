@@ -1,7 +1,7 @@
 import { KOD } from "@/lib/qr";
 
 const BASLIK = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
-const DEPO = "https://fourpoint-yanit.fourpointmedya.workers.dev";
+const DEPO = process.env.YANIT_URL ?? "https://fourpoint-yanit.fourpointmedya.workers.dev";
 const kodMu = (k: unknown): k is string => typeof k === "string" && KOD.test(k);
 
 /**
