@@ -21,7 +21,7 @@ export function takvimKur({ P, D, H, bugun, buHafta, icerik, odak, haftaAd, ekle
   const kutu = $("#tkv"), pen = document.createElement("dialog"); pen.className = "pen"; document.body.append(pen);
   const oy = (c) => (c.id && (D.oy[c.id]?.o || oyYollandi(c.id))) || "";
   const hal = (c) => c.yayin ? ["y", "Yayınlandı"] : oy(c).startsWith("Değişsin") ? ["d", "Değişiklik istediniz"] : c.taslak ? ["d", "Yeniden düzenliyoruz"] : c.hazir ? ["h", "Sırada"] : !c.video && !c.gorsel?.length ? ["b", "Hazırlanıyor"] : oy(c) ? ["h", "Onayladınız"] : c.soru ? ["o", "Cevabınızı bekliyor"] : ["o", "Onayınızı bekliyor"];
-  const tur = (c) => c.tur === "video" ? "Video" : c.gorsel?.length > 1 ? `Kaydırmalı, ${c.gorsel.length} sayfa` : c.gorsel?.length ? "Tek kare" : "Paylaşım";
+  const tur = (c) => c.tur === "video" ? "Video" : c.tur === "story" ? "Hikâye" : c.gorsel?.length > 1 ? `Kaydırmalı, ${c.gorsel.length} sayfa` : c.gorsel?.length ? "Tek kare" : "Paylaşım";
   const SUZ = [["Hepsi", () => true], ["Videolar", (c) => c.tur === "video"], ["Kaydırmalı", (c) => c.gorsel?.length > 1], ["Hikâyeler", (c) => c.hikaye]];
   const DUR = [["", "Hepsi"], ["y", "Yayınlanan"], ["h", "Sırada"], ["o", "Onayınızı bekleyen"], ["d", "Düzenlenen"], ["b", "Hazırlanan"]];
   // Bugünden sonraki haftalarda plandaki boşluklar yer tutucuyla dolar, geçmiş haftada yalnız gerçek içerik görünür.
