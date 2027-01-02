@@ -190,7 +190,7 @@
 .ada-tuslar { display: flex; align-items: center; margin-top: 12px; color: #45505f; }
 .ada-tuslar kbd { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-right: 5px; border-radius: 9px; border: 2px solid #dcd6ca; border-bottom-width: 4px; font: inherit; font-size: 14px; font-weight: 600; }
 /* Scooter aşağıdan çıkınca sahne yukarı çekilir, altından sıradaki bölüm gelir */
-.ada-sahne[data-kalkiyor] { transform: translateY(-100%); transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1); }
+.ada-sahne[data-kalkiyor] { transform: translateY(-100%); transition: transform 0.9s var(--ease-git); }
 .ada-sahne[data-kalkiyor] .oyun-etiket, .ada-sahne[data-kalkiyor] .oyun-dugmeler { display: none; }
 @media (prefers-reduced-motion: reduce) { .ada-sahne[data-kalkiyor] { transition: none; } }
 @media (max-width: 767px) {
@@ -207,10 +207,10 @@
 }
 
 /* Tombul yazı: kalın kenarlı, kabarık harfler. Yalnız üstüne gelince, odaklanınca ya da yanına varınca çıkar. */
-.tombul { --kenar: #1f63e6; --golge: #0b1424; position: absolute; left: 50%; bottom: 100%; padding: 0 0.3em 0.12em; font-family: var(--font-tombul), var(--font-poppins), sans-serif; font-size: 28px; line-height: 1.25; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; color: #fff; -webkit-text-stroke: 0.3em var(--kenar); paint-order: stroke fill; text-shadow: 0 0.13em 0 var(--golge); pointer-events: none; opacity: 0; transform: translate(-50%, 10px) scale(0.5); transition: opacity 0.15s, transform 0.35s cubic-bezier(0.34, 1.8, 0.5, 1); }
+.tombul { --kenar: #1f63e6; --golge: #0b1424; position: absolute; left: 50%; bottom: 100%; padding: 0 0.3em 0.12em; font-family: var(--font-tombul), var(--font-poppins), sans-serif; font-size: 28px; line-height: 1.25; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; color: #fff; -webkit-text-stroke: 0.3em var(--kenar); paint-order: stroke fill; text-shadow: 0 0.13em 0 var(--golge); pointer-events: none; opacity: 0; transform: translate(-50%, 10px) scale(0.5); transition: opacity 0.15s, transform 0.35s var(--ease-yay); }
 :is(button:hover, button:focus-visible) > .tombul, .oyun-etiket[data-enter="1"] > .tombul { opacity: 1; transform: translate(-50%, 0) scale(1); }
 .oyun-balon { left: 0; top: 0; bottom: auto; font-size: 46px; z-index: 2; transition: opacity 0.2s; }
-.oyun-balon[data-acik="1"] { opacity: 1; animation: tombul-gel 0.45s cubic-bezier(0.34, 1.8, 0.5, 1); }
+.oyun-balon[data-acik="1"] { opacity: 1; animation: tombul-gel 0.45s var(--ease-yay); }
 @keyframes tombul-gel { from { scale: 0.4; } }
 @media (max-width: 767px) { .oyun-balon { font-size: 34px; } }
 @media (prefers-reduced-motion: reduce) { .tombul { transition: none; } .oyun-balon[data-acik="1"] { animation: none; } }
@@ -224,7 +224,7 @@
 }
 .oyun-etiket:active, .oyun-git:active, .oyun-esc:active, .ses-dugme:active, .hud-cta:active, .hud-kapat:active, .sunum-oynat:active, .sunum-devam:active { translate: 0 4px; box-shadow: 0 1px 0 var(--taban), 0 2px 5px rgba(11, 20, 36, 0.3); }
 :is(.oyun-etiket, .oyun-git, .oyun-esc, .ses-dugme, .hud-cta, .hud-kapat, .sunum-oynat, .sunum-devam):focus-visible, .cizgi button:focus-visible > span { outline: 3px solid #1fa8e8; outline-offset: 3px; }
-.oyun-git { animation: cagir 2.4s infinite; }
+.oyun-git { animation: cagir var(--nabiz) infinite; }
 @keyframes cagir { 0%, 70%, 100% { scale: 1; } 80% { scale: 1.08; } 90% { scale: 0.98; } }
 
 @keyframes sirada { 0%, 100% { outline: 0 solid rgba(31, 168, 232, 0.9); outline-offset: 0; } 60% { outline: 4px solid rgba(31, 168, 232, 0); outline-offset: 9px; } }
@@ -273,7 +273,7 @@
 .oyun-git > svg:first-child { margin-left: 4px; }
 .oyun-git > span { margin: 0 14px 0 12px; }
 .oyun-git small { display: block; font-family: var(--font-poppins), sans-serif; font-size: 13px; line-height: 1.3; font-weight: 500; }
-.oyun-ipucu { margin-bottom: 14px; padding: 8px 16px; border-radius: 20px; background: #0b1424; color: #fff; font-size: 14px; font-weight: 500; animation: ipucu 1.8s infinite ease-in-out; }
+.oyun-ipucu { margin-bottom: 14px; padding: 8px 16px; border-radius: 20px; background: #0b1424; color: #fff; font-size: 14px; font-weight: 500; animation: ipucu var(--nabiz) infinite var(--ease-git); }
 .oyun-ipucu .ada-dok svg { display: inline; margin-right: 8px; vertical-align: -4px; }
 .oyun-ipucu kbd { display: inline-block; width: 24px; margin-right: 4px; border-radius: 6px; background: rgba(255, 255, 255, 0.2); font: inherit; text-align: center; }
 .oyun-ipucu kbd:last-of-type { margin-right: 10px; }
@@ -286,7 +286,7 @@
 .cizgi b { display: block; margin-top: 2px; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }
 .cizgi button[aria-current] b { color: #1f63e6; }
 .cizgi em { position: absolute; right: -2px; top: -2px; display: flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #1f63e6; color: #fff; box-shadow: 0 0 0 2px #fff; }
-.cizgi button[data-sirada] > span { animation: sirada 1.8s infinite; }
+.cizgi button[data-sirada] > span { animation: sirada var(--nabiz) infinite; }
 @media (min-width: 768px) {
   .oyun-durum { left: 32px; top: 28px; }
   .oyun-ust { right: 32px; top: 28px; }

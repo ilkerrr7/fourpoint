@@ -15,6 +15,7 @@ Four Point Medya'nın 3D ofis deneyimini **"az yazı, net odak, oyunsu HUD"** pr
 - Popup'ta yalnız sunumdaki erkek anlatıcı konuşur; kayıtlar `public/media/ada-ses/hizmet/<hizmet>-<adım>.mp3`, listesi `ada-ses.ts` içindeki `KAYITLI`.
 - Ofise ilk girişte `Karsilama.tsx` 16 hizmeti madde madde gösterir.
 - Telefonda uygulama gibi: oyuna girince sayfa kaymaz, tarayıcı izin verirse tam ekran açılır (`tam-ekran.ts`), popup ekranın tamamını kaplar. Yürütme kolu yoktur; yere dokununca yürünür.
+- Her animasyon marka kimliğindedir. Renk: yalnız lacivert, mavi, gök, buz, krem, beyaz ve gri (olumlu mavi, olumsuz lacivert ya da gri; kırmızı, yeşil, hardal yok). 3B'de hareketli parçalar `RM` paletini (`kil.ts`) kullanır; tuğla ve yeşil yalnız binada, ağaçta ve mobilyada kalır. Hareket: `globals.css` içindeki `--ease-out-expo`, `--ease-yay`, `--ease-git` ve `--nabiz`; yeni eğri eklenmez.
 - Oyunun arayüzü tek takımdır: sol üst durum (`OyunDurum.tsx`), sağ üst ses ve menü (`OyunMenu.tsx`; site bölümleri ve çıkış burada), ortada tek büyük "sıradaki adım" düğmesi, altta yalnız dört istasyon (`ZamanCizgisi.tsx`). Logolar aynı açık zeminde laciverttir; mavi yalnız "buradasınız" ve "şimdi bunu yapın" demektir. İstasyon ve hizmet adları simgenin altında yazar.
 - Simgeler yuvarlak, tek set ve tek renktir; her araç kendi logosuyla görünür.
 

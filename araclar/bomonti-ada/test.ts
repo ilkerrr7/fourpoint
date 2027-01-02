@@ -12,7 +12,7 @@ import {
   CapsuleGeometry, ConeGeometry, CylinderGeometry, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshLambertMaterial,
   OrthographicCamera, PCFShadowMap, Scene, SphereGeometry, TorusGeometry, Vector3, WebGLRenderer,
 } from "three";
-import { R, grup, kirp, parca, takim, yazi, yumusak, zar } from "./kil";
+import { RM as R, grup, kirp, parca, takim, yazi, yumusak, zar } from "./kil";
 import { maskotKur } from "./maskot";
 
 type Cevap = "evet" | "bilmiyorum" | "hayir";

@@ -450,12 +450,12 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
     g.position.set(m.x, zemin(m.x, m.z) + 0.07, m.z);
     g.visible = false;
     const h = new Mesh(new TorusGeometry(0.62, 0.06, 8, 36).rotateX(Math.PI / 2), halkaM.clone());
-    (h.material as MeshBasicMaterial).color.set(R.hardal);
+    (h.material as MeshBasicMaterial).color.set(R.gok);
     g.add(h);
     return { ...m, g };
   });
   /* Babylon'un sahne ışıkları: terasa inen dört renkli huzme */
-  const huzme = ["#3FE07A", R.gok, "#FF6FA8", R.hardal].map((k, i) => {
+  const huzme = [R.mavi, R.gok, "#FFFFFF", R.buz].map((k, i) => {
     const g = grup(sahne), h = new Mesh(new ConeGeometry(0.95, 4.6, 24, 1, true).translate(0, -2.3, 0), new MeshBasicMaterial({ color: k, transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending, side: 2 }));
     g.position.set(1.4 + i * 2, GIR + 4.4, -7.2);
     g.add(h);
@@ -476,7 +476,7 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
   const kalpler = [0, 1, 2].map((i) => {
     const s = new Shape();
     s.moveTo(0, -0.16); s.bezierCurveTo(-0.3, 0.04, -0.14, 0.24, 0, 0.1); s.bezierCurveTo(0.14, 0.24, 0.3, 0.04, 0, -0.16);
-    const o = parca(new ExtrudeGeometry(s, { depth: 0.07, bevelEnabled: false }), i % 2 ? R.gok : R.tugla, ana);
+    const o = parca(new ExtrudeGeometry(s, { depth: 0.07, bevelEnabled: false }), i % 2 ? R.gok : R.mavi, ana);
     o.rotation.y = Math.PI / 4;
     o.visible = false;
     return o;
@@ -526,7 +526,7 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
     };
   };
   const tozlar = kume(new IcosahedronGeometry(1, 1), 60), pullar = kume(new BoxGeometry(1, 0.18, 0.62), 150), isiltilar = kume(new IcosahedronGeometry(1, 0), 70);
-  const KONFETI = [R.mavi, R.gok, R.hardal, R.tugla, "#FFFFFF", "#3FE07A"];
+  const KONFETI = [R.mavi, R.gok, R.buz, "#FFFFFF"];
   const rast = (a: number) => (Math.random() - 0.5) * 2 * a;
   const toz = (x: number, y: number, v: number, n: number, guc: number) => {
     for (let i = 0; i < n; i++) { const a = (i / n) * 6.28 + rast(0.4); tozlar.at(iceride ? "#E9DCC8" : R.krem, { x, y: y + 0.08, z: v, a: Math.cos(a) * guc, b: 0.5 + Math.random() * 0.4, c: Math.sin(a) * guc, son: 0.5 + Math.random() * 0.25, boy: 0.1 + Math.random() * 0.07, agir: 0.6 }); }
@@ -534,7 +534,7 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
   const konfeti = (x: number, y: number, v: number, n: number, guc = 1) => {
     for (let i = 0; i < n; i++) pullar.at(KONFETI[i % KONFETI.length], { x: x + rast(0.4), y, z: v + rast(0.4), a: rast(4.2) * guc, b: (4 + Math.random() * 3.5) * guc, c: rast(4.2) * guc, son: 1.5 + Math.random() * 0.9, boy: (0.13 + Math.random() * 0.08) * (iceride ? 1 : 1.7), agir: 6.5 });
   };
-  const parilti = (x: number, y: number, v: number, n: number, yay1: number, renkler = [R.hardal, R.gok, "#FFFFFF"]) => {
+  const parilti = (x: number, y: number, v: number, n: number, yay1: number, renkler = [R.mavi, R.gok, "#FFFFFF"]) => {
     for (let i = 0; i < n; i++) { const a = (i / n) * 6.28 + rast(0.3); isiltilar.at(renkler[i % renkler.length], { x: x + Math.cos(a) * yay1, y: y + rast(0.5), z: v + Math.sin(a) * yay1, a: Math.cos(a) * 1.3, b: 1 + Math.random() * 1.3, c: Math.sin(a) * 1.3, son: 0.7 + Math.random() * 0.5, boy: 0.06 + Math.random() * 0.06, agir: 0.4 }); }
   };
   /* akşam avluda dolaşan ateş böcekleri */

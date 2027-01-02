@@ -12,7 +12,7 @@ import {
   OrthographicCamera, PCFShadowMap, Scene, Shape, SphereGeometry, TorusGeometry, TubeGeometry, Vector3, WebGLRenderer,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { R, grup, takim, yay, yumusak } from "./kil";
+import { RM as R, grup, takim, yay, yumusak } from "./kil";
 import { maskotKur, type Tur } from "./maskot";
 
 /** Her kartta ekipten başka bir maskot çalışır; ziyaretçinin seçtiği yalnızca oyuncudur. */
@@ -238,7 +238,7 @@ const SAHNE: Record<string, [string, string, Kur]> = {
   }],
 
   /** Katlanmış harita, dev iğne */
-  "google-haritalar": ["#CFE9D9", R.yaprakKoyu, ({ k, ayri, kisi }) => {
+  "google-haritalar": ["#CFE3F7", R.yaprakKoyu, ({ k, ayri, kisi }) => {
     k.kutu(0, 0, 0, 6.2, 0.06, 1, R.krem, 0).kutu(-0.9, 0, 0, 1, 0.07, 6.2, R.krem, 0);
     for (let i = 0; i < 6; i++) k.kutu(-2.6 + i * 1.04, 0.05, 0, 0.5, 0.03, 0.08, R.hardal, 0).kutu(-0.9, 0.05, -2.6 + i * 1.04, 0.08, 0.03, 0.5, R.hardal, 0);
     k.ekle(new CylinderGeometry(1.1, 1.1, 0.08, 30).scale(1.2, 1, 0.8).translate(2, 0.01, -2), R.gok);
@@ -389,7 +389,7 @@ const SAHNE: Record<string, [string, string, Kur]> = {
     const c = ayri(-1.9, 1.05, 0.22, (q) => q.kutu(0.5, 0, 0, 1, 0.1, 0.06, R.tugla, 0), s), b = ayri(0, 1.1, 0.24, (q) => q.top(0, 0, 0, 0.13, R.tugla), s);
     for (const [x, z] of [[2.5, 0.2], [0.2, 2.5]]) k.kutu(x, 0, z, 0.85, 0.4, 0.85, R.tugla, 0.12).kutu(x + 0.25, 0.1, z + 0.25, 0.9, 1, 0.34, R.tuglaKoyu, 0.12);
     k.silindir(2.4, 0, 2.3, 0.36, 0.26, 0.75, R.krem, 16);
-    for (let i = 0; i < 9; i++) k.top(2.4 + cos(i * 2.4) * 0.2, 0.82 + (i % 3) * 0.08, 2.3 + sin(i * 2.4) * 0.2, 0.13, "#FFE9B8", "kil", 1);
+    for (let i = 0; i < 9; i++) k.top(2.4 + cos(i * 2.4) * 0.2, 0.82 + (i % 3) * 0.08, 2.3 + sin(i * 2.4) * 0.2, 0.13, "#DDF1FC", "kil", 1);
     const n = kisi(1.35, 0, 1.35, PI / 4, 0.66);
     return (t) => {
       const f = don(t * 0.12);

@@ -44,7 +44,7 @@ const Cizgi = ({ x, y, w, h = 6, renk = GRI }: { x: number; y: number; w: number
 const Kisi = ({ x, y, b = 1, renk }: { x: number; y: number; b?: number; renk: string }) => (
   <g transform={`translate(${x} ${y}) scale(${b})`}>
     <path d="M-11 26c0-9 4-14 11-14s11 5 11 14z" fill={renk} />
-    <circle cy="4" r="7.5" fill="#F3D3B5" />
+    <circle cy="4" r="7.5" fill="#9CCBE6" />
     <path d="M-7.6 3.5a7.6 7.6 0 0 1 15.200 0c-4-3-11-3-15.200 0z" fill={LACIVERT} />
   </g>
 );
@@ -77,7 +77,7 @@ const Resim = ({ x, y, w, h, renk, acik, oynat }: { x: number; y: number; w: num
       </>
     ) : (
       <>
-        <circle cx={x + w * 0.72} cy={y + h * 0.28} r={h * 0.11} fill="#E3AE4B" />
+        <circle cx={x + w * 0.72} cy={y + h * 0.28} r={h * 0.11} fill="#1FA8E8" />
         <path d={`M${x + 4} ${y + h - 4}l${w * 0.28} -${h * 0.5} ${w * 0.2} ${h * 0.26} ${w * 0.14} -${h * 0.16} ${w * 0.3 - 4} ${h * 0.4}z`} fill={renk} />
       </>
     )}
@@ -146,7 +146,7 @@ const gonderi = (yazi: string, pl: SimgeAdi, dugme: string, cevap: string, oynat
         <Yazi x={227} y={94} b={11}>{cevap}</Yazi>
         <Yazi x={200} y={115} b={9} kalin={500} renk="#45505F">isletmeniz · şimdi</Yazi>
       </g>
-      <Tik x={304} y={72} s={3} renk="#1E8040" />
+      <Tik x={304} y={72} s={3} renk="#1F63E6" />
     </>
   ),
 });
@@ -156,7 +156,7 @@ const sohbet = (yazi: string, pl: SimgeAdi, satir: [0 | 1, string][], saat?: str
   ciz: ({ renk }) => (
     <>
       {saat && <rect width="320" height="196" fill="#1B2A44" />}
-      {saat && <path d="M286 18a15 15 0 1 0 14 22 13 13 0 0 1-14-22z" fill="#FFE2A8" />}
+      {saat && <path d="M286 18a15 15 0 1 0 14 22 13 13 0 0 1-14-22z" fill="#F7F4EE" />}
       <Kart x={36} y={14} w={236} h={170} r={16} renk="#F7F4EE" />
       <path d="M36 30a16 16 0 0 1 16-16h204a16 16 0 0 1 16 16v14H36z" fill={renk} />
       <Simge ad={pl} b={20} x={46} y={19} />
@@ -215,7 +215,7 @@ const kelime = (yazi: string, tut: string[], ele: string[]): Sahne => ({
       <Kart x={20} y={16} w={134} h={164} />
       <Kart x={166} y={16} w={134} h={164} />
       <Yazi x={87} y={38} orta renk={renk}>Kalsın</Yazi>
-      <Yazi x={233} y={38} orta renk="#A34F37">Elensin</Yazi>
+      <Yazi x={233} y={38} orta renk="#45505F">Elensin</Yazi>
       {tut.map((t, i) => (
         <g key={t} className="f-gel" style={ge(0.4 + i * 0.35)}>
           <rect x="32" y={50 + i * 41} width="110" height="31" rx="10" fill={acik} />
@@ -227,7 +227,7 @@ const kelime = (yazi: string, tut: string[], ele: string[]): Sahne => ({
         <g key={t} className="f-ele" style={ge(1.8 + i * 0.35)}>
           <rect x="178" y={50 + i * 41} width="110" height="31" rx="10" fill={SOLUK} />
           <Yazi x={188} y={70 + i * 41} b={11}>{t}</Yazi>
-          <path className="f-ciz" style={ge(1.9 + i * 0.35)} pathLength="1" d={`M184 ${66 + i * 41}h98`} stroke="#C4674A" strokeWidth="2.5" strokeLinecap="round" />
+          <path className="f-ciz" style={ge(1.9 + i * 0.35)} pathLength="1" d={`M184 ${66 + i * 41}h98`} stroke="#8A8E98" strokeWidth="2.5" strokeLinecap="round" />
         </g>
       ))}
     </>
@@ -245,19 +245,19 @@ const harita = (yazi: string, siz: boolean): Sahne => ({
     );
     return (
       <>
-        <rect width="320" height="196" fill="#E4F0E2" />
+        <rect width="320" height="196" fill="#DDF1FC" />
         <path d="M0 128h320M104 0v196M222 0v196M0 52h320" stroke="#fff" strokeWidth="13" />
-        <path d="M262 196c-4-28 20-44 58-44v44z" fill="#BFE1F5" />
-        <rect x="124" y="70" width="78" height="42" rx="8" fill="#C4E3C5" />
+        <path d="M262 196c-4-28 20-44 58-44v44z" fill="#9CCBE6" />
+        <rect x="124" y="70" width="78" height="42" rx="8" fill="#C3DDF2" />
         {[[20, 72], [56, 72], [20, 12], [126, 14], [170, 14], [244, 72], [20, 148], [126, 150]].map(([x, y]) => (
           <rect key={`${x}-${y}`} x={x} y={y} width="30" height="26" rx="5" fill="#F7F4EE" />
         ))}
-        {siz && <path className="f-ciz" style={ge(1.7)} pathLength="1" d="M52 128H222V62" fill="none" stroke="#1A73E8" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />}
-        <circle cx="52" cy="128" r="17" fill="#1A73E8" opacity="0.22" className="f-nab" style={orta(52, 128, 0)} />
-        <circle cx="52" cy="128" r="8" fill="#1A73E8" stroke="#fff" strokeWidth="3" />
+        {siz && <path className="f-ciz" style={ge(1.7)} pathLength="1" d="M52 128H222V62" fill="none" stroke="#1F63E6" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />}
+        <circle cx="52" cy="128" r="17" fill="#1F63E6" opacity="0.22" className="f-nab" style={orta(52, 128, 0)} />
+        <circle cx="52" cy="128" r="8" fill="#1F63E6" stroke="#fff" strokeWidth="3" />
         {igne(140, 54, "#8A8E98", 0.9, 0.4)}
         {igne(276, 130, "#8A8E98", 0.9, 0.6)}
-        {siz && igne(222, 54, "#EA4335", 1.5, 0.9)}
+        {siz && igne(222, 54, "#0B1424", 1.5, 0.9)}
         {siz && (
           <g className="f-pat" style={orta(170, 160, 2.7)}>
             <Kart x={112} y={142} w={176} h={42} />
@@ -288,7 +288,7 @@ const yaris = (yazi: string, adlar: [string, string] = ["Reklam A", "Reklam B"])
         <Cizgi x={192} y={146} w={72} renk={SOLUK} />
         <rect className="f-dol" style={ge(0.5, { transformOrigin: "192px 149px" })} x="192" y="146" width="66" height="6" rx="3" fill={r.renk} />
       </g>
-      <Tik x={286} y={26} s={2.3} renk="#1E8040" />
+      <Tik x={286} y={26} s={2.3} renk="#1F63E6" />
     </>
   ),
 });
@@ -307,7 +307,7 @@ const grafik = (yazi: string, adlar: string[]): Sahne => ({
             <g key={a}>
               <rect className="f-dol2" style={ge(0.3 + i * 0.3, { transformOrigin: `${x}px 142px` })} x={x - w / 2} y={142 - h} width={w} height={h} rx="7" fill={h > 90 ? renk : "#B9C3D3"} />
               <Yazi x={x} y={163} b={adlar.length > 3 ? 10 : 11} orta>{a}</Yazi>
-              {h > 90 && <Tik x={x} y={142 - h - 13} s={1.6} renk="#1E8040" />}
+              {h > 90 && <Tik x={x} y={142 - h - 13} s={1.6} renk="#1F63E6" />}
             </g>
           );
         })}
@@ -374,7 +374,7 @@ const olay = (yazi: string, pl: SimgeAdi, olaylar: string[], ikiYol = false): Sa
       <>
         <Kart x={18} y={20} w={116} h={156} />
         <path d="M18 32a12 12 0 0 1 12-12h92a12 12 0 0 1 12 12v4H18z" fill={LACIVERT} />
-        {["#C4674A", "#E3AE4B", "#5FAE8B"].map((c, i) => <circle key={c} cx={30 + i * 9} cy="28" r="2.8" fill={c} />)}
+        {["#1F63E6", "#1FA8E8", "#DDF1FC"].map((c, i) => <circle key={c} cx={30 + i * 9} cy="28" r="2.8" fill={c} />)}
         {olaylar.map((t, i) => {
           const y = 42 + i * ar, oy = y + (ar - 7) / 2;
           return (
@@ -397,7 +397,7 @@ const olay = (yazi: string, pl: SimgeAdi, olaylar: string[], ikiYol = false): Sa
           <path d="M140 98h70" stroke={GRI} strokeWidth="3" strokeDasharray="2 7" strokeLinecap="round" />
         )}
         <Simge ad={pl} b={64} x={222} y={66} />
-        <Tik x={286} y={68} s={ikiYol ? 2.2 : 1 + olaylar.length * 0.5} renk="#1E8040" />
+        <Tik x={286} y={68} s={ikiYol ? 2.2 : 1 + olaylar.length * 0.5} renk="#1F63E6" />
         {ikiYol && <g className="f-gel" style={ge(2.4)}><Yazi x={254} y={148} b={11} orta>Bir kez sayıldı</Yazi></g>}
       </>
     );
@@ -410,7 +410,7 @@ const site = (yazi: string): Sahne => ({
     <>
       <Kart x={22} y={22} w={188} h={146} />
       <path d="M22 34a12 12 0 0 1 12-12h164a12 12 0 0 1 12 12v8H22z" fill={LACIVERT} />
-      {["#C4674A", "#E3AE4B", "#5FAE8B"].map((c, i) => <circle key={c} cx={36 + i * 10} cy="32" r="3" fill={c} />)}
+      {["#1F63E6", "#1FA8E8", "#DDF1FC"].map((c, i) => <circle key={c} cx={36 + i * 10} cy="32" r="3" fill={c} />)}
       <g className="f-pat" style={orta(116, 78, 0.4)}><Resim x={32} y={52} w={168} h={54} {...r} /></g>
       <g className="f-pat" style={orta(70, 128, 0.9)}><Yazi x={32} y={126}>Cilt bakımı</Yazi><Yazi x={32} y={139} b={9} kalin={500} renk="#45505F">Bugün randevu var</Yazi></g>
       <g className="f-pat" style={orta(166, 128, 1.3)}><rect x="134" y="114" width="66" height="24" rx="8" fill={r.renk} /><Yazi x={167} y={130} b={10.5} orta renk="#fff">Yazın</Yazi></g>
@@ -420,10 +420,10 @@ const site = (yazi: string): Sahne => ({
           <Resim x={235} y={38} w={56} h={42} {...r} />
           <Yazi x={235} y={94} b={9}>Cilt bakımı</Yazi><Yazi x={235} y={105} b={7.5} kalin={500} renk="#45505F">Bugün randevu</Yazi>
           <rect x="235" y="113" width="56" height="18" rx="6" fill={r.renk} />
-          <rect x="235" y="136" width="56" height="18" rx="6" fill="#25D366" />
+          <rect x="235" y="136" width="56" height="18" rx="6" fill="#1F63E6" />
         </Telefon>
       </g>
-      <Tik x={300} y={28} s={3} renk="#1E8040" />
+      <Tik x={300} y={28} s={3} renk="#1F63E6" />
     </>
   ),
 });
@@ -438,7 +438,7 @@ const kurgu = (yazi: string): Sahne => ({
       </Telefon>
       <Kart x={22} y={124} w={276} h={62} />
       {[[30, 70], [104, 48], [156, 86], [246, 44]].map(([x, w], i) => (
-        <rect key={x} className="f-gel" style={ge(0.2 + i * 0.3)} x={x} y="132" width={w} height="22" rx="6" fill={i % 2 ? "#E3AE4B" : r.renk} />
+        <rect key={x} className="f-gel" style={ge(0.2 + i * 0.3)} x={x} y="132" width={w} height="22" rx="6" fill={i % 2 ? "#0B1424" : r.renk} />
       ))}
       <g className="f-gel" style={ge(1.6)}>
         {Array.from({ length: 43 }, (_, i) => { const h = 4 + Math.abs(Math.sin(i * 1.3) * Math.cos(i * 0.4)) * 14; return <rect key={i} x={30 + i * 6.1} y={170 - h / 2} width="3" height={h.toFixed(1)} rx="1.5" fill="#1FA8E8" />; })}
@@ -483,7 +483,7 @@ const takvim = (yazi: string, pl: SimgeAdi[]): Sahne => ({
         const x = 54 + (g % 7) * 30.5 + 2.5, y = 48 + Math.floor(g / 7) * 32.5 + 3;
         return <g key={g} className="f-pat" style={orta(x + 11, y + 11, 0.3 + i * 0.2)}><Simge ad={pl[i % pl.length]} b={22} x={x} y={y} /></g>;
       })}
-      <Tik x={272} y={20} s={2.7} renk="#1E8040" />
+      <Tik x={272} y={20} s={2.7} renk="#1F63E6" />
     </>
   ),
 });
@@ -504,9 +504,9 @@ const magaza = (yazi: string): Sahne => ({
       <g className="f-pat" style={orta(200, 98, 1.5)}><Simge ad="sepet" b={52} x={174} y={72} /></g>
       <path className="f-ciz" style={ge(2.3)} pathLength="1" d="M230 98h20" stroke={r.renk} strokeWidth="3" strokeLinecap="round" />
       <g className="f-pat" style={orta(278, 98, 2.5)}>
-        <rect x="256" y="76" width="46" height="44" rx="6" fill="#D19F66" /><path d="M273 76h12v44h-12z" fill="#E6D5BE" />
+        <rect x="256" y="76" width="46" height="44" rx="6" fill="#1FA8E8" /><path d="M273 76h12v44h-12z" fill="#DDF1FC" />
       </g>
-      <Tik x={302} y={74} s={3} renk="#1E8040" />
+      <Tik x={302} y={74} s={3} renk="#1F63E6" />
     </>
   ),
 });
@@ -521,7 +521,7 @@ const uzak = (yazi: string): Sahne => ({
       <Resim x={42} y={56} w={104} h={58} {...r} />
       <Yazi x={42} y={128} b={10.5}>Keten gömlek</Yazi><rect x="42" y="134" width="66" height="17" rx="6" fill={r.renk} /><Yazi x={75} y={146} b={9} orta renk="#fff">Sepete ekle</Yazi>
       <g className="f-git" style={ge(0.9)}>
-        <Kisi x={190} y={104} b={2} renk="#E3AE4B" />
+        <Kisi x={190} y={104} b={2} renk="#1FA8E8" />
         <g className="f-gel" style={ge(0.3)}><Kart x={186} y={62} w={92} h={28} r={14} /><Yazi x={232} y={80} b={11} orta>Sonra bakarım</Yazi></g>
       </g>
     </>
@@ -547,7 +547,7 @@ const begeni = (yazi: string, pl: SimgeAdi): Sahne => ({
         <path d="M178 46a12 12 0 0 1 12-12h96a12 12 0 0 1 12 12v12H178z" fill="#8A8E98" />
         {Array.from({ length: 9 }, (_, i) => <rect key={i} x={188 + (i % 3) * 35} y={66 + Math.floor(i / 3) * 22} width="30" height="17" rx="5" fill={SOLUK} />)}
       </g>
-      <g className="f-pat" style={orta(238, 145, 2.6)}><Yazi x={238} y={149} orta renk="#A34F37">Randevu yok</Yazi></g>
+      <g className="f-pat" style={orta(238, 145, 2.6)}><Yazi x={238} y={149} orta renk="#45505F">Randevu yok</Yazi></g>
     </>
   ),
 });
@@ -571,7 +571,7 @@ const bilinmez = (yazi: string, olaylar: string[]): Sahne => ({
           );
         })}
         <circle cx="254" cy="98" r="40" fill="#fff" stroke="#8A8E98" strokeWidth="4" strokeDasharray="7 8" />
-        <g className="f-pat" style={orta(254, 98, 1.9)}><Yazi x={254} y={115} b={48} orta renk="#A34F37">?</Yazi></g>
+        <g className="f-pat" style={orta(254, 98, 1.9)}><Yazi x={254} y={115} b={48} orta renk="#45505F">?</Yazi></g>
       </>
     );
   },
@@ -584,7 +584,7 @@ const degis = (yazi: string, eski: string, yeniAd: string): Sahne => ({
       <g className="f-son" style={orta(100, 100, 1.1)}>
         <Kart x={46} y={28} w={108} h={140} />
         <Resim x={56} y={38} w={88} h={84} renk="#8A8E98" acik={SOLUK} />
-        <Yazi x={100} y={146} orta renk="#A34F37">{eski}</Yazi>
+        <Yazi x={100} y={146} orta renk="#45505F">{eski}</Yazi>
       </g>
       <path className="f-ciz" style={ge(1.5)} pathLength="1" d="M146 40C168 14 190 14 206 32" fill="none" stroke={r.renk} strokeWidth="4" strokeLinecap="round" />
       <g className="f-pat" style={orta(226, 100, 2)}>
@@ -592,7 +592,7 @@ const degis = (yazi: string, eski: string, yeniAd: string): Sahne => ({
         <Resim x={182} y={38} w={88} h={84} {...r} oynat />
         <Yazi x={226} y={146} orta>{yeniAd}</Yazi>
       </g>
-      <Tik x={280} y={30} s={2.8} renk="#1E8040" />
+      <Tik x={280} y={30} s={2.8} renk="#1F63E6" />
     </>
   ),
 });
@@ -622,7 +622,7 @@ const saatler = (yazi: string): Sahne => ({
         const gun = i > 2 && i < 9, h = gun ? 62 + (i % 3) * 12 : 16, x = 32 + i * 21.6;
         return <rect key={i} className="f-dol2" style={ge(0.3 + i * 0.14, { transformOrigin: `${x}px 146px` })} x={x} y={146 - h} width="15" height={h} rx="5" fill={gun ? renk : "#C9CED8"} />;
       })}
-      <g className="f-pat" style={orta(160, 42, 1.9)}><circle cx="160" cy="40" r="11" fill="#E3AE4B" /></g>
+      <g className="f-pat" style={orta(160, 42, 1.9)}><circle cx="160" cy="40" r="11" fill="#1FA8E8" /></g>
       <g className="f-pat" style={orta(54, 106, 2.3)}><path d="M58 96a11 11 0 1 0 9 16 9.500 9.500 0 0 1-9-16z" fill={LACIVERT} /></g>
       <Yazi x={54} y={166} b={11} orta>Gece</Yazi><Yazi x={160} y={166} b={11} orta>Mesai</Yazi><Yazi x={266} y={166} b={11} orta>Gece</Yazi>
     </>
@@ -641,7 +641,7 @@ const vitrin = (yazi: string, pl: SimgeAdi, dolu: boolean): Sahne => ({
         const x = 68 + (i % 3) * 62, y = 92 + Math.floor(i / 3) * 46;
         return <g key={i} className={dolu ? "f-pat" : "f-ele"} style={orta(x + 29, y + 20, 1 + i * 0.25)}><Resim x={x} y={y} w={58} h={42} renk={dolu ? r.renk : "#8A8E98"} acik={dolu ? r.acik : SOLUK} oynat={i === 1} /></g>;
       })}
-      {dolu ? <Tik x={262} y={16} s={2.8} renk="#1E8040" /> : (
+      {dolu ? <Tik x={262} y={16} s={2.8} renk="#1F63E6" /> : (
         <g className="f-pat" style={orta(160, 120, 2)}><rect x="84" y="102" width="152" height="34" rx="12" fill={LACIVERT} /><Yazi x={160} y={123} b={11.5} orta renk="#fff">Son paylaşım aylar önce</Yazi></g>
       )}
     </>
@@ -661,7 +661,7 @@ const yorum = (yazi: string): Sahne => ({
         <Kisi x={164} y={38} renk={renk} /><Yazi x={184} y={56} b={11}>Müşteriniz</Yazi>
         <Yazi x={156} y={98} b={10} kalin={500}>İlgili ve temizdi.</Yazi>
       </g>
-      {[0, 1, 2, 3, 4].map((i) => <path key={i} className="f-pat" style={orta(164 + i * 23, 74, 1.4 + i * 0.22)} transform={`translate(${153 + i * 23} 63)`} d="M11 0l3.300 7.200 7.700.9-5.700 5.300 1.500 7.700L11 17.300l-6.800 3.800 1.500-7.700L0 8.100l7.700-.9z" fill="#E3AE4B" />)}
+      {[0, 1, 2, 3, 4].map((i) => <path key={i} className="f-pat" style={orta(164 + i * 23, 74, 1.4 + i * 0.22)} transform={`translate(${153 + i * 23} 63)`} d="M11 0l3.300 7.200 7.700.9-5.700 5.300 1.500 7.700L11 17.300l-6.800 3.800 1.500-7.700L0 8.100l7.700-.9z" fill="#1FA8E8" />)}
       <g className="f-pat" style={orta(290, 130, 3)}><rect x="172" y="120" width="130" height="34" rx="12" fill={renk} /><Yazi x={237} y={141} b={11} orta renk="#fff">Teşekkür ederiz!</Yazi></g>
     </>
   ),
@@ -676,10 +676,10 @@ const yavas = (yazi: string): Sahne => ({
         <rect x="66" y="28" width="72" height="44" rx="6" fill={SOLUK} /><Cizgi x={66} y={82} w={60} renk={SOLUK} /><Cizgi x={66} y={94} w={44} renk={SOLUK} />
         <Yazi x={102} y={120} b={10.5} orta renk="#45505F">Açılıyor…</Yazi>
         <rect x="68" y="130" width="68" height="7" rx="3.5" fill={SOLUK} />
-        <rect className="f-dol" style={ge(0.2, { transformOrigin: "68px 133px", animationDuration: "2.4s" })} x="68" y="130" width="22" height="7" rx="3.5" fill="#C4674A" />
+        <rect className="f-dol" style={ge(0.2, { transformOrigin: "68px 133px", animationDuration: "2.4s" })} x="68" y="130" width="22" height="7" rx="3.5" fill="#8A8E98" />
       </Telefon>
       <g className="f-git" style={ge(1)}>
-        <Kisi x={192} y={110} b={2.1} renk="#E3AE4B" />
+        <Kisi x={192} y={110} b={2.1} renk="#1FA8E8" />
         <g className="f-pat" style={orta(226, 84, 0.6)}><Kart x={184} y={64} w={82} h={30} r={14} /><Yazi x={225} y={83} b={11.5} orta>Vazgeçtim</Yazi></g>
       </g>
     </>
@@ -695,11 +695,11 @@ const bosta = (yazi: string, siz: SimgeAdi, orada: SimgeAdi): Sahne => ({
         <Simge ad={siz} b={46} x={43} y={50} />
         <Yazi x={66} y={122} orta>Reklamınız</Yazi><Yazi x={66} y={138} b={9.5} kalin={500} renk="#45505F" orta>sadece burada</Yazi>
       </g>
-      <path className="f-ciz" style={ge(0.7)} pathLength="1" d="M122 98h46" stroke="#C4674A" strokeWidth="4" strokeLinecap="round" />
-      <g className="f-pat" style={orta(150, 98, 1.3)}><circle cx="150" cy="98" r="15" fill="#C4674A" /><path d="M144 92l12 12M156 92l-12 12" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" /></g>
+      <path className="f-ciz" style={ge(0.7)} pathLength="1" d="M122 98h46" stroke="#0B1424" strokeWidth="4" strokeLinecap="round" />
+      <g className="f-pat" style={orta(150, 98, 1.3)}><circle cx="150" cy="98" r="15" fill="#0B1424" /><path d="M144 92l12 12M156 92l-12 12" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" /></g>
       <circle cx="244" cy="98" r="70" fill={renk} opacity="0.12" />
       <g className="f-pat" style={orta(244, 56, 1.7)}><Simge ad={orada} b={46} x={221} y={33} /></g>
-      {Array.from({ length: 6 }, (_, i) => <g key={i} className="f-pat" style={orta(208 + (i % 3) * 36, 104, 2 + i * 0.2)}><Kisi x={208 + (i % 3) * 36} y={88 + Math.floor(i / 3) * 36} b={1.1} renk="#E3AE4B" /></g>)}
+      {Array.from({ length: 6 }, (_, i) => <g key={i} className="f-pat" style={orta(208 + (i % 3) * 36, 104, 2 + i * 0.2)}><Kisi x={208 + (i % 3) * 36} y={88 + Math.floor(i / 3) * 36} b={1.1} renk="#1FA8E8" /></g>)}
     </>
   ),
 });
@@ -718,7 +718,7 @@ const gecilir = (yazi: string): Sahne => ({
       </svg>
       <Parmak x={196} y={120} s={0.9} />
       <g className="f-gel" style={ge(0.3)}><Kart x={22} y={70} w={70} h={34} /><Yazi x={57} y={91} b={12} orta>1. saniye</Yazi></g>
-      <g className="f-pat" style={orta(262, 87, 2.3)}><Kart x={228} y={70} w={70} h={34} renk="#C4674A" /><Yazi x={263} y={91} b={12} orta renk="#fff">Geçti</Yazi></g>
+      <g className="f-pat" style={orta(262, 87, 2.3)}><Kart x={228} y={70} w={70} h={34} renk="#0B1424" /><Yazi x={263} y={91} b={12} orta renk="#fff">Geçti</Yazi></g>
     </>
   ),
 });
@@ -733,7 +733,7 @@ const kapak = (yazi: string, baslik: string): Sahne => ({
       <g className="f-pat" style={orta(226, 60, 1.5)}><circle cx="226" cy="60" r="17" fill="#fff" /><path d="M221 51l14 9-14 9z" fill={r.renk} /></g>
       <g className="f-gel" style={ge(2)}><Yazi x={64} y={148}>Lazer acıtır mı? Uzmanı anlatıyor</Yazi></g>
       <g className="f-gel" style={ge(2.3)}><Yazi x={64} y={166} b={10} kalin={500} renk="#45505F">isletmeniz · Bölümler · Randevu bağlantısı</Yazi></g>
-      <Tik x={264} y={18} s={2.9} renk="#1E8040" />
+      <Tik x={264} y={18} s={2.9} renk="#1F63E6" />
     </>
   ),
 });

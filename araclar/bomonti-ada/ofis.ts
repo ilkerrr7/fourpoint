@@ -138,7 +138,7 @@ export function ofisKur(sahne: Scene) {
     k.silindir(x, HY + 0.02, v, 0.05, 0.32, 0.44, R.gece, 10).kutu(x, HY + 0.46, v, 0.6, 0.1, 0.6, renk, 0.04).kutu(x - Math.sin(a) * 0.29, HY + 0.58, v - Math.cos(a) * 0.29, 0.1 + Math.abs(Math.cos(a)) * 0.48, 0.66, 0.1 + Math.abs(Math.sin(a)) * 0.48, renk, 0.04);
     oturak.push({ x, y: HY + 0.5, z: v, yon: a });
   };
-  const simgeler = simgeDokusu(), EKRAN = [R.gok, R.hardal, R.mavi, R.tugla];
+  const simgeler = simgeDokusu(), EKRAN = [R.gok, R.buz, R.mavi, R.gece];
   let ekranNo = 0;
   const ekran = (x: number, y: number, v: number) => ekranGovde(x, y, v, EKRAN[ekranNo++ % EKRAN.length]);
   const ekranGovde = (x: number, y: number, v: number, renk: string) => k.kutu(x, y, v + 0.14, 0.62, 0.03, 0.42, R.cizgi, 0).kutu(x, y + 0.02, v - 0.08, 0.62, 0.4, 0.03, R.lacivert, 0).kutu(x, y + 0.05, v - 0.06, 0.54, 0.33, 0.02, renk, 0);
@@ -155,7 +155,7 @@ export function ofisKur(sahne: Scene) {
   /* süreç panosu */
   k.kutu(-6.6, HY + 0.75, 2.3, 2.8, 1.9, 0.14, R.ahsap, 0.05).kutu(-6.6, HY + 0.87, 2.38, 2.55, 1.66, 0.06, R.krem, 0.02);
   for (const x of [-7.7, -5.5]) k.kutu(x, HY, 2.3, 0.12, 0.8, 0.5, R.ahsapKoyu, 0.02);
-  for (let i = 0; i < 6; i++) k.kutu(-7.45 + (i % 3) * 0.85, HY + 1.05 + Math.floor(i / 3) * 0.72, 2.43, 0.62, 0.52, 0.03, [R.gok, R.hardal, R.buz, R.tugla, R.buz, R.mavi][i], 0);
+  for (let i = 0; i < 6; i++) k.kutu(-7.45 + (i % 3) * 0.85, HY + 1.05 + Math.floor(i / 3) * 0.72, 2.43, 0.62, 0.52, 0.03, [R.gok, R.lacivert, R.buz, R.mavi, R.buz, R.gok][i], 0);
   /* cam oda: AR-GE */
   const CZ = 1.8, CX = 9;
   for (const x of [9, 11, 13, 15, 16.9]) k.kutu(x, HY, CZ, 0.09, 2.9, 0.09, R.lacivert, 0);

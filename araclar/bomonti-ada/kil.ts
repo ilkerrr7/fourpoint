@@ -17,6 +17,12 @@ export const R = {
   parke: "#E6D5BE", parkeKoyu: "#D8C2A5", yol: "#3B4A63", kaldirim: "#D5D9DF", ahsap: "#D19F66", ahsapKoyu: "#A97845",
 };
 
+/** Hizmeti anlatan hareketli parçalar (kürsüler, sağlık testi, konfeti) yalnız marka renkleriyle oynar; tuğla, hardal ve yeşil binada, ağaçta ve mobilyada kalır. */
+export const RM: typeof R = {
+  ...R, tugla: R.mavi, tuglaKoyu: "#123F9C", kiremit: R.mavi, hardal: "#7CC6F2", hardalKoyu: R.gok,
+  yaprak: "#2E4A7D", yaprakAcik: "#BFE4F8", yaprakKoyu: R.gece, ahsap: "#BCD6F2", ahsapKoyu: "#8FB4DD",
+};
+
 export const kirp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const yumusak = (x: number, a: number, b: number) => {
   const t = kirp((x - a) / (b - a));

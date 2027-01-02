@@ -7,7 +7,7 @@
   to   { transform: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-line { animation: hero-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .hero-line { animation: hero-rise 0.9s var(--ease-out-expo) both; }
   .hero-l2 { animation-delay: 60ms; }
   .hero-l3 { animation-delay: 120ms; }
 }

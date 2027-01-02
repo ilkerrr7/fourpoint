@@ -176,7 +176,7 @@ const Isaret = ({ acik }: { acik: boolean }) => (
 const Foto = ({ oynat }: { oynat?: boolean }) => (
   <svg className="app-foto" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <rect width="120" height="80" fill="var(--acik)" />
-    <circle cx="86" cy="24" r="9" fill="#e3ae4b" />
+    <circle cx="86" cy="24" r="9" fill="#1FA8E8" />
     <path d="M0 80V62l30-26 22 20 16-12 52 32v4z" fill="var(--hizmet)" />
     {oynat && <><circle cx="60" cy="40" r="14" fill="#fff" /><path d="M56 32.500l12 7.500-12 7.500z" fill="#0b1424" /></>}
   </svg>
