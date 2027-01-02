@@ -8,7 +8,7 @@ import { HizmetDetayi } from "./HizmetDetayi";
 import { HIZLI_ISLER, ISTASYONLAR, SERVICES, type StationId } from "@/lib/fpServices";
 import { HIZMET_RENGI, ustRenk, type SimgeAdi } from "../../../araclar/bomonti-ada/platform";
 import { Ikon, type IkonAdi } from "./Ikon";
-import { Simge } from "./Simge";
+import { BUZ, Simge } from "./Simge";
 import "./hud.css";
 
 type Oge = {
@@ -189,6 +189,7 @@ export function ServiceFlowHUD({ istasyon, ilk, sesli, gorulen, gor, bak, detayd
       {istasyon === "studio_ai" && <EngineSeridi />}
       <div className="hud" role="dialog" aria-labelledby={baslik} style={{ "--hizmet": ist.renk, "--ust": ustRenk(ist.renk) } as CSSProperties}>
         <div className="hud-bas">
+          <Simge ad={ist.simge[0]} b={40} renk="#1F63E6" />
           <h2 id={baslik}>{ist.title}</h2>
           <span className="hud-ilerleme" role="img" aria-label={`${ogeler.length} simgenin ${ogeler.filter((o) => gorulen.includes(o.id)).length} tanesi açıldı`}>
             {ogeler.map((o) => <i key={o.id} data-dolu={gorulen.includes(o.id) || undefined} />)}
@@ -213,11 +214,11 @@ export function ServiceFlowHUD({ istasyon, ilk, sesli, gorulen, gor, bak, detayd
                 aria-pressed={o.id === secili}
                 onClick={() => sec.current(o.id)}
               >
-                <span className="hud-ikon" style={{ "--renk": o.renk, "--ust": ustRenk(o.renk) } as CSSProperties}>
-                  <Simge ad={o.simge} b={60} renk={o.renk} />
+                <span className="hud-ikon">
+                  <Simge ad={o.simge} b={60} renk={o.id === secili ? "#1F63E6" : BUZ} />
                   {gorulen.includes(o.id) && <em><Ikon ad="tamam" b={12} /></em>}
                 </span>
-                <b className="tombul">{o.label}</b>
+                <b>{o.label}</b>
               </button>
             )),
           )}

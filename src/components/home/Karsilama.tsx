@@ -9,11 +9,11 @@ import { SOZ } from "@/lib/sozler";
 import { ADIMLAR } from "@/lib/surec";
 import { HIZMET_RENGI, type SimgeAdi } from "../../../araclar/bomonti-ada/platform";
 import { Ikon } from "./Ikon";
-import { Simge } from "./Simge";
+import { BUZ, Simge } from "./Simge";
 
 const Bolum = ({ simge, ad, children }: { simge: SimgeAdi; ad: string; children: React.ReactNode }) => (
   <details className="kars-bolum">
-    <summary><Simge ad={simge} b={38} /><strong>{ad}</strong><Ikon ad="asagi" b={18} /></summary>
+    <summary><Simge ad={simge} b={42} renk={BUZ} /><strong>{ad}</strong><Ikon ad="asagi" b={18} /></summary>
     {children}
   </details>
 );
@@ -25,7 +25,7 @@ export function Karsilama({ gorulen, ac, kapat }: { gorulen: string[]; ac: (hizm
   return (
     <div className="detay" role="dialog" aria-labelledby="karsilama">
       <div className="detay-bas">
-        <Simge ad="avlu" b={40} />
+        <Simge ad="avlu" b={40} renk="#1F63E6" />
         <h2 id="karsilama">Ofise hoş geldiniz</h2>
         <button type="button" className="hud-kapat" aria-label="Kapat" onClick={kapat}><Ikon ad="kapat" b={20} /></button>
       </div>
@@ -40,7 +40,7 @@ export function Karsilama({ gorulen, ac, kapat }: { gorulen: string[]; ac: (hizm
                 return (
                   <li key={h.id}>
                     <button type="button" className="kars-hizmet" onClick={() => ac(h.id)}>
-                      <Simge ad={r.simge[0]} b={42} renk={r.renk} />
+                      <Simge ad={r.simge[0]} b={42} renk={BUZ} />
                       <span><strong>{h.kisaAd ?? h.title}</strong>{h.kanca}</span>
                       <Ikon ad={gorulen.includes(h.id) ? "tamam" : "ileri"} b={18} />
                     </button>

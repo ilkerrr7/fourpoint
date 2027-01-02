@@ -14,7 +14,8 @@ Four Point Medya'nın 3D ofis deneyimini **"az yazı, net odak, oyunsu HUD"** pr
 - Her maddenin altında o işin yapıldığı uygulamanın örnek ekranı durur (`UygulamaEkrani.tsx`): gerçek menü adları, "Örnek" etiketi, sonuç rakamı yok. Maddeler arasında boşluk bırakılmaz.
 - Popup'ta yalnız sunumdaki erkek anlatıcı konuşur; kayıtlar `public/media/ada-ses/hizmet/<hizmet>-<adım>.mp3`, listesi `ada-ses.ts` içindeki `KAYITLI`.
 - Ofise ilk girişte `Karsilama.tsx` 16 hizmeti madde madde gösterir.
-- Telefonda uygulama gibi: oyuna girince sayfa kaymaz, tarayıcı izin verirse tam ekran açılır (`tam-ekran.ts`), karakter parmak koluyla da yürür (`Kol.tsx`), popup ekranın tamamını kaplar. Sunuma ve siteye çarpıyla ya da zaman çizgisinden geçilir.
+- Telefonda uygulama gibi: oyuna girince sayfa kaymaz, tarayıcı izin verirse tam ekran açılır (`tam-ekran.ts`), popup ekranın tamamını kaplar. Yürütme kolu yoktur; yere dokununca yürünür.
+- Oyunun arayüzü tek takımdır: sol üst durum (`OyunDurum.tsx`), sağ üst ses ve menü (`OyunMenu.tsx`; site bölümleri ve çıkış burada), ortada tek büyük "sıradaki adım" düğmesi, altta yalnız dört istasyon (`ZamanCizgisi.tsx`). Logolar aynı açık zeminde laciverttir; mavi yalnız "buradasınız" ve "şimdi bunu yapın" demektir. İstasyon ve hizmet adları simgenin altında yazar.
 - Simgeler yuvarlak, tek set ve tek renktir; her araç kendi logosuyla görünür.
 
 ## Ne Zaman Kullanılır

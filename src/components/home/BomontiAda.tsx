@@ -12,11 +12,12 @@ import { Ikon, type IkonAdi } from "./Ikon";
 import { Simge } from "./Simge";
 import { HIZMET_RENGI } from "../../../araclar/bomonti-ada/platform";
 import { MaskotSec } from "./MaskotSec";
-import { ZamanCizgisi, type Bolum } from "./ZamanCizgisi";
+import { ZamanCizgisi } from "./ZamanCizgisi";
+import { OyunMenu, type Bolum } from "./OyunMenu";
+import { OyunDurum } from "./OyunDurum";
 import { useSunum, type SunumSahnesi } from "./useSunum";
 import "./ada.css";
 import "./hero.css";
-import { Kol } from "./Kol";
 import { dokunmatikMi, tamEkranAc, tamEkranKapat } from "@/lib/tam-ekran";
 
 // oyundaki tombul yazılar; sayfanın geri kalanı Poppins. Fredoka olmaz: içinde ğ, ş, Ğ, İ, Ş yok
@@ -124,6 +125,9 @@ export function BomontiAda() {
   const [karsila, setKarsila] = useState(false);
   const karsilandi = useRef(false);
   const [detay, setDetay] = useState(false);
+  const [menu, setMenu] = useState(false);
+  /** İlk kez bir yere yürüyünce "dokunun" ipucu kalkar */
+  const [yurudu, setYurudu] = useState(false);
   const [ilk, setIlk] = useState<string>();
   /** Sayfa başına dönünce oyun sürer; sunum oynarken sürmez */
   const basaRef = useRef<() => void>(() => {});
@@ -151,6 +155,7 @@ export function BomontiAda() {
   const baslaRef = useRef<() => void>(() => {});
   const asagiRef = useRef<() => void>(() => {});
   const panelRef = useRef(false);
+  const menuRef = useRef(false);
 
   useEffect(() => {
     const k = kok.current;
@@ -233,6 +238,7 @@ export function BomontiAda() {
     document.documentElement.style.overflow = oyun && (panelRef.current || (!basta && dokunmatikMi())) ? "hidden" : "";
     return () => { document.documentElement.style.overflow = ""; };
   }, [panel, karsila, detay, oyun, basta]);
+  useEffect(() => { menuRef.current = menu; }, [menu]);
   useEffect(() => {
     ada.current?.basta(basta);
   }, [basta]);
@@ -253,6 +259,7 @@ export function BomontiAda() {
   /** Alt çubuk: istasyon hemen açılır, karakter arkada oraya yürür */
   const gec = useCallback((ad: StationId, hizmet?: string) => {
     karsilandi.current = true;
+    setYurudu(true);
     setKarsila(false);
     setIlk(hizmet);
     setPanel(ad);
@@ -261,6 +268,7 @@ export function BomontiAda() {
   const gor = useCallback((id: string) => setGorulen((l) => (l.includes(id) ? l : [...l, id])), []);
   const bak = useCallback((id: string) => ada.current?.bak(id), []);
   const cik = useCallback(() => {
+    setMenu(false);
     setPanel(null);
     setIlk(undefined);
     setKarsila(false);
@@ -270,6 +278,7 @@ export function BomontiAda() {
   }, []);
   useEffect(() => {
     kapatRef.current = () => {
+      if (menuRef.current) return setMenu(false);
       if (panelRef.current) return panelKapat();
       setBasta(true);
       ada.current?.git("avlu");
@@ -349,6 +358,7 @@ export function BomontiAda() {
       if (!YONLER[e.code] || e.metaKey || e.ctrlKey) return;
       e.preventDefault();
       basili.add(e.code);
+      setYurudu(true);
       yonla();
     };
     const birak = (e: KeyboardEvent) => {
@@ -417,11 +427,12 @@ export function BomontiAda() {
     else if (d && istasyonMu(d)) { setIlk(undefined); setKarsila(false); setPanel(d); }
   };
   const yer = iceride ? (panel ?? (istasyonMu(yakin) ? yakin : "meta")) : (panel ?? "avlu");
-  const tamam = ISTASYONLAR.filter((i) => istasyonOgeleri(i.id).every((id) => gorulen.includes(id))).map((i) => i.id);
+  const sirada = ISTASYONLAR.find((i) => !istasyonOgeleri(i.id).every((id) => gorulen.includes(id)));
   /** Zaman çizgisinden siteye: hizmetlerde, bulunulan istasyonun son açılan kartına iner */
   const bolum = (ad: Bolum) => {
     const l = yer === "avlu" || yer === "quick_action" ? [] : istasyonOgeleri(yer);
     const id = [...gorulen].reverse().find((g) => l.includes(g)) ?? l[0];
+    setMenu(false);
     inis.current = ad === "hizmetler" && id ? `hizmet-${id}` : ad;
     asagiRef.current();
   };
@@ -462,6 +473,21 @@ export function BomontiAda() {
   const sesCevir = () => {
     sesKapali.current = sesli;
     sunum.sesAyarla(!sesli);
+  };
+  /** Altta duran tek büyük düğme: her zaman sıradaki adım */
+  const is = burada && !iceride
+    ? { ad: burada.ad, metin: "", simge: burada.simge }
+    : !iceride
+      ? { ad: "", metin: "Ofise gir", simge: "kapi" as IkonAdi }
+      : sirada
+        ? { ad: "Sıradaki", metin: sirada.title, simge: null }
+        : { ad: "Hepsini gördünüz", metin: "Görüşelim", simge: "mesaj" as IkonAdi };
+  const isYap = () => {
+    setYurudu(true);
+    if (burada && !iceride) ada.current?.yap(burada.id);
+    else if (!iceride) ada.current?.git("ofis");
+    else if (sirada) gec(sirada.id);
+    else bolum("gorusme");
   };
   const isAdi = !burada ? "Ofise gir" : etki === burada.id || (burada.id === "m-giris" && isikli) ? burada.tekrar : burada.yap;
   const tuslar = (
@@ -516,11 +542,13 @@ export function BomontiAda() {
             if (dugme) efekt("dugme");
             // fareyle basılan düğmede odak kalmasın, Enter sıradakine bassın
             if (dugme instanceof HTMLButtonElement && e.detail > 0) dugme.blur();
-            if (dugme || (e.target as HTMLElement).closest(".hud,.cizgi,.kol,.sunum,.detay,.ada-baslik,.ada-kart")) {
+            if (dugme || (e.target as HTMLElement).closest(".hud,.cizgi,.oyun-durum,.oyun-ust,.sunum,.detay,.ada-baslik,.ada-kart")) {
               if (dugme && basta && !dugme.closest(".ada-baslik,.ada-gec")) basla();
               return;
             }
             if (!hazir || surukle.current > 8) return;
+            if (menu) return setMenu(false);
+            if (oyun && !basta) setYurudu(true);
             // nerede olursa olsun sahneye dokunmak oyuna sokar ve oraya yürütür
             basla();
             bas(e.clientX, e.clientY);
@@ -559,22 +587,8 @@ export function BomontiAda() {
             {hazir && tuslar}
             {hazir && <MaskotSec className="ada-maskot" />}
           </div>
-          <div className="ada-yazi">
+          {!oyun && <div className="ada-yazi">
             <div className="ada-kart" aria-live="polite">
-              {oyun ? (
-                burada ? (
-                  <strong className="ada-yer"><Ikon ad={burada.simge} b={22} />{burada.ad}</strong>
-                ) : iceride ? (
-                  <button type="button" aria-label={`Bütün hizmetler. ${SERVICES.length} hizmetin ${acilan} tanesi açıldı`} onClick={() => setKarsila(true)}>
-                    <strong className="ada-yer"><Ikon ad="yildiz" b={22} />{acilan}/{SERVICES.length}</strong>
-                  </button>
-                ) : (
-                  <>
-                    <MaskotSec />
-                    {tuslar}
-                  </>
-                )
-              ) : (
                 <div className="ada-duraklar">
                   {SUNUM.map((d, i) => (
                     <div key={d.ad} className="ada-durak" data-acik={sahne === i + 1 || undefined}>
@@ -595,8 +609,7 @@ export function BomontiAda() {
                     </div>
                   ))}
                 </div>
-              )}
-              {!oyun && sonSahne && (
+              {sonSahne && (
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Button variant="primary" size="sm" href="/iletisim">
                     Ofiste görüşelim
@@ -604,7 +617,7 @@ export function BomontiAda() {
                 </div>
               )}
             </div>
-          </div>
+          </div>}
           {hazir && !oyun && (
             <div className="sunum" role="group" aria-label="Sunum">
               <button type="button" className="sunum-oyun" onClick={basla}><Ikon ad="oyun" b={22} />Oyuna gir</button>
@@ -631,7 +644,21 @@ export function BomontiAda() {
           )}
           {oyun && (
             <>
-              <div className="oyun-ses">{sesDugmesi}</div>
+              {!basta && !panel && !karsila && <OyunDurum acilan={acilan} toplam={SERVICES.length} liste={() => { setMenu(false); setKarsila(true); }} />}
+              <div className="oyun-ust">
+                {sesDugmesi}
+                <button type="button" className="oyun-esc" aria-label={menu ? "Menüyü kapat" : "Menü"} aria-expanded={menu} aria-controls="oyun-menu" onClick={() => setMenu(!menu)}>
+                  <Ikon ad={menu ? "kapat" : "menu"} b={22} />
+                </button>
+                {menu && (
+                  <OyunMenu
+                    iceride={iceride}
+                    bolum={bolum}
+                    avlu={() => { setMenu(false); panelKapat(); ada.current?.git("avlu"); }}
+                    cik={() => { setMenu(false); panelKapat(); setBasta(true); ada.current?.git("avlu"); }}
+                  />
+                )}
+              </div>
               {ETIKETLER.map((e) => (
                 <button
                   key={e.id}
@@ -649,33 +676,22 @@ export function BomontiAda() {
                 </button>
               ))}
               <b ref={(o) => { etiketler.current.balon = o; }} className="tombul oyun-balon" aria-hidden="true" />
-              <button type="button" className="oyun-esc" onClick={() => kapatRef.current()} aria-label={panel ? "Paneli kapat" : "Başlığa dön"}>
-                <span className="ada-fare">Esc</span>
-                <svg className="ada-dok" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M4 4l12 12M16 4L4 16" />
-                </svg>
-              </button>
-              {!panel && !karsila && !iceride && !suruyor && (
+              {!basta && !panel && !karsila && !suruyor && (
                 <div className="oyun-dugmeler">
-                  <button type="button" className="oyun-git" aria-label={isAdi} onClick={() => (burada ? ada.current?.yap(burada.id) : ada.current?.git("ofis"))}>
-                    <Ikon ad={burada?.simge ?? "kapi"} b={32} />
-                    <b className="tombul" aria-hidden="true">{isAdi}</b>
+                  {!yurudu && (
+                    <p className="oyun-ipucu">
+                      <span className="ada-dok"><Ikon ad="dokun" b={20} />Yere dokunun, yürüsün</span>
+                      <span className="ada-fare"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd>ya da yere tıklayın</span>
+                    </p>
+                  )}
+                  <button type="button" className="oyun-git" onClick={isYap}>
+                    {is.simge ? <Ikon ad={is.simge} b={24} /> : sirada && <Simge ad={sirada.simge[0]} b={36} renk="#FFFFFF" />}
+                    <span>{is.ad && <small>{is.ad}</small>}{is.metin || isAdi}</span>
+                    <Ikon ad="ileri" b={20} />
                   </button>
                 </div>
               )}
-              {!basta && !panel && !karsila && <Kol yon={(x, y) => ada.current?.yonver(x, y)} />}
-              <ZamanCizgisi
-                yer={yer}
-                panel={panel}
-                tamam={tamam}
-                sirada={ISTASYONLAR.find((i) => !tamam.includes(i.id) && i.id !== yer)?.id}
-                git={(ad) => {
-                  if (ad !== "avlu") return gec(ad);
-                  setPanel(null);
-                  ada.current?.git("avlu");
-                }}
-                bolum={bolum}
-              />
+              {!basta && <ZamanCizgisi yer={panel ?? (iceride && istasyonMu(yakin) ? yakin : null)} gorulen={gorulen} sirada={sirada?.id} git={(ad) => { setMenu(false); gec(ad); }} />}
               {karsila && !panel && <Karsilama gorulen={gorulen} ac={hizmetAc} kapat={panelKapat} />}
               {panel && <ServiceFlowHUD key={panel} istasyon={panel} ilk={ilk} sesli={sesli} detayda={setDetay} gecIst={gec} gorulen={gorulen} gor={gor} bak={bak} kapat={panelKapat} />}
             </>

@@ -150,7 +150,7 @@ export function HizmetDetayi({ id, sesli, geri, kapat, sonraki }: {
     <div className="detay" role="dialog" aria-labelledby={baslik} style={{ "--hizmet": r.renk, "--acik": r.acik, "--ust": ustRenk(r.renk) } as CSSProperties}>
       <div className="detay-bas">
         <button type="button" className="hud-kapat" aria-label="Simgelere dön" onClick={geri}><Ikon ad="geri" b={20} /></button>
-        <Simge ad={r.simge[0]} b={40} renk={r.renk} />
+        <Simge ad={r.simge[0]} b={40} renk="#1F63E6" />
         <h2 id={baslik}>{h.kisaAd ?? h.title}</h2>
         <button type="button" className="hud-kapat" aria-label="Kapat" onClick={kapat}><Ikon ad="kapat" b={20} /></button>
       </div>
