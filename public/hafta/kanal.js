@@ -5,6 +5,7 @@ import { cozHam, WA } from "/rapor/veri.js";
 import { gorunur, onizle, sozlesmeKur } from "./sozlesme.js";
 import { aylikKur } from "./aylik.js";
 import { odemeGunuBolumu } from "./odeme-gunu.js";
+import { acilKur } from "./aciller.js";
 import { kayitKur, kayitlar } from "./kayit.js";
 import { sekmeKur } from "./sekme.js";
 import { kaydirKur, medyaHtml, takvimKur } from "./takvim.js";
@@ -188,6 +189,6 @@ export async function ac({ P, Y, kod, gonder: yolla, bugun }) {
   const saglik = P.saglik && saglikKur({ P, aralik, grafik: (e, g) => { let o; try { o = window.Grafik3B?.ciz(e, g); } catch (x) { console.error(x); } if (!o) e.innerHTML = `<ul>${g.s.map(([a, n]) => `<li>${ka(a)}: <b>${say(n)} ${ka(g.u)}</b></li>`).join("")}</ul>`; } });
   // Şifreli videolar sırayla çözülür, hazır olan hemen yerine girer.
   (async () => { for (const o of P.ornek.filter((x) => x.oz)) { const y = $(`[data-vn="${o.id}"]`); try { const b = await ozelAc(kod, o.oz); $(`[data-v="${o.id}"]`).src = b; y.textContent = `${o.sn} saniye, örnek`; V.forEach((v, i) => { if (v.oz === o.oz) { v.video = b; if (i === sec) videoSec(i); } }); } catch { y.textContent = "Video açılamadı, sayfayı yenileyin."; } } takvim.ciz(); })();
-  kayitListe = kayitKur({ bugun, veri: () => kayitlar({ P, Y, aralik, haftaAd, ekle }) });
+  acilKur({ P, Y }); kayitListe = kayitKur({ bugun, veri: () => kayitlar({ P, Y, aralik, haftaAd, ekle }) });
   sekmeKur({ sekmeler: [["Bu hafta", ["kapak", "hafta"]], ["Videolar", ["ornek", "post", "video", "cekim"]], ["Sorular", ["logo", "karar"]], ["Sağlık durumu", ["saglik"]], ["Rakipler", ["rakip", "kural"]], ["Aylık plan", ["takvim", "aylik", "sozlesme", "odemegunu"]], ["Rapor", ["satis"]], ["Kayıtlar", ["kayit"]]], az, acilinca: (id) => { document.body.dataset.sekme = id; $$("video").forEach((v) => v.pause()); if (id === "rakip") rakipCiz(); if (id === "saglik") saglik.ciz(); if (id === "logo") logoCiz(); if (id === "takvim") takvim.ciz(); } });
 }

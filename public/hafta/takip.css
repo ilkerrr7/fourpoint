@@ -110,3 +110,8 @@ body.takip:not([data-sekme=kapak]) .top:has(#c-g[hidden]){display:none}details h
 .aym{display:grid;gap:14px}.aym p{margin:0;display:flex;gap:14px;align-items:flex-start}.aym i{flex:none;width:34px;height:34px;border-radius:50%}.aym b{display:block}
 .sgp .g3-yatay button b{display:inline}
 .dhl h4:has(+.amc){margin-bottom:4px}.dhl .amc{margin:0 0 14px;font-size:17px;line-height:1.4;font-weight:500;color:var(--mavi)}
+/* Aciller panosu (aciller.js) */
+.rapor .kapak .acp{padding:28px 0 0;margin:0;background:none}.acu{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-bottom:14px}.rapor .acu h2{font-size:clamp(26px,2.6vw,34px);margin:0}.acu p{margin:0;color:var(--gri)}.acu a{color:var(--mavi)}
+.acp ul{display:grid;gap:10px;list-style:none;margin:0;padding:0}.acp li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:6px 20px;align-items:center;background:#fff;border-radius:24px;padding:18px 24px 18px 20px}.acp svg{width:56px;height:56px}.acp path,.acp circle{fill:#DCE3EC}.acp .d0{fill:var(--lacivert)}.acp .d1{fill:var(--gok)}.acp .d2{fill:var(--mavi)}
+.rapor .acp h3{font-size:19px;line-height:1.3;margin:0}.acp li p{margin:4px 0 0;max-width:68ch;font-size:16px;line-height:1.45;overflow-wrap:anywhere}.acp .acn{font-weight:500}.acp small{display:block;margin-top:6px;font-size:14px;color:var(--gri)}.acd{display:flex;align-items:center;gap:14px}.acd b{font-weight:600}.acp .on{background:var(--buz)}
+@media(max-width:760px){.acp li{grid-template-columns:44px minmax(0,1fr);gap:10px 14px;align-items:start;padding:16px 18px}.acp svg{width:44px;height:44px}.acd{grid-column:2;flex-wrap:wrap}}
