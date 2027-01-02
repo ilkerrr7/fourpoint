@@ -39,6 +39,19 @@ function ayrilma(v, h, n, K, F, T) {
   F(`${n}. ay başladıktan sonra ayrılmada cayma bedeli alınmaz, iade de yapılmaz.`);
 }
 
+/** Yapay zekâ ile ses (kişi, 2 Ocak 2027). Yalnız planda `ses: true` olan müşteride. Bir kişinin sesi ancak kendi ayrı onayıyla üretilir; `v.ses.onay` yalnız imzalayanın kendi sesi içindir. */
+export const SES_ONAY = "Sesim örnek alınarak yapay zekâ ile yeni ses üretilmesini ve bu sesin yalnızca bu işletmenin, yayından önce onaylanan içeriklerinde kullanılmasını onaylıyorum. Bu onay isteğe bağlıdır, dilediğim zaman geri alabilirim.";
+function sesMad(v, Mad, F) {
+  if (!v.ses) return; Mad("Yapay zekâ ile ses");
+  F("Ajans, videoların seslendirmesinde yapay zekâ ile üretilmiş ses kullanabilir. Gerçek bir kişinin sesi ancak o kişinin kendisinin verdiği, yazılı ve ayrı bir onayla örnek alınır. Müşteri, çalışanı veya başka biri adına bu onayı veremez.");
+  F("Onay isteğe bağlıdır. Verilmemesi bu Sözleşme’nin bedelini ve diğer hizmetleri değiştirmez.");
+  F("Onaylanan ses yalnızca Müşteri’nin kendi markasının içeriklerinde ve içerik yayından önce onaylandıktan sonra kullanılır. Başka bir müşteri ya da amaç için kullanılmaz. Bu sesle, kişinin gerçekte yaşamadığı bir deneyim veya söylemediği bir görüş ona aitmiş gibi aktarılmaz.");
+  F("Gerçek kişinin sesinden ayırt edilemeyen yapay ses kullanılan içerikte bu açıkça belirtilir.");
+  F("Ses kaydı başka bir şirketin ses aracına yüklenecekse kişiye önce bildirilir ve bunun için ayrıca onayı alınır.");
+  F("Kişi onayını dilediği zaman yazılı olarak geri alabilir. Ajans bu durumda yeni ses üretmeyi hemen durdurur, ses örneğini ve ondan üretilen ses modelini 3 iş günü içinde siler, kişi isterse yönettiği hesaplardaki içerikleri de yayından kaldırır. Sözleşme bitince ses örneği ve modeli 30 gün içinde silinir.");
+}
+const sesEk = (v, B) => { if (v.ses?.onay) B.push(["ek", "Ek 2. Ses onayı"], ["p", `Onay veren: ${v.musteri.yetkili}`], ["p", SES_ONAY], ["p", "Bu onay, imzalayanın yalnızca kendi sesi içindir ve Sözleşme’nin kabulünden ayrı olarak işaretlenmiştir."]); };
+
 const SABLON = {
   "2027-01"(v) {
     const B = [], h = hesap(v, v.ay), n = v.ay, A = v.ajans, M = v.musteri; let m = 0, f = 0;
@@ -102,6 +115,7 @@ const SABLON = {
     Mad("İçeriklerin hakları");
     F("Ajans, bedeli ödenen içerikleri çoğaltma, yayma, temsil, umuma iletme ve işleme haklarını, Müşteri’nin kendi işletmesi için süresiz ve yer sınırı olmadan kullanması için vermeyi taahhüt eder. Haklar, her dönemin teslim listesinin yazılı ve imzalı olarak verilmesiyle Müşteri’ye geçer.");
     F("Ajans yaptığı işi, Müşteri yazılı olarak itiraz etmedikçe referans gösterebilir. Kişilerin göründüğü içerikler için ayrıca o kişinin izni gerekir.");
+    sesMad(v, Mad, F);
     Mad("Erken sona erme");
     F(`Taraflardan her biri Sözleşme’yi her zaman yazılı bildirimle sona erdirebilir.${n > 1 ? "" : " Cayma bedeli yoktur."}`);
     if (n > 1) {
@@ -121,7 +135,7 @@ const SABLON = {
     B.push(["ek", "Ek 1. Ay ay yapılacak işler"]);
     v.aylar.forEach((a, i) => { B.push(["h", `${i + 1}. ay: ${a.ad}`]); L(a.is); if (a.ek?.length) { B.push(["p", "Bu aydan itibaren eklenen ve sözleşme sonuna kadar süren hizmetler:"]); L(a.ek); } B.push(["p", `Müşteri’den beklenen: ${a.siz}`]); if (a.not) B.push(["p", `Müşteri’nin notu: ${a.not}`]); });
     if (v.aylar.some((a) => a.not)) B.push(["p", "Müşteri’nin notları, Ajans’ın imzasıyla kabul edilmiş sayılır."]);
-    return B;
+    sesEk(v, B); return B;
   },
   // Bilgilendirme kanalı (reklamsız): kısa video hazırlama ve yayın. Sağlık çalışanının tanıtım kurallarına göre yazıldı. Fiyat girilmemişse (liste boş) tutarlar noktalı çıkar.
   "2027-01-kanal"(v) {
@@ -162,9 +176,10 @@ const SABLON = {
     F("Her taraf kendi kusuruyla verdiği doğrudan zararı karşılar. Ajans’ın hafif kusurundan doğan sorumluluğu paketin gerçek aylık ücretiyle sınırlıdır. Kast ve ağır kusurda, ayrıca kanunun sınırlamaya izin vermediği hâllerde bu sınır uygulanmaz.");
     Mad("Hesaplar ve içeriklerin hakları");
     F("Kanal ve sosyal medya hesapları Müşteri’nin e-postasıyla açılır ve Müşteri’ye aittir. Ajans şifre istemez, platformun yetkili erişimini kullanır.");
-    F("Müşteri’nin adı, yüzü ve sesi yalnızca bu hizmet için ve onaylanan videolarda kullanılır. Ajans bunlardan yapay zekâ ile yeni görüntü veya ses üretmez.");
+    F(`Müşteri’nin adı, yüzü ve sesi yalnızca bu hizmet için ve onaylanan videolarda kullanılır. ${v.ses ? "Ajans bunlardan yapay zekâ ile yeni görüntü üretmez. Sesi, yalnızca “Yapay zekâ ile ses” maddesindeki ayrı onay verilirse yapay zekâ ile üretilir." : "Ajans bunlardan yapay zekâ ile yeni görüntü veya ses üretmez."}`);
     F("Ajans, bedeli ödenen içerikleri çoğaltma, yayma, temsil, umuma iletme ve işleme haklarını, Müşteri’nin kendi kanalları için süresiz ve yer sınırı olmadan kullanması için vermeyi taahhüt eder. Haklar, her dönemin teslim listesinin yazılı ve imzalı olarak verilmesiyle Müşteri’ye geçer.");
     F("Ajans yaptığı işi ancak Müşteri’nin yazılı izniyle referans gösterebilir.");
+    sesMad(v, Mad, F);
     Mad("Gizlilik ve kişisel veriler");
     F("Taraflar birbirlerinin ticari bilgilerini gizli tutar. Bu yükümlülük Sözleşme bittikten sonra da sürer.");
     F("Müşteri, danışanlarının adını, sağlık bilgisini veya görüntüsünü Ajans’a göndermez. Yanlışlıkla gönderilirse Ajans öğrendiği anda siler ve Müşteri’ye haber verir.");
@@ -189,7 +204,7 @@ const SABLON = {
     B.push(["ek", "Ek 1. Ay ay yapılacak işler"]);
     v.aylar.forEach((a, i) => { B.push(["h", `${i + 1}. ay: ${a.ad}`]); L(a.is); if (a.ek?.length) { B.push(["p", "Bu aydan itibaren eklenen ve sözleşme sonuna kadar süren hizmetler:"]); L(a.ek); } B.push(["p", `Müşteri’den beklenen: ${a.siz}`]); if (a.not) B.push(["p", `Müşteri’nin notu: ${a.not}`]); });
     if (v.aylar.some((a) => a.not)) B.push(["p", "Müşteri’nin notları, Ajans’ın imzasıyla kabul edilmiş sayılır."]);
-    return B;
+    sesEk(v, B); return B;
   },
   // Tek seferlik iş (kurulum, site, randevu sistemi). v.is: { ad, teslim, sonuc, ek: [] }
   "2027-01-is"(v) {
