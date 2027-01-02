@@ -1,0 +1,7 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
+// 21 yarışmacının ve sunucunun portresi: node resim.js <playwright> <çıkış klasörü>
+const {chromium}=require(process.argv[2]),http=require('http'),fs=require('fs'),O=process.argv[3];
+(async()=>{const s=http.createServer((q,r)=>{r.setHeader('content-type',q.url==='/'?'text/html':'text/javascript');r.end(q.url==='/'?'<body></body>':fs.readFileSync(require('path').join(__dirname,'../../public/bilgi-testi/sahne.js')))}).listen(8124);
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>m.type()=='error'&&console.log(m.text()));await p.goto('http://localhost:8124/');fs.mkdirSync(O,{recursive:true});
+const L=await p.evaluate(async()=>{const {portre}=await import('/sahne.js'),R=[];for(let i=-1;i<21;i++){const c=document.createElement('canvas');c.width=c.height=560;portre(c,i);const k=document.createElement('canvas');k.width=k.height=280;const x=k.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,280,280);R.push(k.toDataURL('image/webp',.86));c.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext()}return R});
+L.forEach((u,i)=>fs.writeFileSync(O+'/'+(i?i-1:'sunucu')+'.webp',Buffer.from(u.split(',')[1],'base64')));await b.close();s.close()})()
