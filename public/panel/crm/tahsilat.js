@@ -113,6 +113,9 @@ const ODEME = [{ k: "ad", ad: "Ne için", genis: 1 }, { k: "tutar", ad: "Tutar (
 const odemeForm = (b, k) => kutuAc(b, ODEME, k, (x) => ({ is: "odeme", id: k.id ?? `e-${crypto.randomUUID().slice(0, 18)}`, firma: k.firma, ...x, alinan: x.alinan ?? 0, hatirlat: x.hatirlat === "1" }));
 const bul = (b) => S.odeme.find((o) => o.id === b.dataset.id);
 
+/** Paketler ekranı için: müşterinin elle yazılan sözleşme durumu ve iptal edilmemiş ödemeleri. Kayıtlar henüz gelmediyse null. */
+export const tahsilatOku = (f) => (S ? { sozlesme: mus(f).sozlesme, odeme: odemeler(f) } : null);
+
 export default {
   k: "tahsilat", ad: "Tahsilat",
   kur(k, f) { sifre = k; yenile = f; bak(); setInterval(bak, ARA); degisince(yakinda); },

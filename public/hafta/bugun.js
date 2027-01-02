@@ -38,9 +38,9 @@ export function bugunKur({ cevap, P, Y, G, bugun, gonder, deneme, icerik = [], i
 
   function ciz() {
     const B = C.filter((c) => c.t === bugun).sort((a, b) => (a.saat ?? "99").localeCompare(b.saat ?? "99")), S = C.filter((c) => c.t > bugun).sort((a, b) => `${a.t}${a.saat ?? ""}`.localeCompare(`${b.t}${b.saat ?? ""}`)), ilk = S[0], H = isler(bugun).filter((x) => x.id);
-    const L = Y.filter((y) => y.tur === "sozlesme" || y.tur === "ajans"), imza = L.findLast((k, i) => k.tur === "sozlesme" && !L.slice(i + 1).some((y) => y.olay === "iptal" && y.no === k.v.no)), acik = gorunur(P) && !P.ucretsiz;
+    const dis = P.sozlesme?.isaret, L = Y.filter((y) => y.tur === "sozlesme" || y.tur === "ajans"), imza = L.findLast((k, i) => k.tur === "sozlesme" && !L.slice(i + 1).some((y) => y.olay === "iptal" && y.no === k.v.no)) ?? (dis?.imza ? dis : undefined), acik = gorunur(P) && !P.ucretsiz;
     const bekler = bizim ? C.filter((c) => c.t >= bugun && c.t <= ekle(bugun, 14) && "os".includes(hal(c))).length : 0, acil = acikAcil(acilOku(P, Y)).filter((x) => x.durum === "onayda").length;
-    const git = [acil && [`${acil} acil isteğinize bakıp karar verin`, "#aciller"], butce && !butce.onayli && [`${butce.hafta} reklam bütçesini onaylayın`, "#butce"], bekler && [`${bekler} içerik için karar verin`, "#takvim"], acik && !imza && ["Sözleşmenizi okuyup imzalayın", "#sozlesme"], acik && imza && !seciliGun(Y) && ["Ödeme gününüzü seçin", "#odemegunu"]].filter(Boolean);
+    const git = [acil && [`${acil} acil isteğinize bakıp karar verin`, "#aciller"], butce && !butce.onayli && [`${butce.hafta} reklam bütçesini onaylayın`, "#butce"], bekler && [`${bekler} içerik için karar verin`, "#takvim"], acik && !imza && ["Sözleşmenizi okuyup imzalayın", "#sozlesme"], acik && imza && !dis?.odeme && !seciliGun(Y) && ["Ödeme gününüzü seçin", "#odemegunu"]].filter(Boolean);
     const is = [...H.filter((x) => x.kim !== "biz"), ...(G?.istek ?? []).map((x) => ({ ...x, ne: x.son ? `İstediğimiz gün: ${yaz(x.son, gunAy)}` : "" })).map((x) => (x.son >= bugun ? { ...x, ne: `Son gün ${yaz(x.son, gunAy)}.` } : x))], isAcik = is.filter((x) => !yapildi(x.id) && !cevap?.cevapli(x.id)).length, toplam = git.length + isAcik;
     const biz = H.filter((x) => x.kim === "biz"), K = kayit().filter((k) => k.kim === "biz" && k.g <= bugun).slice(0, 3), R = G?.reklam;
     // Günün tek cümlesi

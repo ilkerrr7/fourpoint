@@ -37,7 +37,7 @@ export async function ac({ P, Y, G, kod, gonder: yolla, bugun }) {
   // Listede madde madde istenenlerin altına cevap kutusu
   document.querySelectorAll("#sizden .dhl li").forEach((li) => { const ad = li.textContent.trim(); li.insertAdjacentHTML("beforeend", cevap.html(`sz-${ad.toLocaleLowerCase("tr").replace(/[^a-zçğıöşü0-9]+/g, "-").slice(0, 60)}`, ad)); });
   bg = bugunKur({ cevap, P, Y, G, bugun, gonder, deneme: onizle(), icerik: P.icerik ?? [], oy: (id) => Y.findLast((y) => y.tur === "butce" && y.oy?.[id])?.oy[id], kayit: kayitVeri, isler: () => (P.ucretsiz?.sure ? [{ id: "ucretsiz", kim: "biz", ad: "Hizmetimizin tamamı sizin için açık", ne: `${P.ucretsiz.sure} güne kadar ücretsiz. Gelen mesajlarınıza da biz bakarız.` }] : []), butce: U ? { hafta: P.ucretsiz.sure ? "Haftalık" : haftaYaz(P.ucretsiz), get onayli() { return Y.some((y) => y.tur === "butce" && y.hafta === P.ucretsiz.bas && y.tutar); } } : null });
-  sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik, T, az, bolum }); odemeGunuBolumu({ P, Y, gonder, bugun, bolum, deneme: onizle() || !S.acik });
+  sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik, T, az, bolum }); if (!(S.isaret?.odeme && S.tekAy)) odemeGunuBolumu({ P, Y, gonder, bugun, bolum, deneme: onizle() || !S.acik });
   medyaKur({ P, Y, kod, gonder, bolum, deneme: onizle() }); yardimKur({ P, bolum });
   ekNotKur({ Y, D, sakla, gonder, bolum, deneme: onizle(), sinif: "beyaz", sonra: AY ? ["#marka", "#haftalar", "#takvim"] : ["#odemegunu", "#sozlesme"] }); // aylık planı olmayan müşteride sözleşmenin altında durur
   if (U) ucretsizKur({ P, Y, gonder, deneme: onizle() || !S.acik });

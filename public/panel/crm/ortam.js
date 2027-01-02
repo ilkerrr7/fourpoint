@@ -13,7 +13,7 @@ export function musteriler() {
 }
 export function musteri(ad) {
   const m = O.D.musteri.find((x) => x.ad === ad) ?? {}, c = O.D.crm[ad] ?? {}, id = `m-${kisa(ad)}`, kart = liste("musteri", (k) => k.ad === ad)[0] ?? {};
-  return { ad, id: kart.id ?? id, paketli: Boolean(m.ad), kisa: kisa(ad), semt: m.semt ?? kart.semt ?? "", yonetici: kart.yonetici ?? m.yonetici, tel: kart.tel ?? c.tel ?? "", adres: kart.adres ?? c.adres ?? "", asama: kart.asama ?? "aktif", kart, link: c.link ?? [], logo: c.logo, zemin: c.zemin, marka: c.marka, saglik: c.saglik ?? [], v: O.V.get(ad) };
+  return { ad, id: kart.id ?? id, paketli: Boolean(m.ad), kisa: kisa(ad), semt: m.semt ?? kart.semt ?? "", yonetici: kart.yonetici ?? m.yonetici, tel: kart.tel ?? c.tel ?? "", adres: kart.adres ?? c.adres ?? "", asama: kart.asama ?? "aktif", kart, link: c.link ?? [], paket: c.paket, logo: c.logo, zemin: c.zemin, marka: c.marka, saglik: c.saglik ?? [], v: O.V.get(ad) };
 }
 export const musteriSec = () => musteriler().map((m) => [m.ad, m.ad]);
 export const ASAMA = [["aktif", "Aktif"], ["baslangic", "Yeni başladı"], ["risk", "Riskte"], ["durdu", "Durdu"]];
