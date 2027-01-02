@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { Fredoka } from "next/font/google";
+import { Baloo_2 } from "next/font/google";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge, Button } from "@/components/ui";
 import { hafifMi } from "@/lib/eski-tarayici";
@@ -17,8 +17,8 @@ import { useSunum, type SunumSahnesi } from "./useSunum";
 import "./ada.css";
 import "./hero.css";
 
-// oyundaki tombul yazılar; sayfanın geri kalanı Poppins
-const tombul = Fredoka({ subsets: ["latin", "latin-ext"], weight: ["600", "700"], variable: "--font-tombul", display: "swap", preload: false });
+// oyundaki tombul yazılar; sayfanın geri kalanı Poppins. Fredoka olmaz: içinde ğ, ş, Ğ, İ, Ş yok
+const tombul = Baloo_2({ subsets: ["latin", "latin-ext"], weight: ["700", "800"], variable: "--font-tombul", display: "swap", preload: false });
 
 const Karsilama = dynamic(() => import("./Karsilama").then((m) => m.Karsilama), { ssr: false });
 const ServiceFlowHUD = dynamic(() => import("./ServiceFlowHUD").then((m) => m.ServiceFlowHUD), { ssr: false });
