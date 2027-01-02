@@ -1,4 +1,4 @@
-// Müşteriye gönderilen link: sözleşme numarasından üretilen müşteri koduyla açılır, 7 gün sonra kapanır. CRM sayfayı uzun kodla açar, süresi yoktur.
+// Müşteriye gönderilen link: sözleşme numarasıyla açılır, 7 gün sonra kapanır. CRM sayfayı uzun kodla açar, süresi yoktur.
 // Kod ilk kopyalamada üretilir ve sonra değişmez; süre dolunca aynı link yeniden açılır. Sözleşme numarası yenilendiyse kod da yenilenir.
 import { ka, kopyala, zaman } from "../ortak.js";
 import { adres, kodUret } from "/hafta/baglanti.js";
@@ -49,7 +49,9 @@ async function sozNo(k) {
 async function kur(k, degis) {
   const no = await sozNo(k);
   if (!no) throw Object.assign(new Error("no"), { yazi: "Bu sayfada sözleşme numarası yok" });
-  if (degis && S.get(k).kod.startsWith(`${no.toUpperCase()}-`)) return sor([k], { is: "uzat", plan: await oz(k) });
+  // Aynı müşterinin iki sayfası aynı sözleşme numarasını taşıyabilir; link yalnız birini açar.
+  if ([...S].some(([x, y]) => x !== k && y.kod === no.toUpperCase())) throw Object.assign(new Error("dolu"), { yazi: "Bu numara diğer sayfada kullanılıyor" });
+  if (degis && S.get(k).kod === no.toUpperCase()) return sor([k], { is: "uzat", plan: await oz(k) });
   return sor([k], { is: "kur", plan: await oz(k), degis, ...(await kodUret(no, k)).satir });
 }
 const yap = async (b, is) => {
