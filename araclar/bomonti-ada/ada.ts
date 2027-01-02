@@ -39,7 +39,9 @@ type Ada = {
   /** Dönen: açılacak istasyon; açık istasyona basıldıysa "sonraki"; panel açıkken boş yere basıldıysa "kapat" */
   tikla: (x: number, y: number) => string;
   /** Panel açıkken sahne yana (telefonda yukarı) kayar, tuşlar karakteri oynatmaz */
-  panel: (acik: boolean) => void;
+  panel: (acik: boolean, genis?: boolean) => void;
+  /** Sitenin ilk ekranı: oyun başlamıştır ama başlık durur, ada bütün görünür */
+  basta: (acik: boolean) => void;
   /** İstasyonu ya da istasyondaki bir hizmeti öne alır: kamera yaklaşır, sürüklenince döner, dokununca zıplar; boş ad bırakır */
   bak: (id: string) => void;
   /** Öne alınan hizmeti çevirir (radyan) ya da zıplatır */
@@ -630,7 +632,7 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
   let iniyor = false, cikti = false, sonCikti = false, sonBin = false, yakinIst = "", sonYakin = "", parkAn = 0, ustunde1 = "";
   /* Kendi yürür: 0,4'lük ızgarada en kısa yol, sonra köşeleri düzeltilir */
   const A0 = -17.2, AD = 0.4, AN = 87;
-  let rota: [number, number][] = [], takildi = 0, deneme = 0, paneldeyiz = false, panelE = 0, durak = "", sonDurak = "-", etiketler: Record<string, HTMLElement | null> = {};
+  let rota: [number, number][] = [], takildi = 0, deneme = 0, paneldeyiz = false, panelE = 0, genisP = false, genisE = 0, basta1 = false, bastaE = 0, durak = "", sonDurak = "-", etiketler: Record<string, HTMLElement | null> = {};
   const duzMu = (a: [number, number], b: [number, number]) => {
     const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.12);
     for (let i = 0; i <= n; i++) {
@@ -965,7 +967,7 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
     const oran = en / boy || 1;
     const takip = sacik ? 1 : yumusak(p, 0.05, 0.15);
     const icYakin = oran < 1 ? 0.4 : 0.4, disYakin = oran < 1 ? 0.42 : 0.5;
-    const yakinH = iceride && sacik && secili.acik ? (secili.ist === "quick_action" ? (oran < 1 ? 3.4 / oran : 6.2) : oran < 1 ? 4.3 / oran : 7.4) / Math.max(22, 24.5 / oran) : iceride ? icYakin : 1 + (disYakin - 1) * takip;
+    const yakinH = iceride && sacik && secili.acik ? (genisP && oran < 1 ? 1.25 : 1) * (secili.ist === "quick_action" ? (oran < 1 ? 3.4 / oran : 6.2) : oran < 1 ? 4.3 / oran : 7.4) / Math.max(22, 24.5 / oran) : iceride ? icYakin : basta1 && sacik ? 1 : 1 + (disYakin - 1) * takip;
     yakinS = sacik && !gecisYon ? yakinS + (yakinH - yakinS) * (1 - Math.exp(-dt * 3)) : yakinH;
     const yarim = Math.max(22, 24.5 / oran) * yakinS;
     pm.size = ((1.7 * boy) / (2 * yarim)) * cizer.getPixelRatio();
@@ -973,13 +975,17 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
     kamera.left = -yarim * oran; kamera.right = yarim * oran; kamera.top = yarim; kamera.bottom = -yarim;
     // yazı geniş ekranda solda, telefonda altta: ada boş tarafa kayar
     panelE += ((paneldeyiz ? 1 : 0) - panelE) * (1 - Math.exp(-dt * 5));
-    if (sacik) kamera.setViewOffset(en, boy, 0, boy * (oran < 1 ? 0.15 : 0.19) * panelE, en, boy); // panel altta, istasyon üstte kalır
+    genisE += ((genisP && paneldeyiz ? 1 : 0) - genisE) * (1 - Math.exp(-dt * 5));
+    bastaE += ((basta1 && !iceride ? 1 : 0) - bastaE) * (1 - Math.exp(-dt * 4));
+    // panel altta, istasyon üstte kalır; geniş ekranda hizmet popup'ı sağda, istasyon solda
+    if (sacik) kamera.setViewOffset(en, boy, oran < 1 ? 0 : en * (0.24 * genisE - (oran > 1.15 ? 0.13 : 0) * bastaE),
+      boy * (oran < 1 ? 0.15 * panelE + 0.2 * genisE - 0.15 * bastaE : 0.19 * (panelE - genisE) - 0.03 * bastaE), en, boy);
     else if (ortada) kamera.clearViewOffset();
     else if (oran > 1.15) kamera.setViewOffset(en, boy, -en * 0.13, -boy * 0.03, en, boy);
     else kamera.setViewOffset(en, boy, 0, -boy * (0.15 - 0.09 * yumusak(p, 0.08, 0.2)), en, boy);
     if (sacik && iceride && secili.acik) bakan.lerp(ileri.set(secili.x, HY + 1.9, secili.z), 1 - Math.exp(-dt * 4));
     else if (iniyor) bakan.lerp(ileri.set(RB + 3.4, 0.6, RB + 3.4), 1 - Math.exp(-dt * 2));
-    else if (sacik) bakan.lerp(ileri.set(q.x, y + 1.4, q.z), 1 - Math.exp(-dt * 5));
+    else if (sacik) bakan.lerp(basta1 && !iceride ? ileri.set(0, 3.3, 0) : ileri.set(q.x, y + 1.4, q.z), 1 - Math.exp(-dt * 5));
     else bakan.set(q.x * takip, 3.3 + (y + 1.4 - 3.3) * takip, q.z * takip);
     yonKam.copy(YON).applyAxisAngle(DIK, sapma);
     kamera.position.copy(bakan).addScaledVector(yonKam, 90);
@@ -1008,11 +1014,11 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
         iz.set(x, yy, v).project(kamera);
         let sx = (iz.x * 0.5 + 0.5) * en, sy = (0.5 - iz.y * 0.5) * boy;
         const pay = e1.offsetWidth / 2 + 14, ust1 = dar ? 275 : 112, alt1 = boy - (dar ? 180 : 110);
-        const disarda = sx < pay || sx > en - pay || sy < ust1 || sy > alt1 || (!dar && sx < 420 && sy < 240); // sol üstte karakter kartı durur
+        const disarda = sx < pay || sx > en - pay || sy < ust1 || sy > alt1 || (!dar && sx < 420 && sy < 240) || (basta1 && !iceride && (dar ? sy < boy * 0.56 : sx < 600)); // sol üstte karakter kartı durur
         // gizli etiket de sahnenin içinde kalır, yoksa telefonda sahne yana kayar
         sx = kirp(sx, pay, en - pay); sy = kirp(sy, ust1, alt1);
         e1.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(-50%,-100%)`;
-        const acikE = goster && !iniyor && !paneldeyiz && !gecisYon && (!disarda || hep);
+        const acikE = (goster && (!basta1 || ad !== "ofis" || !disarda)) && !iniyor && !paneldeyiz && !gecisYon && (!disarda || hep);
         e1.dataset.acik = acikE ? "1" : "";
         // Enter, karakterin dibindeki düğmeye basar; ofisten çıkarmaz
         const u = Math.hypot(x - q.x, v - q.z);
@@ -1022,7 +1028,7 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
       for (const m of MEKAN) koy(m.ad, ...m.t, !iceride && !oturan && durak !== m.ad && (!dar || Math.hypot(m.t[0] - q.x, m.t[2] - q.z) < 10), false);
       koy("kedi", kp.x, kp.y + 1.4, kp.z, !iceride && !dost && !oturan && Math.hypot(kp.x - q.x, kp.z - q.z) < 6, false);
       koy("ofis", KX, 5.6, ON, !iceride, true);
-      koy("bin", scooter.position.x, 2.3, scooter.position.z, !iceride && !biniyor, false);
+      koy("bin", scooter.position.x, 2.3, scooter.position.z, !basta1 && !iceride && !biniyor, false);
       koy("in", q.x, y + 3.2, q.z, biniyor && !rota.length, true);
       koy("otur", yakinOturak?.x ?? 0, (yakinOturak?.y ?? 0) + 0.9, yakinOturak?.z ?? 0, !!yakinOturak && !durak, false);
       koy("asagi", RB + 1.6, 1.2, RB + 1.6, biniyor, false);
@@ -1072,6 +1078,7 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
     oyna(x) {
       if (x === sacik) return;
       sacik = x;
+      bastaE = x && basta1 ? 1 : 0;
       yonX = yonY = 0;
       rota = [];
       if (iniyor) { biniyor = false; scooter.position.set(6.4, 0.02, 13.4); scooter.rotation.y = Math.PI / 2; }
@@ -1175,8 +1182,9 @@ export function adaSahnesi(tuval: HTMLCanvasElement, hareketsiz: boolean, bildir
       icYer.set(mx + (o.x - mx) * 0.24 + 0.16, yy, mz + (o.z - mz) * 0.24 - 0.16);
       if (ad === "m-kilimanjaro") { ikram[1].position.set(mx + (o.x - mx) * 0.3 - 0.2, yy, mz + (o.z - mz) * 0.3 + 0.2); ikram[1].visible = true; }
     },
-    panel(x) {
-      paneldeyiz = x;
+    basta(x) { basta1 = x; },
+    panel(x, genis = false) {
+      paneldeyiz = x; genisP = genis;
       yonX = yonY = 0;
     },
     bak(id) {

@@ -21,8 +21,8 @@
     .ada[data-oyun] .ada-sahne { height: 100dvh; }
   }
 }
-/* Oynarken sahne ekrana sabitlenir: odak ya da iOS sayfayı kaydırsa da yerinden oynamaz */
-.ada[data-oyun] .ada-sahne { position: fixed; left: 0; right: 0; top: 0; touch-action: none; }
+/* Popup açıkken sahne ekrana sabitlenir: odak ya da iOS sayfayı kaydırsa da yerinden oynamaz */
+.ada[data-panel] .ada-sahne, .ada-sahne[data-kalkiyor] { position: fixed; left: 0; right: 0; top: 0; }
 .ada-gece { position: absolute; inset: 0; background: linear-gradient(#0b1424, #1b2a44); opacity: var(--aksam); }
 .ada-tuval { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s; }
 .ada[data-hazir] .ada-tuval { opacity: 1; }
@@ -48,15 +48,17 @@
 /* Oynarken ekran oyunundur */
 [data-oyunda] #site-header, [data-oyunda] #cookie-banner { opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
 .ada[data-sahne]:not([data-sahne="0"]) .ada-baslik,
-.ada[data-oyun] .ada-baslik { opacity: 0; visibility: hidden; transform: translateY(-12px); }
+.ada[data-oyun]:not([data-basta]) .ada-baslik { opacity: 0; visibility: hidden; transform: translateY(-12px); }
 
 /* Kart başlığın yerine gelir; altta çerez kutusu durabildiği için yukarıda. */
 .ada-yazi { position: absolute; left: 16px; right: 16px; top: 80px; opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0.35s; }
 .ada[data-sahne]:not([data-sahne="0"]) .ada-yazi,
 .ada[data-oyun] .ada-yazi { opacity: 1; visibility: visible; }
+.ada[data-basta] .ada-yazi { opacity: 0 !important; visibility: hidden !important; }
 .ada-kart { position: relative; max-width: 400px; border-radius: 24px; background: #fff; color: #0b1424; padding: 18px 20px; }
 .ada-duraklar { display: grid; }
 .ada-durak { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity 0.3s, transform 0.3s, visibility 0.3s; }
+.ada-durak:not([data-acik]) { position: absolute; }
 .ada-durak[data-acik] { opacity: 1; visibility: visible; transform: none; }
 .ada-kart strong { display: block; font-size: 20px; line-height: 1.25; font-weight: 600; }
 .ada-kart strong + span { display: block; margin-top: 6px; font-size: 15px; line-height: 1.5; color: #45505f; }
@@ -66,7 +68,7 @@
 
 .ada-gec { position: absolute; right: 20px; bottom: 124px; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
 .ada-gec:focus, .ada[data-sahne]:not([data-sahne="0"]) .ada-gec { opacity: 1; visibility: visible; }
-.ada[data-oyun] .ada-gec { display: none; }
+.ada[data-oyun]:not([data-basta]) .ada-gec { display: none; }
 .ada-ac { display: none; }
 
 @media (min-width: 768px) {
@@ -183,6 +185,20 @@
 .ada-yer svg { margin-right: 10px; color: #1f63e6; }
 .ada-simgeler { display: flex; margin-bottom: 12px; }
 .ada-simgeler i { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: 8px; border-radius: 14px; background: #ddf1fc; color: #1f63e6; }
+/* Sunumda istasyonun hizmetleri madde madde; basınca oyunda o hizmet açılır */
+.ada-hizmetler { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin-top: 12px; }
+.ada-hizmetler button { display: flex; align-items: center; width: 100%; min-height: 40px; font-size: 14px; font-weight: 600; text-align: left; }
+.ada-hizmetler svg { flex: none; margin-right: 8px; }
+.ada-hizmetler button:hover { color: #1f63e6; }
+.sunum-oyun { --taban: #123f9c; display: flex; align-items: center; width: max-content; height: 46px; margin: 0 auto 16px; padding: 0 22px; border-radius: 23px; background: #1f63e6; color: #fff; font-size: 16px; font-weight: 600; box-shadow: 0 5px 0 var(--taban), 0 9px 16px rgba(11, 20, 36, 0.24); transition: translate 0.12s, box-shadow 0.12s; }
+.sunum-oyun:active { translate: 0 4px; box-shadow: 0 1px 0 var(--taban); }
+.sunum-oyun svg { margin-right: 9px; }
+/* Sitenin ilk ekranı: başlık durur, oyun altında hazırdır */
+.ada[data-basta] .oyun-esc, .ada[data-basta] .oyun-ses { display: none; }
+.ada[data-basta] .cizgi, .ada[data-basta] .oyun-dugmeler { display: none; }
+.ada-baslik .ada-tuslar { margin-top: 14px; }
+@media (max-width: 767px) { .ada-gec { bottom: 196px; } .ada-baslik .ada-tuslar { display: none; } }
+@media (min-width: 768px) and (max-width: 1279px) { .ada-soz { max-width: 300px; } }
 .ada-tuslar { display: flex; align-items: center; margin-top: 12px; color: #45505f; }
 .ada-tuslar kbd { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-right: 5px; border-radius: 9px; border: 2px solid #dcd6ca; border-bottom-width: 4px; font: inherit; font-size: 14px; font-weight: 600; }
 .ada[data-oyun] .ada-kart { display: inline-block; }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { efekt } from "@/lib/ada-ses";
 import { EVENTS, clock } from "@/lib/engine-akis";
+import { HizmetDetayi } from "./HizmetDetayi";
 import { HIZLI_ISLER, ISTASYONLAR, SERVICES, type StationId } from "@/lib/fpServices";
 import { HIZMET_RENGI, ustRenk, type SimgeAdi } from "../../../araclar/bomonti-ada/platform";
 import { Ikon, type IkonAdi } from "./Ikon";
@@ -25,7 +26,6 @@ const ogeleri = (ist: StationId): Oge[] =>
     : SERVICES.filter((s) => s.station === ist).map((s) => ({
         id: s.id, label: s.label, simge: HIZMET_RENGI[s.id].simge[0], renk: HIZMET_RENGI[s.id].renk,
         badges: s.badges.map((metin) => ({ metin })),
-        cta: { metin: "Detay", href: `/hizmetler#${s.id}` },
       }));
 
 /** Şeridin bir turu, saniye */
@@ -33,13 +33,20 @@ const TUR = 26;
 
 /**
  * Ofisteki istasyonun paneli: ikonlar kendi kendine akar; üstüne gelince,
- * dokununca, odaklanınca ya da biri seçilince yumuşakça durur. Seçilen hizmet
- * kürsüde belirir, altında üç rozet ve tek düğme çıkar. Cümle yoktur.
+ * dokununca ya da odaklanınca yumuşakça durur. Seçilen hizmet kürsüde belirir,
+ * popup'ı açılır (HizmetDetayi). Hızlı Test'te popup yerine rozetler çıkar.
  * Ok tuşları ikon ikon gezdirir, Enter açar (BomontiAda.tsx), Esc kapatır.
  * Yazı: lib/fpServices.ts.
  */
-export function ServiceFlowHUD({ istasyon, gorulen, gor, bak, kapat }: {
+export function ServiceFlowHUD({ istasyon, ilk, sesli, gorulen, gor, bak, detayda, gecIst, kapat }: {
   istasyon: StationId;
+  /** Doğrudan açılacak hizmet */
+  ilk?: string;
+  sesli: boolean;
+  /** Hizmet popup'ı açıldı ya da kapandı: kamera yer açar */
+  detayda: (acik: boolean) => void;
+  /** İstasyonun son hizmetinden sonra sıradaki istasyona geçirir */
+  gecIst: (ad: StationId) => void;
   /** Açılmış hizmetler: simgelerinde onay durur */
   gorulen: string[];
   gor: (id: string) => void;
@@ -84,6 +91,13 @@ export function ServiceFlowHUD({ istasyon, gorulen, gor, bak, kapat }: {
       efekt("kart");
     };
   });
+
+  const detay = istasyon !== "quick_action" && !!oge;
+  useEffect(() => { detayda(detay); }, [detay, detayda]);
+  useEffect(() => () => detayda(false), [detayda]);
+  useEffect(() => {
+    if (ilk) sec.current(ilk);
+  }, [ilk]);
 
   // akış: kaydırma çubuğunun kendisi ilerler, böylece parmakla sürüklemek de çalışır
   useEffect(() => {
@@ -133,7 +147,7 @@ export function ServiceFlowHUD({ istasyon, gorulen, gor, bak, kapat }: {
       window.removeEventListener("pointerup", birak);
       window.removeEventListener("pointercancel", birak);
     };
-  }, [istasyon]);
+  }, [istasyon, detay]);
 
   // ok tuşları: önceki, sonraki
   useEffect(() => {
@@ -154,6 +168,20 @@ export function ServiceFlowHUD({ istasyon, gorulen, gor, bak, kapat }: {
       window.removeEventListener("hud-sonraki", sonraki);
     };
   }, [istasyon]);
+
+  if (detay) {
+    const i = ogeler.findIndex((o) => o.id === secili), y = ogeler[i + 1], n = ISTASYONLAR[ISTASYONLAR.indexOf(ist) + 1];
+    return (
+      <HizmetDetayi
+        key={secili}
+        id={secili}
+        sesli={sesli}
+        geri={() => { setSecili(""); bak(istasyon); }}
+        kapat={kapat}
+        sonraki={y ? { ad: y.label, git: () => sec.current(y.id) } : { ad: n.title, git: () => gecIst(n.id) }}
+      />
+    );
+  }
 
   const baslik = `hud-${istasyon}`;
   return (

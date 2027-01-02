@@ -33,6 +33,38 @@ export function soyle(ad: string): Promise<boolean> {
 }
 export function sus() {
   calar?.pause();
+  if (anlatim) {
+    anlatim = null;
+    speechSynthesis.cancel();
+    kis(false);
+  }
+}
+
+let anlatim: SpeechSynthesisUtterance | null = null;
+/**
+ * Hizmet adımlarının cümlesini cihazın Türkçe sesi okur; kayıt yoktur. Cihazda
+ * Türkçe ses yoksa sessiz geçer (false).
+ */
+export function konus(metin: string): Promise<boolean> {
+  if (!acik || !("speechSynthesis" in window)) return Promise.resolve(false);
+  sus();
+  const sesler = speechSynthesis.getVoices().filter((s) => /^tr/i.test(s.lang));
+  if (!sesler.length) return Promise.resolve(false);
+  const u = new SpeechSynthesisUtterance(metin);
+  // aynı cihazda doğal sesler önce gelir
+  u.voice = sesler.find((s) => /natural|premium|enhanced|geliştirilmiş|google/i.test(s.name)) ?? sesler[0];
+  u.lang = "tr-TR";
+  anlatim = u;
+  kis(true);
+  return new Promise((bitti) => {
+    const son = (tam: boolean) => {
+      if (anlatim === u) { anlatim = null; kis(false); }
+      bitti(tam);
+    };
+    u.onend = () => son(true);
+    u.onerror = () => son(false);
+    speechSynthesis.speak(u);
+  });
 }
 
 /* ---- müzik, ortam, efekt ---- */
@@ -139,6 +171,7 @@ export function sesAc() {
   bekliyor = false;
   durumla();
   EFEKT.forEach(yukle);
+  if ("speechSynthesis" in window) speechSynthesis.getVoices(); // liste ilk istekte dolmaya başlar
   if (!calar) {
     // mekânlar sonradan, dokunuşsuz konuşur: oynatıcının izni şimdi alınır
     calar = new Audio(`${KOK}sessiz.mp3`);
