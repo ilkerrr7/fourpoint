@@ -1,5 +1,5 @@
 /* 3D ofisin paneli (ServiceFlowHUD.tsx): altta duran cam şerit */
-.hud { position: fixed; z-index: 3; left: 0; right: 0; bottom: 0; max-height: 50vh; padding: 14px 0 92px; border-radius: 28px 28px 0 0; background: rgba(255, 255, 255, 0.9); color: #0b1424; animation: hud-gel 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+.hud { position: fixed; z-index: 3; left: 0; right: 0; bottom: 0; max-height: 50vh; padding: 14px 0 88px; border-radius: 28px 28px 0 0; background: rgba(255, 255, 255, 0.9); color: #0b1424; animation: hud-gel 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
 @supports ((backdrop-filter: blur(14px)) or (-webkit-backdrop-filter: blur(14px))) {
   .hud { background: rgba(255, 255, 255, 0.78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 }
@@ -9,23 +9,25 @@
 .hud-ilerleme { display: flex; flex: 1; margin-left: 14px; }
 .hud-ilerleme i { width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: rgba(11, 20, 36, 0.18); transition: background-color 0.3s; }
 .hud-ilerleme i[data-dolu] { background: var(--hizmet); }
-.hud-kapat { display: flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: #0b1424; }
-.hud-kapat:hover { background: rgba(11, 20, 36, 0.08); }
+.hud-kapat { display: flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px; margin: 2px 6px 4px 0; border-radius: 14px; background: #fff; color: #0b1424; }
 .hud-serit { display: flex; padding: 12px 0 8px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; touch-action: pan-x; }
 .hud-serit::-webkit-scrollbar { display: none; }
 .hud-oge { flex: none; width: 104px; color: #0b1424; font-size: 14px; line-height: 1.3; font-weight: 600; text-align: center; white-space: nowrap; }
-.hud-ikon { position: relative; display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; margin: 4px auto 10px; border-radius: 18px; background: var(--renk); color: #fff; transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s; }
+.hud .hud-ikon { position: relative; display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; margin: 4px auto 10px; border-radius: 18px; background: var(--renk); color: var(--ust); box-shadow: 0 5px 0 color-mix(in srgb, var(--renk) 65%, #000); transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s, translate 0.12s; }
+.hud-oge:active .hud-ikon { translate: 0 4px; }
 .hud-ikon > svg { display: block; }
-.hud-oge:hover .hud-ikon, .hud-oge:focus-visible .hud-ikon, .hud-oge[aria-pressed="true"] .hud-ikon { transform: scale(1.16); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--renk); }
+.hud .hud-oge:hover .hud-ikon, .hud .hud-oge:focus-visible .hud-ikon, .hud .hud-oge[aria-pressed="true"] .hud-ikon { transform: scale(1.16); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--renk); }
 .hud-oge:focus-visible { outline: none; }
-.hud-ikon em { position: absolute; right: -5px; top: -5px; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: #1e8a5a; color: #fff; box-shadow: 0 0 0 2px #fff; }
+/* ad, yalnız üstüne gelinen ya da seçilen simgede */
+.hud-oge > .tombul { position: static; display: block; margin-top: -2px; font-size: 18px; letter-spacing: 0.035em; -webkit-text-stroke-width: 0.24em; text-shadow: none; transform: scale(0.5); }
+.hud-oge:is(:hover, :focus-visible, [aria-pressed="true"]) > .tombul { opacity: 1; transform: none; }
+.hud-ikon em { position: absolute; right: -5px; top: -5px; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: #1f63e6; color: #fff; box-shadow: 0 0 0 2px #fff; }
 .hud-detay { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; padding: 4px 14px 6px; }
 .hud-detay ul { display: flex; flex-wrap: wrap; justify-content: center; }
-.hud-detay li { display: flex; align-items: center; min-height: 36px; margin: 3px; padding: 0 14px; border-radius: 18px; background: #fff; font-size: 14px; font-weight: 600; white-space: nowrap; animation: hud-rozet 0.35s backwards cubic-bezier(0.34, 1.56, 0.64, 1); }
+.hud-detay li { display: flex; align-items: center; min-height: 36px; margin: 3px; padding: 0 12px; border-radius: 18px; background: rgba(11, 20, 36, 0.07); font-size: 14px; font-weight: 600; white-space: nowrap; animation: hud-rozet 0.35s backwards cubic-bezier(0.34, 1.56, 0.64, 1); }
 .hud-detay li svg { margin: 0 6px 0 -3px; color: var(--hizmet); }
 @keyframes hud-rozet { from { transform: scale(0.6); opacity: 0; } }
-.hud-cta { display: flex; align-items: center; min-height: 44px; margin: 3px 6px; padding: 0 24px; border-radius: 22px; background: var(--hizmet); color: #fff; font-size: 15px; font-weight: 600; }
-.hud-cta:hover { background: #0b1424; }
+.hud .hud-cta { display: flex; align-items: center; min-height: 44px; margin: 3px 8px 8px; padding: 0 24px; border-radius: 16px; --taban: color-mix(in srgb, var(--hizmet) 65%, #000); background: var(--hizmet); color: var(--ust); font-size: 15px; font-weight: 600; }
 .hud-engine { position: fixed; z-index: 3; left: 16px; top: 20px; display: flex; align-items: center; max-width: calc(100% - 96px); height: 40px; padding: 0 8px 0 14px; border-radius: 20px; background: #0b1424; color: #fff; font-size: 13px; white-space: nowrap; }
 .hud-engine b { font-weight: 600; }
 .hud-engine span { margin: 0 10px; color: #bcd6f2; animation: hud-rozet 0.3s; }

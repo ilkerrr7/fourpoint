@@ -79,7 +79,7 @@ export function ofisKur(sahne: Scene) {
   /* ---- koridor: taş zemin, tuğla kemerler, kırmızı ışık, afişler ---- */
   k.kutu((X0 + X1) / 2, -0.9, (Z1 + Z2) / 2, X1 - X0, 0.92, Z2 - Z1, "#6B6E78", 0.08);
   const r = T.r;
-  for (let i = 0; i < 90; i++) k.kutu(-6.5 + Math.round(r() * 30) * 0.77, 0, 7.5 + Math.round(r() * 12) * 0.28, 0.72, 0.035, 0.24, ["#7A7D88", "#5F626C", "#70737D"][i % 3], 0);
+  for (let i = 0; i < 28; i++) k.kutu(-6.5 + Math.round(r() * 30) * 0.77, 0, 7.5 + Math.round(r() * 12) * 0.28, 0.72, 0.035, 0.24, "#73767F", 0);
   k.kutu((X0 + X1) / 2, -0.9, (Z0 + Z1) / 2, X1 - X0, HY + 0.9, Z1 - Z0, "#8A8E98", 0.06);
   for (const x of [-4.4, 0.4, 9.4, 13.4]) {
     k.kutu(x, 0.02, Z1, 1.5, 1.25, 0.1, x === 0.4 ? "#3A1420" : R.gece, 0).ekle(new CylinderGeometry(0.75, 0.75, 0.1, 24, 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).scale(1, 0.8, 1).translate(x, 1.26, Z1), x === 0.4 ? "#3A1420" : R.gece);
@@ -158,7 +158,6 @@ export function ofisKur(sahne: Scene) {
   for (let i = 0; i < 6; i++) k.kutu(-7.45 + (i % 3) * 0.85, HY + 1.05 + Math.floor(i / 3) * 0.72, 2.43, 0.62, 0.52, 0.03, [R.gok, R.hardal, R.buz, R.tugla, R.buz, R.mavi][i], 0);
   /* cam oda: AR-GE */
   const CZ = 1.8, CX = 9;
-  k.kutu(13, HY + 0.03, 4.4, 7.9, 0.03, 5.1, "#4F5566", 0);
   for (const x of [9, 11, 13, 15, 16.9]) k.kutu(x, HY, CZ, 0.09, 2.9, 0.09, R.lacivert, 0);
   k.kutu(13, HY + 2.9, CZ, 8, 0.1, 0.1, R.lacivert, 0).kutu(13, HY, CZ, 8, 0.12, 0.1, R.lacivert, 0);
   for (const v of [3, 5.2, 6.9]) k.kutu(CX, HY, v, 0.09, 2.9, 0.09, R.lacivert, 0);
@@ -168,8 +167,8 @@ export function ofisKur(sahne: Scene) {
   sandalye(13.1, 2.75, 0, R.hardal); sandalye(14.5, 2.75, 0, R.hardal);
   for (const d of [0, 1]) k.ekle(new TorusGeometry(0.34 - d * 0.1, 0.1, 8, 24).translate(15.4 + d * 0.62, HY + 2.2 - d * 0.42, CZ + 0.14), d ? R.gok : R.hardal);
   k.saksi(16.2, HY, 6, 1.3).saksi(-16.2, HY, -11.7, 1.4).saksi(7.6, HY, 6, 1.2).saksi(-16, HY, 5.4, 1.2);
-  /* bölüm halıları */
-  for (const [x, w, c] of [[-11.5, 10.4, "#35507F"], [-1.5, 7.4, "#8A6A3A"], [10, 13, "#85503F"]] as [number, number, string][]) k.kutu(x, HY + 0.045, -4, w, 0.03, 9.9, c, 0);
+  /* zemin tek renktir; yalnız Meta alanı mavidir */
+  k.kutu(-11.5, HY + 0.045, -4, 10.4, 0.03, 9.9, "#2A5CC4", 0);
   /* camlı korkuluk: koridora bakan kenar */
   for (let x = -13.1; x < 17.2; x += 2.5) k.kutu(x, HY, Z1 - 0.06, 0.07, 1.25, 0.07, R.lacivert, 0);
   k.kutu(1.9, HY + 1.22, Z1 - 0.06, 30.1, 0.07, 0.1, R.lacivert, 0);
