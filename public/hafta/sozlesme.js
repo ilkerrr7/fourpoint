@@ -81,7 +81,7 @@ export function sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik
     if ((U || imzali()) && !d.dv && DV.length) d.dv = DV[0].ay; yay = S.is ? null : yaylar($("#szy")); if (!yay) $("#szy").hidden = true; pad = imzaAlani($("#pad"));
     if (EKS.length) ek = ekstraKur(kok.querySelector(".eks"), { L: EKS, secili: (k) => d.eks[k], degis: (k) => { d.eks[k] = !d.eks[k]; yenile(); }, sahne, parlak, isik, T, az }); $("#szsil").onclick = () => pad.sil(); $("#szm").ontoggle = metin; yenile();
   }
-  const metin = () => { if ($("#szm")?.open) $("#szb").innerHTML = belge(v()); };
+  const metin = () => { if ($("#szm")?.open) $("#szb").innerHTML = belge(v(), { kod: P.musteriKodu }); };
   function yenile() {
     const h = say(); sakla(); ek?.ciz();
     kok.querySelectorAll("[data-ay]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.ay === ayS()));
@@ -117,7 +117,7 @@ export function sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik
     <div class="szd"><button type="button" data-yzd>Sözleşmeyi yazdırın ya da PDF kaydedin</button></div><details data-met><summary>İmzalanan sözleşme</summary><div></div></details></div>`; };
     kok.innerHTML = `${L.map(kart1).join("")}${DV.length ? `<section class="uzt"><h3>${son.v.paket ? "Yolumuz uzasın mı?" : "Birlikte devam edelim mi?"}</h3><p>Uzun soluklu çalıştığımız müşterilerimize teşekkür olarak fiyatı düşürüyoruz. İstediğiniz zaman karar verebilirsiniz.</p><div class="szs">${sureler()}</div></section>` : ""}<p class="not">Bir şeyi değiştirmek isterseniz <a href="${wa(`${P.ad}, ${son.v.no} numaralı sözleşmede bir değişiklik istiyoruz.`)}" target="_blank" rel="noopener">bize yazın</a>.</p>${dahil()}`;
     kok.querySelectorAll(".szl").forEach((e) => {
-      const k = L[+e.dataset.n], B = () => belge(k.v, { musteri: k, ajans: k.ajans }, k.ozet), c = e.querySelector("[data-ibk]"), m = e.querySelector("[data-met]"); e.querySelector("[data-yzd]").onclick = () => yazdir(B()); m.ontoggle = () => { if (m.open) m.lastElementChild.innerHTML = B(); };
+      const k = L[+e.dataset.n], B = () => belge(k.v, { musteri: k, ajans: k.ajans, kod: P.musteriKodu }, k.ozet), c = e.querySelector("[data-ibk]"), m = e.querySelector("[data-met]"); e.querySelector("[data-yzd]").onclick = () => yazdir(B()); m.ontoggle = () => { if (m.open) m.lastElementChild.innerHTML = B(); };
       if (c) c.onclick = async () => { try { await navigator.clipboard.writeText(k.v.ajans.iban.replaceAll(" ", "")); c.textContent = "Kopyalandı"; } catch { getSelection().selectAllChildren(e.querySelectorAll(".ode dd")[1]); c.textContent = "Seçildi, kopyalayın"; } };
     });
   }

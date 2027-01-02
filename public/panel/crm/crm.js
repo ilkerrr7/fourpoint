@@ -20,7 +20,7 @@ import analiz from "./analiz.js";
 import takvim from "./takvim.js";
 import gunluk from "./gunluk.js";
 import { YER_ALAN } from "./yer.js";
-import yanit from "./yanit.js";
+import yanit, { yanitKur } from "./yanit.js";
 import talep from "./talep.js";
 import tahsilat from "./tahsilat.js";
 import yapilacak, { yapilacakCiz } from "./yapilacak.js";
@@ -105,6 +105,7 @@ export async function crmKur({ anahtar: k, D, isler, tazele: t }) {
   anahtar = k; tazele = t; O.D = D; O.isler = isler;
   await depo.depoKur(k, D.kayit);
   talep.kur(k);
+  yanitKur(k, () => { if (!document.activeElement?.matches("#crm input,#crm textarea,#crm select")) ciz(); });
   tahsilat.kur(k, () => { if (!document.activeElement?.matches("#crm input,#crm textarea,#crm select")) ciz(); tazele(); });
   depo.degisince(() => { ciz(); tazele(); });
   addEventListener("hashchange", ciz);

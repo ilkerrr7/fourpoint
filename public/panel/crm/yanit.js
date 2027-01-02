@@ -6,6 +6,7 @@ import { al, liste, yaz } from "./depo.js";
 import { formAc } from "./form.js";
 import { O, bugun, musteri, musteriler } from "./ortam.js";
 import { coz, sifrele } from "/rapor/veri.js";
+import { linkDurum, linkEylem, linkIste, linkKur, linkKodu } from "./baglanti.js";
 import { ODEME, belge, hesap, imzaAlani, kur, metinOzet, yazdir } from "/hafta/sozlesme-metin.js";
 
 const LINK = /\/hafta\?k=([a-z0-9]{16,40})/, ARA = 60_000;
@@ -34,6 +35,7 @@ const kisaca = (y) => y.x.tur === "odemegunu" ? `Ayın ${Number(y.x.gun)}. gün�
 let sonBakis = 0, sorun = false;
 async function bak() {
   if (!O.D) return;
+  linkIste(musteriler().flatMap((m) => sayfalari(m).map(([, k]) => k)));
   // Kullanıcı yazarken ekran yenilenmesin.
   if (document.activeElement?.matches("#crm input,#crm textarea")) return;
   const K = new Map(musteriler().flatMap((m) => sayfalari(m).map(([, k]) => [k, m.ad])));
@@ -96,25 +98,29 @@ const RAPOR = [
   { k: "yaptik", ad: "Ne yaptık?", tip: "uzun" }, { k: "gorduk", ad: "Ne gördük?", tip: "uzun" }, { k: "sirada", ad: "Önümüzdeki hafta", tip: "uzun" }, { k: "sizden", ad: "Müşteriden beklediğimiz", tip: "uzun" },
 ];
 
+export const yanitKur = linkKur;
+
 export default {
   k: "yanit", ad: "Müşteri cevapları",
   say: (m) => yeni(m.ad).length,
   ciz(m) {
     const kod = kodu(m);
     if (!kod) return `<div class="bosluk"><p>${ka(m.ad)} için dolduracağı bir haftalık plan sayfası henüz yok. Sayfa hazırlanıp bağlantılara eklenince cevapları burada görünür.</p></div>`;
-    const C = cevaplar(m.ad), A = C.filter((y) => y.x.tur !== "is"), isler = new Map(), R = raporlar(m.ad), sayfa = (k) => `https://fourpointmedya.com/hafta?k=${k}`, link = sayfa(kod), tek = (x) => (x.tur === "sozlesme" ? `s${x.v.no}` : x.tur), ilk = (x) => A.find((y) => tek(y.x) === tek(x));
+    const C = cevaplar(m.ad), A = C.filter((y) => y.x.tur !== "is"), isler = new Map(), R = raporlar(m.ad), sayfa = (k) => `https://fourpointmedya.com/hafta?k=${k}`, tek = (x) => (x.tur === "sozlesme" ? `s${x.v.no}` : x.tur), ilk = (x) => A.find((y) => tek(y.x) === tek(x));
     for (const y of C) if (y.x.tur === "is" && !isler.has(y.x.id)) isler.set(y.x.id, y);
     const yapilan = [...isler.values()].filter((y) => y.x.yapildi);
-    return `<div class="dugmeler yust"><button type="button" class="ana" data-is="kopya" data-metin="${ka(link)}">Müşteri linkini kopyala</button><a class="dug" href="${link}" target="_blank" rel="noopener">Sayfayı aç</a>${sayfalari(m).slice(1).map(([ad, k]) => `<button type="button" data-is="kopya" data-metin="${ka(sayfa(k))}">${ka(ad)} linkini kopyala</button>`).join("")}${yeni(m.ad).length ? `<button type="button" data-is="yanit-gor" data-m="${ka(m.ad)}">Hepsini gördüm</button>` : ""}${"Notification" in window && Notification.permission === "default" ? `<button type="button" data-is="yanit-izin">Bilgisayara bildirim gelsin</button>` : ""}<span class="sol">${sorun ? `<span class="kirmizi">Cevaplara ulaşılamadı, bir dakikaya yeniden bakılacak.</span>` : sonBakis ? "Panel açıkken dakikada bir bakılır." : "Cevaplara bakılıyor."}</span></div>
+    return `<div class="dugmeler yust">${yeni(m.ad).length ? `<button type="button" data-is="yanit-gor" data-m="${ka(m.ad)}">Hepsini gördüm</button>` : ""}${"Notification" in window && Notification.permission === "default" ? `<button type="button" data-is="yanit-izin">Bilgisayara bildirim gelsin</button>` : ""}<span class="sol">${sorun ? `<span class="kirmizi">Cevaplara ulaşılamadı, bir dakikaya yeniden bakılacak.</span>` : sonBakis ? "Panel açıkken dakikada bir bakılır." : "Cevaplara bakılıyor."}</span></div>
+    ${linkDurum(sayfalari(m), sayfa)}
     <div class="ikilik"><section><h3>Gelen cevaplar</h3>${A.length ? `<ul class="ylis">${A.map((y) => kart(m, y, y === ilk(y.x))).join("")}</ul>` : `<p class="bos">Müşteri henüz cevap vermedi. Linki gönderdikten sonra seçtiği bütçe ve notu burada olur.</p>`}
     ${yapilan.length ? `<h3>Tamamladığı işler</h3><ul class="duz2">${yapilan.map((y) => `<li><span>${ka(y.x.ad)}</span><small>${goreli(y.zaman)}</small></li>`).join("")}</ul>` : ""}</section>
     <section><div class="bas"><h3>Müşteriye rapor</h3><button type="button" data-is="rapor-yeni" data-m="${ka(m.ad)}">Rapor yaz</button></div>${R.length ? `<ul class="ylis">${R.map((r) => `<li><div class="bas"><h3>${ka(r.baslik)}</h3><small>${r.gitti ? `Sayfasında, ${zaman(r.gitti)}` : r.onceki ? "Değişti, müşteride önceki hali var" : "Taslak, müşteri görmüyor"}</small></div><p>${ka(raporSayi(r).map(([a, d]) => `${a} ${d}`).join(", "))}</p><div class="dugmeler">${r.gitti ? "" : `<button type="button" class="ana" data-is="rapor-koy" data-id="${r.id}">Müşterinin sayfasına koy</button>`}<button type="button" data-is="kopya" data-metin="${ka(raporYazi(m, r))}">Metni kopyala</button><button type="button" data-is="rapor-duzenle" data-id="${r.id}">Düzenle</button></div></li>`).join("")}</ul>` : `<p class="bos">Reklam sayıları hazır gelir, sen ne yapıldığını yazarsın. Sayfasına koymadan müşteri görmez.</p>`}
     <div class="bas"><h3>Müşterinin kayıtları</h3><button type="button" data-is="kayit-yeni" data-m="${ka(m.ad)}">Yaptığımız işi yaz</button></div>${kayitlari(m.ad).length ? `<ul class="duz2">${kayitlari(m.ad).slice(0, 12).map((k) => `<li><span>${ka(k.ad)}</span><small>${zaman(k.zaman)}</small></li>`).join("")}</ul>` : `<p class="bos">Yazdığın iş, müşterinin sayfasındaki Kayıtlar sekmesine tarih ve saatiyle düşer. Cevaplar, imza ve ödeme kendiliğinden yazılır.</p>`}</section></div>`;
   },
   eylem: {
+    ...linkEylem,
     "yanit-gor": (b) => { const L = yeni(b.dataset.m); L.forEach((y, i) => yaz({ ...y, goruldu: true }, i < L.length - 1)); },
     "soz-oku": async (b) => {
-      const y = al(b.dataset.id), d = document.querySelector("#kutu"), saglam = (await metinOzet(y.x.v)) === y.x.ozet, B = belge(y.x.v, { musteri: { imza: y.x.imza, zaman: y.zaman }, ajans: y.ajans?.imza }, y.x.ozet);
+      const y = al(b.dataset.id), d = document.querySelector("#kutu"), saglam = (await metinOzet(y.x.v)) === y.x.ozet, B = belge(y.x.v, { musteri: { imza: y.x.imza, zaman: y.zaman }, ajans: y.ajans?.imza, kod: linkKodu(y.kod) }, y.x.ozet);
       d.innerHTML = `<div style="background:#fff;padding:20px">${saglam ? "" : `<p class="kirmizi">Metin, müşterinin imzaladığı özetle uyuşmuyor. Kullanmadan önce kontrol edin.</p>`}<div class="dugmeler"><button type="button" class="ana" data-y>Yazdır ya da PDF kaydet</button><button type="button" data-k>Kapat</button></div>${B}</div>`;
       d.querySelector("[data-y]").onclick = () => { d.close(); yazdir(B); }; d.querySelector("[data-k]").onclick = () => d.close(); d.showModal();
     },

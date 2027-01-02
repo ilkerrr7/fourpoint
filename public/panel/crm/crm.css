@@ -93,3 +93,4 @@
 .kisiler{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px 32px}.kisiler .bas{min-height:40px;margin-bottom:4px!important}.kisiler .bas .dug,.kisiler .bas button:not(.metin){min-height:34px;padding:4px 12px;font-size:13px}.kisiler .yap{align-items:flex-start}#gunun .yap select{min-height:32px;padding:3px 6px;font-size:13px;max-width:92px;flex:none}
 .ppay{margin-top:18px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.ppay b{font-weight:600;margin-right:4px}
 @media(max-width:680px){.hizli{flex-wrap:wrap}.hizli input[name=ad]{flex:1 0 100%}.hizli select{flex:1}#gunun>.bas .dugmeler{width:100%}#gunun>.bas select{flex:1}.kisiler{grid-template-columns:1fr}}
+.linkler{margin-bottom:34px}
