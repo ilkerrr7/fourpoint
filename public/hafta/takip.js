@@ -5,6 +5,7 @@ import { WA } from "/rapor/veri.js";
 import { gorunur, onizle, sozlesmeKur } from "./sozlesme.js";
 import { aylikKur } from "./aylik.js";
 import { odemeGunuBolumu } from "./odeme-gunu.js";
+import { reklamKur } from "./reklam.js";
 import { ekNotKur } from "./eknot.js";
 import { acilKur } from "./aciller.js";
 import { kayitKur, kayitlar } from "./kayit.js";
@@ -82,9 +83,9 @@ export async function ac({ P, Y, G, kod, gonder: yolla, bugun }) {
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-oy] button"); if (!b) return;
     const k = b.parentNode, id = k.dataset.oy, y = D.oy[id]?.o === b.dataset.o ? "" : b.dataset.o; D.oy[id] = { ...D.oy[id], o: y };
-    $$("button", k).forEach((x) => x.setAttribute("aria-pressed", x.dataset.o === y)); const n = k.nextElementSibling; n.hidden = y !== "Değişsin"; if (!n.hidden) n.focus(); sakla();
+    $$(`[data-oy="${id}"]`).forEach((o) => { $$("button", o).forEach((x) => x.setAttribute("aria-pressed", x.dataset.o === y)); o.nextElementSibling.hidden = y !== "Değişsin"; }); const n = k.nextElementSibling; if (!n.hidden) n.focus(); sakla();
   });
-  document.addEventListener("input", (e) => { const id = e.target.dataset?.not; if (id) { D.oy[id] = { ...D.oy[id], n: e.target.value }; sakla(); } });
+  document.addEventListener("input", (e) => { const id = e.target.dataset?.not; if (id) { D.oy[id] = { ...D.oy[id], n: e.target.value }; $$(`[data-not="${id}"]`).forEach((x) => { if (x !== e.target) x.value = e.target.value; }); sakla(); } });
 
   /* ---------- gün gün ---------- */
   const yapildi = (id) => Y.findLast((y) => y.tur === "is" && y.id === id)?.yapildi;
@@ -181,9 +182,10 @@ export async function ac({ P, Y, G, kod, gonder: yolla, bugun }) {
   }, T && new T.OrthographicCamera(-5, 5, 4.4, -0.4, 0.1, 60));
   if (!sut) $("#sut").hidden = $("#sa").hidden = true;
   function butceYaz(id, n) { const k = kalem(h).find((x) => x.id === id), y = Math.max(0, Math.min(TAVAN, Math.round(n / 100) * 100)); D.butce[h] = { ...D.butce[h], [id]: Math.abs(y - k.oneri) < 60 ? k.oneri : y }; delete D.onay[h]; butceGuncelle(); sakla(); }
+  const reklam = reklamKur({ P, G, kod, oyHtml }), RK = Object.fromEntries(K.map((k) => [k.id, k])); reklam.bagla($("#br"), K);
   function butceKur() {
     const L = kalem(h); $("#sa").style.gridTemplateColumns = `repeat(${L.length},minmax(0,1fr))`; $("#sa").innerHTML = L.map((k) => `<span>${ka(k.kisa)}</span>`).join("");
-    $("#br").innerHTML = L.map((k) => `<div class="br"><label for="b-${k.id}">${ka(k.ad)}${k.son ? `<small>Günde ${tl(k.gunluk)}, sabit. ${yaz(k.son, { day: "numeric", month: "long" })} günü biter</small>` : ""}</label><input type="range" id="b-${k.id}" data-b="${k.id}" min="0" max="${TAVAN}" step="1"><output for="b-${k.id}"></output><span></span></div>`).join(""); butceGuncelle();
+    $("#br").innerHTML = L.map((k) => `<div class="brk" data-rk="${k.id}"><div class="br"><label for="b-${k.id}">${ka(k.ad)}${k.son ? `<small>Günde ${tl(k.gunluk)}, sabit. ${yaz(k.son, { day: "numeric", month: "long" })} günü biter</small>` : ""}</label><input type="range" id="b-${k.id}" data-b="${k.id}" min="0" max="${TAVAN}" step="1"><output for="b-${k.id}"></output><span></span></div>${RK[k.id] ? reklam.satir(RK[k.id]) : ""}</div>`).join(""); reklam.ciz(K); butceGuncelle();
   }
   function butceGuncelle() {
     const L = kalem(h); for (const k of L) { const i = $(`#b-${k.id}`), r = i.parentNode; i.value = k.tl; i.setAttribute("aria-valuetext", tl(k.tl)); $("output", r).textContent = tl(k.tl); r.lastChild.textContent = !k.tl ? "bu hafta kapalı" : k.kisi ? `yaklaşık ${say(k.tl / k.kisi)} kişi` : "ilk hafta ölçeriz"; }
