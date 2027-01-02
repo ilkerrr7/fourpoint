@@ -1,7 +1,7 @@
 // Plan sayfasının sözleşme bölümü: süre seçimi, ay ay iş onayı, sözleşme, ekranda imza, ödeme. Yalnız planda `sozlesme` varsa açılır.
 // `acik: false` iken bölüm yalnız linke &onizle=1 eklenince görünür ve hiçbir şey göndermez.
 import { WA } from "/rapor/veri.js";
-import { ODEME, SURUM, belge, hesap, imzaAlani, kur, metinOzet, odemeler, taksit, yazdir } from "./sozlesme-metin.js";
+import { ODEME, SES_ONAY, SURUM, belge, hesap, imzaAlani, kur, metinOzet, odemeler, taksit, yazdir } from "./sozlesme-metin.js";
 import { dahilHtml } from "./rapor.js";
 import { ekstraHtml, ekstraKur } from "./ekstra.js";
 const ka = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -39,7 +39,7 @@ export function sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik
   const ogun = () => Y.findLast((y) => y.tur === "odemegunu")?.gun;
   /** Satış garantisi (yalnız planında yazan müşteride): ilk ay `S.garanti`, devamda müşteri ekstra olarak eklediyse. */
   const gar = () => (!d.dv ? S.garanti : eksL().some((x) => x.garanti) ? S.garanti : null);
-  const v = () => ({ sablon: S.sablon ?? SURUM, no: d.dv ? `${S.no}-D${d.dv}` : S.no, gun: bugun, hizli: true, liste: S.liste, sure: S.sure, kdv: S.kdv, cayma: S.cayma, giris: S.giris, hediye: S.hediye, ...(S.sinirsiz ? { sinirsiz: true } : {}), ...(S.havuz ? { havuz: true } : {}), ...(S.tekAy ? { tekAy: true } : {}), ...(S.is ? { is: S.is } : {}), ...ekV(), ...(ogun() ? { odemeGunu: ogun() } : {}), ay: ayS(), odeme: odeme(), ajans: S.ajans, ...(S.olcu ? { olcu: S.olcu } : {}), ...(gar() ? { garanti: gar() } : {}), musteri: Object.fromEntries(ALAN.map(([k]) => [k, d.m[k]?.trim() || "…………………"])), kapsam: S.kapsam, itibar: S.itibar, aylar: S.aylar.slice(bas(), bas() + ayS()).map((a, i) => ({ ...a, ...(d.not[i + bas()]?.trim() ? { not: d.not[i + bas()].trim() } : {}) })) });
+  const v = () => ({ sablon: S.sablon ?? SURUM, no: d.dv ? `${S.no}-D${d.dv}` : S.no, gun: bugun, hizli: true, liste: S.liste, sure: S.sure, kdv: S.kdv, cayma: S.cayma, giris: S.giris, hediye: S.hediye, ...(S.sinirsiz ? { sinirsiz: true } : {}), ...(S.havuz ? { havuz: true } : {}), ...(S.tekAy ? { tekAy: true } : {}), ...(S.is ? { is: S.is } : {}), ...(S.ses ? { ses: { onay: !!d.ses } } : {}), ...ekV(), ...(ogun() ? { odemeGunu: ogun() } : {}), ay: ayS(), odeme: odeme(), ajans: S.ajans, ...(S.olcu ? { olcu: S.olcu } : {}), ...(gar() ? { garanti: gar() } : {}), musteri: Object.fromEntries(ALAN.map(([k]) => [k, d.m[k]?.trim() || "…………………"])), kapsam: S.kapsam, itibar: S.itibar, aylar: S.aylar.slice(bas(), bas() + ayS()).map((a, i) => ({ ...a, ...(d.not[i + bas()]?.trim() ? { not: d.not[i + bas()].trim() } : {}) })) });
 
   /* ---------- logonun üç yayı üç ay: seçilen ay kadar yay kalkar ve renklenir ---------- */
   function yaylar(kutu) {
@@ -82,6 +82,10 @@ export function sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik
   const dugme = (ay, ad, h, alt) => `<button type="button" data-ay="${ay}"><b>${ad}</b><span>${fiyatsiz ? "Fiyat kesinleşmedi" : `${h.paket < h.gercek && ay > 1 ? `<s>${kur(h.gercek)}</s> ` : ""}${kur(h.paket)}`}</span><small>${alt}</small></button>`;
   const sureler = () => gizli ? [...(DV.length ? [sade(1, "", "İlk ay", "Her şey dahil")] : S.sure.map(([a]) => sade(a, "", `${a} ay`, a === 1 ? "En kısa süre" : `${a} ay birlikte`))), ...DV.map((x) => sade(x.ay, ` class="sdk s${x.ay}"`, DVAD[x.ay] ?? `${x.ay} ay`, `${x.ay} ay daha birlikte`))].join("") : [...S.sure.filter(() => !DV.length || (!U && !imzali())).map(([a]) => { const h = hesap({ ...S, ekstra: [], gun: bugun }, a); return dugme(a, S.is ? ka(S.is.kisa) : DV.length ? "İlk ay" : `${a} ay`, h, S.is ? "Tek seferlik iş" : h.ind ? `%${h.ind} sadakat indirimi` : h.giris != null || S.ozel || S.tekAy ? "Her şey dahil, size özel fiyat" : "Paket fiyatı"); }),
     ...DV.map((x) => { const n = S.liste * (1 + S.kdv / 100) * x.ay; return `<button type="button" data-ay="${x.ay}" class="sdk s${x.ay}"><b>${DVAD[x.ay] ?? `${x.ay} ay`}</b><span>${x.ay} ay daha birlikte</span><em>${n > x.tutar ? `<s>${kur(n)}</s> ` : ""}${kur(x.tutar)}</em>${n > x.tutar ? `<small>${kur(n - x.tutar)} sadakat indirimi</small>` : ""}</button>`; })].join("");
+  /** Ses onayı sözleşmenin kabulünden ayrıdır, baştan işaretli gelmez ve imza için şart değildir. Başka biri konuşuyorsa onayı kendi telefonundan kendisi yazar. */
+  const sesOnay = () => { if (!S.ses) return "";
+    const m = `Merhaba Four Point, ben (adınızı yazın). ${P.ad} için: ${SES_ONAY}`, ilet = `Merhaba, ${P.ad} videolarında sesinizin yapay zekâ ile kullanılabilmesi için sizin onayınız gerekiyor. İsteğe bağlıdır. Uygunsa bu bağlantıya dokunup adınızı yazın ve mesajı kendi telefonunuzdan gönderin: https://wa.me/${WA}?text=${encodeURIComponent(m)}`;
+    return `<h3 class="szb">Videolarda sesiniz</h3><p class="not" style="margin-bottom:16px">İsteğe bağlı. Onay verirseniz her video için yeniden ses kaydetmeniz gerekmez. Vermezseniz fiyat ve hizmet aynı kalır.</p><label class="szc"><input type="checkbox" id="szses"${d.ses ? " checked" : ""}><span>${ka(SES_ONAY)}</span></label><p class="not" style="margin-bottom:28px">Bu kutu yalnız imzalayan kişinin kendi sesi içindir. Videolarınızda başka biri konuşuyorsa <a href="https://wa.me/?text=${encodeURIComponent(ilet)}" target="_blank" rel="noopener">onay mesajını ona gönderin</a>, onayı kendisi versin.</p>`; };
   let ek;
   function form() {
     kok.innerHTML = `${d.yeni ? `<div class="szd"><button type="button" data-don>İmzalanan sözleşmeye dönün</button></div>` : ""}<div class="szk${S.is ? " bir" : ""}"><div class="yay" id="szy"></div><div><div class="szs" role="group" aria-label="Süre">${sureler()}</div>
@@ -90,7 +94,7 @@ export function sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik
       ${S.hediye?.length && (S.ozel ?? S.giris) ? `<div class="hed"><div><h3>İlk ay hepsi dahil</h3><p>${bugun <= (S.ozel ?? S.giris).son ? `Size özel ilk ay fiyatı ${new Date(`${(S.ozel ?? S.giris).son}T12:00Z`).toLocaleDateString("tr-TR", { day: "numeric", month: "long" })} akşamına kadar geçerli.` : "Bu işler için ayrıca ücret almıyoruz."}</p></div><ul>${S.hediye.map((x) => `<li>${ka(x)}</li>`).join("")}</ul></div>` : ""}
       ${uzatma()}${EKS.length ? ekstraHtml(EKS, gizli) : ""}<h3 class="szb">${S.is ? "Ne yapacağız?" : tek ? "Bu ay ne yapacağız?" : "Her ay ne yapacağız?"}</h3>${gizli ? "" : `<p class="not">${tek ? "Listeyi onaylayın." : "Seçtiğiniz her ayı ayrı onaylayın."} Değişmesini istediğiniz varsa altına yazın, sözleşmeye eklenir.</p>`}<div class="aylar" id="aylar"></div>
       ${gizli ? (S.gizliMetin ? `<h3 class="szb">Sözleşme</h3><details id="szm"><summary>Sözleşmenin tam metnini okuyun</summary><div id="szb"></div></details>` : "") : `<h3 class="szb">Sözleşme</h3><form id="szf" novalidate><div class="al">${ALAN.map(([k, a, o]) => `<label>${a}<input name="${k}" maxlength="180" autocomplete="${o}" value="${ka(d.m[k])}"></label>`).join("")}</div>
-      <details id="szm"><summary>Sözleşmenin tam metnini okuyun</summary><div id="szb"></div></details>
+      ${sesOnay()}<details id="szm"><summary>Sözleşmenin tam metnini okuyun</summary><div id="szb"></div></details>
       <p class="szi" id="szi">İmzanız</p><div class="pad" id="pad" role="img" aria-labelledby="szi"></div><div class="szd"><button type="button" id="szsil">İmzayı silin</button></div>
       <label class="szc"><input type="checkbox" id="szok"><span>Sözleşmeyi okudum ve kabul ediyorum. Bu işletme adına imza atmaya yetkiliyim.</span></label>
       <button class="birinci" type="submit">Sözleşmeyi imzalayın</button><p id="szh" role="status"></p></form>`}${dahil()}`;
@@ -110,7 +114,7 @@ export function sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik
   }
   kok.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.ay && b.closest(".uzt")) { d.yeni = true; d.dv = +b.dataset.ay; form(); $("#sozlesme").scrollIntoView(); } else if (b.dataset.ay) sec(+b.dataset.ay);  else if (b.dataset.don != null) { d.yeni = false; d.dv = 0; sakla(); durum(); } else if (b.dataset.od) { d.odeme = b.dataset.od; yenile(); $(`[data-od="${d.odeme}"]`)?.focus(); } else if (b.dataset.on) { d.onay[b.dataset.on] = !d.onay[b.dataset.on]; yenile(); } });
   kok.addEventListener("input", (e) => { const t = e.target; if (t.dataset.an) { d.not[t.dataset.an] = t.value; sakla(); } else if (ALAN.some(([k]) => k === t.name)) { d.m[t.name] = t.value; t.removeAttribute("aria-invalid"); sakla(); } });
-  kok.addEventListener("change", metin);
+  kok.addEventListener("change", (e) => { if (e.target.id === "szses") { d.ses = e.target.checked; sakla(); } metin(); });
   kok.addEventListener("submit", async (e) => {
     e.preventDefault(); const H = $("#szh"), dur = (m, o) => { H.className = "hatali"; H.textContent = m; o?.scrollIntoView({ block: "center", behavior: az.matches ? "auto" : "smooth" }); o?.focus?.({ preventScroll: true }); };
     if (fiyatsiz) return dur("Fiyat kesinleşmeden imza alınmaz."); if (d.dv && !U && !imzali()) return dur("Önce ilk ayın sözleşmesini imzalayın. Devam sözleşmesi ondan sonra burada açılır.", $(`[data-ay="1"]`));
@@ -118,7 +122,7 @@ export function sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik
     const bos = ALAN.find(([k]) => !d.m[k]?.trim()); if (bos) { const g = e.target.elements[bos[0]]; g.setAttribute("aria-invalid", true); return dur(`${bos[1]} boş kaldı.`, g); }
     if (!pad.dolu()) return dur("İmzanızı kutunun içine çizin.", $("#pad")); if (!$("#szok").checked) return dur("Sözleşmeyi okuduğunuzu işaretleyin.", $("#szok"));
     const b = e.target.querySelector("[type=submit]"), x = v(), k = { tur: "sozlesme", v: x, ozet: await metinOzet(x), imza: pad.al() }; b.disabled = true; H.className = ""; H.textContent = "Gönderiliyor";
-    try { if (deneme) denemeKayit = { ...k, zaman: new Date().toISOString() }; else await gonder(k); D.sz = { ay: d.ay, dv: 0, yeni: false, eks: {}, odeme: x.odeme, onay: {}, not: {}, m: d.m }; Object.assign(d, D.sz); sakla(); durum(); $("#sozlesme").scrollIntoView({ behavior: az.matches ? "auto" : "smooth" }); }
+    try { if (deneme) denemeKayit = { ...k, zaman: new Date().toISOString() }; else await gonder(k); D.sz = { ay: d.ay, dv: 0, yeni: false, eks: {}, odeme: x.odeme, ses: false, onay: {}, not: {}, m: d.m }; Object.assign(d, D.sz); sakla(); durum(); $("#sozlesme").scrollIntoView({ behavior: az.matches ? "auto" : "smooth" }); }
     catch { b.disabled = false; dur("İmzanız bize ulaşmadı. Bağlantınızı kontrol edip yeniden deneyin."); }
   });
 
