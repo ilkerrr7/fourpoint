@@ -19,7 +19,7 @@ export function hesap(s, ay) {
   return { ay, ind, pes, giris: g, kdvli, aylik, aylar, ara, kdv: yuv(toplam - ara), toplam, paket, ekstra: yuv(tek + her * ay), odemeler, gercek: yuv(s.liste * ay * (1 + s.kdv / 100)), /** Peşin indiriminden önceki toplam */ brut: yuv(toplam / (1 - pes / 100)), /** k. aydan sonra kalan ayların KDV dahil bedeli */ kalan: (k) => yuv(aylar.slice(k).reduce((a, b) => a + b, 0) * (1 + s.kdv / 100) + her * (ay - k)) };
 }
 
-/* ---------- şablonların ortak maddeleri. Yeni alanlar (paket, pesin, ekstra, odemeGunu, hizli) yoksa metin eskisiyle harfi harfine aynıdır. ---------- */
+/* ---------- şablonların ortak maddeleri. Yeni alanlar (paket, pesin, ekstra, odemeGunu, hizli, garanti, olcu) yoksa metin eskisiyle harfi harfine aynıdır. ---------- */
 const bedelT = (v, h, K) => { const t = taksit(v.odeme), A = v.odeme === "aylik"; return [["Paketin gerçek aylık ücreti", K(h.kdvli(v.liste || 0))],
   ...(v.paket ? [[`${h.ay} aylık devam paketi`, `${K(v.paket.tutar)}${h.gercek > v.paket.tutar ? `, sadakat indirimi ${K(yuv(h.gercek - v.paket.tutar))}` : ""}`]] : h.aylar.map((x, i) => [`${i + 1}. ay`, `${K(h.kdvli(x))}${i === 0 && h.giris != null ? ", Müşteri’ye özel giriş fiyatı" : h.ind ? `, %${h.ind} sadakat indirimli` : ""}`])),
   ...(v.ekstra ?? []).map((x) => [`Ekstra: ${x.ad}`, x.tur === "ay" ? `${K(x.tutar)} x ${h.ay} ay` : `${K(x.tutar)}, tek seferlik`]), ...(h.pes ? [[`Peşin ödeme indirimi (%${h.pes})`, K(yuv(h.brut - h.toplam))]] : []),
@@ -74,8 +74,14 @@ const SABLON = {
     F("Ajans, yasal süresi içinde Müşteri adına fatura düzenler.");
     F("Reklam bütçesi bu bedele dahil değildir. Müşteri bütçeyi doğrudan reklam platformuna öder. Ajans, Müşteri’nin onayladığı haftalık bütçeyi aşmaz.");
     Mad("Rapor");
-    F("Ajans her hafta plan sayfasında harcamayı, yazan kişi sayısını ve sonraki haftanın önerisini gösterir. Her hizmet ayının bitiminden sonra 5 iş günü içinde yazılı aylık raporu gönderir.");
-    F("Randevu ve satış sayısını Müşteri bildirir. Raporda hata varsa Ajans, bildirimden sonra 3 iş günü içinde düzeltir.");
+    F(`Ajans her hafta plan sayfasında harcamayı, ${v.olcu?.[0] ?? "yazan kişi sayısını"} ve sonraki haftanın önerisini gösterir. Her hizmet ayının bitiminden sonra 5 iş günü içinde yazılı aylık raporu gönderir.`);
+    F(`${v.olcu?.[1] ?? "Randevu ve satış sayısını"} Müşteri bildirir. Raporda hata varsa Ajans, bildirimden sonra 3 iş günü içinde düzeltir.`);
+    if (v.garanti) {
+      const g = v.garanti, top = g.adet * n; Mad("Satış garantisi");
+      F(`Ajans, ${n > 1 ? `${n} aylık sürenin toplamında ` : "hizmet ayı için "}${top} satışı garanti eder. ${g.satis}`);
+      F(`Satış sayısı ${top}’in altında kalırsa Ajans, bu sayıya ulaşılana kadar ve en fazla ${g.gun} gün ek bedel almadan çalışmaya devam eder. Bunun dışında iade veya tazminat ödenmez; kanunun sınırlamaya izin vermediği hâller saklıdır.`);
+      F("Garanti, Müşteri’nin hesap erişimlerini ve deneme ile satış bilgisini zamanında vermesine, onayladığı reklam bütçesini ödemesine bağlıdır. Müşteri’den kaynaklanan gecikme süreyi aynı gün sayısı kadar uzatır.");
+    }
     Mad("İşletmenin itibarı");
     F("Ajans sahte yorum, sahte takipçi, gerçek dışı iddia veya başkasına ait içerik kullanmaz. İnsandan ayırt edilemeyen yapay zekâ karakteri kullanılırsa bunu açıkça belirtir.");
     F("Ajans’ın hatasıyla yanlış veya itibarı zedeleyen bir içerik yayınlanırsa Ajans, öğrendiği anda, en geç 1 iş günü içinde içeriği kaldırır ve ücretsiz düzeltir."); v.itibar.forEach(F);
@@ -84,7 +90,7 @@ const SABLON = {
     F("Müşteri, verdiği görüntü, müzik ve bilgilerin kullanım hakkına ve çalışanları ile müşterilerinden alınması gereken izinlere sahip olduğunu kabul eder.");
     F("Reklam hesabı, sayfa, alan adı ve müşteri listesi Müşteri’ye aittir. Ajans şifre istemez, platformun iş ortağı erişimini kullanır.");
     Mad("Sonuç ve sorumluluk");
-    F("Sonuç; bütçe, rekabet, fiyat ve platform kararlarına da bağlıdır. Ajans özenle çalışmayı üstlenir, belirli bir satış, müşteri veya sıralama garantisi vermez.");
+    F(`Sonuç; bütçe, rekabet, fiyat ve platform kararlarına da bağlıdır. Ajans özenle çalışmayı üstlenir, ${v.garanti ? "“Satış garantisi” maddesindeki sayı dışında " : ""}belirli bir satış, müşteri veya sıralama garantisi vermez.`);
     F("Her taraf kendi kusuruyla verdiği doğrudan zararı karşılar. Ajans’ın hafif kusurundan doğan sorumluluğu paketin gerçek aylık ücretiyle sınırlıdır. Kast ve ağır kusurda, ayrıca kanunun sınırlamaya izin vermediği hâllerde bu sınır uygulanmaz.");
     Mad("Gizlilik ve kişisel veriler");
     F("Taraflar birbirlerinin ticari bilgilerini gizli tutar. Bu yükümlülük Sözleşme bittikten sonra da sürer.");

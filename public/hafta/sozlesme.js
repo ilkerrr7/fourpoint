@@ -29,14 +29,16 @@ export function sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik
   };
   const imzali = () => imzalar().at(-1) ?? null;
   /** Seçilen süre: `d.dv` devam ayı (2 ya da 3), 0 ise ilk sözleşme. Devamda işler ikinci aydan başlar. */
-  const ayS = () => d.dv || d.ay, bas = () => (d.dv && (!U || imzali()) ? 1 : 0), eksL = () => EKS.filter((x) => d.eks[x.k]), ekV = () => ({ ...(d.dv ? { paket: { ay: d.dv, tutar: DV.find((x) => x.ay === d.dv).tutar }, pesin: S.devam.pesin } : {}), ...(eksL().length ? { ekstra: eksL().map(({ ad, ne, kosul, tur, tutar }) => ({ ad, ne, ...(kosul ? { kosul } : {}), tur, tutar })) } : {}) });
+  const ayS = () => d.dv || d.ay, bas = () => (d.dv && (!U || imzali()) ? 1 : 0), /** `uzatma`: yalnız 2 ve 3 aylık devamda seçilir (ilk ayda zaten dahil olan iş). */ eksL = () => EKS.filter((x) => d.eks[x.k] && (d.dv || !x.uzatma)), ekV = () => ({ ...(d.dv ? { paket: { ay: d.dv, tutar: DV.find((x) => x.ay === d.dv).tutar }, pesin: S.devam.pesin } : {}), ...(eksL().length ? { ekstra: eksL().map(({ ad, ne, kosul, tur, tutar }) => ({ ad, ne, ...(kosul ? { kosul } : {}), tur, tutar })) } : {}) });
   const say = (x = {}) => hesap({ ...S, pesin: 0, ekstra: [], gun: bugun, ...ekV(), odeme: odeme(), ...x }, x.paket?.ay ?? ayS());
   /** Seçilen ödeme yolu; süre değişince o sürede olmayan seçenek kendiliğinden ilk seçeneğe döner. */
   const kmp = bugun <= KAMPANYA.son, yollar = (dv, ay) => odemeler({ ...S, paket: dv }, ay).filter((k) => kmp || taksit(k) < 2);
   const odeme = () => { const L = yollar(d.dv, ayS()); return L.includes(d.odeme) ? d.odeme : L[0]; }, bol = (n, k) => kur(Math.round((n / k) * 100) / 100);
   /** Müşterinin seçtiği ödeme günü (odeme-gunu.js yazar). */
   const ogun = () => Y.findLast((y) => y.tur === "odemegunu")?.gun;
-  const v = () => ({ sablon: S.sablon ?? SURUM, no: d.dv ? `${S.no}-D${d.dv}` : S.no, gun: bugun, hizli: true, liste: S.liste, sure: S.sure, kdv: S.kdv, cayma: S.cayma, giris: S.giris, hediye: S.hediye, ...(S.sinirsiz ? { sinirsiz: true } : {}), ...(S.havuz ? { havuz: true } : {}), ...(S.is ? { is: S.is } : {}), ...ekV(), ...(ogun() ? { odemeGunu: ogun() } : {}), ay: ayS(), odeme: odeme(), ajans: S.ajans, musteri: Object.fromEntries(ALAN.map(([k]) => [k, d.m[k]?.trim() || "…………………"])), kapsam: S.kapsam, itibar: S.itibar, aylar: S.aylar.slice(bas(), bas() + ayS()).map((a, i) => ({ ...a, ...(d.not[i + bas()]?.trim() ? { not: d.not[i + bas()].trim() } : {}) })) });
+  /** Satış garantisi (yalnız planında yazan müşteride): ilk ay `S.garanti`, devamda müşteri ekstra olarak eklediyse. */
+  const gar = () => (!d.dv ? S.garanti : eksL().some((x) => x.garanti) ? S.garanti : null);
+  const v = () => ({ sablon: S.sablon ?? SURUM, no: d.dv ? `${S.no}-D${d.dv}` : S.no, gun: bugun, hizli: true, liste: S.liste, sure: S.sure, kdv: S.kdv, cayma: S.cayma, giris: S.giris, hediye: S.hediye, ...(S.sinirsiz ? { sinirsiz: true } : {}), ...(S.havuz ? { havuz: true } : {}), ...(S.is ? { is: S.is } : {}), ...ekV(), ...(ogun() ? { odemeGunu: ogun() } : {}), ay: ayS(), odeme: odeme(), ajans: S.ajans, ...(S.olcu ? { olcu: S.olcu } : {}), ...(gar() ? { garanti: gar() } : {}), musteri: Object.fromEntries(ALAN.map(([k]) => [k, d.m[k]?.trim() || "…………………"])), kapsam: S.kapsam, itibar: S.itibar, aylar: S.aylar.slice(bas(), bas() + ayS()).map((a, i) => ({ ...a, ...(d.not[i + bas()]?.trim() ? { not: d.not[i + bas()].trim() } : {}) })) });
 
   /* ---------- logonun üç yayı üç ay: seçilen ay kadar yay kalkar ve renklenir ---------- */
   function yaylar(kutu) {
@@ -89,11 +91,11 @@ export function sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik
       <label class="szc"><input type="checkbox" id="szok"><span>Sözleşmeyi okudum ve kabul ediyorum. Bu işletme adına imza atmaya yetkiliyim.</span></label>
       <button class="birinci" type="submit">Sözleşmeyi imzalayın</button><p id="szh" role="status"></p></form>${dahil()}`;
     if ((U || imzali()) && !d.dv && DV.length) d.dv = DV[0].ay; yay = S.is ? null : yaylar($("#szy")); if (!yay) $("#szy").hidden = true; pad = imzaAlani($("#pad"));
-    if (EKS.length) ek = ekstraKur(kok.querySelector(".eks"), { L: EKS, secili: (k) => d.eks[k], degis: (k) => { d.eks[k] = !d.eks[k]; yenile(); }, sahne, parlak, isik, T, az }); $("#szsil").onclick = () => pad.sil(); $("#szm").ontoggle = metin; yenile();
+    if (EKS.length) ek = ekstraKur(kok.querySelector(".eks"), { L: EKS, secili: (k) => d.eks[k], degis: (k) => { if (!d.dv && EKS.find((x) => x.k === k).uzatma) return; d.eks[k] = !d.eks[k]; yenile(); }, sahne, parlak, isik, T, az }); $("#szsil").onclick = () => pad.sil(); $("#szm").ontoggle = metin; yenile();
   }
   const metin = () => { if ($("#szm")?.open) $("#szb").innerHTML = belge(v(), { kod: P.musteriKodu }); };
   function yenile() {
-    const h = say(); sakla(); ek?.ciz();
+    const h = say(); sakla(); ek?.ciz(); EKS.forEach((x) => x.uzatma && (kok.querySelector(`[data-ek="${x.k}"]`).disabled = !d.dv));
     const KB = kok.querySelector("[data-kmp]"); KB.innerHTML = kampanya(); KB.hidden = !KB.innerHTML;
     kok.querySelectorAll("[data-ay]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.ay === ayS()));
     const O = odeme(); $("#szo").innerHTML = yollar(d.dv, ayS()).map((k) => { const h = say({ odeme: k }), A = k === "aylik"; return `<button type="button" data-od="${k}" aria-pressed="${k === O}"><span>${A ? "Her ay ayrı ödeme" : k === "havale" ? "Havale / EFT" : taksit(k) > 1 ? `Kartla ${taksit(k)} taksit` : "Kartla, PayTR ile"}${taksit(k) > 1 ? `<small class="ysl">Peşin fiyatına</small>` : h.pes ? `<small>%${h.pes} indirimli</small>` : ""}</span><b>${fiyatsiz ? "" : taksit(k) > 1 ? `${taksit(k)} x ${bol(h.toplam, taksit(k))}` : A && h.odemeler.every((o) => o.tutar === h.odemeler[0].tutar) ? `${h.ay} x ${kur(h.odemeler[0].tutar)}` : kur(h.toplam)}</b></button>`; }).join("");
