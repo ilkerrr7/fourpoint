@@ -2,6 +2,7 @@
 import { WA } from "/rapor/veri.js";
 import { onizle, sozlesmeKur } from "./sozlesme.js";
 import { odemeGunuBolumu } from "./odeme-gunu.js";
+import { ekNotKur } from "./eknot.js";
 import { acilKur } from "./aciller.js";
 import { kayitKur, kayitlar } from "./kayit.js";
 import { altLogo, sekmeKur } from "./sekme.js";
@@ -31,10 +32,11 @@ export async function ac({ P, Y, G, kod, gonder: yolla, bugun }) {
   const kayitVeri = () => kayitlar({ P, Y, aralik: (a, b) => `${a} ${b}`, haftaAd: (t) => (P.ucretsiz?.bas === t ? donemYaz(P.ucretsiz) : t), ekle: say });
   bg = bugunKur({ P, Y, G, bugun, gonder, deneme: onizle(), icerik: P.icerik ?? [], oy: (id) => Y.findLast((y) => y.tur === "butce" && y.oy?.[id])?.oy[id], kayit: kayitVeri, isler: () => (P.ucretsiz?.sure ? [{ id: "ucretsiz", kim: "biz", ad: "Hizmetimizin tamamı sizin için açık", ne: `${P.ucretsiz.sure} güne kadar ücretsiz. Gelen mesajlarınıza da biz bakarız.` }] : []), butce: U ? { hafta: P.ucretsiz.sure ? "Haftalık" : haftaYaz(P.ucretsiz), get onayli() { return Y.some((y) => y.tur === "butce" && y.hafta === P.ucretsiz.bas && y.tutar); } } : null });
   sozlesmeKur({ P, Y, D, sakla, gonder, bugun, sahne, parlak, isik, T, az, bolum }); odemeGunuBolumu({ P, Y, gonder, bugun, bolum, deneme: onizle() || !S.acik });
+  ekNotKur({ Y, D, sakla, gonder, bolum, deneme: onizle(), sinif: "beyaz", sonra: AY ? ["#marka", "#haftalar", "#takvim"] : ["#odemegunu", "#sozlesme"] }); // aylık planı olmayan müşteride sözleşmenin altında durur
   if (U) ucretsizKur({ P, Y, gonder, deneme: onizle() || !S.acik });
   const ay = AY?.ayKur({ P, Y, D, sakla, gonder, bugun, deneme: onizle() || !S.acik, az });
   if (P.logo) { const { logoKur } = await import("./logo3b.js"), k = $("#s-kapak"); logoKur(k, P.logo, []); k.setAttribute("role", "img"); k.setAttribute("aria-label", `${P.ad} logosu`); }
   if (FP) { FP.mount($(".ust .logo"), { yazi: "yan", renk: "acik", golge: false }); altLogo(FP); if (!P.logo) FP.mount($("#s-kapak"), { bicim: "logo", boy: 0.78, y: 0.06, egim: [-0.14, 0.34] }); document.querySelectorAll(".bic").forEach((e) => FP.mount(e, { bicim: e.dataset.bic, renk: "acik", boy: 0.86, egim: [-0.12, 0.36] })); }
   acilKur({ P, Y }); kayitListe = kayitKur({ bugun, veri: kayitVeri });
-  sekmeKur({ acilinca: ay?.acilinca, sekmeler: U ? [["Bugün", ["bugun"]], [P.ucretsiz.sure ? "Ücretsiz dönem" : "Bu hafta", ["kapak", "butce", "hizmet", "sizden"]], ...(AY?.AY_SEKME ?? []), ["Devam paketleri", ["sozlesme", "odemegunu"]], ["Kayıtlar", ["kayit"]]] : [["Bugün", ["bugun"]], ["Sözleşme", ["kapak", "sozlesme", "odemegunu"]], ...(AY ? [["Sizden", ["sizden"]], ...AY.AY_SEKME] : []), ["Kayıtlar", ["kayit"]]], az });
+  sekmeKur({ acilinca: ay?.acilinca, sekmeler: U ? [["Bugün", ["bugun"]], [P.ucretsiz.sure ? "Ücretsiz dönem" : "Bu hafta", ["kapak", "butce", "hizmet", "sizden"]], ...(AY?.AY_SEKME ?? []), ["Devam paketleri", ["sozlesme", "odemegunu"]], ["Kayıtlar", ["kayit"]]] : [["Bugün", ["bugun"]], ["Sözleşme", ["kapak", "sozlesme", "odemegunu", ...(AY ? [] : ["eknot"])]], ...(AY ? [["Sizden", ["sizden"]], ...AY.AY_SEKME] : []), ["Kayıtlar", ["kayit"]]], az });
 }

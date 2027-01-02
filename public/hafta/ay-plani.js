@@ -10,7 +10,7 @@ const yaz = (t, o) => new Intl.DateTimeFormat("tr-TR", { timeZone: "UTC", ...o }
 const aralik = (a, b) => `${a.slice(0, 7) === b.slice(0, 7) ? +a.slice(8) : yaz(a, gunAy)}-${yaz(b, gunAy)}`, haftaAd = (t) => aralik(t, ekle(t, 6));
 
 /** Sekmeler: [[ad, [bölüm id]]]. Planda olmayan bölümü sekmeKur kendisi atlar. */
-export const AY_SEKME = [["Aylık plan", ["takvim", "haftalar", "marka"]], ["Sağlık durumu", ["saglik"]], ["Rapor", ["raporlar"]]];
+export const AY_SEKME = [["Aylık plan", ["takvim", "haftalar", "marka", "eknot"]], ["Sağlık durumu", ["saglik"]], ["Rapor", ["raporlar"]]];
 
 export function ayBolumleri(P, bolum) {
   const A = P.ay, gonderHtml = `<div class="ayg"><p role="status" data-ayd></p><button type="button" class="birinci" data-ayok></button></div>`;
