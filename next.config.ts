@@ -127,6 +127,9 @@ const nextConfig: NextConfig = {
       { source: "/rapor", destination: "/rapor/index.html" },
       // Müşterinin haftalık planı ve bize cevap formu. Veri şifrelidir, linkteki kodla tarayıcıda açılır. Kaynak: araclar/hafta.
       { source: "/hafta", destination: "/hafta/index.html" },
+      // BLAC Tattoo fiyat asistanı ve stüdyo paneli. Veri ve fiyatlar Worker'dadır. Kaynak: araclar/blac.
+      { source: "/black-tattoo", destination: "/black-tattoo/index.html" },
+      { source: "/black-tattoo/studyo", destination: "/black-tattoo/studyo.html" },
       { source: "/teklif/the-nail-bar", destination: "/rapor/index.html" },
       { source: "/teklif/halime-youtube", destination: "/teklif/halime-youtube/index.html" },
     ];

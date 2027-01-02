@@ -1,0 +1,9 @@
+@font-face{font-family:SG;src:url(f/schibsted-grotesk-latin-ext-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF,U+20A0-20CF}
+@font-face{font-family:SG;src:url(f/schibsted-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+:root{--ink:#0c0b0f;--kat:#17151c;--cizgi:#2e2a38;--yazi:#efedf4;--soluk:#a29cb0;--kagit:#e6e0f6;--mor:#3a1fa6;--murek:#1d1147;--hata:#ff9a8c}
+*{box-sizing:border-box;margin:0}html{color-scheme:dark;-webkit-text-size-adjust:100%}
+body{font:400 16px/1.5 SG,system-ui,sans-serif;background:var(--ink);color:var(--yazi);min-height:100dvh}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid #b9a6ff;outline-offset:2px}[hidden]{display:none!important}
+a{color:inherit}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
